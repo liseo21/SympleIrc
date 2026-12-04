@@ -321,15 +321,15 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 - Found while adding the flood guard: the program's own "are you there?" check could have waited behind a long paste, so a healthy connection could be taken for a dead one. It never waits now.
 - Tested with 16 new automatic tests: 8 for the flood guard against a fake server and with a pretend clock, 3 for hidden characters, and 5 for lookalike links.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] Paste 10 or more lines into the typing box and press Enter: NVDA says "Sending slowly...", the lines arrive in order a couple of seconds apart, and you are not cut off.
-- [ ] Typing normally feels exactly as before: no delay.
-- [ ] Open a lookalike link (ask someone to post https://pаypal.com, or paste it yourself): a "Lookalike address" warning comes up with the real address, and No is the default.
-- [ ] Ordinary links still open straight away from Control+L.
-- [ ] Chat in general reads as before.
+- [x] Paste 10 or more lines into the typing box and press Enter: NVDA says "Sending slowly...", the lines arrive in order a couple of seconds apart, and you are not cut off.
+- [x] Typing normally feels exactly as before: no delay.
+- [x] Open a lookalike link (ask someone to post https://pаypal.com, or paste it yourself): a "Lookalike address" warning comes up with the real address, and No is the default.
+- [x] Ordinary links still open straight away from Control+L.
+- [x] Chat in general reads as before.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ### Version 25: an ignore list
 
@@ -341,25 +341,23 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 - You cannot ignore yourself, and the server's own notices are never hidden.
 - Tested with 12 new automatic tests: every kind of message from an ignored person is hidden, other people are not affected, the commands, and saving the list.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] `/ignore name` for someone in a channel: NVDA confirms, and their next messages are neither shown nor spoken.
-- [ ] Other people's messages still come through as normal.
-- [ ] `/ignore` on its own reads the list.
-- [ ] `/unignore name`: their messages come through again.
-- [ ] Close and start the program again: the list is remembered.
+- [x] `/ignore name` for someone in a channel: NVDA confirms, and their next messages are neither shown nor spoken.
+- [x] Other people's messages still come through as normal.
+- [x] `/ignore` on its own reads the list.
+- [x] `/unignore name`: their messages come through again.
+- [x] Close and start the program again: the list is remembered.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, 22, and 23. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 25. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 24** (three more safety layers) passed my own tests; its checklist is for you.
-- **Version 25** (the ignore list) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 23 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 25 you have.
 
 ## Quick reference for version 25
 

@@ -234,31 +234,30 @@ This version is mostly about the inside of the program: the code was modernised 
 
 **Your checklist**
 
-Things only you can check, because they need NVDA, your ears, your keyboard or a real server. Tick them off as you go:
+Things only you can check, because they need NVDA, your ears, your keyboard or a real server. You worked through all of them with NVDA, and every one passed:
 
-- [ ] A coloured or bold message (many bots use them) is read without numbers or odd symbols.
-- [ ] A message with your nickname as a word plays the mention sound. One where it is only inside a longer word, like "pineapple" for Apple, plays the ordinary message sound.
-- [ ] With quiet mode on, ordinary chat stays quiet but a mention is still spoken.
-- [ ] Control+1 repeats the newest message, and Control+0 the last mention.
-- [ ] A very long message arrives whole for someone else in the channel, as two or more lines.
-- [ ] On a real server such as Libera.Chat: connecting, signing in with your password, and joining a channel that needs you signed in.
-- [ ] Changing nickname with /nick, including to one that is taken.
-- [ ] Closing the window: other people see your goodbye (quit) message.
-- [ ] `/timers` and `/timers off` with a script that uses a timer.
-- [ ] After a long session the Messages list still moves quickly, and your place in it stays put when old lines are removed.
-- [ ] Control+L, then Enter, copies the link; Control+Shift+C copies the newest.
-- [ ] Everything from version 19 you rely on still sounds and works the same.
+- [x] A coloured or bold message (many bots use them) is read without numbers or odd symbols.
+- [x] A message with your nickname as a word plays the mention sound. One where it is only inside a longer word, like "pineapple" for Apple, plays the ordinary message sound.
+- [x] With quiet mode on, ordinary chat stays quiet but a mention is still spoken.
+- [x] Control+1 repeats the newest message, and Control+0 the last mention.
+- [x] A very long message arrives whole for someone else in the channel, as two or more lines.
+- [x] On a real server such as Libera.Chat: connecting, signing in with your password, and joining a channel that needs you signed in.
+- [x] Changing nickname with /nick, including to one that is taken.
+- [x] Closing the window: other people see your goodbye (quit) message.
+- [x] `/timers` and `/timers off` with a script that uses a timer.
+- [x] After a long session the Messages list still moves quickly, and your place in it stays put when old lines are removed.
+- [x] Control+L, then Enter, copies the link; Control+Shift+C copies the newest.
+- [x] Everything from version 19 you rely on still sounds and works the same.
 
-- Status: not yet confirmed on your machine. The speech and sounds were recorded, not heard, and all network testing was against a fake server.
+- Status: you confirmed it worked. You tested the whole checklist above with NVDA on 5 December 2026, including connecting and signing in on a real server, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, and 9.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
-- **Version 20** has the most automatic testing so far (253 tests, plus the real window driven against a fake server, with its speech and sounds recorded), but none of it was heard by a person. Its checklist above is the place to start.
-- **All network testing so far used a fake IRC server that I built.** None of it has been checked against the real Libera.Chat, so the first real-world runs may still find problems.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys.
+- **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For version 20 you have.
 
 ## Quick reference for version 20
 

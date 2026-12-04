@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import shutil
 import time
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,7 @@ from simple_irc.scripting.mirc_common import (
 )
 from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
+from simple_irc.settings.paths import write_safely
 
 logger = logging.getLogger(__name__)
 
@@ -68,24 +70,36 @@ class ScriptEngine:
         self.load_vars()
 
     def load_vars(self) -> None:
+        """Read the variables scripts saved last time. A damaged file is copied
+        to script_vars.broken.json first, because saving would replace it."""
         if not self.vars_path:
             return
         try:
-            data = json.loads(self.vars_path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                self.globals = {str(k): str(v) for k, v in data.items()}
-        except Exception:
-            pass
+            data = json.loads(self.vars_path.read_text(encoding="utf-8-sig"))
+        except FileNotFoundError:
+            return  # nothing saved yet
+        except (OSError, ValueError) as error:
+            data = error
+        if isinstance(data, dict):
+            self.globals = {str(k): str(v) for k, v in data.items()}
+            return
+        logger.warning("Script variables file is damaged: %r", data)
+        broken = self.vars_path.with_name(self.vars_path.stem + ".broken.json")
+        try:
+            shutil.copyfile(self.vars_path, broken)
+            kept = f"The damaged file was kept as {broken.name}."
+        except OSError:
+            kept = "A copy of it could not be kept."
+        self.host.report(f"The file of saved script variables is damaged, so scripts start with none. {kept}")
 
     def save_vars(self) -> None:
         self.dirty = False
         if not self.vars_path:
             return
         try:
-            self.vars_path.parent.mkdir(parents=True, exist_ok=True)
-            self.vars_path.write_text(json.dumps(self.globals, indent=1), encoding="utf-8")
-        except OSError:
-            pass
+            write_safely(self.vars_path, json.dumps(self.globals, indent=1))
+        except OSError as error:
+            logger.warning("Could not save script variables: %r", error)
 
     def mark_dirty(self) -> None:
         if not self.dirty:

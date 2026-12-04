@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from simple_irc.protocol.irc_protocol import parse_channels
-from simple_irc.settings.paths import data_folder
+from simple_irc.settings.paths import data_folder, write_safely
 
 
 @dataclass(frozen=True)
@@ -232,10 +232,7 @@ def settings_from_data(data: dict[str, Any]) -> Settings:
 def save_settings(settings: Settings) -> bool:
     """Save settings. Returns True if it worked."""
     try:
-        path = settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8") as handle:
-            json.dump(asdict(settings), handle, indent=2)
+        write_safely(settings_path(), json.dumps(asdict(settings), indent=2))
         return True
     except OSError:
         return False

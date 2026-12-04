@@ -6,6 +6,7 @@ import logging
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 import support
 
@@ -34,6 +35,7 @@ def write_settings(data):
 
 class SettingsTestCase(unittest.TestCase):
     def setUp(self):
+        settings_path().parent.mkdir(parents=True, exist_ok=True)  # whichever test runs first
         settings_path().unlink(missing_ok=True)
 
 
@@ -171,6 +173,19 @@ class DamagedFileTests(SettingsTestCase):
         self.assertEqual([s.name for s in servers], ["Net", "net 2", "Net 3"])
         self.assertEqual(len({s.id for s in servers}), 3)
 
+    def test_saving_is_all_or_nothing(self):
+        write_settings({"sounds": False})
+        settings = load_settings()
+        with mock.patch("os.replace", side_effect=OSError("disk full")):
+            self.assertFalse(save_settings(replace(settings, sounds=True)))
+        # The old file is untouched, whole and readable.
+        kept, problem = read_settings()
+        self.assertEqual(problem, "")
+        self.assertFalse(kept.sounds)
+        self.assertTrue(save_settings(settings))
+        leftovers = [p.name for p in settings_path().parent.iterdir() if p.name.endswith(".saving")]
+        self.assertEqual(leftovers, [])  # the good save used the temporary file and moved it into place
+
     def test_save_then_load_gives_the_same_settings(self):
         settings = load_settings()
         server = replace(settings.servers[0], password="secret")
@@ -241,8 +256,8 @@ class LogTests(unittest.TestCase):
         assert path is not None
         self.assertEqual(path, settings_path().parent / "connection.log")
         logging.getLogger("simple_irc.network.server_connection").info("[Libera] hello from the tests")
-        text = path.read_text(encoding="utf-8")
-        self.assertRegex(text.strip(), r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[Libera\] hello from the tests$")
+        last_line = path.read_text(encoding="utf-8").strip().splitlines()[-1]  # the log may hold older lines
+        self.assertRegex(last_line, r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[Libera\] hello from the tests$")
 
     def test_big_log_starts_again(self):
         folder = Path(support.TEST_APPDATA) / "rotating"

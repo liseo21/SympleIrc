@@ -289,6 +289,31 @@ class VariableTests(EngineTestCase):
         with open(self.vars_path, encoding="utf-8") as handle:
             self.assertEqual(json.load(handle), {"n": "6"})
 
+    def test_saving_leaves_no_temporary_file(self):
+        self.load("alias t set %x 1")
+        self.alias("t")
+        self.host.run_timers()
+        folder = os.path.dirname(self.vars_path)
+        self.assertEqual([n for n in os.listdir(folder) if n.endswith(".saving")], [])
+
+    def test_damaged_variables_file_is_kept_and_you_are_told(self):
+        with open(self.vars_path, "w", encoding="utf-8") as handle:
+            handle.write('{"greeting": "hiya"')  # the closing } is missing
+        with self.assertLogs("simple_irc", "WARNING"):
+            engine = ScriptEngine(self.host, self.folder, self.vars_path)
+        self.assertEqual(engine.globals, {})
+        self.assertIn("damaged", self.host.reports[-1])
+        broken = os.path.join(os.path.dirname(self.vars_path), "vars.broken.json")
+        with open(broken, encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), '{"greeting": "hiya"')
+
+    def test_variables_file_that_is_not_a_table_counts_as_damaged(self):
+        with open(self.vars_path, "w", encoding="utf-8") as handle:
+            handle.write("[1, 2]")
+        with self.assertLogs("simple_irc", "WARNING"):
+            ScriptEngine(self.host, self.folder, self.vars_path)
+        self.assertIn("damaged", self.host.reports[-1])
+
     def test_saved_variables_are_loaded(self):
         with open(self.vars_path, "w", encoding="utf-8") as handle:
             json.dump({"greeting": "hiya"}, handle)
@@ -330,6 +355,7 @@ class FunctionTests(EngineTestCase):
         cases = [
             ("$len(hello)", "5"),
             ("$left(hello,2)", "he"),
+            ("$left(hello,-2)", "hel"),
             ("$right(hello,3)", "llo"),
             ("$mid(hello,2,3)", "ell"),
             ("$upper(abc)", "ABC"),

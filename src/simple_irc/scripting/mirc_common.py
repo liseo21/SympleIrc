@@ -3,6 +3,7 @@ exceptions, the limits that keep scripts from running wild, and small helpers
 for brackets, wildcards, numbers and sums."""
 
 import ast
+import math
 import operator
 import re
 from collections.abc import Callable
@@ -178,9 +179,9 @@ def to_number(text: str) -> int | float | None:
 
 def fmt_num(value: int | float) -> str:
     if isinstance(value, float):
-        if value != value or value in (float("inf"), float("-inf")):
+        if not math.isfinite(value):  # not a number, or infinitely big
             raise ScriptError("that number is out of range")
-        if value == int(value) and abs(value) < 1e15:
+        if value.is_integer() and abs(value) < 1e15:
             return str(int(value))
         return format(value, ".10g")
     return str(value)

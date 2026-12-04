@@ -30,7 +30,7 @@ def _trim(url: str) -> str:
     so a link in (brackets) is trimmed but an address ending in (word) is not."""
     while url:
         last = url[-1]
-        if last in _TRAILING or last in _PAIRS and url.count(last) > url.count(_PAIRS[last]):
+        if last in _TRAILING or (last in _PAIRS and url.count(last) > url.count(_PAIRS[last])):
             url = url[:-1]
         else:
             break

@@ -31,8 +31,7 @@ def fn_len(a: list[str]) -> str:
 
 def fn_left(a: list[str]) -> str:
     _need(a, 2, "left")
-    n = _int(a, 1)
-    return a[0][:n] if n >= 0 else a[0][:n]
+    return a[0][: _int(a, 1)]  # a negative number leaves that many off the end, as in mIRC
 
 
 def fn_right(a: list[str]) -> str:

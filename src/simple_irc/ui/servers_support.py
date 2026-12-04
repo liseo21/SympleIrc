@@ -4,13 +4,17 @@ to, switching between them, and the /servers, /server, /connect and
 
 from __future__ import annotations
 
+import concurrent.futures
 from typing import TYPE_CHECKING
 
-from simple_irc.network.server_connection import ServerConnection
+from simple_irc.network.server_connection import GOODBYE_WAIT, ServerConnection
 
 if TYPE_CHECKING:
     from simple_irc.settings.settings_store import Settings
     from simple_irc.ui.main_window import MainFrame
+
+# Longest the program waits for servers to say goodbye when it closes.
+SHUTDOWN_WAIT = GOODBYE_WAIT + 1
 
 
 class ServerList:
@@ -38,8 +42,9 @@ class ServerList:
             conn.start()
 
     def shutdown(self) -> None:
-        for conn in self.connections:
-            conn.stop()
+        """Disconnect every server, waiting a moment so each one can say goodbye."""
+        tasks = [task for task in (conn.stop() for conn in self.connections) if task is not None]
+        concurrent.futures.wait(tasks, timeout=SHUTDOWN_WAIT)
 
     def named(self, name: str | None) -> ServerConnection | None:
         for conn in self.connections:

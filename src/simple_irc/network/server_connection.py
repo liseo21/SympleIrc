@@ -1,29 +1,34 @@
 """One connection to one IRC server.
 
 Everything that belongs to a single server lives here: your nickname on it,
-the channels you are in, the channel you are typing to, and its own network
-thread, so a problem with one server never affects another.
+the channels you are in, and the channel you are typing to. The connection
+itself runs on the network thread (event_loop.py), where every server has its
+own task, so a problem with one server never affects another.
 
 This file connects, notices a dead connection, reconnects automatically and
 sends lines. The rest is done by helpers that each look after one job:
   irc_events.py           what to do with each line the server sends
   sasl_login.py           signing in while connecting
   ctcp.py                 answering CTCP requests
-  connection_commands.py  the slash commands for one server"""
+  connection_commands.py  the slash commands for one server
+
+Which thread runs what: start, stop, request_reconnect, wake_up and send_raw
+may be called from the window. The rest runs on the network thread."""
 
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import contextlib
 import logging
-import socket
 import ssl
-import threading
 import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
+from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.protocol.irc_protocol import decode_line, parse_channels
@@ -40,7 +45,26 @@ logger = logging.getLogger(__name__)
 POLL_SECONDS = 10  # wake up this often to check on the connection
 PING_AFTER = 45  # after this many quiet seconds, ask the server "are you there?"
 DEAD_AFTER = 90  # after this many quiet seconds, give up and reconnect
-CLOSE_DELAY = 0.5  # seconds between shutting a connection and closing it, see hang_up
+CONNECT_TIMEOUT = 30  # give up on reaching the server after this many seconds
+# After saying goodbye (QUIT), wait this long for the server to hang up before
+# closing the connection ourselves. Closing straight away can lose the QUIT: on
+# Windows, closing a connection while lines from the server are still waiting
+# to be read aborts it, and lines not yet delivered are thrown away.
+GOODBYE_WAIT = 2.0
+LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
+
+
+async def open_stream(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    """Open a secure connection to a server. The tests swap this for a plain one."""
+    context = ssl.create_default_context()
+    return await asyncio.open_connection(host, port, ssl=context, server_hostname=host, limit=LINE_LIMIT)
+
+
+def describe(error: BaseException) -> str:
+    """An error in words. Some errors, such as a timeout, have no message of their own."""
+    if isinstance(error, TimeoutError) and not str(error):
+        return "timed out"
+    return str(error) or type(error).__name__
 
 
 class Window(Protocol):
@@ -90,11 +114,13 @@ class ServerConnection:
         self.last_joined: list[str] = []  # where you were when the last good connection ended
         self.last_channel: str | None = None
         self.last_reason = ""
-        self.wake = threading.Event()  # wakes the network thread from its wait
-        self.sock: socket.socket | None = None
         self.running = False  # True from start() until stop()
-        self.send_lock = threading.Lock()
-        self.thread: threading.Thread | None = None
+        self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
+        # Used only on the network thread:
+        self.writer: asyncio.StreamWriter | None = None  # the open connection, if there is one
+        self.saying_goodbye = False  # QUIT has been sent on this connection
+        self.connecting: asyncio.Task[tuple[asyncio.StreamReader, asyncio.StreamWriter]] | None = None
+        self.wake: asyncio.Event | None = None  # ends the wait between attempts early
         # The helpers.
         self.events = EventHandler(self)
         self.sign_in = SignIn(self)
@@ -156,11 +182,20 @@ class ServerConnection:
         """One line from the server."""
         self.events.handle(Message.parse(line))
 
+    def handle_line_safely(self, line: str) -> None:
+        """Handle one line, without letting a mistake in this program end the connection.
+        A line that cannot be handled is written to the log and skipped."""
+        try:
+            self.handle_line(line)
+        except Exception:
+            logger.exception("[%s] Problem handling a line from the server: %r", self.name, line)
+            self.add_message("A line from the server could not be handled, so it was skipped.")
+
     def handle_command(self, command: str, argument: str) -> bool:
         """Run a slash command on this server. Returns True if it was one of ours."""
         return self.commands.handle(command, argument)
 
-    # ---- starting and stopping ----------------------------------------------------
+    # ---- starting and stopping (called from the window) ----------------------------
 
     def start(self) -> None:
         """Connect, and keep reconnecting if the connection drops."""
@@ -171,38 +206,27 @@ class ServerConnection:
         self.restart_requested = False
         self.attempts = 0
         self.failures = 0
-        self.wake.clear()
         self.add_message("Connecting to " + self.profile.server + "...", speak=True)
-        self.thread = threading.Thread(target=self.network_loop, daemon=True)
-        self.thread.start()
+        self.task = network.submit(self.run())
+        self.task.add_done_callback(self.report_crash)
 
-    def stop(self) -> None:
-        """Disconnect, and do not reconnect."""
-        connection = self.sock  # keep our own copy, the network thread may clear self.sock
-        if connection:
-            # Say goodbye before marking this server as stopped. Once it is marked,
-            # the network thread may end the connection, and the QUIT would be lost.
-            self.send_raw("QUIT :Goodbye")
-            self.hang_up(connection)
+    def stop(self) -> concurrent.futures.Future[None] | None:
+        """Disconnect, and do not reconnect. Says goodbye to the server first.
+        Returns the network task, which ends once the goodbye is done, so the
+        window can wait for it when the program closes."""
         self.running = False
         self.connected = False
-        self.wake.set()
+        network.call(self.finish)
+        return self.task
 
     def request_reconnect(self, reason: str) -> None:
         """Drop the connection and connect again.
         reason is "settings" (start fresh from the saved settings) or "manual"."""
-        if reason == "settings":
-            self.fresh_start = True
-            self.restart_note = "Reconnecting with your new settings."
-        else:
-            self.restart_note = "Reconnecting."
-        self.restart_requested = True
-        self.log("Reconnect requested: " + reason)
-        connection = self.sock  # keep our own copy, the network thread may clear self.sock
-        if connection:
-            self.send_raw("QUIT :Reconnecting")
-            self.hang_up(connection)
-        self.wake.set()
+        network.call(self.restart, reason)
+
+    def wake_up(self) -> None:
+        """Try again now, instead of waiting for the next attempt."""
+        network.call(self.end_wait)
 
     def apply_connection_changes(self, old: ServerProfile) -> None:
         """Make new server, nickname and channel settings take effect now.
@@ -237,47 +261,93 @@ class ServerConnection:
             if channel.lower() not in new_lower and channel.lower() in [c.lower() for c in self.joined]:
                 self.send_raw("PART " + channel)
 
-    # ---- the network itself -----------------------------------------------------------
+    # ---- sending -------------------------------------------------------------------
 
     def send_raw(self, line: str) -> None:
+        """Send one line to the server. Safe to call from any thread: lines are
+        sent in the order they were given."""
         line = line.replace("\r", "").replace("\n", "")
-        if not self.sock:
+        if self.writer is None:
             self.add_message("Not connected right now.", speak=True)
-            return
-        try:
-            with self.send_lock:
-                if self.sock:
-                    self.sock.sendall((line + "\r\n").encode("utf-8"))
-        except OSError:
+        elif network.in_loop():
+            self.write(line)
+        else:
+            network.call(self.write, line)
+
+    def write(self, line: str) -> None:
+        writer = self.writer
+        if writer is None:
+            self.add_message("Not connected right now.", speak=True)
+        elif self.saying_goodbye or writer.is_closing():
             self.add_message("Could not send. The connection may have dropped.")
+        else:
+            writer.write((line + "\r\n").encode("utf-8"))
 
-    def hang_up(self, connection: socket.socket) -> None:
-        """End a connection from the window's side, keeping what was just sent.
+    # ---- on the network thread -------------------------------------------------------
 
-        Only our sending side is shut straight away. That tells the server we
-        are finished, after the lines already sent, such as QUIT. The connection
-        is closed a moment later. Closing it at once can lose the QUIT: on
-        Windows, closing a connection while lines from the server are still
-        waiting to be read aborts it, and lines not yet delivered are thrown
-        away. Closing also wakes the network thread, which then stops."""
-        with self.send_lock, contextlib.suppress(OSError):
-            connection.shutdown(socket.SHUT_WR)
-        timer = threading.Timer(CLOSE_DELAY, self.close_quietly, (connection,))
-        timer.daemon = True
-        timer.start()
+    def say_goodbye(self, text: str) -> None:
+        """Send QUIT and let the server hang up. If it has not after a moment,
+        close the connection anyway."""
+        writer = self.writer
+        if writer is None or self.saying_goodbye:
+            return
+        self.write("QUIT :" + text)
+        self.saying_goodbye = True
+        asyncio.get_running_loop().call_later(GOODBYE_WAIT, writer.close)
 
-    def close_quietly(self, connection: socket.socket) -> None:
-        with self.send_lock, contextlib.suppress(OSError):
-            connection.close()
+    def finish(self) -> None:
+        """Stop for good (stop has already marked this server as not running)."""
+        self.say_goodbye("Goodbye")
+        if self.connecting is not None:
+            self.connecting.cancel()
+        self.end_wait()
 
-    def network_loop(self) -> None:
+    def restart(self, reason: str) -> None:
+        if reason == "settings":
+            self.fresh_start = True
+            self.restart_note = "Reconnecting with your new settings."
+        else:
+            self.restart_note = "Reconnecting."
+        self.restart_requested = True
+        self.log("Reconnect requested: " + reason)
+        self.say_goodbye("Reconnecting")
+        if self.connecting is not None:
+            # Still trying to reach the server. Give up on that attempt and start
+            # again, so the new settings are used straight away.
+            self.connecting.cancel()
+        self.end_wait()
+
+    def end_wait(self) -> None:
+        if self.wake is not None:
+            self.wake.set()
+
+    def report_crash(self, task: concurrent.futures.Future[None]) -> None:
+        """If a mistake in this program ends the network task, say so instead of going quiet."""
+        if task.cancelled() or task.exception() is None:
+            return
+        error = task.exception()
+        logger.error("[%s] The connection stopped because of a problem", self.name, exc_info=error)
+        self.running = False
+        self.connected = False
+        self.add_message(
+            "The connection stopped because of a problem in this program. Type /connect to try again.",
+            speak=True,
+        )
+
+    async def wait(self, seconds: float) -> None:
+        """Wait before the next attempt, unless woken up sooner."""
+        assert self.wake is not None
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(self.wake.wait(), seconds)
+        self.wake.clear()
+
+    async def run(self) -> None:
         """Connect, read until the connection ends, then wait and connect again."""
+        self.wake = asyncio.Event()
         delay = 5
         while self.running:
-            got_in = self.run_connection()
+            got_in = await self.run_connection()
             self.connected = False
-            with self.send_lock:
-                self.sock = None
             if not self.running:
                 return
 
@@ -308,8 +378,7 @@ class ServerConnection:
                     speak=speak_it,
                 )
 
-            self.wake.wait(delay)
-            self.wake.clear()
+            await self.wait(delay)
             if self.restart_requested:
                 self.restart_requested = False
                 delay = 5
@@ -317,7 +386,7 @@ class ServerConnection:
             elif not got_in:
                 delay = min(delay * 2, 60)
 
-    def run_connection(self) -> bool:
+    async def run_connection(self) -> bool:
         """One connection from start to finish.
         Returns True if the server welcomed us before the connection ended."""
         if self.fresh_start:
@@ -346,63 +415,22 @@ class ServerConnection:
         self.attempts += 1
         self.log(f"Connecting to {self.profile.server} port {self.profile.port} as {self.nick}")
 
-        try:
-            context = ssl.create_default_context()
-            raw = socket.create_connection((self.profile.server, self.profile.port), timeout=30)
-            connection = context.wrap_socket(raw, server_hostname=self.profile.server)
-            # Wake up every few seconds to check the connection is still alive.
-            connection.settimeout(POLL_SECONDS)
-            with self.send_lock:
-                self.sock = connection
-        except Exception as error:
-            self.add_message("Could not connect: " + str(error))
-            self.log("Could not connect: " + repr(error))
+        opened = await self.open()
+        if opened is None:
             return False
-
-        self.sign_in.start()  # asks about signing in, only if a password is saved
-        self.send_raw("NICK " + self.nick)
-        self.send_raw("USER apple 0 * :Apple")
-
-        buffer = b""
-        last_heard = time.time()
-        pinged = False
-        reason = "the server closed the connection"
-        while self.running:
-            try:
-                data = connection.recv(4096)
-            except (TimeoutError, ssl.SSLError) as error:
-                if isinstance(error, ssl.SSLError) and "timed out" not in str(error):
-                    reason = "secure connection error: " + str(error)
-                    break
-                # Nothing arrived for a few seconds. That is normal, unless it lasts.
-                self.sign_in.check_timeout()
-                quiet = time.time() - last_heard
-                if quiet > DEAD_AFTER:
-                    reason = f"no reply from the server for {int(quiet)} seconds"
-                    break
-                if quiet > PING_AFTER and not pinged:
-                    pinged = True
-                    self.send_raw("PING :keepalive")
-                continue
-            except OSError as error:
-                reason = "network error: " + str(error)
-                break
-            if not data:
-                break
-            last_heard = time.time()
-            pinged = False
-            # Keep the raw bytes until a whole line has arrived, then decode it.
-            # Decoding each packet separately would break a character that was
-            # split between two packets.
-            buffer += data
-            while b"\n" in buffer:
-                line, buffer = buffer.split(b"\n", 1)
-                line = line.rstrip(b"\r")
-                if line:
-                    self.handle_line_safely(decode_line(line))
-
-        with self.send_lock, contextlib.suppress(OSError):
-            connection.close()
+        reader, writer = opened
+        self.writer = writer
+        self.saying_goodbye = False
+        try:
+            self.sign_in.start()  # asks about signing in, only if a password is saved
+            self.send_raw("NICK " + self.nick)
+            self.send_raw("USER apple 0 * :Apple")
+            reason = await self.read_lines(reader)
+        finally:
+            self.writer = None
+            writer.close()
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(writer.wait_closed(), GOODBYE_WAIT)
         self.last_reason = reason
         self.log("Connection ended: " + reason + (" (was connected)" if self.registered else ""))
         if self.registered:
@@ -410,11 +438,61 @@ class ServerConnection:
             self.last_channel = self.channel
         return self.registered
 
-    def handle_line_safely(self, line: str) -> None:
-        """Handle one line, without letting a mistake in this program end the connection.
-        A line that cannot be handled is written to the log and skipped."""
+    async def open(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:
+        """Reach the server. Returns None if that failed, or was called off by
+        stop or request_reconnect while it was still going on."""
+        self.connecting = asyncio.ensure_future(open_stream(self.profile.server, self.profile.port))
         try:
-            self.handle_line(line)
-        except Exception:
-            logger.exception("[%s] Problem handling a line from the server: %r", self.name, line)
-            self.add_message("A line from the server could not be handled, so it was skipped.")
+            reader, writer = await asyncio.wait_for(self.connecting, CONNECT_TIMEOUT)
+        except asyncio.CancelledError:
+            if not self.connecting.cancelled():
+                raise  # this whole task is being cancelled, not just the attempt
+            self.log("Stopped trying to connect")
+            return None
+        except Exception as error:
+            self.add_message("Could not connect: " + describe(error))
+            self.log("Could not connect: " + repr(error))
+            return None
+        finally:
+            self.connecting = None
+        if self.restart_requested or not self.running:
+            # Called off just as the connection opened.
+            writer.close()
+            return None
+        return reader, writer
+
+    async def read_lines(self, reader: asyncio.StreamReader) -> str:
+        """Handle lines until the connection ends. Returns why it ended."""
+        last_heard = time.monotonic()
+        pinged = False
+        while True:
+            try:
+                raw = await asyncio.wait_for(reader.readline(), POLL_SECONDS)
+            except TimeoutError:
+                # Nothing arrived for a few seconds. That is normal, unless it lasts.
+                if self.saying_goodbye:
+                    continue
+                self.sign_in.check_timeout()
+                quiet = time.monotonic() - last_heard
+                if quiet > DEAD_AFTER:
+                    return f"no reply from the server for {int(quiet)} seconds"
+                if quiet > PING_AFTER and not pinged:
+                    pinged = True
+                    self.send_raw("PING :keepalive")
+                continue
+            except ValueError:
+                continue  # a line longer than LINE_LIMIT, which was thrown away
+            except ssl.SSLError as error:
+                return "secure connection error: " + describe(error)
+            except OSError as error:
+                return "network error: " + describe(error)
+            if not raw.endswith(b"\n"):
+                # The connection has closed. Anything after the last line break is not a whole line.
+                return "you disconnected" if self.saying_goodbye else "the server closed the connection"
+            last_heard = time.monotonic()
+            pinged = False
+            if self.saying_goodbye:
+                continue  # the rest is only read so the goodbye is not lost
+            line = raw.rstrip(b"\r\n")
+            if line:
+                self.handle_line_safely(decode_line(line))

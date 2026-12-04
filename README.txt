@@ -61,8 +61,9 @@ protocol: reading IRC
     links.py             Finding web addresses in text.
 
 network: one server
-    server_connection.py One connection to one server: its nickname, channels and thread.
+    server_connection.py One connection to one server: its nickname and channels.
                          Connecting, noticing a dead connection, reconnecting.
+    event_loop.py        The network thread, which looks after every server's connection.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     irc_events.py        What happens for each message, join, part, kick, invite ...

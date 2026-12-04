@@ -165,8 +165,9 @@ class IgnoreTests(unittest.TestCase):
         self.assertTrue(self.conn.frame.messages)
 
     def test_the_server_itself_is_never_ignored(self):
-        self.conn.handle_line(":irc.example.net NOTICE * :maintenance soon")
-        self.assertTrue(self.conn.frame.messages)
+        conn = registered(make_connection(FakeFrame(ignored=("irc.example.net",))))  # an old or edited list
+        conn.handle_line(":irc.example.net NOTICE * :maintenance soon")
+        self.assertTrue(conn.frame.messages)
 
 
 class IgnoreCommandTests(unittest.TestCase):
@@ -194,6 +195,19 @@ class IgnoreCommandTests(unittest.TestCase):
         frame = self.typed("/ignore BOB", ignored=("bob",))
         frame.set_ignored.assert_not_called()
         self.assertEqual(self.said(frame), "BOB is already ignored.")
+
+    def test_only_plain_nicknames(self):
+        for text, answer in (
+            ("/ignore bob!*@*", "Type just the nickname, like /ignore bob."),
+            ("/ignore *bob*", "Type just the nickname, like /ignore bob."),
+            (
+                "/ignore irc.libera.chat",
+                "That is a server, not a person. Messages from the server itself are never hidden.",
+            ),
+        ):
+            frame = self.typed(text)
+            frame.set_ignored.assert_not_called()
+            self.assertEqual(self.said(frame), answer)
 
     def test_not_yourself(self):
         frame = self.typed("/ignore apple")

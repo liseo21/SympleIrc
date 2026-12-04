@@ -283,6 +283,23 @@ class FloodGuardTests(ConnectionTestCase):
         self.assertLess(time.monotonic() - started, 0.5)
         self.assertFalse(any(t.startswith("Sending slowly") for t in self.frame.texts()))
 
+    def test_a_runaway_script_cannot_queue_forever(self):
+        conn, client = self.welcomed()
+        with mock.patch(f"{MODULE}.MAX_WAITING", 4):
+            for number in range(20):
+                conn.send_raw(f"PRIVMSG #x :{number}")
+            wait_until(lambda: any(t.startswith("Too many lines") for t in self.frame.texts()), "too many")
+            # 3 straight away and 4 waiting are sent; the rest are not.
+            for number in range(7):
+                self.assertEqual(client.expect("PRIVMSG"), f"PRIVMSG #x :{number}")
+            wait_until(lambda: not conn.pacer.waiting, "the waiting lines sent")
+            time.sleep(0.3)  # time for any line that should not be sent to show up
+        extra = []
+        while not client.lines.empty():
+            extra.append(client.lines.get())
+        self.assertEqual([line for line in extra if line and line.startswith("PRIVMSG")], [])
+        self.assertEqual(len([t for t in self.frame.texts() if t.startswith("Too many lines")]), 1)
+
     def test_answering_the_server_jumps_the_queue(self):
         conn, client = self.welcomed()
         for number in range(10):

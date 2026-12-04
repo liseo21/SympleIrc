@@ -15,6 +15,9 @@ from collections.abc import Callable
 BURST = 5  # lines that may go straight away, after a quiet spell
 GAP = 2.0  # seconds between lines once those are used up
 TELL_AT = 5  # say "sending slowly" when this many lines are waiting
+# Most lines that may wait, about three minutes' worth. More than that is a
+# script gone wrong, and sending it all would take hours: the rest are not sent.
+MAX_WAITING = 100
 
 
 class SendPacer:
@@ -31,6 +34,7 @@ class SendPacer:
         self.last = clock()
         self.waiting: deque[str] = deque()  # lines held back, oldest first
         self.told = False  # "sending slowly" has been said for this batch
+        self.overflowed = False  # "too many lines" has been said for this batch
 
     def refill(self) -> None:
         now = self.clock()

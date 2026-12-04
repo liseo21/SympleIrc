@@ -58,7 +58,9 @@ class EventHandler:
             self.table[number] = self.on_join_failure
 
     def handle(self, message: Message) -> None:
-        if message.command in IGNORABLE and message.nick and self.conn.is_ignored(message.nick):
+        nick = message.nick
+        # A name with a dot in it is a server (nicknames cannot have dots), and is never ignored.
+        if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
         handler = self.table.get(message.command)
         if handler is not None:

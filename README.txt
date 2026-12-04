@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 25
+SIMPLE IRC CLIENT, version 26
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 

@@ -32,7 +32,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
-from simple_irc.network.send_pacer import BURST, GAP, TELL_AT, SendPacer, is_urgent
+from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.protocol.irc_protocol import decode_line, irc_lower, parse_channels, split_text, strip_codes
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
@@ -328,6 +328,15 @@ class ServerConnection:
     def hold_back(self, line: str) -> None:
         """The flood guard: keep a line to send in a moment, after the ones already waiting."""
         pacer = self.pacer
+        if len(pacer.waiting) >= MAX_WAITING:
+            if not pacer.overflowed:
+                pacer.overflowed = True
+                self.add_message(
+                    f"Too many lines are waiting to be sent ({MAX_WAITING}), so the rest were not sent. "
+                    "A script may be sending too much: /timers off stops its timers.",
+                    speak=True,
+                )
+            return
         pacer.waiting.append(line)
         if len(pacer.waiting) >= TELL_AT and not pacer.told:
             pacer.told = True
@@ -349,9 +358,11 @@ class ServerConnection:
             writer.write((pacer.waiting.popleft() + "\r\n").encode("utf-8"))
         if pacer.waiting:
             self.drain_handle = asyncio.get_running_loop().call_later(pacer.wait_time(), self.send_waiting)
-        elif pacer.told:
-            pacer.told = False
-            self.add_message("All the waiting lines are sent.")
+        else:
+            pacer.overflowed = False
+            if pacer.told:
+                pacer.told = False
+                self.add_message("All the waiting lines are sent.")
 
     def drop_waiting(self) -> None:
         """Forget the held-back lines, because the connection has ended. Says so if there were any."""

@@ -107,6 +107,12 @@ class TypedCommands:
         if not nick:
             self.say("Usage: /ignore name")
             return
+        if any(c in nick for c in "!@*?"):
+            self.say("Type just the nickname, like /ignore bob.")
+            return
+        if "." in nick:
+            self.say("That is a server, not a person. Messages from the server itself are never hidden.")
+            return
         key = irc_lower(nick)
         conn = self.frame.servers.active
         if conn is not None and irc_lower(conn.nick) == key:

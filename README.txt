@@ -51,6 +51,7 @@ The program lives in src\simple_irc, in five folders. Paths below start there.
 
 Start here
     main.py (in this folder)  Starts the program. Run this file.
+    check.py (in this folder) Runs every check on the code (for changing the code).
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
     app_info.py          The version number and window title.
@@ -115,8 +116,6 @@ From this folder (the one with README.txt in it), type:
     python -m unittest discover -s tests
 Nothing extra needs installing, and no window opens. The tests use a throwaway
 folder, never your real settings, and a fake IRC server on your own computer.
-A few tests are marked "expected failure": each one is a known bug, and starts
-to pass once that bug is fixed.
 
 TOOLS FOR CHANGING THE CODE (optional)
 The project's details, what it needs and how its tools are set up are in
@@ -124,6 +123,8 @@ pyproject.toml. To set up the tools once, from this folder:
     python -m venv --system-site-packages .venv
     .venv\Scripts\python -m pip install pytest ruff "pyright[nodejs]"
 Then:
+    .venv\Scripts\python check.py    runs every check below, then says which passed
+    .venv\Scripts\python check.py --fix   the same, but first tidies what it can
     .venv\Scripts\python -m pytest     runs the tests, with a tidier report
     .venv\Scripts\ruff check           points out style problems and likely mistakes
     .venv\Scripts\ruff format          tidies the layout of the code

@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from simple_irc.scripting.mirc_commands import MircCommandsMixin
+from simple_irc.scripting.mirc_commands import ScriptCommands
 from simple_irc.scripting.mirc_common import (
     _VAR,
     MAX_DEPTH,
@@ -18,6 +18,8 @@ from simple_irc.scripting.mirc_common import (
     MAX_STEPS,
     MAX_TEXT,
     Context,
+    Deferred,
+    Pieces,
     ScriptError,
     Statement,
     _Break,
@@ -31,7 +33,7 @@ from simple_irc.scripting.mirc_common import (
     to_number,
     wild_match,
 )
-from simple_irc.scripting.mirc_functions import MircFunctionsMixin
+from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
 
 _OP = re.compile(
@@ -44,7 +46,7 @@ if TYPE_CHECKING:
     from simple_irc.scripting.script_host import ScriptHost
 
 
-class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
+class ScriptEngine:
     """Loads .mrc scripts, matches events to them, and runs them.
 
     The $identifier functions live in mirc_functions.py and the commands in
@@ -58,6 +60,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
         self.scripts: dict[str, dict[str, Any]] = {}  # lower-case file name -> details
         self.globals: dict[str, str] = {}
         self.timers: dict[str, dict[str, Any]] = {}
+        self.commands = ScriptCommands(self)
         self.steps = 0
         self.depth = 0
         self.dirty = False
@@ -145,7 +148,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
 
     def close(self) -> None:
         for name in list(self.timers):
-            self.stop_timer(name)
+            self.commands.stop_timer(name)
         if self.dirty:
             self.save_vars()
 
@@ -250,7 +253,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             kind = st[0]
             try:
                 if kind == "cmd":
-                    self.run_command(st[1], frame)
+                    self.commands.run_command(st[1], frame)
                 elif kind == "if":
                     for condition, body in st[1]:
                         if self.condition(condition, frame):
@@ -346,7 +349,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
         elif base == "isnum":
             number = to_number(left)
             result = number is not None
-            if result and right.strip():
+            if number is not None and right.strip():
                 low_high = right.split("-", 1)
                 if len(low_high) == 2:
                     low, high = to_number(low_high[0]), to_number(low_high[1])
@@ -359,12 +362,25 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
         return (not result) if negate else result
 
     def substitute(self, text: str, frame: _Frame) -> str:
-        """Fill in %variables and $identifiers."""
+        """Fill in %variables and $identifiers. In a timer's command, which was
+        filled in already, the text is returned as it is."""
+        if frame.literal:
+            return text
+        return "".join(p if isinstance(p, str) else p.source for p in self.expand(text, frame))[:MAX_TEXT]
+
+    def expand(self, text: str, frame: _Frame, defer: bool = False) -> Pieces:
+        """Fill in %variables and $identifiers, giving the result in pieces.
+
+        With defer (for a timer), each $!identifier is not worked out yet but
+        kept as a Deferred piece, for when the timer fires. Without it, $! is
+        just a $ sign, as in "$!me", which shows as $me."""
+        if frame.literal:
+            return [text]
         if re.search(r"\[\s*\$\+\s*\[", text):
             raise ScriptError(
                 "variable names built with [ $+ [ ... ] ], like %x. [ $+ [ $nick ] ], are not supported yet"
             )
-        out = []
+        out: Pieces = []
         i = 0
         n = len(text)
         while i < n:
@@ -379,7 +395,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                 nxt = text[i + 1 : i + 2]
                 if nxt == "+":
                     # $+ glues the pieces on either side together
-                    while out and out[-1] and out[-1][-1:] == " ":
+                    while out and isinstance(out[-1], str) and out[-1][-1:] == " ":
                         out[-1] = out[-1][:-1]
                         if not out[-1]:
                             out.pop()
@@ -388,8 +404,13 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                         i += 1
                     continue
                 if nxt == "!":
-                    out.append("\x03")  # "evaluate this later", used by timers
-                    i += 2
+                    end = self.identifier_end(text, i + 2) if defer else -1
+                    if end < 0:
+                        out.append("$")
+                        i += 2
+                    else:
+                        out.append(Deferred("$" + text[i + 2 : end]))
+                        i = end
                     continue
                 value, i = self.read_identifier(text, i, frame)
                 out.append(value)
@@ -398,7 +419,22 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             i += 1
             if len(out) > MAX_TEXT:
                 break
-        return "".join(out)[:MAX_TEXT]
+        return out
+
+    @staticmethod
+    def identifier_end(text: str, start: int) -> int:
+        """Where the identifier name (and any brackets after it) starting at
+        text[start] ends, or -1 if no identifier starts there."""
+        match = re.compile(r"\d+(-(\d+)?)?|[A-Za-z][A-Za-z0-9_.]*").match(text, start)
+        if not match:
+            return -1
+        end = match.end()
+        if text[end : end + 1] == "(" and not text[start].isdigit():
+            close = matching_paren(text, end)
+            if close < 0:
+                raise ScriptError("missing ) after $!" + match.group(0))
+            end = close + 1
+        return end
 
     def read_identifier(self, text: str, i: int, frame: _Frame) -> tuple[str, int]:
         """Work out the identifier that starts at text[i] == "$"."""
@@ -457,7 +493,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             }
             if name in simple:
                 return simple[name]()
-        handler = getattr(self, "fn_" + name, None) if re.fullmatch(r"[a-z0-9]+", name) else None
+        handler = FUNCTIONS.get(name)
         if handler is not None and args is not None:
             return handler(args)
         if self.has_alias(name):

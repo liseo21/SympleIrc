@@ -1,11 +1,16 @@
 """The commands a script can use, such as msg, echo, set, inc and timer. Each
 one is a method called cmd_NAME. Scripts can only do what is listed here."""
 
+from __future__ import annotations
+
 import contextlib
 import re
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from simple_irc.scripting.mirc_common import (
     _VAR,
+    MAX_TEXT,
     MAX_TIMERS,
     ScriptError,
     _Break,
@@ -18,12 +23,25 @@ from simple_irc.scripting.mirc_common import (
     to_number,
 )
 
+if TYPE_CHECKING:
+    from simple_irc.scripting.mirc_engine import ScriptEngine
 
-class MircCommandsMixin:
-    """Running one script command."""
+# Commands that fill in %variables and $identifiers themselves, because part of
+# what follows them is a variable name, not a value.
+RAW_COMMANDS = ("set", "unset", "inc", "dec", "var")
 
-    def unescape(self, text: str) -> str:
-        return text.replace("\x01", "$").replace("\x02", "%").replace("\x03", "$")
+
+class ScriptCommands:
+    """Running one script command, for one engine."""
+
+    def __init__(self, engine: ScriptEngine) -> None:
+        self.engine = engine
+        # Every command a script can use, by name: each is a method called cmd_NAME.
+        self.table: dict[str, Callable[[_Frame, str], None]] = {
+            name[4:]: getattr(self, name)
+            for name in dir(self)
+            if name.startswith("cmd_") and name not in ("cmd_timer", "cmd_timers")
+        }
 
     def run_command(self, text: str, frame: _Frame) -> None:
         text = text.strip()
@@ -31,8 +49,7 @@ class MircCommandsMixin:
             text = text[1:]
         if not text:
             return
-        match = re.match(r"(\S+)\s*(.*)$", text, re.S)
-        word, raw = match.group(1), match.group(2)
+        word, raw = re.split(r"\s+", text, maxsplit=1) if re.search(r"\s", text) else (text, "")
         cmd = word.lower()
 
         if cmd == "timers":
@@ -41,17 +58,17 @@ class MircCommandsMixin:
         if cmd.startswith("timer"):
             self.cmd_timer(cmd[5:], raw, frame)
             return
-        if cmd in ("set", "unset", "inc", "dec", "var"):
-            getattr(self, "cmd_" + cmd)(frame, raw)
+        handler = self.table.get(cmd)
+        if cmd in RAW_COMMANDS and handler is not None:
+            handler(frame, raw)
             return
 
-        handler = getattr(self, "cmd_" + cmd, None) if re.fullmatch(r"[a-z]+", cmd) else None
-        rest = self.unescape(self.substitute(raw, frame))
+        rest = self.engine.substitute(raw, frame)
         if handler is not None:
             handler(frame, rest)
             return
-        if self.has_alias(cmd):
-            self.call_alias(cmd, rest, frame.ctx)
+        if self.engine.has_alias(cmd):
+            self.engine.call_alias(cmd, rest, frame.ctx)
             return
         raise ScriptError("unknown command: " + word)
 
@@ -63,47 +80,47 @@ class MircCommandsMixin:
         return target, text.strip()
 
     def _where(self, frame: _Frame) -> str:
-        target = frame.ctx.get("target") or self.host.active_channel()
+        target = frame.ctx.get("target") or self.engine.host.active_channel()
         if not target:
             raise ScriptError("there is nowhere to send that: you are not in a channel")
         return target
 
     def cmd_echo(self, frame: _Frame, rest: str) -> None:
-        self.host.echo(strip_flags(rest))
+        self.engine.host.echo(strip_flags(rest))
 
     def cmd_msg(self, frame: _Frame, rest: str) -> None:
-        self.host.send_message(*self._target_text(strip_flags(rest), "msg"))
+        self.engine.host.send_message(*self._target_text(strip_flags(rest), "msg"))
 
     def cmd_say(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("say needs some text")
-        self.host.send_message(self._where(frame), rest.strip())
+        self.engine.host.send_message(self._where(frame), rest.strip())
 
     def cmd_me(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("me needs some text")
-        self.host.send_action(self._where(frame), rest.strip())
+        self.engine.host.send_action(self._where(frame), rest.strip())
 
     def cmd_describe(self, frame: _Frame, rest: str) -> None:
-        self.host.send_action(*self._target_text(rest, "describe"))
+        self.engine.host.send_action(*self._target_text(rest, "describe"))
 
     def cmd_notice(self, frame: _Frame, rest: str) -> None:
-        self.host.send_notice(*self._target_text(rest, "notice"))
+        self.engine.host.send_notice(*self._target_text(rest, "notice"))
 
     def cmd_speak(self, frame: _Frame, rest: str) -> None:
-        self.host.speak(rest)
+        self.engine.host.speak(rest)
 
     def cmd_splay(self, frame: _Frame, rest: str) -> None:
-        self.host.play(strip_flags(rest).strip())
+        self.engine.host.play(strip_flags(rest).strip())
 
     def cmd_join(self, frame: _Frame, rest: str) -> None:
-        self.host.client_command("/join " + rest)
+        self.engine.host.client_command("/join " + rest)
 
     def cmd_part(self, frame: _Frame, rest: str) -> None:
-        self.host.client_command("/part " + rest)
+        self.engine.host.client_command("/part " + rest)
 
     def cmd_nick(self, frame: _Frame, rest: str) -> None:
-        self.host.client_command("/nick " + rest)
+        self.engine.host.client_command("/nick " + rest)
 
     def cmd_kick(self, frame: _Frame, rest: str) -> None:
         words = rest.split(None, 2)
@@ -115,50 +132,50 @@ class MircCommandsMixin:
             channel, victim = words[0], words[1]
             reason = words[2] if len(words) > 2 else ""
         else:
-            channel = self.host.active_channel()
+            channel = self.engine.host.active_channel()
             victim = words[0]
             reason = rest.split(None, 1)[1] if len(words) > 1 else ""
             if not channel:
                 raise ScriptError("kick: you are not in a channel")
-        self.host.raw(f"KICK {channel} {victim}" + (" :" + reason if reason else ""))
+        self.engine.host.raw(f"KICK {channel} {victim}" + (" :" + reason if reason else ""))
 
     def cmd_mode(self, frame: _Frame, rest: str) -> None:
         rest = rest.strip()
         if rest[:1] in ("+", "-"):
-            channel = self.host.active_channel()
+            channel = self.engine.host.active_channel()
             if not channel:
                 raise ScriptError("mode: you are not in a channel")
             rest = channel + " " + rest
-        self.host.raw("MODE " + rest)
+        self.engine.host.raw("MODE " + rest)
 
     def cmd_topic(self, frame: _Frame, rest: str) -> None:
         rest = rest.strip()
         if rest[:1] in ("#", "&"):
             channel, _, text = rest.partition(" ")
         else:
-            channel, text = self.host.active_channel(), rest
+            channel, text = self.engine.host.active_channel(), rest
         if not channel:
             raise ScriptError("topic: you are not in a channel")
-        self.host.raw("TOPIC " + channel + (" :" + text if text else ""))
+        self.engine.host.raw("TOPIC " + channel + (" :" + text if text else ""))
 
     def cmd_invite(self, frame: _Frame, rest: str) -> None:
         words = rest.split()
         if not words:
             raise ScriptError("invite needs a nickname")
-        channel = words[1] if len(words) > 1 else self.host.active_channel()
+        channel = words[1] if len(words) > 1 else self.engine.host.active_channel()
         if not channel:
             raise ScriptError("invite: you are not in a channel")
-        self.host.raw(f"INVITE {words[0]} {channel}")
+        self.engine.host.raw(f"INVITE {words[0]} {channel}")
 
     def cmd_whois(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("whois needs a nickname")
-        self.host.raw("WHOIS " + rest.strip().split()[0])
+        self.engine.host.raw("WHOIS " + rest.strip().split()[0])
 
     def cmd_raw(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("raw needs a line to send")
-        self.host.raw(rest.strip())
+        self.engine.host.raw(rest.strip())
 
     cmd_quote = cmd_raw
 
@@ -183,30 +200,30 @@ class MircCommandsMixin:
 
     def cmd_set(self, frame: _Frame, raw: str) -> None:
         name, value = self._var_target(raw, "set")
-        self.set_var(frame, name, self.unescape(self.substitute(value, frame)))
+        self.engine.set_var(frame, name, self.engine.substitute(value, frame))
 
     def cmd_var(self, frame: _Frame, raw: str) -> None:
         name, value = self._var_target(raw, "var")
         if value.startswith("="):
             value = value[1:].strip()
-        self.set_var(frame, name, self.unescape(self.substitute(value, frame)), local=True)
+        self.engine.set_var(frame, name, self.engine.substitute(value, frame), local=True)
 
     def cmd_unset(self, frame: _Frame, raw: str) -> None:
         raw = strip_flags(raw.strip())
         found = False
         for match in _VAR.finditer(raw):
-            self.unset_var(frame, match.group(1))
+            self.engine.unset_var(frame, match.group(1))
             found = True
         if not found:
             raise ScriptError("unset needs a %variable name")
 
     def _change(self, frame: _Frame, raw: str, sign: int, command: str) -> None:
         name, amount_text = self._var_target(raw, command)
-        amount = to_number(self.substitute(amount_text, frame)) if amount_text else 1
-        current = to_number(self.get_var(frame, name) or "0")
+        amount = to_number(self.engine.substitute(amount_text, frame)) if amount_text else 1
+        current = to_number(self.engine.get_var(frame, name) or "0")
         if amount is None or current is None:
             raise ScriptError(f"{command} needs numbers")
-        self.set_var(frame, name, fmt_num(current + sign * amount))
+        self.engine.set_var(frame, name, fmt_num(current + sign * amount))
 
     def cmd_inc(self, frame: _Frame, raw: str) -> None:
         self._change(frame, raw, 1, "inc")
@@ -216,64 +233,72 @@ class MircCommandsMixin:
 
     def cmd_timers(self, raw: str) -> None:
         if raw.strip().lower() == "off":
-            for name in list(self.timers):
+            for name in list(self.engine.timers):
                 self.stop_timer(name)
             return
         raise ScriptError("use /timers off to stop every timer")
 
     def stop_timer(self, name: str) -> None:
-        state = self.timers.pop(name, None)
+        state = self.engine.timers.pop(name, None)
         if state and state["handle"] is not None:
             with contextlib.suppress(Exception):
                 state["handle"].Stop()
 
     def cmd_timer(self, suffix: str, raw: str, frame: _Frame) -> None:
-        rest = strip_flags(self.substitute(raw, frame).strip())
-        parts = rest.split(None, 2)
+        engine = self.engine
+        words = strip_flags(raw.strip()).split(None, 2)
         name = suffix.lower()
-        if parts and parts[0].lower() == "off":
+        first = engine.substitute(words[0], frame).strip() if words else ""
+        if first.lower() == "off":
             if not name:
                 raise ScriptError("timer off needs a name, like /timerNAME off")
             self.stop_timer(name)
             return
-        if len(parts) < 3:
+        if len(words) < 3:
             raise ScriptError("a timer needs: repeats, seconds, then a command")
-        repeats, interval = to_number(parts[0]), to_number(parts[1])
+        repeats, interval = to_number(first), to_number(engine.substitute(words[1], frame).strip())
         if repeats is None or interval is None or repeats < 0:
             raise ScriptError("a timer needs a number of repeats and a number of seconds")
         repeats = int(repeats)
         interval = max(float(interval), 0.5)
         if not name:
-            self.timer_count += 1
-            name = f"auto{self.timer_count}"
-        if name not in self.timers and len(self.timers) >= MAX_TIMERS:
+            engine.timer_count += 1
+            name = f"auto{engine.timer_count}"
+        if name not in engine.timers and len(engine.timers) >= MAX_TIMERS:
             raise ScriptError("too many timers are running")
         self.stop_timer(name)
-        # Anything typed by other people stays plain text. Only $! is left to run later.
-        command = parts[2].replace("$", "\x01").replace("%", "\x02").replace("\x03", "$")
-        state = {"left": repeats, "handle": None}
+        # The command is filled in now, except each $!identifier, which is worked
+        # out every time the timer fires. What was filled in now is never looked
+        # at again, so text typed by other people can never run as part of a script.
+        pieces = engine.expand(words[2], frame, defer=True)
+        state: dict[str, Any] = {"left": repeats, "handle": None}
         script = frame.script
 
         def run_timer() -> None:
-            if self.timers.get(name) is not state:
+            if engine.timers.get(name) is not state:
                 return
             state["handle"] = None
-            self.steps = 0
-            self.depth = 0
+            self.engine.steps = 0
+            self.engine.depth = 0
             try:
-                self.run_command(command, _Frame([], {}, script))
+                later = _Frame([], {}, script)
+                command = "".join(
+                    piece if isinstance(piece, str) else engine.substitute(piece.source, later)
+                    for piece in pieces
+                )
+                self.run_command(command[:MAX_TEXT], _Frame([], {}, script, literal=True))
             except (_Halt, _Return, _Break, _Continue):
                 pass
             except ScriptError as error:
-                self.report_error(script, error)
+                self.engine.report_error(script, error)
             if repeats == 0:
-                state["handle"] = self.host.schedule(interval, run_timer)
+                state["handle"] = self.engine.host.schedule(interval, run_timer)
                 return
             state["left"] -= 1
             if state["left"] > 0:
-                state["handle"] = self.host.schedule(interval, run_timer)
+                state["handle"] = self.engine.host.schedule(interval, run_timer)
             else:
-                self.timers.pop(name, None)
+                self.engine.timers.pop(name, None)
 
-        self.timers[name] = state
-        state["handle"] = self.host.schedule(interval, run_timer)
+        self.engine.timers[name] = state
+        state["handle"] = self.engine.host.schedule(interval, run_timer)

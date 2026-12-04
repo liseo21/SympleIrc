@@ -13,6 +13,7 @@ import support  # noqa: F401
 
 from simple_irc.scripting.mirc_common import ScriptError, safe_calc, wild_match
 from simple_irc.scripting.mirc_engine import ScriptEngine
+from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
 
 
@@ -460,22 +461,44 @@ class SafetyTests(EngineTestCase):
         self.host.run_timers()
         self.assertEqual(self.host.sent, [("msg", "#test", "later: $me")])
 
-    @unittest.expectedFailure
     def test_bold_and_colour_codes_are_kept(self):
         # Bug 3 in the audit: bold (\x02) and colour (\x03) codes in chat text
-        # come out as % and $. Remove expectedFailure once this is fixed.
+        # came out as % and $.
         self.load("on *:TEXT:*:#:msg $chan $1-")
-        self.text_event("\x02bold\x02 \x0304red")
-        self.assertEqual(self.host.sent, [("msg", "#test", "\x02bold\x02 \x0304red")])
+        self.text_event("\x02bold\x02 \x0304red \x01x")
+        self.assertEqual(self.host.sent, [("msg", "#test", "\x02bold\x02 \x0304red \x01x")])
 
-    @unittest.expectedFailure
     def test_colour_code_in_a_timer_is_never_run(self):
-        # Bug 3 in the audit: a colour code (\x03) in chat text turns into $
-        # inside a timer, so "\x03me" runs as $me when the timer fires.
+        # Bug 3 in the audit: a colour code (\x03) in chat text turned into $
+        # inside a timer, so "\x03me" ran as $me when the timer fired.
         self.load("on *:TEXT:*:#:timer 1 5 msg $chan later: $1-")
-        self.text_event("\x03me")
+        self.text_event("\x03me \x01me \x02secret")
         self.host.run_timers()
-        self.assertEqual(self.host.sent, [("msg", "#test", "later: \x03me")])
+        self.assertEqual(self.host.sent, [("msg", "#test", "later: \x03me \x01me \x02secret")])
+
+    def test_chat_text_after_a_later_sign_is_never_run(self):
+        # "$!" followed by chat text must not join up with it into $me.
+        self.load("on *:TEXT:*:#:timer 1 5 msg $chan x$!$1")
+        self.text_event("me")
+        self.host.run_timers()
+        self.assertEqual(self.host.sent, [("msg", "#test", "x$me")])
+
+    def test_codes_in_a_variable_are_kept(self):
+        self.load("on *:TEXT:*:#:{\n  set %said $1-\n  msg $chan %said\n}")
+        self.text_event("\x02hi\x02")
+        self.assertEqual(self.host.sent, [("msg", "#test", "\x02hi\x02")])
+        self.assertEqual(self.engine.globals["said"], "\x02hi\x02")
+
+    def test_only_listed_functions_and_commands_exist(self):
+        self.assertTrue(all(callable(fn) for fn in FUNCTIONS.values()))
+        self.assertIn("len", FUNCTIONS)
+        table = self.engine.commands.table
+        self.assertIn("msg", table)
+        self.assertIn("quote", table)
+        self.assertNotIn("timer", table)
+        self.load("alias t __init__ x")
+        self.alias("t")
+        self.assertIn("unknown command", self.host.reports[-1])
 
 
 class TimerTests(EngineTestCase):
@@ -498,6 +521,27 @@ class TimerTests(EngineTestCase):
         self.host.nick = "Pear"
         self.host.run_timers()
         self.assertEqual(self.host.echoes, ["Pear"])
+
+    def test_evaluate_later_with_brackets(self):
+        # The whole identifier is worked out when the timer fires, brackets and all.
+        self.load("alias t {\n  set %x abc\n  timer 1 1 echo $!len(%x) now $len(%x)\n}")
+        self.alias("t")
+        self.engine.globals["x"] = "abcdef"
+        self.host.run_timers()
+        self.assertEqual(self.host.echoes, ["6 now 3"])
+
+    def test_later_sign_outside_a_timer_is_just_a_dollar(self):
+        self.load("alias t echo $!me costs $!5")
+        self.alias("t")
+        self.assertEqual(self.host.echoes, ["$me costs $5"])
+
+    def test_a_timer_can_start_a_timer(self):
+        self.load("alias t timer 1 1 timer 1 1 echo $!me")
+        self.alias("t")
+        self.host.run_timers()  # the first timer sets up the second
+        self.host.nick = "Pear"
+        self.host.run_timers()
+        self.assertEqual(self.host.echoes, ["Apple"])  # filled in when the first one fired
 
     def test_timer_off(self):
         self.load("alias t timerx 0 1 echo tick\nalias s timerx off")

@@ -5,6 +5,7 @@ for brackets, wildcards, numbers and sums."""
 import ast
 import operator
 import re
+from dataclasses import dataclass
 from typing import Any
 
 # A statement from mirc_parser: ("cmd", text, line), ("if", branches, else_body, line)
@@ -186,8 +187,23 @@ def safe_calc(expression: str) -> str:
 
 
 class _Frame:
-    def __init__(self, params: list[str], ctx: Context, script: str) -> None:
+    def __init__(self, params: list[str], ctx: Context, script: str, literal: bool = False) -> None:
         self.params = params  # $1, $2 ...
         self.ctx = ctx  # $nick, $chan, $text ... for the event that started this
         self.script = script
         self.vars: dict[str, str] = {}  # local variables made with "var"
+        # True for a timer's command, which was filled in already: nothing in it
+        # is filled in again, so % and $ in it are just text.
+        self.literal = literal
+
+
+@dataclass(frozen=True)
+class Deferred:
+    """A $!identifier in a timer's command: worked out each time the timer fires.
+    source is the identifier as written, without the !, such as "$time"."""
+
+    source: str
+
+
+# A command with most of it filled in: text, and Deferred pieces still to work out.
+Pieces = list[str | Deferred]

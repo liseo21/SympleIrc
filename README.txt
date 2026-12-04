@@ -91,7 +91,7 @@ settings
 scripting: the mIRC-style extensions
     script_host.py       What scripts are allowed to do. The sample script lives here.
     mirc_parser.py       Reading a .mrc file.
-    mirc_engine.py       Running scripts: events, conditions, variables.
+    mirc_engine.py       Running scripts: events, conditions, variables, filling in.
     mirc_commands.py     The commands a script can use (msg, echo, set, timer ...).
     mirc_functions.py    The $functions a script can use ($len, $calc, $gettok ...).
     mirc_common.py       Shared helpers and the safety limits for scripts.
@@ -102,7 +102,7 @@ IF YOU WANT TO CHANGE SOMETHING
     A default setting ........ settings\settings_store.py (DEFAULT_SETTINGS)
     The default server ....... settings\settings_store.py (DEFAULT_PROFILE)
     What a script may do ..... scripting\mirc_commands.py (each command is cmd_NAME)
-    A script $function ....... scripting\mirc_functions.py (each one is fn_NAME)
+    A script $function ....... scripting\mirc_functions.py (each one is fn_NAME, listed in FUNCTIONS)
     What is spoken for an event ... network\irc_events.py
     A CTCP reply ............. network\ctcp.py
     What counts as a link .... protocol\links.py

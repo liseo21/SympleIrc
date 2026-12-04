@@ -1,0 +1,160 @@
+"""The settings window. The servers are a list with Add, Edit and Remove
+buttons. Everything else is a checkbox."""
+
+import wx
+
+from server_dialog import ServerDialog
+from settings_store import new_profile_id
+
+
+def describe(profile):
+    """How a server reads in the list."""
+    return "%s: %s port %d, nickname %s, %s%s" % (
+        profile["name"], profile["server"], profile["port"], profile["nick"],
+        "connects at start" if profile["autoconnect"] else "does not connect at start",
+        ", signs in" if profile.get("password") else "",
+    )
+
+
+class SettingsDialog(wx.Dialog):
+    def __init__(self, parent, settings):
+        super().__init__(parent, title="Settings")
+
+        # A working copy. Nothing changes until you press OK.
+        self.servers = [dict(p) for p in settings["servers"]]
+
+        # Each label is created just before its box, so screen readers
+        # use the label as the box's name. The & sets the Alt key.
+        servers_label = wx.StaticText(self, label="&Servers")
+        self.server_list = wx.ListBox(self, name="Servers", size=(460, 110))
+        self.add_button = wx.Button(self, label="A&dd server...")
+        self.edit_button = wx.Button(self, label="&Edit server...")
+        self.remove_button = wx.Button(self, label="Re&move server")
+        self.server_list.Bind(wx.EVT_LISTBOX, self.on_select)
+        self.server_list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_edit)
+        self.add_button.Bind(wx.EVT_BUTTON, self.on_add)
+        self.edit_button.Bind(wx.EVT_BUTTON, self.on_edit)
+        self.remove_button.Bind(wx.EVT_BUTTON, self.on_remove)
+
+        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        buttons.Add(self.add_button, 0, wx.RIGHT, 8)
+        buttons.Add(self.edit_button, 0, wx.RIGHT, 8)
+        buttons.Add(self.remove_button, 0)
+
+        self.label_box = wx.CheckBox(
+            self, label="Always show the channel name on e&very message"
+        )
+        self.review_box = wx.CheckBox(
+            self, label="Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)"
+        )
+        self.chat_box = wx.CheckBox(
+            self,
+            label="Ctrl+&Left and Ctrl+Right step through chat only (off keeps word jumping)",
+        )
+        self.repeat_box = wx.CheckBox(
+            self, label="Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)"
+        )
+
+        self.sounds_box = wx.CheckBox(
+            self, label="Play s&ounds for messages, mentions, private messages and joins"
+        )
+        self.quiet_box = wx.CheckBox(
+            self, label="&Quiet mode: speak only mentions, private messages and important notices"
+        )
+        self.scripts_box = wx.CheckBox(
+            self, label="Enable mIRC-style e&xtension scripts (.mrc files)"
+        )
+        self.scripts_box.SetValue(settings["scripts"])
+        self.sounds_box.SetValue(settings["sounds"])
+        self.quiet_box.SetValue(settings["quiet_mode"])
+        self.label_box.SetValue(settings["always_label"])
+        self.review_box.SetValue(settings["review_buffer"])
+        self.chat_box.SetValue(settings["chat_arrows"])
+        self.repeat_box.SetValue(settings["repeat_shortcuts"])
+        self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
+
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(servers_label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
+        sizer.Add(self.server_list, 0, wx.EXPAND | wx.ALL, 10)
+        sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.label_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.review_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.chat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.repeat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.sounds_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.quiet_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.scripts_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        self.SetSizerAndFit(sizer)
+
+        self.on_review_toggle(None)
+        self.refresh_servers(0 if self.servers else None)
+        self.server_list.SetFocus()
+
+    def on_review_toggle(self, event):
+        # The chat-only arrows are part of the review buffer, so they follow it.
+        self.chat_box.Enable(self.review_box.GetValue())
+
+    # ---- the list of servers ---------------------------------------------
+
+    def refresh_servers(self, select=None):
+        self.server_list.Set([describe(p) for p in self.servers])
+        if select is not None and self.servers:
+            self.server_list.SetSelection(min(select, len(self.servers) - 1))
+        self.on_select(None)
+
+    def on_select(self, event):
+        has_choice = self.server_list.GetSelection() != wx.NOT_FOUND
+        self.edit_button.Enable(has_choice)
+        self.remove_button.Enable(has_choice)
+
+    def names_except(self, index):
+        return [p["name"] for k, p in enumerate(self.servers) if k != index]
+
+    def on_add(self, event):
+        dialog = ServerDialog(self, None, self.names_except(-1), "Add server")
+        if dialog.ShowModal() == wx.ID_OK:
+            profile = dict(dialog.result)
+            profile["id"] = new_profile_id()
+            self.servers.append(profile)
+            self.refresh_servers(len(self.servers) - 1)
+        dialog.Destroy()
+        self.server_list.SetFocus()
+
+    def on_edit(self, event):
+        index = self.server_list.GetSelection()
+        if index == wx.NOT_FOUND:
+            return
+        dialog = ServerDialog(self, self.servers[index], self.names_except(index), "Edit server")
+        if dialog.ShowModal() == wx.ID_OK:
+            profile = dict(dialog.result)
+            profile["id"] = self.servers[index]["id"]  # the same server, with new details
+            self.servers[index] = profile
+            self.refresh_servers(index)
+        dialog.Destroy()
+        self.server_list.SetFocus()
+
+    def on_remove(self, event):
+        index = self.server_list.GetSelection()
+        if index == wx.NOT_FOUND:
+            return
+        name = self.servers[index]["name"]
+        answer = wx.MessageBox(
+            "Remove %s?" % name, "Remove server", wx.YES_NO | wx.ICON_QUESTION, self
+        )
+        if answer == wx.YES:
+            del self.servers[index]
+            self.refresh_servers(index)
+        self.server_list.SetFocus()
+
+    def get_settings(self):
+        return {
+            "servers": [dict(p) for p in self.servers],
+            "always_label": self.label_box.GetValue(),
+            "sounds": self.sounds_box.GetValue(),
+            "quiet_mode": self.quiet_box.GetValue(),
+            "scripts": self.scripts_box.GetValue(),
+            "review_buffer": self.review_box.GetValue(),
+            "chat_arrows": self.chat_box.GetValue(),
+            "repeat_shortcuts": self.repeat_box.GetValue(),
+        }

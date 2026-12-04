@@ -1,0 +1,438 @@
+"""The mIRC-style script engine: loading scripts, matching events, conditions,
+variables and filling in %variables and $identifiers. It talks to the client
+only through a host object, so it can be tested on its own."""
+
+import json
+import os
+import re
+import time
+
+from mirc_commands import MircCommandsMixin
+from mirc_common import MAX_DEPTH, MAX_LOOP, MAX_STEPS, MAX_TEXT, ScriptError, _Break, _Continue, _Frame, _Halt, _Return, _VAR, depth_map, matching_paren, split_top, to_number, wild_match
+from mirc_functions import MircFunctionsMixin
+from mirc_parser import parse_script
+
+_OP = re.compile(
+    r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter)(?=\s|$)",
+    re.I,
+)
+
+
+class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
+    """Loads .mrc scripts, matches events to them, and runs them.
+
+    The $identifier functions live in mirc_functions.py and the commands in
+    mirc_commands.py. This class keeps the rest: loading, events, conditions,
+    variables and substitution."""
+
+    def __init__(self, host, folder, vars_path=None):
+        self.host = host
+        self.folder = folder
+        self.vars_path = vars_path
+        self.scripts = {}      # lower-case file name -> details
+        self.globals = {}
+        self.timers = {}
+        self.steps = 0
+        self.depth = 0
+        self.dirty = False
+        self.timer_count = 0
+        self.load_vars()
+
+    def load_vars(self):
+        if not self.vars_path:
+            return
+        try:
+            with open(self.vars_path, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+            if isinstance(data, dict):
+                self.globals = {str(k): str(v) for k, v in data.items()}
+        except Exception:
+            pass
+
+    def save_vars(self):
+        self.dirty = False
+        if not self.vars_path:
+            return
+        try:
+            os.makedirs(os.path.dirname(self.vars_path), exist_ok=True)
+            with open(self.vars_path, "w", encoding="utf-8") as handle:
+                json.dump(self.globals, handle, indent=1)
+        except OSError:
+            pass
+
+    def mark_dirty(self):
+        if not self.dirty:
+            self.dirty = True
+            self.host.schedule(2, self.save_vars)
+
+    def script_files(self):
+        try:
+            names = sorted(os.listdir(self.folder))
+        except OSError:
+            return []
+        return [os.path.join(self.folder, n) for n in names if n.lower().endswith(".mrc")]
+
+    def load_all(self):
+        """Load every .mrc file in the scripts folder. Returns a list of messages."""
+        messages = []
+        for path in self.script_files():
+            messages.extend(self.load_file(path)[1])
+        return messages
+
+    def load_file(self, path):
+        """Returns (loaded, messages)."""
+        name = os.path.basename(path)
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read()
+        except OSError as error:
+            return False, ["Could not read %s: %s" % (name, error)]
+        try:
+            aliases, events, warnings = parse_script(text)
+        except ScriptError as error:
+            return False, ["%s, line %s: %s" % (name, error.line, error.message)]
+        self.scripts[name.lower()] = {
+            "name": name, "path": path, "aliases": aliases, "events": events,
+        }
+        messages = ["%s, %s" % (name, w) for w in warnings]
+        self.fire("START", {}, only=name.lower())
+        return True, messages
+
+    def unload(self, name):
+        key = name.lower()
+        for candidate in (key, key + ".mrc"):
+            if candidate in self.scripts:
+                del self.scripts[candidate]
+                return True
+        return False
+
+    def unload_all(self):
+        self.scripts.clear()
+
+    def reload_all(self):
+        self.unload_all()
+        return self.load_all()
+
+    def names(self):
+        return [s["name"] for s in self.scripts.values()]
+
+    def close(self):
+        for name in list(self.timers):
+            self.stop_timer(name)
+        if self.dirty:
+            self.save_vars()
+
+    def find_alias(self, name):
+        key = name.lower()
+        for script in self.scripts.values():
+            if key in script["aliases"]:
+                return script["name"], script["aliases"][key]
+        return None
+
+    def has_alias(self, name):
+        return self.find_alias(name) is not None
+
+    def report_error(self, script_name, error):
+        where = " line %s" % error.line if error.line else ""
+        self.host.report("Script error in %s%s: %s" % (script_name, where, error.message))
+
+    def run_alias_from_user(self, name, args):
+        """You typed /name args. Runs it and reports problems."""
+        self.steps = 0
+        found = self.find_alias(name)
+        if not found:
+            return
+        try:
+            self.call_alias(name, args, {})
+        except (_Halt, _Break, _Continue):
+            pass
+        except ScriptError as error:
+            self.report_error(found[0], error)
+
+    def call_alias(self, name, args, ctx):
+        found = self.find_alias(name)
+        if not found:
+            raise ScriptError("no alias called " + name)
+        if self.depth >= MAX_DEPTH:
+            raise ScriptError("aliases are calling each other too deeply")
+        frame = _Frame(args.split(), ctx, found[0])
+        self.depth += 1
+        try:
+            self.run_body(found[1], frame)
+        except _Return as result:
+            return result.value
+        finally:
+            self.depth -= 1
+        return ""
+
+    def target_matches(self, spec, ctx):
+        chan = ctx.get("chan", "")
+        for item in (spec or "*").split(","):
+            item = item.strip().lower()
+            if item in ("", "*"):
+                return True
+            if item == "#" and chan:
+                return True
+            if item == "?" and not chan:
+                return True
+            if item.startswith("#") and item == chan.lower():
+                return True
+        return False
+
+    def event_matches(self, definition, ctx):
+        spec = definition["spec"]
+        event = definition["event"]
+        if event in ("TEXT", "ACTION", "NOTICE"):
+            if not wild_match(spec[0] or "*", ctx.get("text", "")):
+                return False
+            return self.target_matches(spec[1], ctx)
+        if spec:
+            return self.target_matches(spec[0], ctx)
+        return True
+
+    def fire(self, event, ctx, only=None):
+        """Run every script's handler for this event. Returns True if one used halt."""
+        halted = False
+        for key, script in list(self.scripts.items()):
+            if only and key != only:
+                continue
+            for definition in script["events"]:
+                if definition["event"] != event or not self.event_matches(definition, ctx):
+                    continue
+                self.steps = 0
+                self.depth = 0
+                frame = _Frame(ctx.get("text", "").split(), ctx, script["name"])
+                try:
+                    self.run_body(definition["body"], frame)
+                except _Halt:
+                    halted = True
+                except (_Return, _Break, _Continue):
+                    pass
+                except ScriptError as error:
+                    self.report_error(script["name"], error)
+        return halted
+
+    def tick(self):
+        self.steps += 1
+        if self.steps > MAX_STEPS:
+            raise ScriptError("the script ran for too long and was stopped")
+
+    def run_body(self, stmts, frame):
+        for st in stmts:
+            self.tick()
+            kind = st[0]
+            try:
+                if kind == "cmd":
+                    self.run_command(st[1], frame)
+                elif kind == "if":
+                    for condition, body in st[1]:
+                        if self.condition(condition, frame):
+                            self.run_body(body, frame)
+                            break
+                    else:
+                        if st[2] is not None:
+                            self.run_body(st[2], frame)
+                elif kind == "while":
+                    rounds = 0
+                    while self.condition(st[1], frame):
+                        rounds += 1
+                        if rounds > MAX_LOOP:
+                            raise ScriptError("a loop went round too many times")
+                        self.tick()
+                        try:
+                            self.run_body(st[2], frame)
+                        except _Continue:
+                            continue
+                        except _Break:
+                            break
+            except ScriptError as error:
+                if error.line is None:
+                    error.line = st[-1] if isinstance(st[-1], int) else None
+                raise
+
+    def get_var(self, frame, name):
+        key = name.lower()
+        if key in frame.vars:
+            return frame.vars[key]
+        return self.globals.get(key, "")
+
+    def set_var(self, frame, name, value, local=False):
+        key = name.lower()
+        if local or key in frame.vars:
+            frame.vars[key] = value
+        else:
+            self.globals[key] = value
+            self.mark_dirty()
+
+    def unset_var(self, frame, name):
+        key = name.lower()
+        frame.vars.pop(key, None)
+        if self.globals.pop(key, None) is not None:
+            self.mark_dirty()
+
+    def condition(self, cond, frame):
+        cond = cond.strip()
+        parts = split_top(cond, "||")
+        if len(parts) > 1:
+            return any(self.condition(p, frame) for p in parts)
+        parts = split_top(cond, "&&")
+        if len(parts) > 1:
+            return all(self.condition(p, frame) for p in parts)
+        if len(cond) > 1 and cond[0] == "!" and cond[1] in "($%":
+            return not self.condition(cond[1:], frame)
+        if cond.startswith("(") and matching_paren(cond, 0) == len(cond) - 1:
+            return self.condition(cond[1:-1], frame)
+
+        depth = depth_map(cond)
+        for match in _OP.finditer(cond):
+            if depth[match.start()] != 0:
+                continue
+            left = self.substitute(cond[:match.start()].strip(), frame)
+            right = self.substitute(cond[match.end():].strip(), frame)
+            return self.compare(match.group(1).lower(), left, right)
+
+        value = self.substitute(cond, frame).strip()
+        return value not in ("", "0")
+
+    def compare(self, op, left, right):
+        if op == "==":
+            return left.lower() == right.lower()
+        if op == "===":
+            return left == right
+        if op == "!=":
+            return left.lower() != right.lower()
+        if op in ("<", ">", "<=", ">="):
+            a, b = to_number(left), to_number(right)
+            if a is None or b is None:
+                return False
+            return {"<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]
+        negate = op.startswith("!")
+        base = op[1:] if negate else op
+        if base == "isin":
+            result = left.lower() in right.lower()
+        elif base == "isincs":
+            result = left in right
+        elif base == "iswm":
+            result = wild_match(left, right)
+        elif base == "iswmcs":
+            result = wild_match(left, right, case=True)
+        elif base == "isnum":
+            number = to_number(left)
+            result = number is not None
+            if result and right.strip():
+                low_high = right.split("-", 1)
+                if len(low_high) == 2:
+                    low, high = to_number(low_high[0]), to_number(low_high[1])
+                    if low is not None and high is not None:
+                        result = low <= number <= high
+        elif base == "isletter":
+            result = left.isalpha()
+        else:
+            result = False
+        return (not result) if negate else result
+
+    def substitute(self, text, frame):
+        """Fill in %variables and $identifiers."""
+        if re.search(r"\[\s*\$\+\s*\[", text):
+            raise ScriptError(
+                "variable names built with [ $+ [ ... ] ], like %x. [ $+ [ $nick ] ], are not supported yet"
+            )
+        out = []
+        i = 0
+        n = len(text)
+        while i < n:
+            c = text[i]
+            if c == "%":
+                match = _VAR.match(text, i)
+                if match:
+                    out.append(self.get_var(frame, match.group(1)))
+                    i = match.end()
+                    continue
+            elif c == "$":
+                nxt = text[i + 1:i + 2]
+                if nxt == "+":
+                    # $+ glues the pieces on either side together
+                    while out and out[-1] and out[-1][-1:] == " ":
+                        out[-1] = out[-1][:-1]
+                        if not out[-1]:
+                            out.pop()
+                    i += 2
+                    while i < n and text[i] == " ":
+                        i += 1
+                    continue
+                if nxt == "!":
+                    out.append("\x03")   # "evaluate this later", used by timers
+                    i += 2
+                    continue
+                value, i = self.read_identifier(text, i, frame)
+                out.append(value)
+                continue
+            out.append(c)
+            i += 1
+            if len(out) > MAX_TEXT:
+                break
+        return "".join(out)[:MAX_TEXT]
+
+    def read_identifier(self, text, i, frame):
+        """Work out the identifier that starts at text[i] == "$"."""
+        match = re.compile(r"\$(\d+)(-(\d+)?)?").match(text, i)
+        if match:
+            index = int(match.group(1))
+            params = frame.params
+            if match.group(2) is None:
+                value = str(len(params)) if index == 0 else (
+                    params[index - 1] if index <= len(params) else "")
+            else:
+                end = int(match.group(3)) if match.group(3) else len(params)
+                value = " ".join(params[max(index, 1) - 1:end])
+            return value, match.end()
+
+        match = re.compile(r"\$([A-Za-z][A-Za-z0-9_.]*)").match(text, i)
+        if not match:
+            return "$", i + 1
+        name = match.group(1).lower()
+        end = match.end()
+        args = None
+        if text[end:end + 1] == "(":
+            close = matching_paren(text, end)
+            if close < 0:
+                raise ScriptError("missing ) after $" + name)
+            raw_args = text[end + 1:close]
+            end = close + 1
+            if name == "iif":
+                parts = split_top(raw_args, ",")
+                if len(parts) < 2:
+                    raise ScriptError("$iif needs a condition and a value")
+                chosen = parts[1] if self.condition(parts[0], frame) else (
+                    parts[2] if len(parts) > 2 else "")
+                return self.substitute(chosen, frame), end
+            args = [self.substitute(a, frame) for a in split_top(raw_args, ",")]
+        return self.call_function(name, args, frame), end
+
+    def call_function(self, name, args, frame):
+        ctx = frame.ctx
+        if args is None:
+            if name in ("nick", "chan", "target", "text", "knick", "newnick", "reason"):
+                return ctx.get(name, "")
+            simple = {
+                "me": self.host.my_nick,
+                "server": self.host.server_name,
+                "network": self.host.network_name,
+                "active": self.host.active_channel,
+                "time": lambda: time.strftime("%H:%M:%S"),
+                "date": lambda: time.strftime("%d/%m/%Y"),
+                "ctime": lambda: str(int(time.time())),
+                "ticks": lambda: str(int(time.monotonic() * 1000)),
+                "true": lambda: "1",
+                "false": lambda: "0",
+                "null": lambda: "",
+                "version": lambda: "SimpleIRC",
+            }
+            if name in simple:
+                return simple[name]()
+        handler = getattr(self, "fn_" + name, None) if re.fullmatch(r"[a-z0-9]+", name) else None
+        if handler is not None and args is not None:
+            return handler(args)
+        if self.has_alias(name):
+            return self.call_alias(name, " ".join(args or []), ctx)
+        raise ScriptError("unknown identifier $" + name + ("()" if args is not None else ""))

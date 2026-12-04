@@ -1,0 +1,90 @@
+"""The window for adding or changing one server."""
+
+import wx
+
+from settings_store import validate_profile
+
+
+class ServerDialog(wx.Dialog):
+    def __init__(self, parent, profile, other_names, title):
+        """profile is the server being changed, or None for a new one.
+        other_names are the names already taken by the other servers."""
+        super().__init__(parent, title=title)
+        profile = profile or {
+            "name": "", "server": "", "port": 6697, "nick": "Apple",
+            "channels": "", "autoconnect": True, "account": "", "password": "",
+        }
+        self.other_names = other_names
+        self.result = None
+
+        # Each label is created just before its box, so screen readers
+        # use the label as the box's name. The & sets the Alt key.
+        name_label = wx.StaticText(self, label="&Name for this server")
+        self.name_box = wx.TextCtrl(self, value=profile["name"], name="Name for this server")
+        server_label = wx.StaticText(self, label="&Server address")
+        self.server_box = wx.TextCtrl(self, value=profile["server"], name="Server address")
+        port_label = wx.StaticText(self, label="Por&t")
+        self.port_box = wx.TextCtrl(self, value=str(profile["port"]), name="Port")
+        nick_label = wx.StaticText(self, label="Nic&kname")
+        self.nick_box = wx.TextCtrl(self, value=profile["nick"], name="Nickname")
+        channels_label = wx.StaticText(self, label="&Channels to join, separated by commas")
+        self.channels_box = wx.TextCtrl(self, value=profile["channels"], name="Channels to join")
+        account_label = wx.StaticText(self, label="&Login name, if the server needs you to sign in (blank uses your nickname)")
+        self.account_box = wx.TextCtrl(self, value=profile.get("account", ""), name="Login name")
+        password_label = wx.StaticText(self, label="&Password for signing in (saved as plain text in your settings file)")
+        self.password_box = wx.TextCtrl(
+            self, value=profile.get("password", ""), style=wx.TE_PASSWORD, name="Password"
+        )
+        self.auto_box = wx.CheckBox(self, label="Connect &when the program starts")
+        self.auto_box.SetValue(profile["autoconnect"])
+
+        grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=10)
+        grid.AddGrowableCol(1)
+        for label, box in [
+            (name_label, self.name_box),
+            (server_label, self.server_box),
+            (port_label, self.port_box),
+            (nick_label, self.nick_box),
+            (channels_label, self.channels_box),
+            (account_label, self.account_box),
+            (password_label, self.password_box),
+        ]:
+            grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
+            grid.Add(box, 1, wx.EXPAND)
+        self.server_box.SetMinSize((320, -1))
+
+        self.boxes = {
+            "name": self.name_box, "server": self.server_box,
+            "port": self.port_box, "nick": self.nick_box,
+            "account": self.account_box, "password": self.password_box,
+        }
+        self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
+
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
+        sizer.Add(self.auto_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        self.SetSizerAndFit(sizer)
+        self.name_box.SetFocus()
+
+    def on_ok(self, event):
+        """Check the boxes before closing. If something is wrong, stay open."""
+        profile, problem, field = validate_profile(
+            {
+                "name": self.name_box.GetValue(),
+                "server": self.server_box.GetValue(),
+                "port": self.port_box.GetValue(),
+                "nick": self.nick_box.GetValue(),
+                "channels": self.channels_box.GetValue(),
+                "autoconnect": self.auto_box.GetValue(),
+                "account": self.account_box.GetValue(),
+                "password": self.password_box.GetValue(),
+            },
+            self.other_names,
+        )
+        if problem:
+            wx.MessageBox(problem, "Check your settings", wx.OK | wx.ICON_WARNING, self)
+            self.boxes[field].SetFocus()
+            return
+        self.result = profile
+        event.Skip()  # everything is fine, so let the dialog close

@@ -1,0 +1,180 @@
+"""Shared pieces of the mIRC-style script engine: the error and control-flow
+exceptions, the limits that keep scripts from running wild, and small helpers
+for brackets, wildcards, numbers and sums."""
+
+import ast
+import operator
+import re
+
+class ScriptError(Exception):
+    def __init__(self, message, line=None):
+        super().__init__(message)
+        self.message = message
+        self.line = line
+
+
+class _Halt(Exception):
+    pass
+
+
+class _Return(Exception):
+    def __init__(self, value=""):
+        super().__init__()
+        self.value = value
+
+
+class _Break(Exception):
+    pass
+
+
+class _Continue(Exception):
+    pass
+
+
+MAX_STEPS = 20000      # most commands one event or alias may run before it is stopped
+
+
+MAX_LOOP = 5000        # most times one while loop may go round
+
+
+MAX_TIMERS = 20
+
+
+MAX_DEPTH = 20         # how deeply aliases may call each other
+
+
+MAX_TEXT = 5000        # longest piece of text a script may build
+
+
+_VAR = re.compile(r"%([A-Za-z_][A-Za-z0-9_.]*)")
+
+
+def matching_paren(text, start):
+    """Index of the ")" that closes the "(" at start, or -1."""
+    depth = 0
+    for k in range(start, len(text)):
+        if text[k] == "(":
+            depth += 1
+        elif text[k] == ")":
+            depth -= 1
+            if depth == 0:
+                return k
+    return -1
+
+
+def depth_map(text):
+    """For each character, how many ( ) pairs it is inside."""
+    result = []
+    depth = 0
+    for ch in text:
+        if ch == ")":
+            depth = max(0, depth - 1)
+        result.append(depth)
+        if ch == "(":
+            depth += 1
+    return result
+
+
+def split_top(text, separator):
+    """Split on a separator, but only where it is not inside brackets."""
+    depth = depth_map(text)
+    parts = []
+    last = 0
+    k = text.find(separator)
+    while k >= 0:
+        if depth[k] == 0:
+            parts.append(text[last:k])
+            last = k + len(separator)
+            k = text.find(separator, last)
+        else:
+            k = text.find(separator, k + 1)
+    parts.append(text[last:])
+    return parts
+
+
+def wild_match(pattern, text, case=False):
+    """mIRC wildcards: * is anything, ? is one character."""
+    pattern = re.sub(r"\*+", "*", pattern)[:200]
+    regex = "".join(
+        ".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern
+    )
+    flags = re.S if case else (re.S | re.I)
+    return re.fullmatch(regex, text, flags) is not None
+
+
+def strip_flags(text):
+    """Remove leading switches such as -a or -s from a command."""
+    while True:
+        match = re.match(r"-[A-Za-z][A-Za-z0-9]*(?:\s+|$)", text)
+        if not match:
+            return text
+        text = text[match.end():]
+
+
+def to_number(text):
+    text = text.strip()
+    try:
+        if "." in text or "e" in text.lower():
+            return float(text)
+        return int(text)
+    except ValueError:
+        return None
+
+
+def fmt_num(value):
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ScriptError("that number is out of range")
+        if value == int(value) and abs(value) < 1e15:
+            return str(int(value))
+        return format(value, ".10g")
+    return str(value)
+
+
+_CALC_OPS = {
+    ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+    ast.Div: operator.truediv, ast.Mod: operator.mod,
+    ast.FloorDiv: operator.floordiv, ast.Pow: operator.pow,
+}
+
+
+def safe_calc(expression):
+    """Work out a sum like (2+3)*4 without running any code."""
+    expression = expression.replace("^", "**").replace("\\", "//").strip()
+    try:
+        tree = ast.parse(expression, mode="eval")
+    except SyntaxError:
+        raise ScriptError("could not work out: " + expression)
+
+    def walk(node):
+        if isinstance(node, ast.Expression):
+            return walk(node.body)
+        if (isinstance(node, ast.Constant) and isinstance(node.value, (int, float))
+                and not isinstance(node.value, bool)):
+            return node.value
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            value = walk(node.operand)
+            return -value if isinstance(node.op, ast.USub) else value
+        if isinstance(node, ast.BinOp) and type(node.op) in _CALC_OPS:
+            left = walk(node.left)
+            right = walk(node.right)
+            if isinstance(node.op, ast.Pow) and (abs(right) > 100 or abs(left) > 1e12):
+                raise ScriptError("that power is too big")
+            try:
+                result = _CALC_OPS[type(node.op)](left, right)
+            except ZeroDivisionError:
+                raise ScriptError("cannot divide by zero")
+            if abs(result) > 1e300:
+                raise ScriptError("that number is too big")
+            return result
+        raise ScriptError("could not work out: " + expression)
+
+    return fmt_num(walk(tree))
+
+
+class _Frame:
+    def __init__(self, params, ctx, script):
+        self.params = params   # $1, $2 ...
+        self.ctx = ctx         # $nick, $chan, $text ... for the event that started this
+        self.script = script
+        self.vars = {}         # local variables made with "var"

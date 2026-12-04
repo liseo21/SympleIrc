@@ -1,0 +1,106 @@
+SIMPLE IRC CLIENT, version 19
+An accessible IRC client for Windows, built for NVDA users. It can be connected
+to several IRC servers at the same time.
+
+HOW TO RUN IT
+1. Open a Command Prompt in this folder.
+2. Type:  python main.py   and press Enter.
+
+You need Python, plus two things installed once:
+    python -m pip install wxPython
+    python -m pip install prismatoid
+
+Your settings, sounds and scripts are kept in the SimpleIRC folder inside
+AppData. They are not in this folder, so a new version keeps them. Settings
+from older versions, which had one server, are carried over automatically.
+
+LINKS
+    Every web address people post (in channels, private messages, actions,
+    notices and topics) is remembered, newest first, up to 200. A link that
+    comes up again moves to the top.
+    Control+L              opens the Links window: pick a link, then Copy
+                           (the default, so Enter copies) or Open in browser
+    Control+Shift+C        copies the newest link at once
+    /links                 same as Control+L
+    /copylink [n]          copies the nth newest link (/copylink 2 is the second)
+    /openlink [n]          opens the nth newest link in your browser
+    Only ordinary http and https web pages are ever opened, and never without
+    you choosing to. Your own messages are not collected.
+
+SIGNING IN TO A SERVER
+    Some servers and channels need you to be signed in to your account. In
+    settings, edit the server and fill in the login name (leave it blank to
+    use your nickname) and the password. It signs in as it connects, before it
+    joins your channels. A server with no password is not signed in to.
+    The password is kept as plain text in your settings file, so only save it
+    on a computer you trust. It is never shown, spoken or written to the log.
+
+SEVERAL SERVERS
+    Control+comma opens settings. The Servers list there has Add, Edit and Remove.
+    /servers               lists your servers and whether each is connected
+    /server name           switch to a server (the start of the name is enough)
+    Control+Page Down      next server
+    Control+Page Up        previous server
+    /connect [name]        connect a server that is not connected
+    /disconnect [name]     disconnect a server, and do not reconnect it
+Typing and commands like /join go to the server you are on. With more than one
+server, every message starts with its server's name, such as "Libera, bob: hi".
+
+WHICH FILE DOES WHAT
+Start here
+    main.py              Starts the program. Run this file.
+    main_window.py       The window itself. Joins all the pieces together.
+    app_info.py          The version number and window title.
+
+One server
+    server_connection.py One connection to one server: its nickname, channels and thread.
+    connection.py        The network side: connecting, noticing a dead connection, reconnecting.
+    sasl_login.py        Signing in to your account while connecting.
+    ctcp.py              Answering CTCP requests, such as "which client are you using?"
+    links.py             Finding web addresses in text.
+    irc_events.py        What happens for each message, join, part, kick, invite ...
+    connection_commands.py  The commands for one server (/join, /part, /nick, /msg ...).
+    irc_protocol.py      Reading IRC lines, tidying channel names, join-failure reasons.
+
+Links
+    links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
+    links_dialog.py      The Links window.
+
+Several servers, and what you type
+    servers_support.py   The list of servers, switching, /server /servers /connect /disconnect.
+    typed_commands.py    Pressing Enter, and the commands for the whole program.
+
+Hearing and reviewing
+    speech.py            Speaking through NVDA.
+    sounds.py            The sounds, made by the program.
+    review_buffer.py     Ctrl+1 to 9, Ctrl+arrow keys, and Ctrl+Page Up and Down.
+
+Settings
+    settings_store.py    Defaults, loading and saving, the list of servers, the connection log.
+    settings_dialog.py   The settings window, with the list of servers.
+    server_dialog.py     The window for adding or changing one server.
+
+Scripts (the mIRC-style extensions)
+    scripts_support.py   Loading scripts, running events, /load /unload /reload.
+    script_host.py       What scripts are allowed to do. The sample script lives here.
+    mirc_parser.py       Reading a .mrc file.
+    mirc_engine.py       Running scripts: events, conditions, variables.
+    mirc_commands.py     The commands a script can use (msg, echo, set, timer ...).
+    mirc_functions.py    The $functions a script can use ($len, $calc, $gettok ...).
+    mirc_common.py       Shared helpers and the safety limits for scripts.
+
+IF YOU WANT TO CHANGE SOMETHING
+    A sound .................. sounds.py (SOUND_NOTES)
+    How long before a dead connection is noticed ... connection.py (top of file)
+    A default setting ........ settings_store.py (DEFAULT_SETTINGS)
+    The default server ....... settings_store.py (DEFAULT_PROFILE)
+    What a script may do ..... mirc_commands.py (each command is cmd_NAME)
+    A script $function ....... mirc_functions.py (each one is fn_NAME)
+    What is spoken for an event ... irc_events.py
+    A CTCP reply ............. ctcp.py
+    What counts as a link .... links.py
+    How sign in works ........ sasl_login.py
+    A command for one server . connection_commands.py
+    A command for the whole program ... typed_commands.py
+
+See CHANGELOG.md for the full history of the project.

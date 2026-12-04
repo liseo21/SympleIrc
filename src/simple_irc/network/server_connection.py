@@ -158,8 +158,10 @@ class ServerConnection:
 
     def show_own(self, text: str) -> None:
         """Show a message you sent. It is spoken only if you chose that, with
-        "Speak your own messages"."""
-        self.add_message(text, speak=self.frame.settings.speak_own)
+        "Speak your own messages", and quiet mode silences it only if you chose
+        "Quiet mode also silences your own messages"."""
+        settings = self.frame.settings
+        self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own)
 
     def channel_label(self, channel: str | None, text: str) -> str:
         """Put the channel name in front of a message when it helps.

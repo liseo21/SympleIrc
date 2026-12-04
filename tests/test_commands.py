@@ -95,8 +95,8 @@ class CommandTests(unittest.TestCase):
 class SpeakOwnTests(unittest.TestCase):
     """Your own sent messages are spoken only when "Speak your own messages" is on."""
 
-    def own_lines(self, speak_own):
-        conn = registered(make_connection(FakeFrame(speak_own=speak_own)))
+    def own_lines(self, speak_own, **settings):
+        conn = registered(make_connection(FakeFrame(speak_own=speak_own, **settings)))
         run(conn, "msg", "bob hello there")
         run(conn, "me", "waves")
         return conn.frame.messages
@@ -112,6 +112,14 @@ class SpeakOwnTests(unittest.TestCase):
         # They are not chat from other people, so Ctrl+Left and Right and Ctrl+1 to 9 skip them.
         self.assertFalse(any(m.chat or m.mention for m in lines))
         self.assertTrue(all(m.sound is None for m in lines))
+
+    def test_quiet_mode_speaks_them_unless_told_otherwise(self):
+        # Off (the start): quiet mode leaves your own messages alone, as in version 21.
+        lines = self.own_lines(speak_own=True, quiet_mode=True)
+        self.assertFalse(any(m.skippable for m in lines))
+        # "Quiet mode also silences your own messages": quiet mode may skip them.
+        lines = self.own_lines(speak_own=True, quiet_mode=True, quiet_own=True)
+        self.assertTrue(all(m.skippable and m.speak for m in lines))
 
     def test_other_peoples_messages_are_unchanged(self):
         conn = registered(make_connection(FakeFrame(speak_own=True)))

@@ -45,6 +45,7 @@ class Settings:
     chat_arrows: bool = True  # Ctrl+Left and Ctrl+Right step through chat only
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_own: bool = False  # also speak the messages you send
+    quiet_own: bool = False  # quiet mode also silences the messages you send
 
 
 DEFAULT_PROFILE = ServerProfile()

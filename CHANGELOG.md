@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, version 21 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 and 22 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -277,15 +277,33 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 22: quiet mode and your own messages
+
+- A new setting in the settings window (Control+comma), under "Speak your own messages": **"Quiet mode also silences your own messages"**, Alt+A.
+- It is off to start with, so nothing changes from version 21: with quiet mode on, your own messages are still spoken if "Speak your own messages" is on.
+- Tick it, and quiet mode silences your own messages too, the same as ordinary chat. Turn quiet mode off and they are spoken again.
+- It only matters when both quiet mode and "Speak your own messages" are on. Your choice is saved.
+- Tested with two new automatic tests, and the settings-window test now checks this setting is handed back too.
+
+**Your checklist** (all passed)
+
+- [x] In the settings window, Alt+A ticks "Quiet mode also silences your own messages", and NVDA reads it.
+- [x] With quiet mode and "Speak your own messages" on, and the new box off, your messages are still spoken.
+- [x] With the new box ticked, your messages are silent in quiet mode, but a mention from someone else is still spoken.
+- [x] Turn quiet mode off: your messages are spoken again.
+- [x] Close and start the program again: the box is remembered.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, 20, and 21. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, and 22. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 and 21 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20, 21 and 22 you have.
 
-## Quick reference for version 21
+## Quick reference for version 22
 
 ### Keys
 
@@ -294,7 +312,7 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
-- Control+comma: settings.
+- Control+comma: settings. In there, Alt+A: quiet mode also silences your own messages.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
 

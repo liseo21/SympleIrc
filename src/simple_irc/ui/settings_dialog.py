@@ -57,8 +57,10 @@ class SettingsDialog(wx.Dialog):
             self, label="&Quiet mode: speak only mentions, private messages and important notices"
         )
         self.own_box = wx.CheckBox(self, label="Speak your o&wn messages")
+        self.quiet_own_box = wx.CheckBox(self, label="Quiet mode &also silences your own messages")
         self.scripts_box = wx.CheckBox(self, label="Enable mIRC-style e&xtension scripts (.mrc files)")
         self.own_box.SetValue(settings.speak_own)
+        self.quiet_own_box.SetValue(settings.quiet_own)
         self.scripts_box.SetValue(settings.scripts)
         self.sounds_box.SetValue(settings.sounds)
         self.quiet_box.SetValue(settings.quiet_mode)
@@ -79,6 +81,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.sounds_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.quiet_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.quiet_own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.scripts_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
@@ -152,4 +155,5 @@ class SettingsDialog(wx.Dialog):
             chat_arrows=self.chat_box.GetValue(),
             repeat_shortcuts=self.repeat_box.GetValue(),
             speak_own=self.own_box.GetValue(),
+            quiet_own=self.quiet_own_box.GetValue(),
         )

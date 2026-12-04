@@ -211,6 +211,11 @@ class MainFrame(wx.Frame):
         elif not saved:
             self.add_message("That setting could not be saved.", speak=True)
 
+    def set_ignored(self, nicks: tuple[str, ...]) -> bool:
+        """Change the ignore list and save it. Returns True if it was saved."""
+        self.settings = replace(self.settings, ignored=nicks)
+        return save_settings(self.settings)
+
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
         dialog = SettingsDialog(self, self.settings)
         if dialog.ShowModal() == wx.ID_OK:

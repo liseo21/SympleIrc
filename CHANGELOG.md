@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 24 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 25 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -331,16 +331,37 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 
 - Status: not yet confirmed on your machine.
 
+### Version 25: an ignore list
+
+- **`/ignore name`** stops someone who is spamming or bothering you. Nothing they send is shown or spoken: channel messages, private messages, actions, notices and invites. Scripts do not see their messages, and the program does not answer their CTCP requests (like asking which client you use).
+- **`/unignore name`** lets them back. **`/ignore`** on its own says who you are ignoring.
+- Your list is saved, and works on every server.
+- Names match the way IRC servers compare them, so capital letters do not matter. A name copied from the names list with @ or + in front works too.
+- You still hear when an ignored person joins or leaves, so you know who is in the channel. If they change their nickname, the new one is not ignored, so ignore that one too.
+- You cannot ignore yourself, and the server's own notices are never hidden.
+- Tested with 12 new automatic tests: every kind of message from an ignored person is hidden, other people are not affected, the commands, and saving the list.
+
+**Your checklist**
+
+- [ ] `/ignore name` for someone in a channel: NVDA confirms, and their next messages are neither shown nor spoken.
+- [ ] Other people's messages still come through as normal.
+- [ ] `/ignore` on its own reads the list.
+- [ ] `/unignore name`: their messages come through again.
+- [ ] Close and start the program again: the list is remembered.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, 22, and 23. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
 - **Version 24** (three more safety layers) passed my own tests; its checklist is for you.
+- **Version 25** (the ignore list) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 23 you have.
 
-## Quick reference for version 24
+## Quick reference for version 25
 
 ### Keys
 
@@ -358,6 +379,7 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
 - /reconnect, /quit, /settings, /help, /speakown [on or off]
+- /ignore name, /unignore name, and /ignore on its own to list them
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

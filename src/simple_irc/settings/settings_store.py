@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
-from simple_irc.protocol.irc_protocol import parse_channels
+from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 from simple_irc.settings import secret
 from simple_irc.settings.paths import data_folder, write_safely
 
@@ -51,11 +51,13 @@ class Settings:
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_own: bool = False  # also speak the messages you send
     quiet_own: bool = False  # quiet mode also silences the messages you send
+    ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
 
 
 DEFAULT_PROFILE = ServerProfile()
 DEFAULT_SETTINGS = Settings()
 
+MAX_IGNORED = 500  # most nicknames on the ignore list
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 
@@ -251,8 +253,11 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)
-        if item.name != "servers" and type(data.get(item.name)) is type(default):
+        if item.name in ("servers", "ignored"):
+            continue
+        if type(data.get(item.name)) is type(default):
             switches[item.name] = data[item.name]
+    switches["ignored"] = clean_ignored(data.get("ignored"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -271,6 +276,21 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             names.add(profile.name.lower())
             ids.add(profile.id)
     return Settings(servers=tuple(servers), **switches)
+
+
+def clean_ignored(raw: object) -> tuple[str, ...]:
+    """The ignore list from the settings file: nicknames only, no repeats."""
+    if not isinstance(raw, list):
+        return ()
+    nicks: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        if isinstance(item, str) and (nick := item.strip()) and " " not in nick:
+            key = irc_lower(nick)
+            if key not in seen:
+                seen.add(key)
+                nicks.append(nick)
+    return tuple(nicks[:MAX_IGNORED])
 
 
 def save_settings(settings: Settings) -> bool:

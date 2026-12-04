@@ -29,6 +29,15 @@ def strip_codes(text: str) -> str:
     return _CODES.sub("", _HIDDEN.sub("", _BREAKS.sub(" ", text)))
 
 
+_IRC_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ[]\\~", "abcdefghijklmnopqrstuvwxyz{}|^")
+
+
+def irc_lower(nick: str) -> str:
+    """A nickname in small letters, the way IRC servers compare them: there,
+    [ ] \\ and ~ are the capitals of { } | and ^, so Bob[ and bob{ are one person."""
+    return nick.translate(_IRC_LOWER)
+
+
 def split_text(text: str, limit: int) -> list[str]:
     """Cut text into pieces of at most limit bytes (in UTF-8), at spaces where
     possible, and never in the middle of a character."""

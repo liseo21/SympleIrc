@@ -127,6 +127,106 @@ class SpeakOwnTests(unittest.TestCase):
         self.assertTrue(conn.frame.last().chat)
 
 
+class IgnoreTests(unittest.TestCase):
+    """Nothing an ignored person sends is shown, spoken, answered or passed to scripts."""
+
+    def setUp(self):
+        self.conn = registered(make_connection(FakeFrame(ignored=("Bob", "Weird[nick]"))))
+
+    def nothing_from(self, line):
+        self.conn.handle_line(line)
+        self.assertEqual(self.conn.frame.messages, [], line)
+        self.assertEqual(self.conn.frame.script_events, [], line)
+        self.assertEqual(self.conn.sent, [], line)
+        self.assertEqual(self.conn.frame.links, [], line)
+
+    def test_everything_they_send_is_hidden(self):
+        for line in (
+            ":bob!u@h PRIVMSG #test :hello everyone https://example.com",
+            ":BOB!u@h PRIVMSG Apple :a private message",
+            ":bob!u@h PRIVMSG #test :\x01ACTION waves\x01",
+            ":bob!u@h PRIVMSG Apple :\x01VERSION\x01",  # not answered either
+            ":bob!u@h NOTICE Apple :a notice",
+            ":bob!u@h INVITE Apple #spam",
+        ):
+            self.nothing_from(line)
+
+    def test_names_match_the_way_servers_compare_them(self):
+        # On IRC, [ ] are the capitals of { }.
+        self.nothing_from(":weird{NICK}!u@h PRIVMSG #test :hi")
+
+    def test_other_people_are_unchanged(self):
+        self.conn.handle_line(":eve!u@h PRIVMSG #test :hi bob")
+        self.assertEqual(self.conn.frame.last().text, "eve: hi bob")
+        self.assertTrue(self.conn.frame.last().speak)
+
+    def test_joining_and_leaving_are_still_shown(self):
+        self.conn.handle_line(":bob!u@h JOIN #test")
+        self.assertTrue(self.conn.frame.messages)
+
+    def test_the_server_itself_is_never_ignored(self):
+        self.conn.handle_line(":irc.example.net NOTICE * :maintenance soon")
+        self.assertTrue(self.conn.frame.messages)
+
+
+class IgnoreCommandTests(unittest.TestCase):
+    """/ignore and /unignore, typed in the box."""
+
+    def typed(self, text, ignored=()):
+        from simple_irc.ui.typed_commands import TypedCommands
+
+        frame = mock.Mock()
+        frame.settings = replace(FakeFrame().settings, ignored=ignored)
+        frame.servers.active.nick = "Apple"
+        frame.set_ignored.return_value = True
+        TypedCommands(frame).handle(text)
+        return frame
+
+    def said(self, frame):
+        return frame.add_message.call_args.args[0]
+
+    def test_ignore_someone(self):
+        frame = self.typed("/ignore @bob", ignored=("eve",))  # a name copied from the names list
+        frame.set_ignored.assert_called_once_with(("eve", "bob"))
+        self.assertTrue(self.said(frame).startswith("Ignoring bob. Nothing they send you"))
+
+    def test_already_ignored(self):
+        frame = self.typed("/ignore BOB", ignored=("bob",))
+        frame.set_ignored.assert_not_called()
+        self.assertEqual(self.said(frame), "BOB is already ignored.")
+
+    def test_not_yourself(self):
+        frame = self.typed("/ignore apple")
+        frame.set_ignored.assert_not_called()
+        self.assertEqual(self.said(frame), "That is you, so you cannot ignore it.")
+
+    def test_list(self):
+        self.assertEqual(
+            self.said(self.typed("/ignore")), "You are not ignoring anyone. Type /ignore and a name to start."
+        )
+        self.assertEqual(
+            self.said(self.typed("/ignore", ignored=("bob", "eve"))), "You are ignoring: bob, eve."
+        )
+
+    def test_unignore(self):
+        frame = self.typed("/unignore Bob", ignored=("eve", "bob"))
+        frame.set_ignored.assert_called_once_with(("eve",))
+        self.assertEqual(self.said(frame), "No longer ignoring Bob.")
+        frame = self.typed("/unignore zed", ignored=("bob",))
+        frame.set_ignored.assert_not_called()
+        self.assertEqual(self.said(frame), "zed is not on your ignore list.")
+        self.assertIn("Usage: /unignore", self.said(self.typed("/unignore")))
+
+    def test_could_not_save_says_so(self):
+        from simple_irc.ui.typed_commands import TypedCommands
+
+        frame = mock.Mock()
+        frame.settings = FakeFrame().settings
+        frame.set_ignored.return_value = False
+        TypedCommands(frame).handle("/ignore bob")
+        self.assertIn("could not be saved", self.said(frame))
+
+
 class SpeakOwnCommandTests(unittest.TestCase):
     """/speakown, typed in the box."""
 

@@ -33,7 +33,7 @@ from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, TELL_AT, SendPacer, is_urgent
-from simple_irc.protocol.irc_protocol import decode_line, parse_channels, split_text, strip_codes
+from simple_irc.protocol.irc_protocol import decode_line, irc_lower, parse_channels, split_text, strip_codes
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 
@@ -161,6 +161,11 @@ class ServerConnection:
         this server's name in front of it. Formatting codes are taken out, so
         they are not read aloud."""
         self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
+
+    def is_ignored(self, nick: str) -> bool:
+        """Whether nick is on your ignore list (/ignore)."""
+        key = irc_lower(nick)
+        return any(irc_lower(name) == key for name in self.frame.settings.ignored)
 
     def show_own(self, text: str) -> None:
         """Show a message you sent. It is spoken only if you chose that, with

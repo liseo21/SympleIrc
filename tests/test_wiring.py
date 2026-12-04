@@ -158,11 +158,12 @@ class SettingsWindowTests(unittest.TestCase):
         from simple_irc.ui.settings_dialog import SettingsDialog
 
         # Every switch the other way from its default.
-        flipped = {
+        flipped: dict[str, object] = {
             f.name: not getattr(DEFAULT_SETTINGS, f.name)
             for f in fields(DEFAULT_SETTINGS)
-            if f.name != "servers"
+            if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)
         }
+        flipped["ignored"] = ("bob", "eve")
         settings = replace(DEFAULT_SETTINGS, **flipped)
         dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
         try:

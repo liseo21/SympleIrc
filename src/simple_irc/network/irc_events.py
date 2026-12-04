@@ -17,6 +17,12 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
 
+# What an ignored person sends that is hidden: messages, actions, notices,
+# CTCP requests (which are not answered either), and invites. Joining, leaving
+# and nickname changes are still shown, so you know who is in the channel.
+IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE"})
+
+
 def in_channel(target: str) -> bool:
     return target[:1] in ("#", "&")
 
@@ -52,6 +58,8 @@ class EventHandler:
             self.table[number] = self.on_join_failure
 
     def handle(self, message: Message) -> None:
+        if message.command in IGNORABLE and message.nick and self.conn.is_ignored(message.nick):
+            return  # someone on your ignore list: not shown, not spoken, no script, no reply
         handler = self.table.get(message.command)
         if handler is not None:
             handler(message)

@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
+from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.settings.settings_store import MAX_IGNORED
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -36,6 +38,8 @@ HELP = (
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
     "Slash timers off stops every script timer. "
     "Slash speakown, or Alt W, switches speaking your own messages on or off. "
+    "Slash ignore name hides everything that person sends you, slash unignore name lets them back, "
+    "and slash ignore on its own lists who you ignore. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
@@ -90,6 +94,53 @@ class TypedCommands:
         on = not self.frame.settings.speak_own if not choice else choice == "on"
         self.frame.set_speak_own(on, announce=True)
 
+    def ignore(self, argument: str) -> None:
+        """/ignore lists who you ignore. /ignore name adds someone."""
+        ignored = self.frame.settings.ignored
+        if not argument:
+            if ignored:
+                self.say("You are ignoring: " + ", ".join(ignored) + ".")
+            else:
+                self.say("You are not ignoring anyone. Type /ignore and a name to start.")
+            return
+        nick = argument.split()[0].lstrip("@+%&~")
+        if not nick:
+            self.say("Usage: /ignore name")
+            return
+        key = irc_lower(nick)
+        conn = self.frame.servers.active
+        if conn is not None and irc_lower(conn.nick) == key:
+            self.say("That is you, so you cannot ignore it.")
+            return
+        if any(irc_lower(name) == key for name in ignored):
+            self.say(f"{nick} is already ignored.")
+            return
+        if len(ignored) >= MAX_IGNORED:
+            self.say(f"Your ignore list is full, at {MAX_IGNORED} names. Use /unignore to make room.")
+            return
+        saved = self.frame.set_ignored((*ignored, nick))
+        note = "" if saved else " This could not be saved, so it lasts until you close the program."
+        self.say(
+            f"Ignoring {nick}. Nothing they send you will be shown or spoken. "
+            f"/unignore {nick} undoes it.{note}"
+        )
+
+    def unignore(self, argument: str) -> None:
+        """/unignore name takes someone off the ignore list."""
+        if not argument:
+            self.say("Usage: /unignore name. Type /ignore to hear who you ignore.")
+            return
+        nick = argument.split()[0].lstrip("@+%&~")
+        key = irc_lower(nick)
+        ignored = self.frame.settings.ignored
+        kept = tuple(name for name in ignored if irc_lower(name) != key)
+        if len(kept) == len(ignored):
+            self.say(f"{nick} is not on your ignore list.")
+            return
+        saved = self.frame.set_ignored(kept)
+        note = "" if saved else " This could not be saved."
+        self.say(f"No longer ignoring {nick}.{note}")
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -106,6 +157,10 @@ class TypedCommands:
             self.say(HELP)
         elif command == "speakown":
             self.speak_own(argument)
+        elif command == "ignore":
+            self.ignore(argument)
+        elif command == "unignore":
+            self.unignore(argument)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

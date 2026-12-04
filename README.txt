@@ -103,4 +103,12 @@ IF YOU WANT TO CHANGE SOMETHING
     A command for one server . connection_commands.py
     A command for the whole program ... typed_commands.py
 
+RUNNING THE TESTS
+From this folder (the one with README.txt in it), type:
+    python -m unittest discover -s tests
+Nothing extra needs installing, and no window opens. The tests use a throwaway
+folder, never your real settings, and a fake IRC server on your own computer.
+A few tests are marked "expected failure": each one is a known bug, and starts
+to pass once that bug is fixed.
+
 See CHANGELOG.md for the full history of the project.

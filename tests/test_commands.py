@@ -1,0 +1,120 @@
+"""Commands for one server, and settings changes made while connected
+(connection_commands.py, connection.py apply_connection_changes)."""
+
+import unittest
+from unittest import mock
+
+import support
+from support import make_connection, registered
+
+
+def run(conn, command, argument=""):
+    handled = conn.handle_command(command, argument)
+    return handled
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        self.conn = registered(make_connection())
+
+    def test_not_ours(self):
+        self.assertFalse(run(self.conn, "servers"))
+
+    def test_join_adds_hash_and_key(self):
+        run(self.conn, "join", "python secretkey")
+        self.assertEqual(self.conn.sent, ["JOIN #python secretkey"])
+        self.assertEqual(self.conn.pending_switch, "#python")
+
+    def test_join_needs_a_name(self):
+        run(self.conn, "join")
+        self.assertEqual(self.conn.sent, [])
+        self.assertEqual(self.conn.frame.last().text, "Usage: /join #channel")
+
+    def test_part_current_channel(self):
+        run(self.conn, "part")
+        self.assertEqual(self.conn.sent, ["PART #test"])
+
+    def test_part_named_channel_is_sent_as_typed(self):
+        # Recorded as it is today: unlike /join, no # is added.
+        run(self.conn, "part", "linux")
+        self.assertEqual(self.conn.sent, ["PART linux"])
+
+    def test_msg(self):
+        run(self.conn, "msg", "bob  hi there ")
+        self.assertEqual(self.conn.sent, ["PRIVMSG bob :hi there"])
+        self.assertEqual(self.conn.frame.last().text, "You to bob: hi there")
+
+    def test_msg_needs_text(self):
+        run(self.conn, "msg", "bob")
+        self.assertEqual(self.conn.sent, [])
+
+    def test_me(self):
+        run(self.conn, "me", "waves")
+        self.assertEqual(self.conn.sent, ["PRIVMSG #test :\x01ACTION waves\x01"])
+        self.assertEqual(self.conn.frame.last().text, "* Apple waves")
+
+    def test_kick(self):
+        run(self.conn, "kick", "bob go away")
+        self.assertEqual(self.conn.sent, ["KICK #test bob :go away"])
+        self.conn.sent.clear()
+        run(self.conn, "kick", "bob")
+        self.assertEqual(self.conn.sent, ["KICK #test bob"])
+
+    def test_nick(self):
+        run(self.conn, "nick", "Pear extra")
+        self.assertEqual(self.conn.sent, ["NICK Pear"])
+
+    def test_channel_switch(self):
+        self.conn.handle_line(":Apple!u@h JOIN #other")
+        run(self.conn, "channel", "other")
+        self.assertEqual(self.conn.channel, "#other")
+        run(self.conn, "channel", "nowhere")
+        self.assertEqual(self.conn.frame.last().text, "You are not in #nowhere.")
+
+    def test_channels(self):
+        run(self.conn, "channels")
+        self.assertEqual(self.conn.frame.last().text, "You are in #test. Talking in #test.")
+
+    def test_reconnect_when_not_running(self):
+        run(self.conn, "reconnect")
+        self.assertEqual(
+            self.conn.frame.last().text,
+            "This server is not connected. Type /connect to connect it.",
+        )
+
+    def test_commands_needing_a_channel(self):
+        conn = registered(make_connection(), channels=())
+        for command, argument in (("me", "waves"), ("kick", "bob"), ("part", "")):
+            run(conn, command, argument)
+            self.assertEqual(conn.frame.last().text, "You are not in a channel.", command)
+        self.assertEqual(conn.sent, [])
+
+
+class SettingsChangeTests(unittest.TestCase):
+    def setUp(self):
+        self.conn = registered(make_connection(channels="#a, #b"), ["#a", "#b"])
+        self.old = self.conn.settings
+
+    def test_new_nick_and_channels_apply_at_once(self):
+        self.conn.profile.update(nick="Pear", channels="#b, #c")
+        self.conn.apply_connection_changes(self.old)
+        self.assertEqual(self.conn.sent, ["NICK Pear", "JOIN #c", "PART #a"])
+
+    def test_new_address_reconnects(self):
+        self.conn.profile.update(server="irc.other.net")
+        with mock.patch.object(self.conn, "request_reconnect") as reconnect:
+            self.conn.apply_connection_changes(self.old)
+        reconnect.assert_called_once_with("settings")
+
+    def test_new_password_waits_for_next_connection(self):
+        self.conn.profile.update(password="secret")
+        self.conn.apply_connection_changes(self.old)
+        self.assertEqual(self.conn.sent, [])
+        self.assertEqual(
+            self.conn.frame.last().text,
+            "Sign-in details changed. They are used the next time this server connects.",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

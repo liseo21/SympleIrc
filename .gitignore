@@ -1,0 +1,7 @@
+# Python's compiled-file caches
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/

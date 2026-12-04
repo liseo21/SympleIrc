@@ -217,6 +217,24 @@ class ConnectTests(ConnectionTestCase):
         for number in range(20):
             self.assertEqual(client.expect("PRIVMSG"), f"PRIVMSG #x :{number}")
 
+    def test_refused_by_the_server_says_why(self):
+        conn, client = self.connect()
+        client.expect("USER ")
+        client.send("ERROR :Closing Link: 127.0.0.1 (K-Lined)")
+        client.close()
+        self.wait_for_text(
+            "The server closed the connection: Closing Link: 127.0.0.1 (K-Lined). Trying again in 5 seconds."
+        )
+        self.assertNotIn("Could not reach the server.", " ".join(self.frame.texts()))
+
+    def test_hung_up_before_signing_in(self):
+        conn, client = self.connect()
+        client.expect("USER ")
+        client.close()
+        self.wait_for_text(
+            "The server closed the connection before you were signed in. Trying again in 5 seconds."
+        )
+
     def test_could_not_connect(self):
         self.server.close()  # nothing is listening any more
         conn = self.start()

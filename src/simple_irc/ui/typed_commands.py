@@ -34,6 +34,7 @@ HELP = (
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
+    "Slash timers off stops every script timer. "
     "Sounds and quiet mode are in settings."
 )
 
@@ -73,7 +74,7 @@ class TypedCommands:
         if not conn.connected:
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
-            conn.send_raw("PRIVMSG " + conn.channel + " :" + text)
+            conn.send_chat(conn.channel, text)
             conn.add_message(conn.channel_label(conn.channel, "You: " + text))
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
@@ -96,7 +97,7 @@ class TypedCommands:
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):
             frame.links.command(command, argument)
-        elif command in ("load", "unload", "reload", "scripts"):
+        elif command in ("load", "unload", "reload", "scripts", "timers"):
             frame.scripting.command(command, argument)
         else:
             conn = connection or frame.servers.active

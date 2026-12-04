@@ -118,7 +118,7 @@ class ConnectionCommands:
         if not target or not message.strip():
             self.usage("Usage: /msg name message")
             return
-        self.conn.send_raw("PRIVMSG " + target + " :" + message.strip())
+        self.conn.send_chat(target, message.strip())
         self.conn.add_message("You to " + target + ": " + message.strip())
 
     def me(self, argument: str) -> None:
@@ -129,7 +129,7 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /me does something")
             return
-        conn.send_raw("PRIVMSG " + conn.channel + " :\x01ACTION " + argument + "\x01")
+        conn.send_chat(conn.channel, argument, action=True)
         conn.add_message(conn.channel_label(conn.channel, "* " + conn.nick + " " + argument))
 
     def reconnect(self, argument: str) -> None:

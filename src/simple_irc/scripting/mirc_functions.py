@@ -6,9 +6,8 @@ import random
 import re
 from collections.abc import Callable
 
+from simple_irc.protocol.irc_protocol import strip_codes
 from simple_irc.scripting.mirc_common import MAX_TEXT, ScriptError, fmt_num, safe_calc, to_number
-
-_CODES = re.compile(r"\x03\d{1,2}(?:,\d{1,2})?|[\x02\x0f\x16\x1d\x1f]")
 
 
 def _int(args: list[str], k: int, default: int = 0) -> int:
@@ -94,6 +93,7 @@ def fn_pos(a: list[str]) -> str:
 def fn_str(a: list[str]) -> str:
     _need(a, 2, "str")
     count = max(_int(a, 1), 0)
+    count = min(count, MAX_TEXT // max(len(a[0]), 1) + 1)  # never build more than is kept
     return (a[0] * count)[:MAX_TEXT]
 
 
@@ -163,7 +163,7 @@ def fn_asc(a: list[str]) -> str:
 
 def fn_strip(a: list[str]) -> str:
     _need(a, 1, "strip")
-    return _CODES.sub("", a[0])
+    return strip_codes(a[0])
 
 
 def _tokens(text: str, code: int) -> tuple[list[str], str]:

@@ -120,7 +120,7 @@ class Scripting:
             self.say(f"The scripts folder is {folder}")
 
     def command(self, command: str, argument: str) -> None:
-        """/scripts, /reload, /load name and /unload name."""
+        """/scripts, /reload, /load name, /unload name and /timers (off)."""
         engine = self.engine
         if engine is None:
             self.say("Scripts are switched off. Turn them on in settings.")
@@ -147,6 +147,14 @@ class Scripting:
             self.report(messages)
             if loaded:
                 self.say(f"Loaded {path.name}.")
+        elif command == "timers":
+            count = len(engine.timers)
+            if argument.strip().lower() == "off":
+                for name in list(engine.timers):
+                    engine.commands.stop_timer(name)
+                self.say(f"Stopped {count} script timer{plural(count)}.")
+            else:
+                self.say(f"{count} script timer{plural(count)} running. Type /timers off to stop them.")
         elif command == "unload":
             if not argument:
                 self.say("Usage: /unload name")

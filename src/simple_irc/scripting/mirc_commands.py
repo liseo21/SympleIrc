@@ -4,12 +4,14 @@ one is a method called cmd_NAME. Scripts can only do what is listed here."""
 from __future__ import annotations
 
 import contextlib
+import logging
 import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from simple_irc.scripting.mirc_common import (
     _VAR,
+    MAX_INTERVAL,
     MAX_TEXT,
     MAX_TIMERS,
     ScriptError,
@@ -25,6 +27,8 @@ from simple_irc.scripting.mirc_common import (
 
 if TYPE_CHECKING:
     from simple_irc.scripting.mirc_engine import ScriptEngine
+
+logger = logging.getLogger(__name__)
 
 # Commands that fill in %variables and $identifiers themselves, because part of
 # what follows them is a variable name, not a value.
@@ -113,11 +117,19 @@ class ScriptCommands:
     def cmd_splay(self, frame: _Frame, rest: str) -> None:
         self.engine.host.play(strip_flags(rest).strip())
 
+    @staticmethod
+    def _one_channel(rest: str, command: str) -> str:
+        # A comma would name several channels, and "JOIN 0" leaves every channel,
+        # so text from chat could make you leave or join more than the script meant.
+        if "," in rest:
+            raise ScriptError(f"{command} takes one channel at a time")
+        return rest.strip()
+
     def cmd_join(self, frame: _Frame, rest: str) -> None:
-        self.engine.host.client_command("/join " + rest)
+        self.engine.host.client_command("/join " + self._one_channel(rest, "join"))
 
     def cmd_part(self, frame: _Frame, rest: str) -> None:
-        self.engine.host.client_command("/part " + rest)
+        self.engine.host.client_command("/part " + self._one_channel(rest, "part"))
 
     def cmd_nick(self, frame: _Frame, rest: str) -> None:
         self.engine.host.client_command("/nick " + rest)
@@ -238,6 +250,12 @@ class ScriptCommands:
             return
         raise ScriptError("use /timers off to stop every timer")
 
+    def stop_timers_of(self, script: str) -> None:
+        """Stop every timer that this script started."""
+        for name, state in list(self.engine.timers.items()):
+            if state["script"] == script.lower():
+                self.stop_timer(name)
+
     def stop_timer(self, name: str) -> None:
         state = self.engine.timers.pop(name, None)
         if state and state["handle"] is not None:
@@ -259,6 +277,8 @@ class ScriptCommands:
         repeats, interval = to_number(first), to_number(engine.substitute(words[1], frame).strip())
         if repeats is None or interval is None or repeats < 0:
             raise ScriptError("a timer needs a number of repeats and a number of seconds")
+        if interval > MAX_INTERVAL:
+            raise ScriptError("a timer can wait at most a week between runs")
         repeats = int(repeats)
         interval = max(float(interval), 0.5)
         if not name:
@@ -271,8 +291,8 @@ class ScriptCommands:
         # out every time the timer fires. What was filled in now is never looked
         # at again, so text typed by other people can never run as part of a script.
         pieces = engine.expand(words[2], frame, defer=True)
-        state: dict[str, Any] = {"left": repeats, "handle": None}
         script = frame.script
+        state: dict[str, Any] = {"left": repeats, "handle": None, "script": script.lower()}
 
         def run_timer() -> None:
             if engine.timers.get(name) is not state:
@@ -291,6 +311,9 @@ class ScriptCommands:
                 pass
             except ScriptError as error:
                 self.engine.report_error(script, error)
+            except Exception as error:
+                logger.exception("Unexpected problem in a script timer")
+                self.engine.report_error(script, ScriptError(f"unexpected problem in a timer ({error!r})"))
             if repeats == 0:
                 state["handle"] = self.engine.host.schedule(interval, run_timer)
                 return
@@ -300,5 +323,5 @@ class ScriptCommands:
             else:
                 self.engine.timers.pop(name, None)
 
-        self.engine.timers[name] = state
         state["handle"] = self.engine.host.schedule(interval, run_timer)
+        self.engine.timers[name] = state

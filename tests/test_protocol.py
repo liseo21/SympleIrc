@@ -4,7 +4,15 @@ import unittest
 
 import support  # noqa: F401  (sets up the path and a safe APPDATA)
 
-from simple_irc.protocol.irc_protocol import decode_line, is_ctcp_request, parse_channels, parse_line
+from simple_irc.protocol.irc_protocol import (
+    decode_line,
+    is_ctcp_request,
+    mentions,
+    parse_channels,
+    parse_line,
+    split_text,
+    strip_codes,
+)
 from simple_irc.protocol.message import Message
 
 
@@ -118,3 +126,34 @@ class CtcpTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TextTests(unittest.TestCase):
+    def test_short_text_is_one_piece(self):
+        self.assertEqual(split_text("hello", 100), ["hello"])
+        self.assertEqual(split_text("", 100), [""])
+
+    def test_split_at_spaces(self):
+        self.assertEqual(split_text("aaaa bbbb cccc", 9), ["aaaa bbbb", "cccc"])
+
+    def test_one_long_word_is_cut(self):
+        self.assertEqual(split_text("abcdefghij", 4), ["abcd", "efgh", "ij"])
+
+    def test_never_cut_inside_a_character(self):
+        text = "\u00e9" * 10  # two bytes each
+        pieces = split_text(text, 5)
+        self.assertEqual("".join(pieces), text)
+        self.assertTrue(all(len(p.encode()) <= 5 for p in pieces))
+
+    def test_strip_codes(self):
+        self.assertEqual(
+            strip_codes("\x0304,12red\x03 \x02b\x0f \x04ff0000hex\x04 \x1estrike"), "red b hex strike"
+        )
+        self.assertEqual(strip_codes("10\x03 = 10"), "10 = 10")
+
+    def test_mentions(self):
+        self.assertTrue(mentions("Apple", "hi apple"))
+        self.assertTrue(mentions("[Apple]", "hi [apple]!"))
+        self.assertFalse(mentions("Apple", "pineapple"))
+        self.assertFalse(mentions("Apple", "apples"))
+        self.assertFalse(mentions("", "anything"))

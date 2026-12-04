@@ -4,8 +4,8 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-# Bold, colour and other formatting codes that chat programs put inside text.
-_CODES = re.compile(r"\x03\d{1,2}(?:,\d{1,2})?|[\x02\x0f\x16\x1d\x1f\x03]")
+from simple_irc.protocol.irc_protocol import strip_codes
+
 # Something that starts like a web address, up to the next space or bracket-like quote.
 _LINK = re.compile(r"(?i)(?:https?://|www\.)[^\s<>\"\x00-\x1f]+")
 _TRAILING = ".,;:!?'\""
@@ -41,7 +41,7 @@ def find_links(text: str) -> list[str]:
     """Return the web addresses in a piece of text, in order, without repeats.
     An address starting www. gets https:// put in front of it."""
     found: list[str] = []
-    for match in _LINK.finditer(_CODES.sub("", text)):
+    for match in _LINK.finditer(strip_codes(text)):
         url = _trim(match.group(0))
         if url.lower().startswith("www."):
             host = url.split("/", 1)[0]

@@ -31,7 +31,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
-from simple_irc.protocol.irc_protocol import decode_line, parse_channels
+from simple_irc.protocol.irc_protocol import decode_line, parse_channels, split_text, strip_codes
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 
@@ -52,6 +52,8 @@ CONNECT_TIMEOUT = 30  # give up on reaching the server after this many seconds
 # to be read aborts it, and lines not yet delivered are thrown away.
 GOODBYE_WAIT = 2.0
 LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
+SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
+ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
 
 
 async def open_stream(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
@@ -114,6 +116,10 @@ class ServerConnection:
         self.last_joined: list[str] = []  # where you were when the last good connection ended
         self.last_channel: str | None = None
         self.last_reason = ""
+        self.server_said = ""  # the reason in the server's ERROR line, if it sent one
+        self.reached = False  # whether the last attempt got through to the server
+        self.nick_tries = 0  # how many other nicknames were tried while connecting
+        self.nick_limit: int | None = None  # the server's longest nickname, once known
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
         # Used only on the network thread:
@@ -146,8 +152,9 @@ class ServerConnection:
         skippable: bool = False,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
-        this server's name in front of it."""
-        self.frame.add_message(text, speak, chat, mention, sound, skippable, source=self)
+        this server's name in front of it. Formatting codes are taken out, so
+        they are not read aloud."""
+        self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
 
     def channel_label(self, channel: str | None, text: str) -> str:
         """Put the channel name in front of a message when it helps.
@@ -263,6 +270,16 @@ class ServerConnection:
 
     # ---- sending -------------------------------------------------------------------
 
+    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> None:
+        """Send a message, split into as many lines as it takes. A line to the
+        server can only be 512 bytes, and the server adds your full address
+        when passing it on, so each piece leaves room for that."""
+        room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
+        if action:
+            room -= len("\x01ACTION \x01")
+        for piece in split_text(text, max(room, 100)):
+            self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
+
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are
         sent in the order they were given."""
@@ -373,10 +390,13 @@ class ServerConnection:
                 # Speak the first few failures, then only now and then,
                 # so a long outage does not talk non-stop.
                 speak_it = self.failures <= 2 or self.failures % 10 == 0
-                self.add_message(
-                    f"Could not reach the server. Trying again in {delay} seconds.",
-                    speak=speak_it,
-                )
+                if self.server_said:
+                    what = "The server closed the connection: " + self.server_said + "."
+                elif self.reached:
+                    what = "The server closed the connection before you were signed in."
+                else:
+                    what = "Could not reach the server."
+                self.add_message(f"{what} Trying again in {delay} seconds.", speak=speak_it)
 
             await self.wait(delay)
             if self.restart_requested:
@@ -410,6 +430,10 @@ class ServerConnection:
         self.connected = False
         self.registered = False
 
+        self.server_said = ""
+        self.reached = False
+        self.nick_tries = 0
+
         if self.attempts > 0:
             self.add_message("Connecting to " + self.profile.server + "...")
         self.attempts += 1
@@ -419,6 +443,7 @@ class ServerConnection:
         if opened is None:
             return False
         reader, writer = opened
+        self.reached = True
         self.writer = writer
         self.saying_goodbye = False
         try:
@@ -431,7 +456,7 @@ class ServerConnection:
             writer.close()
             with contextlib.suppress(Exception):
                 await asyncio.wait_for(writer.wait_closed(), GOODBYE_WAIT)
-        self.last_reason = reason
+        self.last_reason = self.server_said or reason
         self.log("Connection ended: " + reason + (" (was connected)" if self.registered else ""))
         if self.registered:
             self.last_joined = list(self.joined)

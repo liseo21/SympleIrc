@@ -5,6 +5,7 @@ only through a host object, so it can be tested on its own."""
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from pathlib import Path
@@ -36,6 +37,8 @@ from simple_irc.scripting.mirc_common import (
 )
 from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
+
+logger = logging.getLogger(__name__)
 
 _OP = re.compile(
     r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter)(?=\s|$)",
@@ -129,12 +132,15 @@ class ScriptEngine:
         key = name.lower()
         for candidate in (key, key + ".mrc"):
             if candidate in self.scripts:
-                del self.scripts[candidate]
+                script = self.scripts.pop(candidate)
+                self.commands.stop_timers_of(script["name"])
                 return True
         return False
 
     def unload_all(self) -> None:
         self.scripts.clear()
+        for name in list(self.timers):
+            self.commands.stop_timer(name)
 
     def reload_all(self) -> list[str]:
         self.unload_all()
@@ -224,12 +230,14 @@ class ScriptEngine:
             if only and key != only:
                 continue
             for definition in script["events"]:
-                if definition["event"] != event or not self.event_matches(definition, ctx):
+                if definition["event"] != event:
                     continue
                 self.steps = 0
                 self.depth = 0
                 frame = _Frame(ctx.get("text", "").split(), ctx, script["name"])
                 try:
+                    if not self.event_matches(definition, ctx):
+                        continue
                     self.run_body(definition["body"], frame)
                 except _Halt:
                     halted = True
@@ -237,6 +245,10 @@ class ScriptEngine:
                     pass
                 except ScriptError as error:
                     self.report_error(script["name"], error)
+                except Exception as error:
+                    # Something outside any statement, such as matching the event.
+                    logger.exception("Unexpected problem matching a script event")
+                    self.report_error(script["name"], ScriptError(f"unexpected problem ({error!r})"))
         return halted
 
     def tick(self) -> None:
@@ -272,10 +284,20 @@ class ScriptEngine:
                             continue
                         except _Break:
                             break
+            except (_Halt, _Return, _Break, _Continue):
+                raise
             except ScriptError as error:
                 if error.line is None:
                     error.line = st[-1] if isinstance(st[-1], int) else None
                 raise
+            except Exception as error:
+                # A mistake in the engine itself, or Python running out of room.
+                # Stop this script, and report it like any other script error.
+                logger.exception("Unexpected problem running a script")
+                line = st[-1] if isinstance(st[-1], int) else None
+                raise ScriptError(
+                    f"the script was stopped by an unexpected problem ({error!r})", line
+                ) from None
 
     def get_var(self, frame: _Frame, name: str) -> str:
         key = name.lower()

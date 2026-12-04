@@ -74,6 +74,8 @@ MAX_LOOP = 5000  # most times one while loop may go round
 
 
 MAX_TIMERS = 20
+MAX_CALC = 500  # longest sum $calc will work out
+MAX_INTERVAL = 7 * 24 * 60 * 60  # longest wait between a timer's runs, in seconds (a week)
 
 
 MAX_DEPTH = 20  # how deeply aliases may call each other
@@ -129,11 +131,30 @@ def split_top(text: str, separator: str) -> list[str]:
 
 
 def wild_match(pattern: str, text: str, case: bool = False) -> bool:
-    """mIRC wildcards: * is anything, ? is one character."""
+    """mIRC wildcards: * is anything, ? is one character.
+
+    This walks along both strings once, going back only to the last *, so a
+    pattern typed by someone in chat cannot make it take a long time."""
     pattern = re.sub(r"\*+", "*", pattern)[:200]
-    regex = "".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern)
-    flags = re.S if case else (re.S | re.I)
-    return re.fullmatch(regex, text, flags) is not None
+    if not case:
+        pattern, text = pattern.lower(), text.lower()
+    p = t = 0
+    star = -1  # where the last * in the pattern was
+    star_t = 0  # where in the text that * started matching
+    while t < len(text):
+        if p < len(pattern) and pattern[p] in ("?", text[t]) and pattern[p] != "*":
+            p += 1
+            t += 1
+        elif p < len(pattern) and pattern[p] == "*":
+            star, star_t = p, t
+            p += 1
+        elif star >= 0:
+            # Let the last * take one more character, and try again from there.
+            star_t += 1
+            p, t = star + 1, star_t
+        else:
+            return False
+    return pattern[p:].strip("*") == ""
 
 
 def strip_flags(text: str) -> str:
@@ -179,9 +200,11 @@ _CALC_OPS = {
 def safe_calc(expression: str) -> str:
     """Work out a sum like (2+3)*4 without running any code."""
     expression = expression.replace("^", "**").replace("\\", "//").strip()
+    if len(expression) > MAX_CALC:
+        raise ScriptError("that sum is too long")
     try:
         tree = ast.parse(expression, mode="eval")
-    except SyntaxError:
+    except (SyntaxError, RecursionError, MemoryError, ValueError):
         raise ScriptError("could not work out: " + expression) from None
 
     def walk(node: ast.AST) -> Any:
@@ -210,7 +233,13 @@ def safe_calc(expression: str) -> str:
             return result
         raise ScriptError("could not work out: " + expression)
 
-    return fmt_num(walk(tree))
+    try:
+        result = walk(tree)
+    except (RecursionError, OverflowError, ValueError, TypeError):
+        raise ScriptError("could not work out: " + expression) from None
+    if isinstance(result, complex):
+        raise ScriptError("that sum has no ordinary answer: " + expression)
+    return fmt_num(result)
 
 
 class _Frame:

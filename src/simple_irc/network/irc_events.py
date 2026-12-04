@@ -5,11 +5,12 @@ Each command the server can send has its own method, looked up in a table."""
 
 from __future__ import annotations
 
+import random
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from simple_irc.network.sasl_login import SignInStage
-from simple_irc.protocol.irc_protocol import JOIN_FAILURES, is_ctcp_request
+from simple_irc.protocol.irc_protocol import JOIN_FAILURES, is_ctcp_request, mentions
 from simple_irc.protocol.message import Message
 
 if TYPE_CHECKING:
@@ -29,6 +30,9 @@ class EventHandler:
             "PING": self.on_ping,
             "001": self.on_welcome,
             "433": self.on_nick_taken,
+            "437": self.on_nick_taken,  # nickname unavailable for now
+            "432": self.on_bad_nick,
+            "ERROR": self.on_error,
             "JOIN": self.on_join,
             "PART": self.on_part,
             "KICK": self.on_kick,
@@ -79,6 +83,9 @@ class EventHandler:
         conn.registered = True
         conn.connected = True
         conn.sign_in.stage = SignInStage.DONE
+        # The server says which nickname you got. It can differ from the one
+        # asked for, for example when the server cut it to its length limit.
+        conn.nick = message.param(0) or conn.nick
         conn.log("Welcomed by the server as " + conn.nick)
         conn.add_message("Connected as " + conn.nick + ".", speak=True, sound="connect")
         for channel in conn.rejoin:
@@ -94,9 +101,43 @@ class EventHandler:
             conn.add_message(f"{wanted} is taken. You are still {conn.nick}.", speak=True)
             return
         # Still connecting: try the same name with _ on the end.
-        conn.nick = conn.nick + "_"
+        rejected = message.param(1) or conn.nick
+        if len(rejected) < len(conn.nick):
+            # The server cut the name short, so adding _ would be cut off again.
+            conn.nick_limit = len(rejected)
+        conn.nick_tries += 1
+        nick = conn.nick + "_"
+        if conn.nick_limit and len(nick) > conn.nick_limit:
+            number = str(conn.nick_tries)
+            nick = conn.profile.nick[: conn.nick_limit - len(number)] + number
+        conn.nick = nick
         conn.add_message("That nickname is taken. Trying " + conn.nick + ".")
         conn.send_raw("NICK " + conn.nick)
+
+    def on_bad_nick(self, message: Message) -> None:
+        """The server does not allow that nickname at all."""
+        conn = self.conn
+        rejected = message.param(1) or conn.nick
+        reason = message.params[-1] if len(message.params) >= 3 else "it is not allowed"
+        if conn.registered:
+            conn.add_message(
+                f"Cannot use the nickname {rejected}: {reason}. You are still {conn.nick}.", speak=True
+            )
+            return
+        # Still connecting: use a guest name, so you can get in and type /nick.
+        conn.nick = "Guest" + str(random.randint(1000, 9999))
+        conn.add_message(
+            f"The server does not accept the nickname {rejected}: {reason}. Trying {conn.nick}. "
+            "Change the nickname with /server.",
+            speak=True,
+        )
+        conn.send_raw("NICK " + conn.nick)
+
+    def on_error(self, message: Message) -> None:
+        """The server is about to close the connection, and says why."""
+        reason = message.param(0) or "no reason given"
+        self.conn.server_said = reason
+        self.conn.log("The server closed the connection: " + reason)
 
     def on_cap(self, message: Message) -> None:
         if len(message.params) >= 2:
@@ -244,7 +285,7 @@ class EventHandler:
             conn.ctcp.on_request(nick, text)
             return
         private = self.is_me(target)
-        mention = private or (conn.nick.lower() in text.lower())
+        mention = private or mentions(conn.nick, text)
         is_action = text.startswith("\x01ACTION ")
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")

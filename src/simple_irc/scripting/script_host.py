@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.protocol.irc_protocol import strip_codes
 from simple_irc.settings.paths import data_folder
 from simple_irc.ui import sounds, speech
 
@@ -112,7 +113,7 @@ class ScriptHost:
         return conn
 
     def echo(self, text: str) -> None:
-        self.f.add_message(text, speak=True, source=self.current)
+        self.f.add_message(strip_codes(text), speak=True, source=self.current)
 
     def report(self, text: str) -> None:
         self.f.add_message(text, speak=True)
@@ -122,7 +123,7 @@ class ScriptHost:
         if conn is None:
             return
         text = text[:400]
-        conn.send_raw(f"PRIVMSG {target} :{text}")
+        conn.send_chat(target, text)
         if target[:1] in ("#", "&"):
             conn.add_message(conn.channel_label(target, "You: " + text))
         else:
@@ -133,7 +134,7 @@ class ScriptHost:
         if conn is None:
             return
         text = text[:400]
-        conn.send_raw(f"PRIVMSG {target} :\x01ACTION {text}\x01")
+        conn.send_chat(target, text, action=True)
         conn.add_message(conn.channel_label(target, f"* {conn.nick} {text}"))
 
     def send_notice(self, target: str, text: str) -> None:
@@ -141,7 +142,7 @@ class ScriptHost:
         if conn is None:
             return
         text = text[:400]
-        conn.send_raw(f"NOTICE {target} :{text}")
+        conn.send_chat(target, text, kind="NOTICE")
         conn.add_message(f"Notice to {target}: {text}")
 
     def raw(self, line: str) -> None:
@@ -150,6 +151,8 @@ class ScriptHost:
             conn.send_raw(line)
 
     def client_command(self, line: str) -> None:
+        if self.ready() is None:  # the same speed limit as everything else a script sends
+            return
         self.f.commands.handle(line if line.startswith("/") else "/" + line, connection=self.conn())
 
     def speak(self, text: str) -> None:
@@ -164,6 +167,13 @@ class ScriptHost:
         if not name.lower().endswith(".wav"):
             return
         path = scripts_folder() / name  # a full path in name replaces the folder
+        if str(path).startswith(("\\\\", "//")):
+            # A network path, like \\computer\share\x.wav. Even looking at one makes
+            # Windows connect to that computer and offer your sign-in details.
+            self.report(
+                "A script tried to play a sound from another computer. Only sounds on this computer play."
+            )
+            return
         if path.is_file():
             sounds.play_file(path)
 
@@ -184,12 +194,13 @@ class ScriptHost:
         return (conn.channel or "") if conn else ""
 
     def schedule(self, seconds: float, function: Callable[[], None]) -> wx.CallLater:
-        # A timer keeps working with the server it was set up on.
-        conn = self.current
+        # A timer keeps working with the server it was set up on. It remembers
+        # which server, not the connection itself, because /connect makes a new one.
+        server_id = self.current.profile.id if self.current is not None else None
 
         def run() -> None:
             previous = self.current
-            self.current = conn
+            self.current = next((c for c in self.f.connections if c.profile.id == server_id), None)
             try:
                 function()
             finally:

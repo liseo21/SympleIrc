@@ -29,6 +29,10 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
 
+MAX_MESSAGES = 5000  # lines kept in the Messages list
+TRIM_BY = 1000  # how many of the oldest go once it is full
+
+
 class MainFrame(wx.Frame):
     """The Simple IRC Client window."""
 
@@ -141,6 +145,7 @@ class MainFrame(wx.Frame):
     ) -> None:
         # The list is only added to. Your reading position never moves.
         self.messages.Append(text)
+        self.trim_messages()
         self.review.record(text, chat, mention)
         if sound:
             self.play_sound(sound)
@@ -150,6 +155,27 @@ class MainFrame(wx.Frame):
                 speech.SPEAKER.speak(text, interrupt=False)
             except Exception as error:
                 self.messages.Append("Speech error: " + str(error))
+
+    def trim_messages(self) -> None:
+        """Keep the list from growing for ever. Once it has MAX_MESSAGES lines,
+        the oldest TRIM_BY go, all at once, and the line you are on stays chosen."""
+        listbox = self.messages
+        if listbox.GetCount() <= MAX_MESSAGES:
+            return
+        chosen = listbox.GetSelection()
+        chosen_text = listbox.GetString(chosen) if chosen != wx.NOT_FOUND else None
+        listbox.Freeze()
+        try:
+            for _ in range(TRIM_BY):
+                listbox.Delete(0)
+        finally:
+            listbox.Thaw()
+        if chosen_text is None:
+            return
+        # Put the choice back on the same line, if it is still there and moved.
+        wanted = max(chosen - TRIM_BY, 0)
+        if listbox.GetSelection() != wanted or listbox.GetString(wanted) != chosen_text:
+            listbox.SetSelection(wanted)
 
     # ---- the menu and settings ------------------------------------------------------
 

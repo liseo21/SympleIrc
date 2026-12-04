@@ -43,6 +43,54 @@ class WelcomeTests(unittest.TestCase):
         self.assertEqual(conn.frame.last().text, "bob is taken. You are still Apple.")
         self.assertTrue(conn.frame.last().speak)
 
+    def test_welcome_gives_your_real_nickname(self):
+        # The server may give you a different nickname, for example cut short.
+        conn = make_connection()
+        conn.handle_line(":srv 433 * Apple :Nickname is already in use")
+        conn.handle_line(":srv 001 Apple0 :Welcome")
+        self.assertEqual(conn.nick, "Apple0")
+        self.assertIn("Connected as Apple0.", conn.frame.texts())
+        conn.handle_line(":Apple0!u@h JOIN #test")
+        self.assertEqual(conn.channel, "#test")
+        self.assertEqual(conn.frame.last().text, "You joined #test.")
+
+    def test_taken_nickname_on_a_server_that_cuts_names_short(self):
+        # Adding _ would be cut off again, so a number replaces the last letters.
+        conn = make_connection(nick="Apple")
+        conn.handle_line(":srv 433 * Apple :Nickname is already in use")  # tries Apple_
+        conn.handle_line(":srv 433 * Apple :Nickname is already in use")  # Apple_ was cut to Apple
+        self.assertEqual(conn.nick_limit, 5)
+        self.assertEqual(conn.sent, ["NICK Apple_", "NICK Appl2"])
+        conn.handle_line(":srv 433 * Appl2 :Nickname is already in use")
+        self.assertEqual(conn.sent[-1], "NICK Appl3")
+
+    def test_unavailable_nickname_while_connecting(self):
+        conn = make_connection()
+        conn.handle_line(":srv 437 * Apple :Nick/channel is temporarily unavailable")
+        self.assertEqual(conn.sent, ["NICK Apple_"])
+
+    def test_nickname_not_allowed_while_connecting(self):
+        conn = make_connection(nick="1Apple")
+        conn.handle_line(":srv 432 * 1Apple :Erroneous Nickname")
+        self.assertRegex(conn.nick, r"^Guest\d{4}$")
+        self.assertEqual(conn.sent, ["NICK " + conn.nick])
+        self.assertIn("does not accept the nickname 1Apple: Erroneous Nickname", conn.frame.last().text)
+        self.assertTrue(conn.frame.last().speak)
+
+    def test_nickname_not_allowed_after_connecting(self):
+        conn = registered(make_connection())
+        conn.handle_line(":srv 432 Apple 1bob :Erroneous Nickname")
+        self.assertEqual(conn.nick, "Apple")
+        self.assertEqual(conn.sent, [])
+        self.assertEqual(
+            conn.frame.last().text, "Cannot use the nickname 1bob: Erroneous Nickname. You are still Apple."
+        )
+
+    def test_error_line_keeps_the_reason(self):
+        conn = make_connection()
+        conn.handle_line("ERROR :Closing Link: 1.2.3.4 (K-Lined)")
+        self.assertEqual(conn.server_said, "Closing Link: 1.2.3.4 (K-Lined)")
+
     def test_unknown_reply_numbers_are_ignored(self):
         conn = registered(make_connection())
         conn.handle_line(":srv 266 Apple :Current global users: 5")
@@ -201,11 +249,54 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(message.sound, "mention")
         self.assertFalse(message.skippable)
 
-    def test_mention_inside_a_longer_word(self):
-        # Recorded as it is today: "pineapple" counts as mentioning Apple.
+    def test_mention_inside_a_longer_word_is_not_a_mention(self):
         conn = registered(make_connection())
         conn.handle_line(":bob!u@h PRIVMSG #test :I like pineapple")
-        self.assertTrue(conn.frame.last().mention)
+        self.assertFalse(conn.frame.last().mention)
+        self.assertEqual(conn.frame.last().sound, "message")
+
+    def test_mention_with_punctuation_and_codes(self):
+        conn = registered(make_connection())
+        for text in ("apple: hi", "hi Apple!", "is that \x02apple\x02?", "@apple"):
+            conn.handle_line(":bob!u@h PRIVMSG #test :" + text)
+            self.assertTrue(conn.frame.last().mention, text)
+        conn.handle_line(":bob!u@h PRIVMSG #test :apple_ is someone else")
+        self.assertFalse(conn.frame.last().mention)
+
+    def test_long_message_is_sent_in_pieces(self):
+        conn = registered(make_connection())
+        text = " ".join(f"word{n:03d}" for n in range(150))  # about 1200 characters
+        conn.handle_command("msg", "bob " + text)
+        self.assertGreater(len(conn.sent), 1)
+        for line in conn.sent:
+            self.assertTrue(line.startswith("PRIVMSG bob :"))
+            self.assertLessEqual(len(line.encode()), 510 - 80 - len(conn.nick))
+        sent_text = " ".join(line[len("PRIVMSG bob :") :] for line in conn.sent)
+        self.assertEqual(sent_text, text)
+        self.assertEqual(conn.frame.last().text, "You to bob: " + text)
+
+    def test_long_action_keeps_each_piece_an_action(self):
+        conn = registered(make_connection())
+        conn.handle_command("me", "waves " * 150)
+        self.assertGreater(len(conn.sent), 1)
+        for line in conn.sent:
+            self.assertRegex(line, "^PRIVMSG #test :\x01ACTION .+\x01$")
+
+    def test_formatting_codes_are_not_read_aloud(self):
+        conn = registered(make_connection())
+        conn.handle_line(":bob!u@h PRIVMSG #test :\x0304,01red\x03 and \x02bold\x02 \x1ditalic\x1d")
+        self.assertEqual(conn.frame.last().text, "bob: red and bold italic")
+        # Scripts still get the text as it was sent.
+        self.assertEqual(
+            conn.frame.script_events[-1][1]["text"], "\x0304,01red\x03 and \x02bold\x02 \x1ditalic\x1d"
+        )
+
+    def test_formatting_codes_in_notices_and_topics(self):
+        conn = registered(make_connection())
+        conn.handle_line(":ChanServ!s@h NOTICE Apple :\x02Welcome\x02 to \x0312#test")
+        self.assertEqual(conn.frame.last().text, "Notice from ChanServ: Welcome to #test")
+        conn.handle_line(":srv 332 Apple #test :\x0303green\x0f topic")
+        self.assertEqual(conn.frame.last().text, "Topic for #test: green topic")
 
     def test_private_message(self):
         conn = registered(make_connection())

@@ -7,11 +7,13 @@ use a fake host that records what a script asked for."""
 import json
 import os
 import tempfile
+import time
 import unittest
+from unittest import mock
 
 import support  # noqa: F401
 
-from simple_irc.scripting.mirc_common import ScriptError, safe_calc, wild_match
+from simple_irc.scripting.mirc_common import MAX_TEXT, ScriptError, safe_calc, wild_match
 from simple_irc.scripting.mirc_engine import ScriptEngine
 from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
@@ -489,6 +491,63 @@ class SafetyTests(EngineTestCase):
         self.assertEqual(self.host.sent, [("msg", "#test", "\x02hi\x02")])
         self.assertEqual(self.engine.globals["said"], "\x02hi\x02")
 
+    def test_huge_str_is_quick(self):
+        self.load("alias t echo $len($str(abcde,2000000000))")
+        started = time.monotonic()
+        self.alias("t")
+        self.assertLess(time.monotonic() - started, 0.5)
+        self.assertEqual(self.host.echoes, [str(MAX_TEXT)])
+
+    def test_wildcard_from_chat_cannot_take_long(self):
+        self.load("on *:TEXT:*:#:if ($1 iswm $2) msg $chan yes | else msg $chan no")
+        started = time.monotonic()
+        self.text_event("*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*b " + "a" * 300)
+        self.assertLess(time.monotonic() - started, 0.5)
+        self.assertEqual(self.host.sent, [("msg", "#test", "no")])
+
+    def test_wildcards(self):
+        self.assertTrue(wild_match("*", ""))
+        self.assertTrue(wild_match("h?llo*", "Hello there"))
+        self.assertFalse(wild_match("h?llo*", "Hello there", case=True))
+        self.assertTrue(wild_match("*.wav", "song.WAV"))
+        self.assertFalse(wild_match("a*b", "aXbY"))
+        self.assertTrue(wild_match("a*b*", "aXbY"))
+
+    def test_deep_sum_is_a_script_error_and_other_scripts_still_run(self):
+        self.load("on *:TEXT:*:#:echo $calc($1)", name="a.mrc")
+        self.load("on *:TEXT:*:#:echo second", name="b.mrc")
+        self.text_event("(" * 400 + "1" + ")" * 400)
+        self.assertEqual(self.host.echoes, ["second"])
+        self.assertIn("a.mrc", self.host.reports[-1])
+
+    def test_sum_with_no_ordinary_answer(self):
+        self.load("alias t echo $calc((0-1)^0.5)")
+        self.alias("t")
+        self.assertEqual(self.host.echoes, [])
+        self.assertIn("no ordinary answer", self.host.reports[-1])
+
+    def test_unexpected_problem_stops_one_handler_only(self):
+        def broken(args):
+            raise RuntimeError("engine bug")
+
+        self.load("on *:TEXT:*:#:echo $boom(1)", name="a.mrc")
+        self.load("on *:TEXT:*:#:echo second", name="b.mrc")
+        with mock.patch.dict(FUNCTIONS, {"boom": broken}), self.assertLogs("simple_irc", "ERROR"):
+            self.text_event("hi")
+        self.assertEqual(self.host.echoes, ["second"])
+        self.assertIn(
+            "Script error in a.mrc line 1: the script was stopped by an unexpected problem",
+            self.host.reports[0],
+        )
+
+    def test_join_and_part_take_one_channel(self):
+        self.load("on *:TEXT:!join *:#:join $2")
+        self.text_event("!join #x,0")
+        self.assertEqual(self.host.commands, [])
+        self.assertIn("one channel at a time", self.host.reports[-1])
+        self.text_event("!join #x")
+        self.assertEqual(self.host.commands, ["/join #x"])
+
     def test_only_listed_functions_and_commands_exist(self):
         self.assertTrue(all(callable(fn) for fn in FUNCTIONS.values()))
         self.assertIn("len", FUNCTIONS)
@@ -521,6 +580,49 @@ class TimerTests(EngineTestCase):
         self.host.nick = "Pear"
         self.host.run_timers()
         self.assertEqual(self.host.echoes, ["Pear"])
+
+    def test_unloading_a_script_stops_its_timers(self):
+        self.load("alias t timerbeep 0 5 echo beep", name="a.mrc")
+        self.load("alias u timerboop 0 5 echo boop", name="b.mrc")
+        self.alias("t")
+        self.alias("u")
+        self.assertEqual(sorted(self.engine.timers), ["beep", "boop"])
+        self.assertTrue(self.engine.unload("a"))
+        self.assertEqual(sorted(self.engine.timers), ["boop"])
+        self.host.run_timers()
+        self.assertEqual(self.host.echoes, ["boop"])
+
+    def test_reloading_stops_every_timer(self):
+        self.load("on *:START:{ timer 0 5 echo again }")
+        self.assertEqual(len(self.engine.timers), 1)
+        self.engine.reload_all()
+        self.assertEqual(len(self.engine.timers), 1)  # only the one the new START made
+        self.assertTrue(all(t.stopped for t in self.host.timers[:-1]))
+
+    def test_timer_wait_has_a_limit(self):
+        self.load("alias t timer 1 9999999 echo hi")
+        self.alias("t")
+        self.assertIn("at most a week", self.host.reports[-1])
+        self.assertEqual(self.engine.timers, {})
+        self.assertEqual(self.host.timers, [])
+
+    def test_unexpected_problem_in_a_timer_keeps_it_going(self):
+        calls = []
+
+        def flaky(args):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeError("engine bug")
+            return "ok"
+
+        self.load("alias t timer 2 1 echo $!flaky()")
+        self.alias("t")
+        with mock.patch.dict(FUNCTIONS, {"flaky": flaky}), self.assertLogs("simple_irc", "ERROR"):
+            self.host.run_timers()
+            self.host.run_timers()
+        self.assertEqual(self.host.echoes, ["ok"])
+        self.assertIn("unexpected problem", self.host.reports[0])
+        self.assertEqual(self.engine.timers, {})  # it ran its two times and is gone
 
     def test_evaluate_later_with_brackets(self):
         # The whole identifier is worked out when the timer fires, brackets and all.
@@ -560,3 +662,74 @@ class TimerTests(EngineTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FakeConnection:
+    def __init__(self, server_id, name="Libera"):
+        self.profile = mock.Mock(id=server_id)
+        self.name = name
+        self.connected = True
+        self.channel = "#test"
+        self.nick = "Apple"
+        self.chats = []
+
+    def send_chat(self, target, text, kind="PRIVMSG", action=False):
+        self.chats.append((target, text))
+
+    def add_message(self, text):
+        pass
+
+    def channel_label(self, channel, text):
+        return text
+
+
+class FakeWindow:
+    def __init__(self):
+        self.connections = []
+        self.messages = []
+        self.handled = []
+        self.sound_files = {}
+        self.commands = mock.Mock()
+        self.commands.handle.side_effect = lambda line, connection=None: self.handled.append(line)
+
+    @property
+    def active(self):
+        return self.connections[0] if self.connections else None
+
+    def add_message(self, text, speak=False, source=None):
+        self.messages.append(text)
+
+
+class ScriptHostTests(unittest.TestCase):
+    def setUp(self):
+        from simple_irc.scripting.script_host import ScriptHost
+
+        self.window = FakeWindow()
+        self.window.connections.append(FakeConnection("s1"))
+        self.host = ScriptHost(self.window)  # pyright: ignore[reportArgumentType] - a fake window
+
+    def test_network_sound_paths_are_refused(self):
+        for name in ("\\\\attacker\\s\\x.wav", "//attacker/s/x.wav", "\\\\?\\UNC\\a\\s\\x.wav"):
+            with mock.patch("pathlib.Path.is_file") as is_file:
+                self.host.play(name)
+                is_file.assert_not_called()  # never even looked at
+        self.assertIn("another computer", self.window.messages[-1])
+
+    def test_join_part_nick_share_the_speed_limit(self):
+        for n in range(12):
+            self.host.client_command(f"/join #c{n}")
+        self.assertEqual(len(self.window.handled), 8)
+        self.assertIn("sending too fast", self.window.messages[-1])
+
+    def test_timer_follows_the_server_after_a_reconnect(self):
+        old = self.window.connections[0]
+        self.host.current = old
+        with mock.patch("wx.CallLater") as call_later:
+            self.host.schedule(1, lambda: self.host.send_message("#test", "hi"))
+        run = call_later.call_args.args[1]
+        self.host.current = None
+        new = FakeConnection("s1")  # /disconnect then /connect makes a new connection
+        self.window.connections[:] = [new]
+        run()
+        self.assertEqual(old.chats, [])
+        self.assertEqual(new.chats, [("#test", "hi")])

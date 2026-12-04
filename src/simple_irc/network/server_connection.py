@@ -156,6 +156,11 @@ class ServerConnection:
         they are not read aloud."""
         self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
 
+    def show_own(self, text: str) -> None:
+        """Show a message you sent. It is spoken only if you chose that, with
+        "Speak your own messages"."""
+        self.add_message(text, speak=self.frame.settings.speak_own)
+
     def channel_label(self, channel: str | None, text: str) -> str:
         """Put the channel name in front of a message when it helps.
         By default that is only once you are in more than one channel."""

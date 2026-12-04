@@ -141,5 +141,35 @@ class HelpTests(unittest.TestCase):
         frame.add_message.assert_called_once_with(typed_commands.HELP, speak=True)
 
 
+class SettingsWindowTests(unittest.TestCase):
+    """The settings window must hand back every setting, including ones it
+    does not show, so pressing OK never resets a switch. No window is shown."""
+
+    @classmethod
+    def setUpClass(cls):
+        import wx
+
+        cls.app = wx.GetApp() or wx.App()
+
+    def test_ok_keeps_every_setting(self):
+        from dataclasses import fields, replace
+
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS
+        from simple_irc.ui.settings_dialog import SettingsDialog
+
+        # Every switch the other way from its default.
+        flipped = {
+            f.name: not getattr(DEFAULT_SETTINGS, f.name)
+            for f in fields(DEFAULT_SETTINGS)
+            if f.name != "servers"
+        }
+        settings = replace(DEFAULT_SETTINGS, **flipped)
+        dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
+        try:
+            self.assertEqual(dialog.get_settings(), settings)
+        finally:
+            dialog.Destroy()
+
+
 if __name__ == "__main__":
     unittest.main()

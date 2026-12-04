@@ -10,6 +10,7 @@ each in its own file:
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import wx
@@ -67,6 +68,12 @@ class MainFrame(wx.Frame):
         self.speak_box = wx.CheckBox(panel, label="&Speak new messages")
         self.speak_box.SetValue(True)
         sizer.Add(self.speak_box, 0, wx.LEFT | wx.BOTTOM, 8)
+
+        # Alt+W turns speaking your own messages on or off. It is saved.
+        self.own_box = wx.CheckBox(panel, label="Speak your o&wn messages")
+        self.own_box.SetValue(self.settings.speak_own)
+        self.own_box.Bind(wx.EVT_CHECKBOX, lambda event: self.set_speak_own(self.own_box.GetValue()))
+        sizer.Add(self.own_box, 0, wx.LEFT | wx.BOTTOM, 8)
         panel.SetSizer(sizer)
 
         self.build_menu()
@@ -192,6 +199,18 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, self.scripting.open_folder, folder_item)
         self.Bind(wx.EVT_MENU, lambda event: self.Close(), exit_item)
 
+    def set_speak_own(self, on: bool, announce: bool = False) -> None:
+        """Speak your own messages, or not, and save the choice. announce says
+        so out loud; the checkbox does not need it, as NVDA reads its state."""
+        self.settings = replace(self.settings, speak_own=on)
+        self.own_box.SetValue(on)
+        saved = save_settings(self.settings)
+        if announce:
+            what = "Your own messages will be spoken." if on else "Your own messages will not be spoken."
+            self.add_message(what if saved else what + " This could not be saved.", speak=True)
+        elif not saved:
+            self.add_message("That setting could not be saved.", speak=True)
+
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
         dialog = SettingsDialog(self, self.settings)
         if dialog.ShowModal() == wx.ID_OK:
@@ -199,6 +218,7 @@ class MainFrame(wx.Frame):
             self.settings = dialog.get_settings()
             saved = save_settings(self.settings)
             self.shortcuts.apply()
+            self.own_box.SetValue(self.settings.speak_own)
             if saved:
                 self.add_message("Settings saved.", speak=True)
             else:

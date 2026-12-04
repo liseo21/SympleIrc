@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, version 21 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -251,19 +251,46 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 
 - Status: you confirmed it worked. You tested the whole checklist above with NVDA on 5 December 2026, including connecting and signing in on a real server, and every item passed.
 
+### Version 21: speaking your own messages
+
+- You can now have your own messages spoken as you send them: what you type in the channel, `/msg`, and `/me`. It is off to start with, so nothing changes unless you turn it on.
+- Three ways to turn it on or off, and all three stay in step:
+  - **Alt+W** ticks the new "Speak your own messages" checkbox in the main window, under "Speak new messages". NVDA reads whether it is checked.
+  - **`/speakown`** switches it, and says which way it went. `/speakown on` and `/speakown off` set it either way.
+  - The same checkbox is in the settings window (Control+comma), also Alt+W there.
+- Your choice is saved, so it is the same next time you start the program.
+- Your own messages are spoken with no sound, and they are not counted as chat, so Control+Left and Right, Control+1 to 9 and Control+0 still only bring up other people's messages.
+- "Speak new messages" (Alt+S) still silences everything, your own messages included.
+- Messages that a script sends for you are not spoken, so an auto-reply script does not talk over you. Its echo command can still speak.
+- Found while adding it: pressing OK in the settings window built the settings from only the boxes it shows, so any setting it did not show was reset. It now starts from your current settings, and a test checks that pressing OK keeps every setting.
+- Tested with nine new automatic tests, including one that flips every setting and checks the settings window hands them all back.
+
+**Your checklist** (all passed)
+
+- [x] With "Speak your own messages" off (the start), sending a message is silent, as in version 20.
+- [x] Alt+W ticks the box, NVDA says it is checked, and your next message is read as "You: ..." with no sound.
+- [x] `/speakown` says "Your own messages will not be spoken." and the box is unticked; `/speakown` again turns it back on.
+- [x] `/msg name text` and `/me action` are spoken too when it is on.
+- [x] Close and start the program again: the choice is remembered.
+- [x] In the settings window the box matches, and changing it there changes the main window's box after OK.
+- [x] With Alt+S (Speak new messages) off, nothing is spoken, your own messages included.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, 20, and 21. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For version 20 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 and 21 you have.
 
-## Quick reference for version 20
+## Quick reference for version 21
 
 ### Keys
 
 - Alt+M: message list. Alt+T: typing box. Alt+S: speak new messages on or off.
+- Alt+W: speak your own messages on or off.
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
@@ -275,7 +302,7 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
-- /reconnect, /quit, /settings, /help
+- /reconnect, /quit, /settings, /help, /speakown [on or off]
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

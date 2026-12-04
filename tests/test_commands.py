@@ -5,7 +5,7 @@ import unittest
 from dataclasses import replace
 from unittest import mock
 
-from support import make_connection, registered
+from support import FakeFrame, make_connection, registered
 
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 
@@ -90,6 +90,72 @@ class CommandTests(unittest.TestCase):
             run(conn, command, argument)
             self.assertEqual(conn.frame.last().text, "You are not in a channel.", command)
         self.assertEqual(conn.sent, [])
+
+
+class SpeakOwnTests(unittest.TestCase):
+    """Your own sent messages are spoken only when "Speak your own messages" is on."""
+
+    def own_lines(self, speak_own):
+        conn = registered(make_connection(FakeFrame(speak_own=speak_own)))
+        run(conn, "msg", "bob hello there")
+        run(conn, "me", "waves")
+        return conn.frame.messages
+
+    def test_off_by_default(self):
+        lines = self.own_lines(speak_own=False)
+        self.assertEqual([m.text for m in lines], ["You to bob: hello there", "* Apple waves"])
+        self.assertFalse(any(m.speak for m in lines))
+
+    def test_spoken_when_on(self):
+        lines = self.own_lines(speak_own=True)
+        self.assertTrue(all(m.speak for m in lines))
+        # They are not chat from other people, so Ctrl+Left and Right and Ctrl+1 to 9 skip them.
+        self.assertFalse(any(m.chat or m.mention for m in lines))
+        self.assertTrue(all(m.sound is None for m in lines))
+
+    def test_other_peoples_messages_are_unchanged(self):
+        conn = registered(make_connection(FakeFrame(speak_own=True)))
+        conn.handle_line(":bob!u@h PRIVMSG #test :hi")
+        self.assertTrue(conn.frame.last().chat)
+
+
+class SpeakOwnCommandTests(unittest.TestCase):
+    """/speakown, typed in the box."""
+
+    def typed(self, text, speak_own=False):
+        from simple_irc.ui.typed_commands import TypedCommands
+
+        frame = mock.Mock()
+        frame.settings = replace(FakeFrame().settings, speak_own=speak_own)
+        TypedCommands(frame).handle(text)
+        return frame
+
+    def test_toggles(self):
+        self.typed("/speakown").set_speak_own.assert_called_once_with(True, announce=True)
+        self.typed("/speakown", speak_own=True).set_speak_own.assert_called_once_with(False, announce=True)
+
+    def test_on_and_off(self):
+        self.typed("/speakown on", speak_own=True).set_speak_own.assert_called_once_with(True, announce=True)
+        self.typed("/speakown OFF").set_speak_own.assert_called_once_with(False, announce=True)
+
+    def test_anything_else_shows_how_to_use_it(self):
+        frame = self.typed("/speakown maybe")
+        frame.set_speak_own.assert_not_called()
+        self.assertIn("Usage: /speakown", frame.add_message.call_args.args[0])
+
+    def test_typed_chat_follows_the_setting(self):
+        from simple_irc.ui.typed_commands import TypedCommands
+
+        for speak_own in (False, True):
+            conn = registered(make_connection(FakeFrame(speak_own=speak_own)))
+            frame = mock.Mock()
+            frame.input_box.GetValue.return_value = "hello all"
+            frame.scripting.engine = None
+            frame.servers.active = conn
+            TypedCommands(frame).on_enter(None)  # pyright: ignore[reportArgumentType]
+            self.assertEqual(conn.sent, ["PRIVMSG #test :hello all"])
+            self.assertEqual(conn.frame.last().text, "You: hello all")
+            self.assertEqual(conn.frame.last().speak, speak_own)
 
 
 class CommandTableTests(unittest.TestCase):

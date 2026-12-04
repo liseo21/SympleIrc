@@ -113,7 +113,7 @@ class ConnectionCommands:
             self.usage("Usage: /msg name message")
             return
         self.conn.send_chat(target, message.strip())
-        self.conn.add_message("You to " + target + ": " + message.strip())
+        self.conn.show_own("You to " + target + ": " + message.strip())
 
     def me(self, argument: str) -> None:
         conn = self.conn
@@ -124,7 +124,7 @@ class ConnectionCommands:
             self.usage("Usage: /me does something")
             return
         conn.send_chat(conn.channel, argument, action=True)
-        conn.add_message(conn.channel_label(conn.channel, "* " + conn.nick + " " + argument))
+        conn.show_own(conn.channel_label(conn.channel, "* " + conn.nick + " " + argument))
 
     def reconnect(self, argument: str) -> None:
         if not self.conn.running:

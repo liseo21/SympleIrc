@@ -35,6 +35,7 @@ HELP = (
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
     "Slash timers off stops every script timer. "
+    "Slash speakown, or Alt W, switches speaking your own messages on or off. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
@@ -75,9 +76,19 @@ class TypedCommands:
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
             conn.send_chat(conn.channel, text)
-            conn.add_message(conn.channel_label(conn.channel, "You: " + text))
+            conn.show_own(conn.channel_label(conn.channel, "You: " + text))
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
+
+    def speak_own(self, argument: str) -> None:
+        """/speakown switches speaking your own messages on or off.
+        /speakown on and /speakown off set it either way."""
+        choice = argument.strip().lower()
+        if choice not in ("", "on", "off"):
+            self.say("Usage: /speakown, or /speakown on, or /speakown off")
+            return
+        on = not self.frame.settings.speak_own if not choice else choice == "on"
+        self.frame.set_speak_own(on, announce=True)
 
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
@@ -93,6 +104,8 @@ class TypedCommands:
             frame.Close()
         elif command == "help":
             self.say(HELP)
+        elif command == "speakown":
+            self.speak_own(argument)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

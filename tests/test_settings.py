@@ -186,6 +186,13 @@ class DamagedFileTests(SettingsTestCase):
         leftovers = [p.name for p in settings_path().parent.iterdir() if p.name.endswith(".saving")]
         self.assertEqual(leftovers, [])  # the good save used the temporary file and moved it into place
 
+    def test_speak_own_is_off_unless_saved_on(self):
+        write_settings({"sounds": False})  # a file from before the setting existed
+        self.assertFalse(load_settings().speak_own)
+        settings = replace(load_settings(), speak_own=True)
+        self.assertTrue(save_settings(settings))
+        self.assertTrue(load_settings().speak_own)
+
     def test_save_then_load_gives_the_same_settings(self):
         settings = load_settings()
         server = replace(settings.servers[0], password="secret")

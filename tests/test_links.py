@@ -3,7 +3,8 @@
 import unittest
 
 import support  # noqa: F401
-from simple_irc.protocol.links import domain_of, find_links, is_openable
+
+from simple_irc.protocol.links import LinkRecord, domain_of, find_links, is_openable
 
 
 class FindLinksTests(unittest.TestCase):
@@ -80,6 +81,15 @@ class OpenableTests(unittest.TestCase):
     def test_domain_of(self):
         self.assertEqual(domain_of("https://Example.COM/page"), "example.com")
         self.assertEqual(domain_of("not a url"), "not a url")
+
+
+class LinkWindowTests(unittest.TestCase):
+    def test_how_a_link_reads(self):
+        from simple_irc.ui.links_dialog import describe
+
+        record = LinkRecord("https://example.com", "bob", "#python", "Libera", "13:59")
+        self.assertEqual(describe(record, False), "bob in #python, 13:59: https://example.com")
+        self.assertEqual(describe(record, True), "Libera, bob in #python, 13:59: https://example.com")
 
 
 if __name__ == "__main__":

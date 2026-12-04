@@ -3,11 +3,9 @@
 These call handle_line directly, with no network. Lines the program sends
 back are collected in conn.sent."""
 
-import time
 import unittest
 from unittest import mock
 
-import support
 from support import FakeFrame, make_connection, registered
 
 
@@ -121,8 +119,7 @@ class ChannelTests(unittest.TestCase):
         self.assertIsNone(conn.pending_switch)
         self.assertEqual(
             conn.frame.last().text,
-            "Could not join #closed: the channel is invite only. "
-            "The server said: Cannot join channel (+i)",
+            "Could not join #closed: the channel is invite only. The server said: Cannot join channel (+i)",
         )
 
     def test_nick_changes(self):
@@ -138,7 +135,10 @@ class ChannelTests(unittest.TestCase):
         conn = registered(make_connection())
         conn.handle_line(":bob!u@h QUIT :Client exited")
         self.assertEqual(conn.frame.last().text, "bob quit.")
-        self.assertEqual(conn.frame.script_events[-1], ("QUIT", {"server": "Libera", "nick": "bob", "text": "Client exited"}))
+        self.assertEqual(
+            conn.frame.script_events[-1],
+            ("QUIT", {"server": "Libera", "nick": "bob", "text": "Client exited"}),
+        )
 
     def test_topic_is_spoken_and_its_links_kept(self):
         conn = registered(make_connection())
@@ -164,7 +164,10 @@ class ChatTests(unittest.TestCase):
         self.assertTrue(message.skippable)
         self.assertEqual(
             conn.frame.script_events[-1],
-            ("TEXT", {"server": "Libera", "nick": "bob", "chan": "#test", "target": "#test", "text": "hello"}),
+            (
+                "TEXT",
+                {"server": "Libera", "nick": "bob", "chan": "#test", "target": "#test", "text": "hello"},
+            ),
         )
 
     def test_label_with_several_channels(self):

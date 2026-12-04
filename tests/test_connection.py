@@ -5,6 +5,7 @@ The real program always uses a secure connection. Here the secure layer is
 swapped for a plain one, so no certificates are needed; everything else is
 the real code talking over a real socket."""
 
+import contextlib
 import queue
 import socket
 import threading
@@ -12,11 +13,11 @@ import time
 import unittest
 from unittest import mock
 
-import support
-from simple_irc.network.server_connection import ServerConnection
 from support import FakeFrame, make_profile
 
-WAIT = 5.0   # longest any test waits for something to happen
+from simple_irc.network.server_connection import ServerConnection
+
+WAIT = 5.0  # longest any test waits for something to happen
 
 
 class PlainContext:
@@ -48,7 +49,7 @@ class FakeClient:
                     self.lines.put(line.decode("utf-8"))
         except OSError:
             pass
-        self.lines.put(None)   # the program hung up
+        self.lines.put(None)  # the program hung up
 
     def send(self, line):
         self.sock.sendall((line + "\r\n").encode("utf-8"))
@@ -62,11 +63,11 @@ class FakeClient:
             except queue.Empty:
                 break
             if line is None:
-                raise AssertionError("the program hung up while waiting for %r; saw %r" % (wanted, self.seen))
+                raise AssertionError(f"the program hung up while waiting for {wanted!r}; saw {self.seen!r}")
             self.seen.append(line)
             if line.startswith(wanted):
                 return line
-        raise AssertionError("never received %r; saw %r" % (wanted, self.seen))
+        raise AssertionError(f"never received {wanted!r}; saw {self.seen!r}")
 
     def expect_hangup(self):
         deadline = time.time() + WAIT
@@ -83,13 +84,11 @@ class FakeClient:
     def welcome(self, nick="Apple"):
         self.expect("NICK ")
         self.expect("USER ")
-        self.send(":irc.test 001 %s :Welcome" % nick)
+        self.send(f":irc.test 001 {nick} :Welcome")
 
     def close(self):
-        try:
+        with contextlib.suppress(OSError):
             self.sock.close()
-        except OSError:
-            pass
 
 
 class FakeServer:
@@ -113,7 +112,7 @@ class FakeServer:
         try:
             return self.clients.get(timeout=WAIT)
         except queue.Empty:
-            raise AssertionError("the program never connected")
+            raise AssertionError("the program never connected") from None
 
     def close(self):
         self.listener.close()
@@ -130,7 +129,9 @@ def wait_until(condition, what):
 
 class ConnectionTestCase(unittest.TestCase):
     def setUp(self):
-        patcher = mock.patch("simple_irc.network.connection.ssl.create_default_context", return_value=PlainContext())
+        patcher = mock.patch(
+            "simple_irc.network.connection.ssl.create_default_context", return_value=PlainContext()
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
         self.server = FakeServer()
@@ -174,8 +175,8 @@ class ConnectTests(ConnectionTestCase):
     def test_lines_split_across_packets(self):
         conn, client = self.connect()
         client.welcome()
-        text = ":bob!u@h PRIVMSG #x :café 👍\r\n".encode("utf-8")
-        split = text.index("é".encode("utf-8")) + 1   # in the middle of é
+        text = ":bob!u@h PRIVMSG #x :café 👍\r\n".encode()
+        split = text.index("é".encode()) + 1  # in the middle of é
         client.sock.sendall(text[:split])
         time.sleep(0.1)
         client.sock.sendall(text[split:])
@@ -205,7 +206,7 @@ class ConnectTests(ConnectionTestCase):
         self.assertFalse(conn.connected)
 
     def test_could_not_connect(self):
-        self.server.close()   # nothing is listening any more
+        self.server.close()  # nothing is listening any more
         profile = make_profile(server="127.0.0.1", port=self.server.port)
         conn = ServerConnection(self.frame, profile)
         self.frame.connections.append(conn)
@@ -213,6 +214,59 @@ class ConnectTests(ConnectionTestCase):
         conn.start()
         self.wait_for_text("Could not reach the server. Trying again in 5 seconds.")
         self.assertFalse(conn.connected)
+
+
+class FakeSocket:
+    """Records what is done to a connection, and what the program looked like at the time."""
+
+    def __init__(self, conn):
+        self.conn = conn
+        self.calls = []
+
+    def sendall(self, data):
+        self.calls.append(("send", data.decode(), self.conn.running))
+
+    def shutdown(self, how):
+        self.calls.append(("shutdown", how, self.conn.running))
+
+    def close(self):
+        self.calls.append(("close", None, self.conn.running))
+
+
+class HangUpTests(unittest.TestCase):
+    """How the program ends a connection. Getting the order wrong loses the QUIT
+    on Windows, but only now and then, so these check the order itself."""
+
+    def make(self):
+        conn = ServerConnection(FakeFrame(), make_profile())
+        conn.running = True
+        conn.sock = FakeSocket(conn)
+        return conn, conn.sock
+
+    def test_stop_says_goodbye_before_marking_itself_stopped(self):
+        conn, sock = self.make()
+        with mock.patch("simple_irc.network.connection.threading.Timer") as timer:
+            conn.stop()
+        self.assertEqual(sock.calls[0], ("send", "QUIT :Goodbye\r\n", True))
+        self.assertEqual(sock.calls[1], ("shutdown", socket.SHUT_WR, True))
+        self.assertEqual(len(sock.calls), 2)  # not closed straight away...
+        self.assertFalse(conn.running)
+        delay, close, args = timer.call_args[0]
+        self.assertEqual(delay, 0.5)  # ...but a moment later
+        close(*args)
+        self.assertEqual(sock.calls[2][0], "close")
+
+    def test_reconnect_says_goodbye_the_same_way(self):
+        conn, sock = self.make()
+        with mock.patch("simple_irc.network.connection.threading.Timer"):
+            conn.request_reconnect("manual")
+        self.assertEqual(
+            [c[:2] for c in sock.calls],
+            [
+                ("send", "QUIT :Reconnecting\r\n"),
+                ("shutdown", socket.SHUT_WR),
+            ],
+        )
 
 
 class ReconnectTests(ConnectionTestCase):
@@ -225,7 +279,7 @@ class ReconnectTests(ConnectionTestCase):
         client.send(":Apple!u@h NICK Pear")
         wait_until(lambda: conn.joined == ["#a", "#b"] and conn.nick == "Pear", "joined both")
         conn.handle_command("channel", "#b")
-        client.close()   # the server hangs up
+        client.close()  # the server hangs up
         self.wait_for_text("Disconnected from the server. Reconnecting in 5 seconds.")
         # The exact reason depends on how the hang-up arrives (on Windows it
         # is often "network error: ... forcibly closed"), so only check it is given.
@@ -256,17 +310,21 @@ class ReconnectTests(ConnectionTestCase):
         self.wait_for_text("Reconnecting.")
 
     def test_silent_server_is_noticed(self):
-        with mock.patch.multiple("simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
+        with mock.patch.multiple(
+            "simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
+        ):
             conn, client = self.connect()
             client.welcome()
             self.wait_for_text("Connected as Apple.")
-            client.expect("PING :keepalive")   # asks "are you there?" ...
+            client.expect("PING :keepalive")  # asks "are you there?" ...
             self.wait_for_text("Disconnected from the server. Reconnecting in 5 seconds.")
         reason = [t for t in self.frame.texts() if t.startswith("Reason: ")]
         self.assertRegex(reason[0], r"^Reason: no reply from the server for \d+ seconds\.$")
 
     def test_quiet_but_healthy_server_is_kept(self):
-        with mock.patch.multiple("simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
+        with mock.patch.multiple(
+            "simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
+        ):
             conn, client = self.connect()
             client.welcome()
             for _ in range(3):
@@ -288,7 +346,7 @@ class ReconnectTests(ConnectionTestCase):
             real(line)
 
         conn.handle_line = handle
-        with mock.patch("threading.excepthook"):   # keep the test output tidy
+        with mock.patch("threading.excepthook"):  # keep the test output tidy
             client.welcome()
             self.wait_for_text("Connected as Apple.")
             client.send(":bob!u@h PRIVMSG #x :BOOM")

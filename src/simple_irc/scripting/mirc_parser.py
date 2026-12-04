@@ -2,14 +2,27 @@
 the engine can run. Nothing here runs a script."""
 
 import re
+from typing import Any
 
-from simple_irc.scripting.mirc_common import ScriptError, matching_paren
+from simple_irc.scripting.mirc_common import ScriptError, Statement, matching_paren
+
+Token = tuple[str, str, int]  # (kind, text, line number)
 
 # How many ":" separated fields each event has before its commands.
 EVENT_FIELDS = {
-    "TEXT": 2, "ACTION": 2, "NOTICE": 2,       # match text, target
-    "JOIN": 1, "PART": 1, "KICK": 1, "INVITE": 1, "INPUT": 1,   # target
-    "QUIT": 0, "NICK": 0, "CONNECT": 0, "DISCONNECT": 0, "START": 0,
+    "TEXT": 2,
+    "ACTION": 2,
+    "NOTICE": 2,  # match text, target
+    "JOIN": 1,
+    "PART": 1,
+    "KICK": 1,
+    "INVITE": 1,
+    "INPUT": 1,  # target
+    "QUIT": 0,
+    "NICK": 0,
+    "CONNECT": 0,
+    "DISCONNECT": 0,
+    "START": 0,
 }
 
 
@@ -19,9 +32,9 @@ _BRACE = re.compile(r"(?:(?<=\s)|(?<=:)|^)([{}])(?=\s|$)")
 _PIPE = re.compile(r"(?<!\|)\|(?!\|)")
 
 
-def tokenize_script(text):
+def tokenize_script(text: str) -> list[Token]:
     """Break a script into ("text", words, line), ("{", "", line) and ("}", "", line)."""
-    tokens = []
+    tokens: list[Token] = []
     for number, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith(";"):
@@ -29,7 +42,7 @@ def tokenize_script(text):
         pieces = []
         position = 0
         for match in _BRACE.finditer(line):
-            pieces.append(("text", line[position:match.start()]))
+            pieces.append(("text", line[position : match.start()]))
             pieces.append((match.group(1), ""))
             position = match.end()
         pieces.append(("text", line[position:]))
@@ -45,19 +58,19 @@ def tokenize_script(text):
 
 
 class _Parser:
-    def __init__(self, tokens):
+    def __init__(self, tokens: list[Token]) -> None:
         self.t = tokens
         self.i = 0
 
-    def peek(self):
+    def peek(self) -> Token | None:
         return self.t[self.i] if self.i < len(self.t) else None
 
-    def expect_close(self, line):
+    def expect_close(self, line: int) -> None:
         if self.i >= len(self.t) or self.t[self.i][0] != "}":
             raise ScriptError("a { was never closed with }", line)
         self.i += 1
 
-    def parse_statements(self):
+    def parse_statements(self) -> list[Statement]:
         stmts = []
         while self.i < len(self.t):
             kind, value, line = self.t[self.i]
@@ -72,7 +85,7 @@ class _Parser:
             stmts.append(self.parse_one(value, line))
         return stmts
 
-    def parse_body(self, rest, line):
+    def parse_body(self, rest: str, line: int) -> list[Statement]:
         if rest:
             return [self.parse_one(rest, line)]
         nxt = self.peek()
@@ -83,7 +96,7 @@ class _Parser:
             return body
         raise ScriptError("expected a command or { here", line)
 
-    def parse_one(self, text, line):
+    def parse_one(self, text: str, line: int) -> Statement:
         match = re.match(r"(if|elseif|while)\s*\(", text, re.I)
         if match:
             word = match.group(1).lower()
@@ -91,8 +104,8 @@ class _Parser:
             end = matching_paren(text, start)
             if end < 0:
                 raise ScriptError("missing ) in " + word, line)
-            condition = text[start + 1:end]
-            body = self.parse_body(text[end + 1:].strip(), line)
+            condition = text[start + 1 : end]
+            body = self.parse_body(text[end + 1 :].strip(), line)
             if word == "while":
                 return ("while", condition, body, line)
             if word == "elseif":
@@ -111,7 +124,7 @@ class _Parser:
                     e = matching_paren(nt, s)
                     if e < 0:
                         raise ScriptError("missing ) in elseif", nline)
-                    branches.append((nt[s + 1:e], self.parse_body(nt[e + 1:].strip(), nline)))
+                    branches.append((nt[s + 1 : e], self.parse_body(nt[e + 1 :].strip(), nline)))
                     continue
                 if re.match(r"else\b", nt, re.I):
                     self.i += 1
@@ -122,12 +135,11 @@ class _Parser:
             raise ScriptError("else without an if", line)
         return ("cmd", text, line)
 
-    def parse_header_body(self, rest, line):
+    def parse_header_body(self, rest: str, line: int) -> list[Statement]:
         """The commands that belong to an alias or event header."""
         if rest:
             body = [self.parse_one(rest, line)]
-            while (self.i < len(self.t) and self.t[self.i][0] == "text"
-                   and self.t[self.i][2] == line):
+            while self.i < len(self.t) and self.t[self.i][0] == "text" and self.t[self.i][2] == line:
                 body.append(self.parse_one(self.t[self.i][1], line))
                 self.i += 1
             return body
@@ -139,11 +151,10 @@ class _Parser:
             return body
         raise ScriptError("expected a command or { after this line", line)
 
-    def skip_header_body(self, rest, line):
+    def skip_header_body(self, rest: str, line: int) -> None:
         """Skip over something we do not support, including its { } block."""
         if rest.strip():
-            while (self.i < len(self.t) and self.t[self.i][0] == "text"
-                   and self.t[self.i][2] == line):
+            while self.i < len(self.t) and self.t[self.i][0] == "text" and self.t[self.i][2] == line:
                 self.i += 1
             return
         nxt = self.peek()
@@ -159,18 +170,17 @@ class _Parser:
                     if depth == 0:
                         return
             raise ScriptError("a { was never closed with }", line)
-        while (self.i < len(self.t) and self.t[self.i][0] == "text"
-               and self.t[self.i][2] == line):
+        while self.i < len(self.t) and self.t[self.i][0] == "text" and self.t[self.i][2] == line:
             self.i += 1
 
 
-def parse_script(text):
+def parse_script(text: str) -> tuple[dict[str, list[Statement]], list[dict[str, Any]], list[str]]:
     """Returns (aliases, events, warnings). Raises ScriptError for broken scripts."""
     tokens = tokenize_script(text)
     parser = _Parser(tokens)
-    aliases = {}
-    events = []
-    warnings = []
+    aliases: dict[str, list[Statement]] = {}
+    events: list[dict[str, Any]] = []
+    warnings: list[str] = []
     while parser.i < len(tokens):
         kind, value, line = tokens[parser.i]
         if kind != "text":
@@ -188,7 +198,7 @@ def parse_script(text):
             event = match.group(2).upper()
             fields = EVENT_FIELDS.get(event)
             if fields is None:
-                warnings.append("line %d: skipped, the %s event is not supported" % (line, event))
+                warnings.append(f"line {line}: skipped, the {event} event is not supported")
                 parser.skip_header_body("", line)
                 continue
             remainder = match.group(3)
@@ -204,9 +214,9 @@ def parse_script(text):
 
         word = value.split(None, 1)[0].lower()
         if word in ("menu", "dialog", "raw", "ctcp", "on", "signal", "timer"):
-            warnings.append("line %d: skipped, %s blocks are not supported" % (line, word))
+            warnings.append(f"line {line}: skipped, {word} blocks are not supported")
             parser.skip_header_body("", line)
         else:
-            warnings.append("line %d: ignored: %s" % (line, value[:40]))
+            warnings.append(f"line {line}: ignored: {value[:40]}")
             parser.skip_header_body("x", line)
     return aliases, events, warnings

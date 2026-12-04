@@ -49,6 +49,12 @@ select = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["simple_irc"]
+# tests/support.py must be imported before the program, because it tells Python
+# where the program is. Giving it its own group keeps it above simple_irc.
+section-order = ["future", "standard-library", "third-party", "test-support", "first-party", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+test-support = ["support"]
 
 [tool.pyright]
 include = ["src", "tests"]

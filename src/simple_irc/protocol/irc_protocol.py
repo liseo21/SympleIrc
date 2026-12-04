@@ -4,7 +4,7 @@ names, and the plain-English reasons a join can fail."""
 import re
 
 
-def parse_line(line):
+def parse_line(line: str) -> tuple[str, str, list[str]]:
     """Split one IRC line into (nick, command, params)."""
     prefix = ""
     if line.startswith(":"):
@@ -33,9 +33,9 @@ JOIN_FAILURES = {
 }
 
 
-def parse_channels(text):
+def parse_channels(text: str) -> list[str]:
     """Turn 'linux, python  ##test' into ['#linux', '#python', '##test']."""
-    result = []
+    result: list[str] = []
     for name in re.split(r"[,\s]+", text):
         if not name:
             continue
@@ -46,7 +46,7 @@ def parse_channels(text):
     return result
 
 
-def decode_line(raw):
+def decode_line(raw: bytes) -> str:
     """Turn one line of bytes from the server into text. Most servers use UTF-8,
     but some older clients send Windows text, so fall back to that."""
     try:
@@ -55,7 +55,7 @@ def decode_line(raw):
         return raw.decode("cp1252", errors="replace")
 
 
-def is_ctcp_request(text):
+def is_ctcp_request(text: str) -> bool:
     """CTCP is how clients ask each other things, such as which client you use.
     Actions (/me) are also sent this way, but they are handled as chat."""
     return text.startswith("\x01") and not text.startswith("\x01ACTION")

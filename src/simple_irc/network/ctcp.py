@@ -6,8 +6,8 @@ import time
 
 from simple_irc.app_info import VERSION
 
-CTCP_LIMIT = 3         # at most this many replies...
-CTCP_WINDOW = 10       # ...in this many seconds, so nobody can use you to flood a server
+CTCP_LIMIT = 3  # at most this many replies...
+CTCP_WINDOW = 10  # ...in this many seconds, so nobody can use you to flood a server
 
 ASKED_FOR = {
     "VERSION": "your client version",
@@ -20,7 +20,7 @@ ASKED_FOR = {
 class CtcpMixin:
     """Replying to CTCP."""
 
-    def allow_ctcp_reply(self):
+    def allow_ctcp_reply(self) -> bool:
         now = time.time()
         self.ctcp_times = [t for t in self.ctcp_times if now - t < CTCP_WINDOW]
         if len(self.ctcp_times) >= CTCP_LIMIT:
@@ -28,7 +28,7 @@ class CtcpMixin:
         self.ctcp_times.append(now)
         return True
 
-    def handle_ctcp_request(self, nick, text):
+    def handle_ctcp_request(self, nick: str, text: str) -> None:
         body = text.strip("\x01")
         verb, _, argument = body.partition(" ")
         verb = verb.upper()
@@ -39,9 +39,9 @@ class CtcpMixin:
             "CLIENTINFO": "VERSION PING TIME CLIENTINFO",
         }
         if verb not in replies:
-            self.add_message("%s sent a request we do not answer: %s." % (nick, verb[:20]))
+            self.add_message(f"{nick} sent a request we do not answer: {verb[:20]}.")
             return
-        self.add_message("%s asked for %s." % (nick, ASKED_FOR[verb]))
+        self.add_message(f"{nick} asked for {ASKED_FOR[verb]}.")
         if self.allow_ctcp_reply():
             reply = replies[verb].replace("\r", "").replace("\n", "")
-            self.send_raw("NOTICE %s :\x01%s %s\x01" % (nick, verb, reply))
+            self.send_raw(f"NOTICE {nick} :\x01{verb} {reply}\x01")

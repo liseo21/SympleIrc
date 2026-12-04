@@ -2,10 +2,13 @@
 variables and filling in %variables and $identifiers. It talks to the client
 only through a host object, so it can be tested on its own."""
 
+from __future__ import annotations
+
 import json
-import os
 import re
 import time
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from simple_irc.scripting.mirc_commands import MircCommandsMixin
 from simple_irc.scripting.mirc_common import (
@@ -14,7 +17,9 @@ from simple_irc.scripting.mirc_common import (
     MAX_LOOP,
     MAX_STEPS,
     MAX_TEXT,
+    Context,
     ScriptError,
+    Statement,
     _Break,
     _Continue,
     _Frame,
@@ -35,6 +40,10 @@ _OP = re.compile(
 )
 
 
+if TYPE_CHECKING:
+    from simple_irc.scripting.script_host import ScriptHost
+
+
 class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
     """Loads .mrc scripts, matches events to them, and runs them.
 
@@ -42,80 +51,81 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
     mirc_commands.py. This class keeps the rest: loading, events, conditions,
     variables and substitution."""
 
-    def __init__(self, host, folder, vars_path=None):
+    def __init__(self, host: ScriptHost, folder: str | Path, vars_path: str | Path | None = None) -> None:
         self.host = host
-        self.folder = folder
-        self.vars_path = vars_path
-        self.scripts = {}      # lower-case file name -> details
-        self.globals = {}
-        self.timers = {}
+        self.folder = Path(folder)
+        self.vars_path = Path(vars_path) if vars_path else None
+        self.scripts: dict[str, dict[str, Any]] = {}  # lower-case file name -> details
+        self.globals: dict[str, str] = {}
+        self.timers: dict[str, dict[str, Any]] = {}
         self.steps = 0
         self.depth = 0
         self.dirty = False
         self.timer_count = 0
         self.load_vars()
 
-    def load_vars(self):
+    def load_vars(self) -> None:
         if not self.vars_path:
             return
         try:
-            with open(self.vars_path, "r", encoding="utf-8") as handle:
-                data = json.load(handle)
+            data = json.loads(self.vars_path.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 self.globals = {str(k): str(v) for k, v in data.items()}
         except Exception:
             pass
 
-    def save_vars(self):
+    def save_vars(self) -> None:
         self.dirty = False
         if not self.vars_path:
             return
         try:
-            os.makedirs(os.path.dirname(self.vars_path), exist_ok=True)
-            with open(self.vars_path, "w", encoding="utf-8") as handle:
-                json.dump(self.globals, handle, indent=1)
+            self.vars_path.parent.mkdir(parents=True, exist_ok=True)
+            self.vars_path.write_text(json.dumps(self.globals, indent=1), encoding="utf-8")
         except OSError:
             pass
 
-    def mark_dirty(self):
+    def mark_dirty(self) -> None:
         if not self.dirty:
             self.dirty = True
             self.host.schedule(2, self.save_vars)
 
-    def script_files(self):
+    def script_files(self) -> list[Path]:
         try:
-            names = sorted(os.listdir(self.folder))
+            paths = sorted(self.folder.iterdir(), key=lambda p: p.name)
         except OSError:
             return []
-        return [os.path.join(self.folder, n) for n in names if n.lower().endswith(".mrc")]
+        return [p for p in paths if p.name.lower().endswith(".mrc")]
 
-    def load_all(self):
+    def load_all(self) -> list[str]:
         """Load every .mrc file in the scripts folder. Returns a list of messages."""
         messages = []
         for path in self.script_files():
             messages.extend(self.load_file(path)[1])
         return messages
 
-    def load_file(self, path):
+    def load_file(self, path: str | Path) -> tuple[bool, list[str]]:
         """Returns (loaded, messages)."""
-        name = os.path.basename(path)
+        path = Path(path)
+        name = path.name
         try:
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                text = handle.read()
+            text = path.read_text(encoding="utf-8", errors="replace")
         except OSError as error:
-            return False, ["Could not read %s: %s" % (name, error)]
+            return False, [f"Could not read {name}: {error}"]
         try:
             aliases, events, warnings = parse_script(text)
         except ScriptError as error:
-            return False, ["%s, line %s: %s" % (name, error.line, error.message)]
+            return False, [f"{name}, line {error.line}: {error.message}"]
         self.scripts[name.lower()] = {
-            "name": name, "path": path, "aliases": aliases, "events": events,
+            "name": name,
+            "path": path,
+            "aliases": aliases,
+            "events": events,
         }
-        messages = ["%s, %s" % (name, w) for w in warnings]
+        messages = [f"{name}, {w}" for w in warnings]
         self.fire("START", {}, only=name.lower())
         return True, messages
 
-    def unload(self, name):
+    def unload(self, name: str) -> bool:
         key = name.lower()
         for candidate in (key, key + ".mrc"):
             if candidate in self.scripts:
@@ -123,37 +133,37 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                 return True
         return False
 
-    def unload_all(self):
+    def unload_all(self) -> None:
         self.scripts.clear()
 
-    def reload_all(self):
+    def reload_all(self) -> list[str]:
         self.unload_all()
         return self.load_all()
 
-    def names(self):
+    def names(self) -> list[str]:
         return [s["name"] for s in self.scripts.values()]
 
-    def close(self):
+    def close(self) -> None:
         for name in list(self.timers):
             self.stop_timer(name)
         if self.dirty:
             self.save_vars()
 
-    def find_alias(self, name):
+    def find_alias(self, name: str) -> tuple[str, list[Statement]] | None:
         key = name.lower()
         for script in self.scripts.values():
             if key in script["aliases"]:
                 return script["name"], script["aliases"][key]
         return None
 
-    def has_alias(self, name):
+    def has_alias(self, name: str) -> bool:
         return self.find_alias(name) is not None
 
-    def report_error(self, script_name, error):
-        where = " line %s" % error.line if error.line else ""
-        self.host.report("Script error in %s%s: %s" % (script_name, where, error.message))
+    def report_error(self, script_name: str, error: ScriptError) -> None:
+        where = f" line {error.line}" if error.line else ""
+        self.host.report(f"Script error in {script_name}{where}: {error.message}")
 
-    def run_alias_from_user(self, name, args):
+    def run_alias_from_user(self, name: str, args: str) -> None:
         """You typed /name args. Runs it and reports problems."""
         self.steps = 0
         found = self.find_alias(name)
@@ -166,7 +176,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
         except ScriptError as error:
             self.report_error(found[0], error)
 
-    def call_alias(self, name, args, ctx):
+    def call_alias(self, name: str, args: str, ctx: Context) -> str:
         found = self.find_alias(name)
         if not found:
             raise ScriptError("no alias called " + name)
@@ -182,7 +192,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             self.depth -= 1
         return ""
 
-    def target_matches(self, spec, ctx):
+    def target_matches(self, spec: str, ctx: Context) -> bool:
         chan = ctx.get("chan", "")
         for item in (spec or "*").split(","):
             item = item.strip().lower()
@@ -196,7 +206,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                 return True
         return False
 
-    def event_matches(self, definition, ctx):
+    def event_matches(self, definition: dict[str, Any], ctx: Context) -> bool:
         spec = definition["spec"]
         event = definition["event"]
         if event in ("TEXT", "ACTION", "NOTICE"):
@@ -207,7 +217,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             return self.target_matches(spec[0], ctx)
         return True
 
-    def fire(self, event, ctx, only=None):
+    def fire(self, event: str, ctx: Context, only: str | None = None) -> bool:
         """Run every script's handler for this event. Returns True if one used halt."""
         halted = False
         for key, script in list(self.scripts.items()):
@@ -229,12 +239,12 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                     self.report_error(script["name"], error)
         return halted
 
-    def tick(self):
+    def tick(self) -> None:
         self.steps += 1
         if self.steps > MAX_STEPS:
             raise ScriptError("the script ran for too long and was stopped")
 
-    def run_body(self, stmts, frame):
+    def run_body(self, stmts: list[Statement], frame: _Frame) -> None:
         for st in stmts:
             self.tick()
             kind = st[0]
@@ -267,13 +277,13 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                     error.line = st[-1] if isinstance(st[-1], int) else None
                 raise
 
-    def get_var(self, frame, name):
+    def get_var(self, frame: _Frame, name: str) -> str:
         key = name.lower()
         if key in frame.vars:
             return frame.vars[key]
         return self.globals.get(key, "")
 
-    def set_var(self, frame, name, value, local=False):
+    def set_var(self, frame: _Frame, name: str, value: str, local: bool = False) -> None:
         key = name.lower()
         if local or key in frame.vars:
             frame.vars[key] = value
@@ -281,13 +291,13 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             self.globals[key] = value
             self.mark_dirty()
 
-    def unset_var(self, frame, name):
+    def unset_var(self, frame: _Frame, name: str) -> None:
         key = name.lower()
         frame.vars.pop(key, None)
         if self.globals.pop(key, None) is not None:
             self.mark_dirty()
 
-    def condition(self, cond, frame):
+    def condition(self, cond: str, frame: _Frame) -> bool:
         cond = cond.strip()
         parts = split_top(cond, "||")
         if len(parts) > 1:
@@ -304,14 +314,14 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
         for match in _OP.finditer(cond):
             if depth[match.start()] != 0:
                 continue
-            left = self.substitute(cond[:match.start()].strip(), frame)
-            right = self.substitute(cond[match.end():].strip(), frame)
+            left = self.substitute(cond[: match.start()].strip(), frame)
+            right = self.substitute(cond[match.end() :].strip(), frame)
             return self.compare(match.group(1).lower(), left, right)
 
         value = self.substitute(cond, frame).strip()
         return value not in ("", "0")
 
-    def compare(self, op, left, right):
+    def compare(self, op: str, left: str, right: str) -> bool:
         if op == "==":
             return left.lower() == right.lower()
         if op == "===":
@@ -348,7 +358,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             result = False
         return (not result) if negate else result
 
-    def substitute(self, text, frame):
+    def substitute(self, text: str, frame: _Frame) -> str:
         """Fill in %variables and $identifiers."""
         if re.search(r"\[\s*\$\+\s*\[", text):
             raise ScriptError(
@@ -366,7 +376,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                     i = match.end()
                     continue
             elif c == "$":
-                nxt = text[i + 1:i + 2]
+                nxt = text[i + 1 : i + 2]
                 if nxt == "+":
                     # $+ glues the pieces on either side together
                     while out and out[-1] and out[-1][-1:] == " ":
@@ -378,7 +388,7 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                         i += 1
                     continue
                 if nxt == "!":
-                    out.append("\x03")   # "evaluate this later", used by timers
+                    out.append("\x03")  # "evaluate this later", used by timers
                     i += 2
                     continue
                 value, i = self.read_identifier(text, i, frame)
@@ -390,18 +400,19 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
                 break
         return "".join(out)[:MAX_TEXT]
 
-    def read_identifier(self, text, i, frame):
+    def read_identifier(self, text: str, i: int, frame: _Frame) -> tuple[str, int]:
         """Work out the identifier that starts at text[i] == "$"."""
         match = re.compile(r"\$(\d+)(-(\d+)?)?").match(text, i)
         if match:
             index = int(match.group(1))
             params = frame.params
             if match.group(2) is None:
-                value = str(len(params)) if index == 0 else (
-                    params[index - 1] if index <= len(params) else "")
+                value = (
+                    str(len(params)) if index == 0 else (params[index - 1] if index <= len(params) else "")
+                )
             else:
                 end = int(match.group(3)) if match.group(3) else len(params)
-                value = " ".join(params[max(index, 1) - 1:end])
+                value = " ".join(params[max(index, 1) - 1 : end])
             return value, match.end()
 
         match = re.compile(r"\$([A-Za-z][A-Za-z0-9_.]*)").match(text, i)
@@ -409,24 +420,23 @@ class ScriptEngine(MircFunctionsMixin, MircCommandsMixin):
             return "$", i + 1
         name = match.group(1).lower()
         end = match.end()
-        args = None
-        if text[end:end + 1] == "(":
+        args: list[str] | None = None
+        if text[end : end + 1] == "(":
             close = matching_paren(text, end)
             if close < 0:
                 raise ScriptError("missing ) after $" + name)
-            raw_args = text[end + 1:close]
+            raw_args = text[end + 1 : close]
             end = close + 1
             if name == "iif":
                 parts = split_top(raw_args, ",")
                 if len(parts) < 2:
                     raise ScriptError("$iif needs a condition and a value")
-                chosen = parts[1] if self.condition(parts[0], frame) else (
-                    parts[2] if len(parts) > 2 else "")
+                chosen = parts[1] if self.condition(parts[0], frame) else (parts[2] if len(parts) > 2 else "")
                 return self.substitute(chosen, frame), end
             args = [self.substitute(a, frame) for a in split_top(raw_args, ",")]
         return self.call_function(name, args, frame), end
 
-    def call_function(self, name, args, frame):
+    def call_function(self, name: str, args: list[str] | None, frame: _Frame) -> str:
         ctx = frame.ctx
         if args is None:
             if name in ("nick", "chan", "target", "text", "knick", "newnick", "reason"):

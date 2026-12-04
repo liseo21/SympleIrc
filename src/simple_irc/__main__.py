@@ -3,10 +3,12 @@
 
 import wx
 
+from simple_irc.settings.log import setup_logging
 from simple_irc.ui.main_window import MainFrame
 
 
-def main():
+def main() -> None:
+    setup_logging()
     app = wx.App()
     frame = MainFrame()
     frame.Show()

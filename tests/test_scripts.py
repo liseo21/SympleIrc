@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 import support  # noqa: F401
+
 from simple_irc.scripting.mirc_common import ScriptError, safe_calc, wild_match
 from simple_irc.scripting.mirc_engine import ScriptEngine
 from simple_irc.scripting.mirc_parser import parse_script
@@ -109,9 +110,7 @@ class EngineTestCase(unittest.TestCase):
 class ParserTests(unittest.TestCase):
     def test_aliases_and_events(self):
         aliases, events, warnings = parse_script(
-            "alias hi echo hello\n"
-            "on *:TEXT:*hi*:#:{\n  echo a\n  echo b\n}\n"
-            "on 1:JOIN:#chan:echo joined\n"
+            "alias hi echo hello\non *:TEXT:*hi*:#:{\n  echo a\n  echo b\n}\non 1:JOIN:#chan:echo joined\n"
         )
         self.assertEqual(list(aliases), ["hi"])
         self.assertEqual([e["event"] for e in events], ["TEXT", "JOIN"])
@@ -121,15 +120,16 @@ class ParserTests(unittest.TestCase):
 
     def test_unsupported_things_are_warned_with_line_numbers(self):
         _, _, warnings = parse_script(
-            "menu channel {\n  item:echo x\n}\n"
-            "on *:DCC:*:{\n echo x\n}\n"
-            "something odd\n"
+            "menu channel {\n  item:echo x\n}\non *:DCC:*:{\n echo x\n}\nsomething odd\n"
         )
-        self.assertEqual(warnings, [
-            "line 1: skipped, menu blocks are not supported",
-            "line 4: skipped, the DCC event is not supported",
-            "line 7: ignored: something odd",
-        ])
+        self.assertEqual(
+            warnings,
+            [
+                "line 1: skipped, menu blocks are not supported",
+                "line 4: skipped, the DCC event is not supported",
+                "line 7: ignored: something odd",
+            ],
+        )
 
     def test_unclosed_brace(self):
         with self.assertRaises(ScriptError) as caught:
@@ -216,18 +216,29 @@ class ControlFlowTests(EngineTestCase):
 
     def test_operators(self):
         cases = [
-            ("abc == ABC", True), ("abc === ABC", False), ("a != b", True),
-            ("2 < 10", True), ("x < 10", False), ("5 >= 5", True),
-            ("ell isin hello", True), ("ELL isincs hello", False),
-            ("h*o iswm hello", True), ("5 isnum 1-10", True), ("abc isnum", False),
-            ("abc isletter", True), ("x !isin abc", True),
-            ("(1 == 1) && (2 == 3)", False), ("(1 == 1) || (2 == 3)", True),
-            ("$true", True), ("0", False), ("!$false", True),
+            ("abc == ABC", True),
+            ("abc === ABC", False),
+            ("a != b", True),
+            ("2 < 10", True),
+            ("x < 10", False),
+            ("5 >= 5", True),
+            ("ell isin hello", True),
+            ("ELL isincs hello", False),
+            ("h*o iswm hello", True),
+            ("5 isnum 1-10", True),
+            ("abc isnum", False),
+            ("abc isletter", True),
+            ("x !isin abc", True),
+            ("(1 == 1) && (2 == 3)", False),
+            ("(1 == 1) || (2 == 3)", True),
+            ("$true", True),
+            ("0", False),
+            ("!$false", True),
         ]
         for condition, expected in cases:
             self.engine.scripts.clear()
             self.host.echoes.clear()
-            self.load("alias t if (%s) { echo yes } | else { echo no }" % condition)
+            self.load(f"alias t if ({condition}) {{ echo yes }} | else {{ echo no }}")
             self.alias("t")
             self.assertEqual(self.host.echoes, ["yes" if expected else "no"], condition)
 
@@ -270,7 +281,7 @@ class VariableTests(EngineTestCase):
         self.load("alias count { inc %n | inc %n 5 | echo %n }")
         self.alias("count")
         self.assertEqual(self.host.echoes, ["6"])
-        self.assertEqual(len(self.host.timers), 1)   # saving is put off for 2 seconds
+        self.assertEqual(len(self.host.timers), 1)  # saving is put off for 2 seconds
         self.host.run_timers()
         with open(self.vars_path, encoding="utf-8") as handle:
             self.assertEqual(json.load(handle), {"n": "6"})
@@ -314,18 +325,35 @@ class FunctionTests(EngineTestCase):
 
     def test_functions(self):
         cases = [
-            ("$len(hello)", "5"), ("$left(hello,2)", "he"), ("$right(hello,3)", "llo"),
-            ("$mid(hello,2,3)", "ell"), ("$upper(abc)", "ABC"), ("$lower(ABC)", "abc"),
-            ("$replace(a-b-c,-,+)", "a+b+c"), ("$remove(a-b-c,-)", "abc"),
-            ("$pos(banana,a,2)", "4"), ("$str(ab,3)", "ababab"),
-            ("$calc((2+3)*4)", "20"), ("$calc(7/2)", "3.5"), ("$calc(2^10)", "1024"),
-            ("$abs(-3)", "3"), ("$int(3.9)", "3"), ("$round(2.567,2)", "2.57"),
-            ("$sqrt(16)", "4"), ("$chr(65)", "A"), ("$asc(A)", "65"),
+            ("$len(hello)", "5"),
+            ("$left(hello,2)", "he"),
+            ("$right(hello,3)", "llo"),
+            ("$mid(hello,2,3)", "ell"),
+            ("$upper(abc)", "ABC"),
+            ("$lower(ABC)", "abc"),
+            ("$replace(a-b-c,-,+)", "a+b+c"),
+            ("$remove(a-b-c,-)", "abc"),
+            ("$pos(banana,a,2)", "4"),
+            ("$str(ab,3)", "ababab"),
+            ("$calc((2+3)*4)", "20"),
+            ("$calc(7/2)", "3.5"),
+            ("$calc(2^10)", "1024"),
+            ("$abs(-3)", "3"),
+            ("$int(3.9)", "3"),
+            ("$round(2.567,2)", "2.57"),
+            ("$sqrt(16)", "4"),
+            ("$chr(65)", "A"),
+            ("$asc(A)", "65"),
             ("$strip(\x02bold\x02)", "bold"),
-            ("$gettok(a b c,2,32)", "b"), ("$gettok(a b c,-1,32)", "c"),
-            ("$gettok(a.b.c,2-,46)", "b.c"), ("$numtok(a b c,32)", "3"),
-            ("$istok(a b c,B,32)", "1"), ("$me", "Apple"), ("$network", "Libera"),
-            ("$server", "irc.libera.chat"), ("$active", "#test"),
+            ("$gettok(a b c,2,32)", "b"),
+            ("$gettok(a b c,-1,32)", "c"),
+            ("$gettok(a.b.c,2-,46)", "b.c"),
+            ("$numtok(a b c,32)", "3"),
+            ("$istok(a b c,B,32)", "1"),
+            ("$me", "Apple"),
+            ("$network", "Libera"),
+            ("$server", "irc.libera.chat"),
+            ("$active", "#test"),
         ]
         for expression, expected in cases:
             self.check(expression, expected)
@@ -400,12 +428,23 @@ class EventTests(EngineTestCase):
         )
         self.alias("c")
         self.assertEqual(self.host.commands, ["/join #new", "/part #old", "/nick Pear"])
-        self.assertEqual(self.host.raws, [
-            "KICK #test bob :bye now", "MODE #test +m", "TOPIC #test :hello", "PRIVMSG x :y",
-        ])
-        self.assertEqual(self.host.sent, [
-            ("notice", "bob", "hi"), ("action", "#test", "waves"), ("action", "#x", "dances"),
-        ])
+        self.assertEqual(
+            self.host.raws,
+            [
+                "KICK #test bob :bye now",
+                "MODE #test +m",
+                "TOPIC #test :hello",
+                "PRIVMSG x :y",
+            ],
+        )
+        self.assertEqual(
+            self.host.sent,
+            [
+                ("notice", "bob", "hi"),
+                ("action", "#test", "waves"),
+                ("action", "#x", "dances"),
+            ],
+        )
         self.assertEqual(self.host.played, ["mention"])
 
 

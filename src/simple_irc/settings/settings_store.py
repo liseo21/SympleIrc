@@ -1,103 +1,120 @@
-"""Your settings: where they are kept, the defaults, and loading and saving them.
-Also the list of servers, and the connection log, which records what happened
-on the network."""
+"""Your settings: what they hold, their defaults, and loading and saving them.
+
+Settings are kept as settings.json in the SimpleIRC folder. The file looks the
+same as it did before these were data classes, so settings from any earlier
+version still load."""
 
 import json
-import os
-import time
 import uuid
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+from typing import Any
 
 from simple_irc.protocol.irc_protocol import parse_channels
+from simple_irc.settings.paths import data_folder
 
-# One server you can connect to. Your settings hold a list of these.
-DEFAULT_PROFILE = {
-    "name": "Libera",             # what it is called when you hear it, and in /server
-    "server": "irc.libera.chat",  # the address
-    "port": 6697,
-    "nick": "Apple",
-    "channels": "##apple-test",   # channels to join, separated by commas
-    "autoconnect": True,          # connect when the program starts
-    "account": "",                # login name for signing in (blank means use the nickname)
-    "password": "",               # password for signing in (blank means do not sign in)
-}
 
-DEFAULT_SETTINGS = {
-    "servers": [],               # the list of servers. load_settings fills this in
-    "always_label": False,       # label every message with its channel
-    "sounds": True,              # play a short sound for messages, joins and so on
-    "quiet_mode": False,         # speak only mentions, private messages and important notices
-    "scripts": True,             # run mIRC-style extension scripts from the scripts folder
-    "review_buffer": True,       # Ctrl+Up and Ctrl+Down step through everything printed
-    "chat_arrows": True,         # Ctrl+Left and Ctrl+Right step through chat only
-    "repeat_shortcuts": True,    # Ctrl+1 to 9 and Ctrl+0
-}
+@dataclass(frozen=True)
+class ServerProfile:
+    """One server you can connect to. The defaults are the server used the
+    first time the program runs. Frozen: a change makes a new profile, with
+    dataclasses.replace(profile, nick="Pear")."""
+
+    name: str = "Libera"  # what it is called when you hear it, and in /server
+    server: str = "irc.libera.chat"  # the address
+    port: int = 6697
+    nick: str = "Apple"
+    channels: str = "##apple-test"  # channels to join, separated by commas
+    autoconnect: bool = True  # connect when the program starts
+    account: str = ""  # login name for signing in (blank means use the nickname)
+    password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
+    id: str = ""  # stays the same when the server is renamed, so changes can be matched up
+
+
+@dataclass(frozen=True)
+class Settings:
+    """All your settings: the servers, and the switches in the settings window."""
+
+    servers: tuple[ServerProfile, ...] = ()  # load_settings fills this in
+    always_label: bool = False  # label every message with its channel
+    sounds: bool = True  # play a short sound for messages, joins and so on
+    quiet_mode: bool = False  # speak only mentions, private messages and important notices
+    scripts: bool = True  # run mIRC-style extension scripts from the scripts folder
+    review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
+    chat_arrows: bool = True  # Ctrl+Left and Ctrl+Right step through chat only
+    repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
+
+
+DEFAULT_PROFILE = ServerProfile()
+DEFAULT_SETTINGS = Settings()
 
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 
 
-def settings_path():
-    base = os.environ.get("APPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "SimpleIRC", "settings.json")
+def settings_path() -> Path:
+    return data_folder() / "settings.json"
 
 
-def new_profile_id():
+def new_profile_id() -> str:
     return uuid.uuid4().hex[:8]
 
 
-def default_name(server):
+def default_name(server: str) -> str:
     """irc.libera.chat becomes Libera."""
     parts = [p for p in server.split(".") if p]
     base = parts[-2] if len(parts) >= 2 else (parts[0] if parts else "Server")
     return base.capitalize()
 
 
-def validate_profile(fields, other_names):
+def validate_profile(
+    boxes: dict[str, Any], other_names: list[str]
+) -> tuple[ServerProfile, None, None] | tuple[None, str, str]:
     """Check what was typed for one server.
-    Returns (profile, None, None) if it is fine, or (None, message, field) if not.
-    field says which box to put the cursor in."""
-    name = str(fields.get("name", "")).strip()
+    Returns (profile, None, None) if it is fine, or (None, message, box) if not.
+    box says which box to put the cursor in. The profile has no id yet."""
+    name = str(boxes.get("name", "")).strip()
     if not name:
         return None, "Enter a name for this server, for example Libera.", "name"
     if name.lower() in [n.lower() for n in other_names]:
         return None, "Another server already has that name. Choose a different one.", "name"
-    server = str(fields.get("server", "")).strip()
+    server = str(boxes.get("server", "")).strip()
     if not server or " " in server:
         return None, "Enter a server address, for example irc.libera.chat.", "server"
     try:
-        port = int(str(fields.get("port", "")).strip())
+        port = int(str(boxes.get("port", "")).strip())
         if not 1 <= port <= 65535:
             raise ValueError
     except ValueError:
         return None, "The port must be a number from 1 to 65535. Libera.Chat uses 6697.", "port"
-    nick = str(fields.get("nick", "")).strip()
+    nick = str(boxes.get("nick", "")).strip()
     if not nick or " " in nick:
         return None, "Enter a nickname with no spaces.", "nick"
-    account = str(fields.get("account", "")).strip()
+    account = str(boxes.get("account", "")).strip()
     if any(c.isspace() or c == "\0" for c in account):
         return None, "The login name cannot contain spaces.", "account"
-    password = str(fields.get("password", ""))
+    password = str(boxes.get("password", ""))
     if any(c in password for c in "\r\n\0"):
         return None, "The password cannot contain line breaks.", "password"
-    profile = {
-        "name": name,
-        "server": server,
-        "port": port,
-        "nick": nick,
-        "channels": ", ".join(parse_channels(str(fields.get("channels", "")))),
-        "autoconnect": bool(fields.get("autoconnect", True)),
-        "account": account,
-        "password": password,
-    }
+    profile = ServerProfile(
+        name=name,
+        server=server,
+        port=port,
+        nick=nick,
+        channels=", ".join(parse_channels(str(boxes.get("channels", "")))),
+        autoconnect=bool(boxes.get("autoconnect", True)),
+        account=account,
+        password=password,
+    )
     return profile, None, None
 
 
-def clean_profile(raw, taken_names, taken_ids):
+def clean_profile(raw: object, taken_names: set[str], taken_ids: set[str]) -> ServerProfile | None:
     """Tidy one server read from the settings file. Returns None if it is unusable."""
     if not isinstance(raw, dict):
         return None
 
-    def pick(key):
-        default = DEFAULT_PROFILE[key]
+    def pick(key: str) -> Any:
+        default = getattr(DEFAULT_PROFILE, key)
         value = raw.get(key, default)
         return value if type(value) is type(default) else default
 
@@ -106,89 +123,78 @@ def clean_profile(raw, taken_names, taken_ids):
         return None
     port = pick("port")
     if not 1 <= port <= 65535:
-        port = DEFAULT_PROFILE["port"]
+        port = DEFAULT_PROFILE.port
     nick = pick("nick").strip()
     if not nick or " " in nick:
-        nick = DEFAULT_PROFILE["nick"]
+        nick = DEFAULT_PROFILE.nick
     # A missing name is worked out from the address, not taken from the default server.
     given = raw.get("name")
     base = (given.strip() if isinstance(given, str) else "") or default_name(server)
     name, number = base, 2
     while name.lower() in taken_names:
-        name = "%s %d" % (base, number)
+        name = f"{base} {number}"
         number += 1
     ident = raw.get("id")
     if not isinstance(ident, str) or not ident or ident in taken_ids:
         ident = new_profile_id()
         while ident in taken_ids:
             ident = new_profile_id()
-    return {
-        "id": ident,
-        "name": name,
-        "server": server,
-        "port": port,
-        "nick": nick,
-        "channels": ", ".join(parse_channels(pick("channels"))),
-        "autoconnect": pick("autoconnect"),
-        "account": pick("account").strip(),
-        "password": pick("password"),
-    }
+    return ServerProfile(
+        id=ident,
+        name=name,
+        server=server,
+        port=port,
+        nick=nick,
+        channels=", ".join(parse_channels(pick("channels"))),
+        autoconnect=pick("autoconnect"),
+        account=pick("account").strip(),
+        password=pick("password"),
+    )
 
 
-def load_settings():
+def load_settings() -> Settings:
     """Read saved settings. Anything missing or broken falls back to the default.
     Settings saved by older versions, which had a single server, are carried over."""
-    settings = dict(DEFAULT_SETTINGS)
-    data = {}
+    data: dict[str, Any] = {}
     try:
-        with open(settings_path(), "r", encoding="utf-8") as handle:
+        with settings_path().open(encoding="utf-8") as handle:
             loaded = json.load(handle)
         if isinstance(loaded, dict):
             data = loaded
     except Exception:
         pass
-    for key, default in DEFAULT_SETTINGS.items():
-        if key != "servers" and key in data and type(data[key]) is type(default):
-            settings[key] = data[key]
+    switches = {}
+    for item in fields(Settings):
+        default = getattr(DEFAULT_SETTINGS, item.name)
+        if item.name != "servers" and type(data.get(item.name)) is type(default):
+            switches[item.name] = data[item.name]
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
     elif any(key in data for key in LEGACY_KEYS):
         raw_servers = [{key: data[key] for key in LEGACY_KEYS if key in data}]
     else:
-        raw_servers = [dict(DEFAULT_PROFILE)]  # the first time the program runs
+        raw_servers = [asdict(DEFAULT_PROFILE)]  # the first time the program runs
 
-    servers, names, ids = [], set(), set()
+    servers: list[ServerProfile] = []
+    names: set[str] = set()
+    ids: set[str] = set()
     for raw in raw_servers:
         profile = clean_profile(raw, names, ids)
         if profile:
             servers.append(profile)
-            names.add(profile["name"].lower())
-            ids.add(profile["id"])
-    settings["servers"] = servers
-    return settings
+            names.add(profile.name.lower())
+            ids.add(profile.id)
+    return Settings(servers=tuple(servers), **switches)
 
 
-def save_settings(settings):
+def save_settings(settings: Settings) -> bool:
     """Save settings. Returns True if it worked."""
     try:
         path = settings_path()
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(settings, handle, indent=2)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as handle:
+            json.dump(asdict(settings), handle, indent=2)
         return True
     except OSError:
         return False
-
-
-def log_event(text):
-    """Add a line to connection.log, so we can see exactly what happened."""
-    try:
-        path = os.path.join(os.path.dirname(settings_path()), "connection.log")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        if os.path.exists(path) and os.path.getsize(path) > 200000:
-            os.replace(path, path + ".old")
-        with open(path, "a", encoding="utf-8") as handle:
-            handle.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
-    except OSError:
-        pass

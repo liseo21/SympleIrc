@@ -3,10 +3,10 @@
 The program itself lives in src\\simple_irc. This file just points Python at it,
 so nothing needs installing first."""
 
-import os
 import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from simple_irc.__main__ import main  # noqa: E402
 

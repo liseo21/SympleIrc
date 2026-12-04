@@ -2,14 +2,25 @@
 that belong to the whole program. Commands that act on one server (join, part,
 nick ...) are in connection_commands.py."""
 
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING
+
+import wx
+
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
-from simple_irc.settings.settings_store import log_event
+
+if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
+
+logger = logging.getLogger(__name__)
 
 
 class TypedCommandsMixin:
     """Handling what you type."""
 
-    def on_enter(self, event):
+    def on_enter(self, event: wx.CommandEvent) -> None:
         text = self.input_box.GetValue().strip()
         if not text:
             return
@@ -22,8 +33,13 @@ class TypedCommandsMixin:
             self.add_message("No server is set up. Press Control+comma to add one.", speak=True)
             return
         if self.scripts is not None:
-            ctx = {"nick": conn.nick, "chan": conn.channel or "",
-                   "target": conn.channel or "", "text": text, "server": conn.name}
+            ctx = {
+                "nick": conn.nick,
+                "chan": conn.channel or "",
+                "target": conn.channel or "",
+                "text": text,
+                "server": conn.name,
+            }
             if self.run_script_event("INPUT", ctx):
                 return  # a script used halt, so this is not sent
         if not conn.connected:
@@ -34,7 +50,7 @@ class TypedCommandsMixin:
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
-    def handle_command(self, text, connection=None):
+    def handle_command(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
         pieces = text[1:].split(" ", 1)
@@ -91,7 +107,7 @@ class TypedCommandsMixin:
                     with self.in_server(conn):
                         self.scripts.run_alias_from_user(command, argument)
                 except Exception as error:
-                    log_event("Script engine problem: " + repr(error))
+                    logger.error("Script engine problem: %r", error)
                     self.add_message("A script caused a problem and was stopped: " + str(error), speak=True)
             else:
                 self.add_message("Unknown command. Type /help for the list.", speak=True)

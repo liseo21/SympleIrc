@@ -4,7 +4,6 @@ import base64
 import unittest
 from unittest import mock
 
-import support
 from support import make_connection
 
 
@@ -54,8 +53,7 @@ class SaslTests(unittest.TestCase):
         conn = started()
         conn.handle_line(":srv CAP * LS :multi-prefix")
         self.assertEqual(conn.sent[-1], "CAP END")
-        self.assertIn("This server does not offer signing in, so carrying on without it.",
-                      conn.frame.texts())
+        self.assertIn("This server does not offer signing in, so carrying on without it.", conn.frame.texts())
 
     def test_only_unsupported_mechanisms(self):
         conn = started()
@@ -93,8 +91,7 @@ class SaslTests(unittest.TestCase):
 
     def test_password_never_appears_in_messages(self):
         conn = started(password="topsecret")
-        for line in (":srv CAP * LS :sasl", ":srv CAP * ACK :sasl", "AUTHENTICATE +",
-                     ":srv 903 Apple :ok"):
+        for line in (":srv CAP * LS :sasl", ":srv CAP * ACK :sasl", "AUTHENTICATE +", ":srv 903 Apple :ok"):
             conn.handle_line(line)
         self.assertFalse(any("topsecret" in text for text in conn.frame.texts()))
 

@@ -12,9 +12,11 @@ Run every test from the project folder with:
 import os
 import sys
 import tempfile
+from dataclasses import replace
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
+ROOT = Path(__file__).resolve().parent.parent
+SRC = str(ROOT / "src")
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
 
@@ -38,22 +40,22 @@ class Message:
         self.source = source
 
     def __repr__(self):
-        return "Message(%r)" % self.text
+        return f"Message({self.text!r})"
 
 
 class FakeFrame:
     """Stands in for the main window, recording what a connection asks it to do."""
 
     def __init__(self, **settings):
-        self.settings = dict(DEFAULT_SETTINGS)
-        self.settings.update(settings)
+        self.settings = replace(DEFAULT_SETTINGS, **settings)
         self.connections = []
         self.messages = []
         self.links = []
         self.script_events = []
 
-    def add_message(self, text, speak=False, chat=False, mention=False,
-                    sound=None, skippable=False, source=None):
+    def add_message(
+        self, text, speak=False, chat=False, mention=False, sound=None, skippable=False, source=None
+    ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         self.messages.append(Message(text, speak, chat, mention, sound, skippable, source))
@@ -72,10 +74,7 @@ class FakeFrame:
 
 
 def make_profile(**changes):
-    profile = dict(DEFAULT_PROFILE)
-    profile["id"] = "test0001"
-    profile.update(changes)
-    return profile
+    return replace(DEFAULT_PROFILE, **{"id": "test0001", **changes})
 
 
 def make_connection(frame=None, **profile_changes):
@@ -92,9 +91,9 @@ def make_connection(frame=None, **profile_changes):
 
 def registered(conn, channels=("#test",)):
     """Make a connection look welcomed and in some channels."""
-    conn.handle_line(":irc.example.net 001 %s :Welcome" % conn.nick)
+    conn.handle_line(f":irc.example.net 001 {conn.nick} :Welcome")
     for channel in channels:
-        conn.handle_line(":%s!u@h JOIN %s" % (conn.nick, channel))
+        conn.handle_line(f":{conn.nick}!u@h JOIN {channel}")
     conn.sent.clear()
     conn.frame.messages.clear()
     conn.frame.script_events.clear()

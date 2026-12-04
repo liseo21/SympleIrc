@@ -1,17 +1,26 @@
 """What scripts are allowed to do to the client. There is deliberately no way
 to run programs or touch files. Also the scripts folder and the sample script."""
 
-import os
+from __future__ import annotations
+
+import contextlib
 import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.settings.paths import data_folder
 from simple_irc.ui import sounds, speech
 
+if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
+    from simple_irc.ui.main_window import MainFrame
 
-def scripts_folder():
-    base = os.environ.get("APPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "SimpleIRC", "scripts")
+
+def scripts_folder() -> Path:
+    return data_folder() / "scripts"
 
 
 EXAMPLE_SCRIPT = """; Example extension script for Simple IRC Client.
@@ -55,15 +64,14 @@ alias remind timerremind 1 10 speak Time to check the channel
 """
 
 
-def make_example_script():
+def make_example_script() -> None:
     """Create the scripts folder, with a sample that is switched off."""
     folder = scripts_folder()
     try:
-        os.makedirs(folder, exist_ok=True)
-        path = os.path.join(folder, "example.txt")
-        if not os.path.exists(path):
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(EXAMPLE_SCRIPT)
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / "example.txt"
+        if not path.exists():
+            path.write_text(EXAMPLE_SCRIPT, encoding="utf-8")
     except OSError:
         pass
 
@@ -75,17 +83,17 @@ class ScriptHost:
     Everything a script sends goes to one server: the one the event came from,
     or the server you are on if you typed the command yourself."""
 
-    def __init__(self, frame):
+    def __init__(self, frame: MainFrame) -> None:
         self.f = frame
-        self.current = None   # the server for what is running now, set by the window
-        self.sends = []
+        self.current: ServerConnection | None = None  # the server for what is running now, set by the window
+        self.sends: list[float] = []
         self.warned = False
 
-    def conn(self):
+    def conn(self) -> ServerConnection | None:
         """The server a script is working with right now."""
         return self.current if self.current is not None else self.f.active
 
-    def ready(self):
+    def ready(self) -> bool:
         conn = self.conn()
         if conn is None or not conn.connected:
             self.f.add_message("A script tried to send something while you are not connected.", speak=True)
@@ -102,85 +110,82 @@ class ScriptHost:
         self.sends.append(now)
         return True
 
-    def echo(self, text):
+    def echo(self, text: str) -> None:
         self.f.add_message(text, speak=True, source=self.current)
 
-    def report(self, text):
+    def report(self, text: str) -> None:
         self.f.add_message(text, speak=True)
 
-    def send_message(self, target, text):
+    def send_message(self, target: str, text: str) -> None:
         if not self.ready():
             return
         conn = self.conn()
         text = text[:400]
-        conn.send_raw("PRIVMSG %s :%s" % (target, text))
+        conn.send_raw(f"PRIVMSG {target} :{text}")
         if target[:1] in ("#", "&"):
             conn.add_message(conn.channel_label(target, "You: " + text))
         else:
-            conn.add_message("You to %s: %s" % (target, text))
+            conn.add_message(f"You to {target}: {text}")
 
-    def send_action(self, target, text):
+    def send_action(self, target: str, text: str) -> None:
         if not self.ready():
             return
         conn = self.conn()
         text = text[:400]
-        conn.send_raw("PRIVMSG %s :\x01ACTION %s\x01" % (target, text))
-        conn.add_message(conn.channel_label(target, "* %s %s" % (conn.nick, text)))
+        conn.send_raw(f"PRIVMSG {target} :\x01ACTION {text}\x01")
+        conn.add_message(conn.channel_label(target, f"* {conn.nick} {text}"))
 
-    def send_notice(self, target, text):
+    def send_notice(self, target: str, text: str) -> None:
         if not self.ready():
             return
         conn = self.conn()
         text = text[:400]
-        conn.send_raw("NOTICE %s :%s" % (target, text))
-        conn.add_message("Notice to %s: %s" % (target, text))
+        conn.send_raw(f"NOTICE {target} :{text}")
+        conn.add_message(f"Notice to {target}: {text}")
 
-    def raw(self, line):
+    def raw(self, line: str) -> None:
         if self.ready():
             self.conn().send_raw(line)
 
-    def client_command(self, line):
-        self.f.handle_command(line if line.startswith("/") else "/" + line,
-                              connection=self.conn())
+    def client_command(self, line: str) -> None:
+        self.f.handle_command(line if line.startswith("/") else "/" + line, connection=self.conn())
 
-    def speak(self, text):
+    def speak(self, text: str) -> None:
         if speech.SPEAKER is not None:
-            try:
+            with contextlib.suppress(Exception):
                 speech.SPEAKER.speak(text, interrupt=False)
-            except Exception:
-                pass
 
-    def play(self, name):
+    def play(self, name: str) -> None:
         if name in self.f.sound_files:
             self.f.play_sound(name)
             return
         if not name.lower().endswith(".wav"):
             return
-        path = name if os.path.isabs(name) else os.path.join(scripts_folder(), name)
-        if os.path.isfile(path):
+        path = scripts_folder() / name  # a full path in name replaces the folder
+        if path.is_file():
             sounds.play_file(path)
 
-    def my_nick(self):
+    def my_nick(self) -> str:
         conn = self.conn()
         return conn.nick if conn else ""
 
-    def server_name(self):
+    def server_name(self) -> str:
         conn = self.conn()
-        return conn.settings["server"] if conn else ""
+        return conn.profile.server if conn else ""
 
-    def network_name(self):
+    def network_name(self) -> str:
         conn = self.conn()
         return conn.name if conn else ""
 
-    def active_channel(self):
+    def active_channel(self) -> str:
         conn = self.conn()
         return (conn.channel or "") if conn else ""
 
-    def schedule(self, seconds, function):
+    def schedule(self, seconds: float, function: Callable[[], None]) -> wx.CallLater:
         # A timer keeps working with the server it was set up on.
         conn = self.current
 
-        def run():
+        def run() -> None:
             previous = self.current
             self.current = conn
             try:

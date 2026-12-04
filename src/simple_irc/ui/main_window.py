@@ -2,6 +2,10 @@
 messages, the menu, and the settings. The rest of its behaviour comes from the
 mixin classes in the other files."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import wx
 
 from simple_irc.app_info import TITLE
@@ -15,22 +19,23 @@ from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.sounds import make_sound_files
 from simple_irc.ui.typed_commands import TypedCommandsMixin
 
+if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
 
-class MainFrame(
-    ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, ScriptsMixin, wx.Frame
-):
+
+class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, ScriptsMixin, wx.Frame):
     """The Simple IRC Client window."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(None, title=TITLE, size=(700, 500))
 
         self.settings = load_settings()
         self.sound_files = make_sound_files() if sounds.winsound else {}
-        self.scripts = None        # the script engine, when scripts are switched on
-        self.links = []            # links people have posted, newest first
-        self.connections = []      # one ServerConnection for each server
-        self.active = None         # the server your typing goes to
-        self.history = []   # recent chat messages from other people
+        self.scripts = None  # the script engine, when scripts are switched on
+        self.links = []  # links people have posted, newest first
+        self.connections = []  # one ServerConnection for each server
+        self.active = None  # the server your typing goes to
+        self.history = []  # recent chat messages from other people
         self.mentions = []  # messages that mention you, and private messages
         # The hidden review buffer. all_lines holds everything the client prints.
         # review_pos and chat_pos are your reading places. None means "past the
@@ -48,9 +53,7 @@ class MainFrame(
 
         # Alt+T jumps to the typing box.
         input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
-        self.input_box = wx.TextCtrl(
-            panel, style=wx.TE_PROCESS_ENTER, name="Type a message"
-        )
+        self.input_box = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER, name="Type a message")
 
         sizer.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
         sizer.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
@@ -78,8 +81,16 @@ class MainFrame(
         self.start_scripts()
         self.setup_connections()
 
-    def add_message(self, text, speak=False, chat=False, mention=False,
-                    sound=None, skippable=False, source=None):
+    def add_message(
+        self,
+        text: str,
+        speak: bool = False,
+        chat: bool = False,
+        mention: bool = False,
+        sound: str | None = None,
+        skippable: bool = False,
+        source: ServerConnection | None = None,
+    ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
         name is put in front, so you can tell them apart.
@@ -92,15 +103,22 @@ class MainFrame(
             text = source.name + ", " + text
         wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable)
 
-    def play_sound(self, name):
-        if not self.settings["sounds"]:
+    def play_sound(self, name: str) -> None:
+        if not self.settings.sounds:
             return
         path = self.sound_files.get(name)
         if path:
             sounds.play_file(path)
 
-    def show_message(self, text, speak, chat=False, mention=False,
-                     sound=None, skippable=False):
+    def show_message(
+        self,
+        text: str,
+        speak: bool,
+        chat: bool = False,
+        mention: bool = False,
+        sound: str | None = None,
+        skippable: bool = False,
+    ) -> None:
         # The list is only added to. Your reading position never moves.
         self.messages.Append(text)
         self.all_lines.append(text)
@@ -119,14 +137,14 @@ class MainFrame(
             self.mentions = self.mentions[-50:]
         if sound:
             self.play_sound(sound)
-        quiet = self.settings["quiet_mode"] and skippable
+        quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.speak_box.GetValue():
             try:
                 speech.SPEAKER.speak(text, interrupt=False)
             except Exception as error:
                 self.messages.Append("Speech error: " + str(error))
 
-    def build_menu(self):
+    def build_menu(self) -> None:
         menu = wx.Menu()
         settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
@@ -139,7 +157,7 @@ class MainFrame(
         self.Bind(wx.EVT_MENU, self.open_scripts_folder, folder_item)
         self.Bind(wx.EVT_MENU, lambda event: self.Close(), exit_item)
 
-    def open_settings(self, event=None):
+    def open_settings(self, event: wx.CommandEvent | None = None) -> None:
         dialog = SettingsDialog(self, self.settings)
         if dialog.ShowModal() == wx.ID_OK:
             old = self.settings
@@ -151,8 +169,8 @@ class MainFrame(
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
             self.apply_server_changes(old)
-            if old["scripts"] != self.settings["scripts"]:
-                if self.settings["scripts"]:
+            if old.scripts != self.settings.scripts:
+                if self.settings.scripts:
                     self.start_scripts()
                 else:
                     self.stop_scripts()
@@ -160,7 +178,7 @@ class MainFrame(
         dialog.Destroy()
         self.input_box.SetFocus()
 
-    def on_close(self, event):
+    def on_close(self, event: wx.CloseEvent) -> None:
         self.stop_scripts()
         self.shutdown_connections()
         self.Destroy()

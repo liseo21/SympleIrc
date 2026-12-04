@@ -5,21 +5,29 @@ from simple_irc.protocol.irc_protocol import parse_channels
 
 # The commands handled here. The main window passes these on to the active server.
 CONNECTION_COMMANDS = (
-    "join", "kick", "channel", "channels", "part", "nick", "msg", "me", "reconnect",
+    "join",
+    "kick",
+    "channel",
+    "channels",
+    "part",
+    "nick",
+    "msg",
+    "me",
+    "reconnect",
 )
 
 
 class ConnectionCommandsMixin:
     """Commands for one server."""
 
-    def handle_command(self, command, argument):
+    def handle_command(self, command: str, argument: str) -> bool:
         """Run a command on this server. Returns True if it was one of ours."""
         if command not in CONNECTION_COMMANDS:
             return False
         self.run_typed_command(command, argument)
         return True
 
-    def run_typed_command(self, command, argument):
+    def run_typed_command(self, command: str, argument: str) -> None:
         if command == "join":
             if not argument:
                 self.add_message("Usage: /join #channel", speak=True)
@@ -60,8 +68,7 @@ class ConnectionCommandsMixin:
                 self.add_message("You are not in any channel.", speak=True)
                 return
             self.add_message(
-                "You are in " + ", ".join(self.joined) + ". Talking in "
-                + (self.channel or "none") + ".",
+                "You are in " + ", ".join(self.joined) + ". Talking in " + (self.channel or "none") + ".",
                 speak=True,
             )
 
@@ -98,8 +105,6 @@ class ConnectionCommandsMixin:
 
         elif command == "reconnect":
             if not self.running:
-                self.add_message(
-                    "This server is not connected. Type /connect to connect it.", speak=True
-                )
+                self.add_message("This server is not connected. Type /connect to connect it.", speak=True)
             else:
                 self.request_reconnect("manual")

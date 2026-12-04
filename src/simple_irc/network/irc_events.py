@@ -1,22 +1,23 @@
 """What happens when the server says something: messages, joins, parts, kicks,
 invites, nickname changes and errors."""
 
+from simple_irc.network.sasl_login import SignIn
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, is_ctcp_request, parse_line
 
 
 class EventsMixin:
     """Reacting to each line from the server."""
 
-    def channel_label(self, channel, text):
+    def channel_label(self, channel: str | None, text: str) -> str:
         """Put the channel name in front of a message when it helps.
         By default that is only once you are in more than one channel."""
         if not channel or channel[0] not in "#&":
             return text
-        if self.settings["always_label"] or len(self.joined) > 1:
+        if self.frame.settings.always_label or len(self.joined) > 1:
             return channel.lstrip("#&") + ", " + text
         return text
 
-    def drop_channel(self, where):
+    def drop_channel(self, where: str) -> None:
         """You are no longer in this channel. If it was the one you were
         typing to, move to another one you are still in."""
         self.joined = [c for c in self.joined if c.lower() != where.lower()]
@@ -25,7 +26,7 @@ class EventsMixin:
             if self.channel:
                 self.add_message("Now talking in " + self.channel + ".", speak=True)
 
-    def handle_line(self, line):
+    def handle_line(self, line: str) -> None:
         nick, command, params = parse_line(line)
 
         if command == "PING":
@@ -34,7 +35,7 @@ class EventsMixin:
         elif command == "001":
             self.registered = True
             self.connected = True
-            self.cap_state = "done"
+            self.cap_state = SignIn.DONE
             self.log("Welcomed by the server as " + self.nick)
             self.add_message("Connected as " + self.nick + ".", speak=True, sound="connect")
             for channel in self.rejoin:
@@ -63,7 +64,9 @@ class EventsMixin:
             else:
                 self.add_message(
                     who + " joined " + where + ".",
-                    speak=True, sound="join", skippable=True,
+                    speak=True,
+                    sound="join",
+                    skippable=True,
                 )
             self.fire_script_event("JOIN", nick=who, chan=where, target=where, text="")
 
@@ -75,7 +78,9 @@ class EventsMixin:
             else:
                 self.add_message(
                     nick + " left " + where + ".",
-                    speak=True, sound="leave", skippable=True,
+                    speak=True,
+                    sound="leave",
+                    skippable=True,
                 )
             self.fire_script_event("PART", nick=nick, chan=where, target=where, text="")
 
@@ -88,23 +93,34 @@ class EventsMixin:
             if victim.lower() == self.nick.lower():
                 self.add_message(
                     "You were kicked from " + channel + " by " + nick + tail,
-                    speak=True, mention=True, sound="disconnect",
+                    speak=True,
+                    mention=True,
+                    sound="disconnect",
                 )
                 self.drop_channel(channel)
             else:
                 self.add_message(
                     victim + " was kicked from " + channel + " by " + nick + tail,
-                    speak=True, sound="leave", skippable=True,
+                    speak=True,
+                    sound="leave",
+                    skippable=True,
                 )
             self.fire_script_event(
-                "KICK", nick=nick, chan=channel, target=channel,
-                knick=victim, reason=reason, text=reason,
+                "KICK",
+                nick=nick,
+                chan=channel,
+                target=channel,
+                knick=victim,
+                reason=reason,
+                text=reason,
             )
 
         elif command == "INVITE" and len(params) >= 2:
             self.add_message(
                 nick + " invited you to " + params[1] + ". Type /join " + params[1] + " to go in.",
-                speak=True, mention=True, sound="private",
+                speak=True,
+                mention=True,
+                sound="private",
             )
             self.fire_script_event("INVITE", nick=nick, chan=params[1], target=params[1], text="")
 
@@ -113,8 +129,12 @@ class EventsMixin:
             if self.pending_switch == channel.lower():
                 self.pending_switch = None
             self.add_message(
-                "Could not join " + channel + ": " + JOIN_FAILURES[command]
-                + ". The server said: " + params[-1],
+                "Could not join "
+                + channel
+                + ": "
+                + JOIN_FAILURES[command]
+                + ". The server said: "
+                + params[-1],
                 speak=True,
             )
 
@@ -126,7 +146,8 @@ class EventsMixin:
             else:
                 self.add_message(
                     nick + " is now known as " + new_nick + ".",
-                    speak=True, skippable=True,
+                    speak=True,
+                    skippable=True,
                 )
             self.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
@@ -151,7 +172,8 @@ class EventsMixin:
             self.handle_ctcp_request(nick, params[1])
 
         elif command == "NOTICE" and len(params) >= 2 and params[1].startswith("\x01"):
-            self.add_message("Reply from %s: %s" % (nick or "server", params[1].strip("\x01")))
+            reply = params[1].strip("\x01")
+            self.add_message(f"Reply from {nick or 'server'}: {reply}")
 
         elif command == "PRIVMSG" and len(params) >= 2:
             text = params[1]
@@ -159,14 +181,11 @@ class EventsMixin:
             mention = private or (self.nick.lower() in text.lower())
             is_action = text.startswith("\x01ACTION ")
             if is_action:
-                text = text[len("\x01ACTION "):].rstrip("\x01")
+                text = text[len("\x01ACTION ") :].rstrip("\x01")
                 line = "* " + nick + " " + text
             else:
                 line = nick + ": " + text
-            if private:
-                line = "Private message from " + line
-            else:
-                line = self.channel_label(params[0], line)
+            line = "Private message from " + line if private else self.channel_label(params[0], line)
             if private:
                 sound = "private"
             elif mention:
@@ -174,15 +193,21 @@ class EventsMixin:
             else:
                 sound = "message"
             self.add_message(
-                line, speak=True, chat=True, mention=mention,
-                sound=sound, skippable=not mention,
+                line,
+                speak=True,
+                chat=True,
+                mention=mention,
+                sound=sound,
+                skippable=not mention,
             )
             in_channel = params[0][:1] in ("#", "&")
             self.note_links(text, nick, params[0] if in_channel else "private message")
             self.fire_script_event(
                 "ACTION" if is_action else "TEXT",
-                nick=nick, chan=params[0] if in_channel else "",
-                target=params[0] if in_channel else nick, text=text,
+                nick=nick,
+                chan=params[0] if in_channel else "",
+                target=params[0] if in_channel else nick,
+                text=text,
             )
 
         elif command == "NOTICE" and len(params) >= 2:
@@ -201,8 +226,11 @@ class EventsMixin:
                 in_channel = params[0][:1] in ("#", "&")
                 self.note_links(params[1], nick, params[0] if in_channel else "private message")
                 self.fire_script_event(
-                    "NOTICE", nick=nick, chan=params[0] if in_channel else "",
-                    target=params[0] if in_channel else nick, text=params[1],
+                    "NOTICE",
+                    nick=nick,
+                    chan=params[0] if in_channel else "",
+                    target=params[0] if in_channel else nick,
+                    text=params[1],
                 )
 
         elif command == "332" and len(params) >= 3:

@@ -5,10 +5,17 @@ for brackets, wildcards, numbers and sums."""
 import ast
 import operator
 import re
+from typing import Any
+
+# A statement from mirc_parser: ("cmd", text, line), ("if", branches, else_body, line)
+# or ("while", condition, body, line).
+Statement = tuple[Any, ...]
+# What an event gives a script: nick, chan, target, text and so on.
+Context = dict[str, str]
 
 
 class ScriptError(Exception):
-    def __init__(self, message, line=None):
+    def __init__(self, message: str, line: int | None = None) -> None:
         super().__init__(message)
         self.message = message
         self.line = line
@@ -19,7 +26,7 @@ class _Halt(Exception):
 
 
 class _Return(Exception):
-    def __init__(self, value=""):
+    def __init__(self, value: str = "") -> None:
         super().__init__()
         self.value = value
 
@@ -32,25 +39,25 @@ class _Continue(Exception):
     pass
 
 
-MAX_STEPS = 20000      # most commands one event or alias may run before it is stopped
+MAX_STEPS = 20000  # most commands one event or alias may run before it is stopped
 
 
-MAX_LOOP = 5000        # most times one while loop may go round
+MAX_LOOP = 5000  # most times one while loop may go round
 
 
 MAX_TIMERS = 20
 
 
-MAX_DEPTH = 20         # how deeply aliases may call each other
+MAX_DEPTH = 20  # how deeply aliases may call each other
 
 
-MAX_TEXT = 5000        # longest piece of text a script may build
+MAX_TEXT = 5000  # longest piece of text a script may build
 
 
 _VAR = re.compile(r"%([A-Za-z_][A-Za-z0-9_.]*)")
 
 
-def matching_paren(text, start):
+def matching_paren(text: str, start: int) -> int:
     """Index of the ")" that closes the "(" at start, or -1."""
     depth = 0
     for k in range(start, len(text)):
@@ -63,7 +70,7 @@ def matching_paren(text, start):
     return -1
 
 
-def depth_map(text):
+def depth_map(text: str) -> list[int]:
     """For each character, how many ( ) pairs it is inside."""
     result = []
     depth = 0
@@ -76,7 +83,7 @@ def depth_map(text):
     return result
 
 
-def split_top(text, separator):
+def split_top(text: str, separator: str) -> list[str]:
     """Split on a separator, but only where it is not inside brackets."""
     depth = depth_map(text)
     parts = []
@@ -93,26 +100,24 @@ def split_top(text, separator):
     return parts
 
 
-def wild_match(pattern, text, case=False):
+def wild_match(pattern: str, text: str, case: bool = False) -> bool:
     """mIRC wildcards: * is anything, ? is one character."""
     pattern = re.sub(r"\*+", "*", pattern)[:200]
-    regex = "".join(
-        ".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern
-    )
+    regex = "".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern)
     flags = re.S if case else (re.S | re.I)
     return re.fullmatch(regex, text, flags) is not None
 
 
-def strip_flags(text):
+def strip_flags(text: str) -> str:
     """Remove leading switches such as -a or -s from a command."""
     while True:
         match = re.match(r"-[A-Za-z][A-Za-z0-9]*(?:\s+|$)", text)
         if not match:
             return text
-        text = text[match.end():]
+        text = text[match.end() :]
 
 
-def to_number(text):
+def to_number(text: str) -> int | float | None:
     text = text.strip()
     try:
         if "." in text or "e" in text.lower():
@@ -122,7 +127,7 @@ def to_number(text):
         return None
 
 
-def fmt_num(value):
+def fmt_num(value: int | float) -> str:
     if isinstance(value, float):
         if value != value or value in (float("inf"), float("-inf")):
             raise ScriptError("that number is out of range")
@@ -133,25 +138,32 @@ def fmt_num(value):
 
 
 _CALC_OPS = {
-    ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-    ast.Div: operator.truediv, ast.Mod: operator.mod,
-    ast.FloorDiv: operator.floordiv, ast.Pow: operator.pow,
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Mod: operator.mod,
+    ast.FloorDiv: operator.floordiv,
+    ast.Pow: operator.pow,
 }
 
 
-def safe_calc(expression):
+def safe_calc(expression: str) -> str:
     """Work out a sum like (2+3)*4 without running any code."""
     expression = expression.replace("^", "**").replace("\\", "//").strip()
     try:
         tree = ast.parse(expression, mode="eval")
     except SyntaxError:
-        raise ScriptError("could not work out: " + expression)
+        raise ScriptError("could not work out: " + expression) from None
 
-    def walk(node):
+    def walk(node: ast.AST) -> Any:
         if isinstance(node, ast.Expression):
             return walk(node.body)
-        if (isinstance(node, ast.Constant) and isinstance(node.value, (int, float))
-                and not isinstance(node.value, bool)):
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, (int, float))
+            and not isinstance(node.value, bool)
+        ):
             return node.value
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
             value = walk(node.operand)
@@ -164,7 +176,7 @@ def safe_calc(expression):
             try:
                 result = _CALC_OPS[type(node.op)](left, right)
             except ZeroDivisionError:
-                raise ScriptError("cannot divide by zero")
+                raise ScriptError("cannot divide by zero") from None
             if abs(result) > 1e300:
                 raise ScriptError("that number is too big")
             return result
@@ -174,8 +186,8 @@ def safe_calc(expression):
 
 
 class _Frame:
-    def __init__(self, params, ctx, script):
-        self.params = params   # $1, $2 ...
-        self.ctx = ctx         # $nick, $chan, $text ... for the event that started this
+    def __init__(self, params: list[str], ctx: Context, script: str) -> None:
+        self.params = params  # $1, $2 ...
+        self.ctx = ctx  # $nick, $chan, $text ... for the event that started this
         self.script = script
-        self.vars = {}         # local variables made with "var"
+        self.vars: dict[str, str] = {}  # local variables made with "var"

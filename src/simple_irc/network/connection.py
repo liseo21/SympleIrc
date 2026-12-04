@@ -1,23 +1,32 @@
 """The network side: connecting, noticing a dead connection, reconnecting
 automatically, and sending lines to the server."""
 
+from __future__ import annotations
+
+import contextlib
 import socket
 import ssl
+import threading
 import time
+from typing import TYPE_CHECKING
 
 from simple_irc.protocol.irc_protocol import decode_line, parse_channels
 
+if TYPE_CHECKING:
+    from simple_irc.settings.settings_store import ServerProfile
+
 # How the client notices a dead connection. When Wi-Fi drops, the connection does
 # not close, it just goes silent, so the client has to check for itself.
-POLL_SECONDS = 10    # wake up this often to check on the connection
-PING_AFTER = 45      # after this many quiet seconds, ask the server "are you there?"
-DEAD_AFTER = 90      # after this many quiet seconds, give up and reconnect
+POLL_SECONDS = 10  # wake up this often to check on the connection
+PING_AFTER = 45  # after this many quiet seconds, ask the server "are you there?"
+DEAD_AFTER = 90  # after this many quiet seconds, give up and reconnect
+CLOSE_DELAY = 0.5  # seconds between shutting a connection and closing it, see hang_up
 
 
 class ConnectionMixin:
     """Talking to the server."""
 
-    def send_raw(self, line):
+    def send_raw(self, line: str) -> None:
         line = line.replace("\r", "").replace("\n", "")
         if not self.sock:
             self.add_message("Not connected right now.", speak=True)
@@ -29,38 +38,59 @@ class ConnectionMixin:
         except OSError:
             self.add_message("Could not send. The connection may have dropped.")
 
-    def apply_connection_changes(self, old):
-        """Make new server, nickname and channel settings take effect now."""
-        new = self.settings
-        sign_in_changed = (
-            (old.get("account"), old.get("password")) != (new.get("account"), new.get("password"))
-        )
-        if old["server"] != new["server"] or old["port"] != new["port"]:
-            self.request_reconnect("settings")   # connects again, using the new sign-in details
+    def apply_connection_changes(self, old: ServerProfile) -> None:
+        """Make new server, nickname and channel settings take effect now.
+        old is this server's profile from before the change."""
+        new = self.profile
+        sign_in_changed = (old.account, old.password) != (new.account, new.password)
+        if old.server != new.server or old.port != new.port:
+            self.request_reconnect("settings")  # connects again, using the new sign-in details
             return
         if not self.connected:
-            if any(old[key] != new[key] for key in ("nick", "channels")):
+            if (old.nick, old.channels) != (new.nick, new.channels):
                 self.request_reconnect("settings")
             elif sign_in_changed:
-                self.add_message("Sign-in details changed. They are used the next time this server connects.", speak=True)
+                self.add_message(
+                    "Sign-in details changed. They are used the next time this server connects.", speak=True
+                )
             return
         if sign_in_changed:
-            self.add_message("Sign-in details changed. They are used the next time this server connects.", speak=True)
-        if old["nick"] != new["nick"]:
-            self.send_raw("NICK " + new["nick"])
-        old_channels = parse_channels(old["channels"])
-        new_channels = parse_channels(new["channels"])
+            self.add_message(
+                "Sign-in details changed. They are used the next time this server connects.", speak=True
+            )
+        if old.nick != new.nick:
+            self.send_raw("NICK " + new.nick)
+        old_channels = parse_channels(old.channels)
+        new_channels = parse_channels(new.channels)
         old_lower = [c.lower() for c in old_channels]
         new_lower = [c.lower() for c in new_channels]
         for channel in new_channels:
             if channel.lower() not in old_lower:
                 self.send_raw("JOIN " + channel)
         for channel in old_channels:
-            if channel.lower() not in new_lower:
-                if channel.lower() in [c.lower() for c in self.joined]:
-                    self.send_raw("PART " + channel)
+            if channel.lower() not in new_lower and channel.lower() in [c.lower() for c in self.joined]:
+                self.send_raw("PART " + channel)
 
-    def request_reconnect(self, reason):
+    def hang_up(self, connection: socket.socket) -> None:
+        """End a connection from the window's side, keeping what was just sent.
+
+        Only our sending side is shut straight away. That tells the server we
+        are finished, after the lines already sent, such as QUIT. The connection
+        is closed a moment later. Closing it at once can lose the QUIT: on
+        Windows, closing a connection while lines from the server are still
+        waiting to be read aborts it, and lines not yet delivered are thrown
+        away. Closing also wakes the network thread, which then stops."""
+        with self.send_lock, contextlib.suppress(OSError):
+            connection.shutdown(socket.SHUT_WR)
+        timer = threading.Timer(CLOSE_DELAY, self.close_quietly, (connection,))
+        timer.daemon = True
+        timer.start()
+
+    def close_quietly(self, connection: socket.socket) -> None:
+        with self.send_lock, contextlib.suppress(OSError):
+            connection.close()
+
+    def request_reconnect(self, reason: str) -> None:
         """Drop the connection and connect again.
         reason is "settings" (start fresh from the saved settings) or "manual"."""
         if reason == "settings":
@@ -73,18 +103,10 @@ class ConnectionMixin:
         connection = self.sock  # keep our own copy, the network thread may clear self.sock
         if connection:
             self.send_raw("QUIT :Reconnecting")
-            with self.send_lock:
-                try:
-                    connection.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-                try:
-                    connection.close()
-                except OSError:
-                    pass
+            self.hang_up(connection)
         self.wake.set()
 
-    def network_loop(self):
+    def network_loop(self) -> None:
         """Connect, read until the connection ends, then wait and connect again."""
         delay = 5
         while self.running:
@@ -107,7 +129,7 @@ class ConnectionMixin:
                 delay = 5
                 self.add_message("Reason: " + self.last_reason + ".")
                 self.add_message(
-                    "Disconnected from the server. Reconnecting in %d seconds." % delay,
+                    f"Disconnected from the server. Reconnecting in {delay} seconds.",
                     speak=True,
                     sound="disconnect",
                 )
@@ -118,7 +140,7 @@ class ConnectionMixin:
                 # so a long outage does not talk non-stop.
                 speak_it = self.failures <= 2 or self.failures % 10 == 0
                 self.add_message(
-                    "Could not reach the server. Trying again in %d seconds." % delay,
+                    f"Could not reach the server. Trying again in {delay} seconds.",
                     speak=speak_it,
                 )
 
@@ -131,13 +153,13 @@ class ConnectionMixin:
             elif not got_in:
                 delay = min(delay * 2, 60)
 
-    def run_connection(self):
+    def run_connection(self) -> bool:
         """One connection from start to finish.
         Returns True if the server welcomed us before the connection ended."""
         if self.fresh_start:
             # First connection, or new settings: use the saved nickname and channels.
-            self.nick = self.settings["nick"]
-            channels = parse_channels(self.settings["channels"])
+            self.nick = self.profile.nick
+            channels = parse_channels(self.profile.channels)
             wanted = None
             self.last_joined = []
             self.last_channel = None
@@ -145,7 +167,7 @@ class ConnectionMixin:
             # Reconnecting after a drop: go back to the same channels, and
             # make the channel you were typing to the current one again.
             # This remembers across failed attempts too, not just one drop.
-            channels = list(self.last_joined) or parse_channels(self.settings["channels"])
+            channels = list(self.last_joined) or parse_channels(self.profile.channels)
             wanted = self.last_channel
         self.fresh_start = False
         self.rejoin = channels
@@ -156,17 +178,14 @@ class ConnectionMixin:
         self.registered = False
 
         if self.attempts > 0:
-            self.add_message("Connecting to " + self.settings["server"] + "...")
+            self.add_message("Connecting to " + self.profile.server + "...")
         self.attempts += 1
-        self.log("Connecting to %s port %s as %s" % (
-            self.settings["server"], self.settings["port"], self.nick))
+        self.log(f"Connecting to {self.profile.server} port {self.profile.port} as {self.nick}")
 
         try:
             context = ssl.create_default_context()
-            raw = socket.create_connection(
-                (self.settings["server"], self.settings["port"]), timeout=30
-            )
-            connection = context.wrap_socket(raw, server_hostname=self.settings["server"])
+            raw = socket.create_connection((self.profile.server, self.profile.port), timeout=30)
+            connection = context.wrap_socket(raw, server_hostname=self.profile.server)
             # Wake up every few seconds to check the connection is still alive.
             connection.settimeout(POLL_SECONDS)
             with self.send_lock:
@@ -187,7 +206,7 @@ class ConnectionMixin:
         while self.running:
             try:
                 data = self.sock.recv(4096)
-            except (socket.timeout, ssl.SSLError) as error:
+            except (TimeoutError, ssl.SSLError) as error:
                 if isinstance(error, ssl.SSLError) and "timed out" not in str(error):
                     reason = "secure connection error: " + str(error)
                     break
@@ -195,7 +214,7 @@ class ConnectionMixin:
                 self.check_login_timeout()
                 quiet = time.time() - last_heard
                 if quiet > DEAD_AFTER:
-                    reason = "no reply from the server for %d seconds" % int(quiet)
+                    reason = f"no reply from the server for {int(quiet)} seconds"
                     break
                 if quiet > PING_AFTER and not pinged:
                     pinged = True

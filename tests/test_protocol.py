@@ -3,6 +3,7 @@
 import unittest
 
 import support  # noqa: F401  (sets up the path and a safe APPDATA)
+
 from simple_irc.protocol.irc_protocol import decode_line, is_ctcp_request, parse_channels, parse_line
 
 
@@ -65,7 +66,7 @@ class ParseChannelsTests(unittest.TestCase):
 
 class DecodeLineTests(unittest.TestCase):
     def test_utf8(self):
-        self.assertEqual(decode_line("café 👍".encode("utf-8")), "café 👍")
+        self.assertEqual(decode_line("café 👍".encode()), "café 👍")
 
     def test_windows_text_falls_back(self):
         self.assertEqual(decode_line("café".encode("cp1252")), "café")

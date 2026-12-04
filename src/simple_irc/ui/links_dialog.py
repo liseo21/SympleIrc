@@ -1,21 +1,28 @@
 """The window that lists the links people have posted."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import wx
 
+if TYPE_CHECKING:
+    from simple_irc.protocol.links import LinkRecord
 
-def describe(record, show_server):
+
+def describe(record: LinkRecord, show_server: bool) -> str:
     """How one link reads in the list: who, where and when come first, then the address."""
-    where = "%s in %s, %s" % (record["nick"], record["where"], record["time"])
+    where = f"{record.nick} in {record.where}, {record.time}"
     if show_server:
-        where = record["server"] + ", " + where
-    return "%s: %s" % (where, record["url"])
+        where = f"{record.server}, {where}"
+    return f"{where}: {record.url}"
 
 
 class LinksDialog(wx.Dialog):
     """Pick a link, then copy it or open it. After ShowModal returns OK,
     action is "copy" or "open" and chosen is the link you picked."""
 
-    def __init__(self, parent, links, show_server):
+    def __init__(self, parent: wx.Window, links: list[LinkRecord], show_server: bool) -> None:
         super().__init__(parent, title="Links")
         self.links = links
         self.action = None
@@ -29,7 +36,7 @@ class LinksDialog(wx.Dialog):
         self.copy_button = wx.Button(self, label="&Copy link")
         self.open_button = wx.Button(self, label="&Open in browser")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
-        self.copy_button.SetDefault()   # so pressing Enter copies, which is the safe choice
+        self.copy_button.SetDefault()  # so pressing Enter copies, which is the safe choice
         self.copy_button.Bind(wx.EVT_BUTTON, self.on_copy)
         self.open_button.Bind(wx.EVT_BUTTON, self.on_open)
         self.link_list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_copy)
@@ -45,7 +52,7 @@ class LinksDialog(wx.Dialog):
         self.SetSizerAndFit(sizer)
         self.link_list.SetFocus()
 
-    def choose(self, action):
+    def choose(self, action: str) -> None:
         index = self.link_list.GetSelection()
         if index == wx.NOT_FOUND:
             return
@@ -53,8 +60,8 @@ class LinksDialog(wx.Dialog):
         self.chosen = self.links[index]
         self.EndModal(wx.ID_OK)
 
-    def on_copy(self, event):
+    def on_copy(self, event: wx.CommandEvent) -> None:
         self.choose("copy")
 
-    def on_open(self, event):
+    def on_open(self, event: wx.CommandEvent) -> None:
         self.choose("open")

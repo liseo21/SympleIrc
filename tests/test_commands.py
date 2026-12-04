@@ -2,9 +2,9 @@
 (connection_commands.py, connection.py apply_connection_changes)."""
 
 import unittest
+from dataclasses import replace
 from unittest import mock
 
-import support
 from support import make_connection, registered
 
 
@@ -93,21 +93,21 @@ class CommandTests(unittest.TestCase):
 class SettingsChangeTests(unittest.TestCase):
     def setUp(self):
         self.conn = registered(make_connection(channels="#a, #b"), ["#a", "#b"])
-        self.old = self.conn.settings
+        self.old = self.conn.profile
 
     def test_new_nick_and_channels_apply_at_once(self):
-        self.conn.profile.update(nick="Pear", channels="#b, #c")
+        self.conn.profile = replace(self.conn.profile, nick="Pear", channels="#b, #c")
         self.conn.apply_connection_changes(self.old)
         self.assertEqual(self.conn.sent, ["NICK Pear", "JOIN #c", "PART #a"])
 
     def test_new_address_reconnects(self):
-        self.conn.profile.update(server="irc.other.net")
+        self.conn.profile = replace(self.conn.profile, server="irc.other.net")
         with mock.patch.object(self.conn, "request_reconnect") as reconnect:
             self.conn.apply_connection_changes(self.old)
         reconnect.assert_called_once_with("settings")
 
     def test_new_password_waits_for_next_connection(self):
-        self.conn.profile.update(password="secret")
+        self.conn.profile = replace(self.conn.profile, password="secret")
         self.conn.apply_connection_changes(self.old)
         self.assertEqual(self.conn.sent, [])
         self.assertEqual(

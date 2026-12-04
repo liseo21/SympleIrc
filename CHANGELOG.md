@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -195,15 +195,72 @@ This version came from asking why the program does its own networking and not us
 - Known limits: a link needs to start with http://, https://, or www. A bare address like example.com is not recognised, because that would catch ordinary words. The list is only kept while the program is running. The real clipboard and the real window could not be tried here, so those are for you to check.
 - Status: not yet confirmed on your machine.
 
+### Version 20: rebuilt inside, and the problems a fresh review found
+
+This version is mostly about the inside of the program: the code was modernised in steps, with tests written first so nothing you rely on would change by accident. Then a fresh review read every file looking for problems, and they were fixed. Your settings, sounds, scripts and keys all carry over.
+
+**What you will notice**
+
+- **Colour and bold codes are no longer read out.** NVDA used to read things like "04,01" in coloured messages from bots and some people. Colour, bold, italic, underline and the other codes are now taken out of everything shown and spoken: chat, actions, notices, topics and kick reasons. Scripts still see the text exactly as it was sent.
+- **Mentions only count your nickname as a whole word.** With the nickname Apple, "apple: hi" and "hi Apple!" are mentions, but "pineapple" and "apples" are not, so ordinary chat no longer plays the mention sound or slips past quiet mode.
+- **You hear why a server shut you out.** If the server refuses you, for example because of a ban, it now says "The server closed the connection:" and the reason, instead of "Could not reach the server". If it throws you out after you have signed in, you hear "Disconnected. The server said:" and the reason. If it hangs up before you are signed in, it says so.
+- **Your nickname is the one the server gave you.** Some servers shorten a nickname that is too long, and the program now uses the one the server says. If such a server says your nickname is taken, it tries a number on the end (Appl2) instead of adding _ for ever. If a nickname is not allowed at all, you get a guest nickname so you can still get in and change it.
+- **Long messages are sent in full.** A message too long for one IRC line was cut off by the server, while your own screen showed all of it. It is now sent as several lines, split between words.
+- **Script timers can be stopped.** Type `/timers` to hear how many are running, and `/timers off` to stop them all. Unloading or reloading a script now stops its timers too; before, they carried on.
+- **Timers keep working after /disconnect and /connect.** They used to stay with the old, closed connection.
+- **The Messages list stops growing at 5,000 lines.** The oldest 1,000 go all at once, and the line you are on stays chosen. The review keys (Control+Up and Down) were already limited and are unchanged.
+- **Damaged files are kept, not lost.** If settings.json is damaged, the default settings are used, you are told, and the damaged file is kept as settings.broken.json, so your servers can still be found in it. Script variables now get the same care (script_vars.broken.json). Before, a damaged file was silently replaced the next time anything was saved.
+- **Saving cannot leave a half-written file.** Settings and script variables are written to a temporary file first, which then replaces the old one, so if the computer stops in the middle, the old file is still whole.
+- **Bold and colour codes in chat no longer break scripts.** A script that repeated someone's message turned their bold and colour codes into % and $ signs, and in a timer someone's text could even run as part of the script. Both are fixed.
+- **Your goodbye reaches the server.** Closing the window or disconnecting sometimes lost the QUIT message on Windows. It now waits up to three seconds for the goodbye to go through.
+- **/help** now mentions /timers off, and that /help says it all again.
+
+**Fixed so they cannot happen**
+
+- One badly formed line from a server used to stop that server's connection for good. It is now skipped and noted.
+- `/nick` with a nickname someone else has renamed you to Apple_. You now keep your nickname and are told it is taken.
+- Asking to reconnect while the program was still connecting was lost. It now stops that attempt and starts again with your new settings.
+- A script can no longer freeze the program or run out of memory: huge `$str` counts, wildcard patterns typed in chat, very deep `$calc` sums, and timer waits too long for Windows are all handled. A script that hits an unexpected problem is stopped and reported, and other scripts carry on.
+- A script can no longer be made to play a sound from another computer (a network path), which could have sent your Windows sign-in details to that computer.
+- A script's join, part and nick now count towards the same speed limit as everything else a script sends, and join and part take one channel at a time, so text from chat cannot make you leave every channel.
+
+**Under the hood**
+
+- The program is now a Python package in src\simple_irc, in five folders: protocol, network, ui, scripting and settings. Run it as before with `python main.py`. It needs Python 3.12 or newer.
+- All servers share one background network thread (asyncio) instead of one thread each.
+- The connection log's older half is now called connection.log.1 instead of connection.log.old.
+- 253 automatic tests cover reading IRC, every server event, commands, signing in, scripts, settings, links, and connecting against a fake IRC server, plus checks that every part is joined up. `python check.py` runs them along with the style and type checks.
+- Checked by running the real window against a fake IRC server, and by recording exactly what it handed to the speech library and which sounds it played, scene by scene. That found one more gap, now fixed: being thrown out after signing in did not say why.
+
+**Your checklist**
+
+Things only you can check, because they need NVDA, your ears, your keyboard or a real server. Tick them off as you go:
+
+- [ ] A coloured or bold message (many bots use them) is read without numbers or odd symbols.
+- [ ] A message with your nickname as a word plays the mention sound. One where it is only inside a longer word, like "pineapple" for Apple, plays the ordinary message sound.
+- [ ] With quiet mode on, ordinary chat stays quiet but a mention is still spoken.
+- [ ] Control+1 repeats the newest message, and Control+0 the last mention.
+- [ ] A very long message arrives whole for someone else in the channel, as two or more lines.
+- [ ] On a real server such as Libera.Chat: connecting, signing in with your password, and joining a channel that needs you signed in.
+- [ ] Changing nickname with /nick, including to one that is taken.
+- [ ] Closing the window: other people see your goodbye (quit) message.
+- [ ] `/timers` and `/timers off` with a script that uses a timer.
+- [ ] After a long session the Messages list still moves quickly, and your place in it stays put when old lines are removed.
+- [ ] Control+L, then Enter, copies the link; Control+Shift+C copies the newest.
+- [ ] Everything from version 19 you rely on still sounds and works the same.
+
+- Status: not yet confirmed on your machine. The speech and sounds were recorded, not heard, and all network testing was against a fake server.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, and 9.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
+- **Version 20** has the most automatic testing so far (253 tests, plus the real window driven against a fake server, with its speech and sounds recorded), but none of it was heard by a person. Its checklist above is the place to start.
 - **All network testing so far used a fake IRC server that I built.** None of it has been checked against the real Libera.Chat, so the first real-world runs may still find problems.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys.
 
-## Quick reference for version 19
+## Quick reference for version 20
 
 ### Keys
 
@@ -222,12 +279,13 @@ This version came from asking why the program does its own networking and not us
 - /reconnect, /quit, /settings, /help
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
-- /scripts, /load name, /unload name, /reload
+- /scripts, /load name, /unload name, /reload, /timers, /timers off
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)
 
 - settings.json: your settings, including your list of servers
-- connection.log: what happened on the network
+- settings.broken.json: a copy of a damaged settings file, if there ever was one
+- connection.log: what happened on the network (the older part is in connection.log.1)
 - sounds: the sound files, which you can replace
 - scripts: your .mrc scripts, plus example.txt
-- script_vars.json: variables remembered by scripts
+- script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)

@@ -378,12 +378,13 @@ class ServerConnection:
             if got_in:
                 self.failures = 0
                 delay = 5
-                self.add_message("Reason: " + self.last_reason + ".")
-                self.add_message(
-                    f"Disconnected from the server. Reconnecting in {delay} seconds.",
-                    speak=True,
-                    sound="disconnect",
-                )
+                if self.server_said:
+                    # The server said why, for example a ban, so that is worth hearing.
+                    what = f"Disconnected. The server said: {self.server_said}."
+                else:
+                    self.add_message("Reason: " + self.last_reason + ".")
+                    what = "Disconnected from the server."
+                self.add_message(f"{what} Reconnecting in {delay} seconds.", speak=True, sound="disconnect")
                 self.fire_script_event("DISCONNECT")
             else:
                 self.failures += 1

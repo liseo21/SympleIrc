@@ -334,6 +334,19 @@ class ReconnectTests(ConnectionTestCase):
         again.send(":Pear!u@h JOIN #b")
         wait_until(lambda: conn.channel == "#b", "back in #b")
 
+    def test_thrown_out_after_signing_in_says_why(self):
+        conn, client = self.connect()
+        client.welcome()
+        self.wait_for_text("Connected as Apple.")
+        client.send("ERROR :Closing Link: 127.0.0.1 (Killed (oper (spamming)))")
+        client.close()
+        self.wait_for_text(
+            "Disconnected. The server said: Closing Link: 127.0.0.1 (Killed (oper (spamming))). "
+            "Reconnecting in 5 seconds."
+        )
+        line = next(m for m in self.frame.messages if m.text.startswith("Disconnected."))
+        self.assertTrue(line.speak)
+
     def test_manual_reconnect(self):
         conn, client = self.connect()
         client.welcome()

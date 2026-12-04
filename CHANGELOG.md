@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 23 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 24 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -305,24 +305,42 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 - One thing to know: if you go back to an older version after this, it cannot read the locked password, so you would need to type it again there.
 - Tested with six new automatic tests: the password is never in the file as plain text, old plain passwords are locked, a password locked elsewhere is dropped with a message, and damaged values are ignored.
 
+**Your checklist** (all passed)
+
+- [x] Start the program: it connects and signs in to your server as before.
+- [x] Open settings.json in the SimpleIRC folder (in AppData, Roaming): your password is not in it; there is a long "password_locked" value starting "dpapi:" instead.
+- [x] Change the password in the settings window, press OK, restart: you still sign in.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 24: three more safety layers
+
+- **Flood guard.** Servers cut off anyone who sends too many lines too fast, and a big paste or a script gone wrong could do that. Now up to 5 lines go straight away (fewer in the first few seconds after connecting, since signing in and joining use some), then one every 2 seconds, always in order. If 5 or more lines are waiting, NVDA says "Sending slowly so the server does not cut you off", and the list says when they have all gone. Answering the server, its "are you there?", and saying goodbye never wait. Signing in is not slowed down. If you disconnect while lines are waiting, you are told how many were not sent.
+- **Hidden characters are taken out** of everything people send, nicknames included. These are characters you cannot see: zero-width spaces, marks that flip text right to left (which can make a file called "photo" then "gnp.exe" show as "photo.exe.png"), invisible tag characters, and stray control characters. They can be used to fake a name, hide a word from a mention, or make NVDA read nonsense. Ordinary letters in any language, accents and emoji are left alone.
+- **Lookalike links are warned about.** Some letters from other alphabets look exactly like ordinary ones, so a fake "paypal.com" can be spelt with a Russian a. When you open a link like that, a warning first gives its real address (starting xn--) and asks whether to open it anyway, with No as the default. Copying such a link says the real address too. Ordinary links open as before. Real sites in other languages, such as a German one with an umlaut, get the warning too, so read the address and decide.
+- Found while adding the flood guard: the program's own "are you there?" check could have waited behind a long paste, so a healthy connection could be taken for a dead one. It never waits now.
+- Tested with 16 new automatic tests: 8 for the flood guard against a fake server and with a pretend clock, 3 for hidden characters, and 5 for lookalike links.
+
 **Your checklist**
 
-- [ ] Start the program: it connects and signs in to your server as before.
-- [ ] Open settings.json in the SimpleIRC folder (in AppData, Roaming): your password is not in it; there is a long "password_locked" value starting "dpapi:" instead.
-- [ ] Change the password in the settings window, press OK, restart: you still sign in.
+- [ ] Paste 10 or more lines into the typing box and press Enter: NVDA says "Sending slowly...", the lines arrive in order a couple of seconds apart, and you are not cut off.
+- [ ] Typing normally feels exactly as before: no delay.
+- [ ] Open a lookalike link (ask someone to post https://pаypal.com, or paste it yourself): a "Lookalike address" warning comes up with the real address, and No is the default.
+- [ ] Ordinary links still open straight away from Control+L.
+- [ ] Chat in general reads as before.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, and 22. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, 22, and 23. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 23** (saved passwords are locked) passed my own tests; its checklist is for you.
+- **Version 24** (three more safety layers) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20, 21 and 22 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 23 you have.
 
-## Quick reference for version 23
+## Quick reference for version 24
 
 ### Keys
 

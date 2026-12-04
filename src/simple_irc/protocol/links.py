@@ -67,6 +67,22 @@ def domain_of(url: str) -> str:
         return url
 
 
+def lookalike(url: str) -> str | None:
+    """If the site's name uses letters from outside the plain a to z, which can
+    look just like ordinary letters (a Cyrillic a in a fake paypal.com), return
+    its real address in plain letters, the xn-- form. Otherwise None."""
+    try:
+        host = urlsplit(url).hostname or ""
+    except ValueError:
+        return None
+    if host.isascii() and not any(label.startswith("xn--") for label in host.split(".")):
+        return None
+    try:
+        return host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return host.encode("ascii", "backslashreplace").decode("ascii")
+
+
 def is_openable(url: str) -> bool:
     """Only ordinary web pages are ever opened, never files or programs."""
     try:

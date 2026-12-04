@@ -11,10 +11,22 @@ _CODES = re.compile(
     r"\x03(?:\d{1,2}(?:,\d{1,2})?)?|\x04(?:[0-9a-fA-F]{6}(?:,[0-9a-fA-F]{6})?)?|[\x02\x0f\x11\x16\x1d\x1e\x1f]"
 )
 
+# Characters you cannot see, which can fake a name or hide a word: other control
+# characters (but not tab), zero-width spaces and joiners, the soft hyphen, the
+# marks that turn text right to left (which can make "evil" show as "live"), and
+# invisible tag characters. A screen reader may read them as nonsense, or not at all.
+_HIDDEN = re.compile(
+    "[\x00\x01\x05-\x08\x0a-\x0e\x10\x12-\x15\x17-\x1c\x7f\u00ad\u061c\u180e"
+    "\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]"
+)
+# Line and paragraph separators would start a new line inside one message.
+_BREAKS = re.compile("[\u2028\u2029]")
+
 
 def strip_codes(text: str) -> str:
-    """Take out formatting codes, so a screen reader does not read them aloud."""
-    return _CODES.sub("", text)
+    """Take out formatting codes, so a screen reader does not read them aloud,
+    and hidden characters, so nobody can fake a name or hide a word."""
+    return _CODES.sub("", _HIDDEN.sub("", _BREAKS.sub(" ", text)))
 
 
 def split_text(text: str, limit: int) -> list[str]:

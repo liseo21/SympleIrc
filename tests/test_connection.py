@@ -132,7 +132,8 @@ class ConnectionTestCase(unittest.TestCase):
     def setUp(self):
         # A plain connection, and a short wait for the server to hang up after
         # QUIT (the fake server never does by itself), to keep the tests quick.
-        patcher = mock.patch.multiple(MODULE, open_stream=open_plain, GOODBYE_WAIT=0.3)
+        # The flood guard's gap is short too, so tests that send many lines stay quick.
+        patcher = mock.patch.multiple(MODULE, open_stream=open_plain, GOODBYE_WAIT=0.3, SEND_GAP=0.01)
         patcher.start()
         self.addCleanup(patcher.stop)
         self.server = FakeServer()
@@ -241,6 +242,66 @@ class ConnectTests(ConnectionTestCase):
         self.wait_for_text("Could not reach the server. Trying again in 5 seconds.")
         self.assertFalse(conn.connected)
         self.assertTrue(any(t.startswith("Could not connect: ") for t in self.frame.texts()))
+
+
+class FloodGuardTests(ConnectionTestCase):
+    """A few lines go straight away; after that they are paced, in order."""
+
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.multiple(MODULE, SEND_BURST=3, SEND_GAP=0.15)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def welcomed(self):
+        conn, client = self.connect(channels="")
+        client.welcome()
+        self.wait_for_text("Connected as Apple.")
+        time.sleep(0.5)  # let the guard fill up again after signing in
+        return conn, client
+
+    def test_a_big_paste_is_paced_and_kept_in_order(self):
+        conn, client = self.welcomed()
+        started = time.monotonic()
+        for number in range(10):
+            conn.send_raw(f"PRIVMSG #x :{number}")
+        for number in range(10):
+            self.assertEqual(client.expect("PRIVMSG"), f"PRIVMSG #x :{number}")
+        # 3 straight away, then 7 more at 0.15 seconds each.
+        self.assertGreater(time.monotonic() - started, 0.9)
+        self.wait_for_text("All the waiting lines are sent.")
+        told = [t for t in self.frame.texts() if t.startswith("Sending slowly")]
+        self.assertEqual(told, ["Sending slowly so the server does not cut you off. 5 lines are waiting."])
+
+    def test_a_few_lines_are_not_held_back(self):
+        conn, client = self.welcomed()
+        started = time.monotonic()
+        for number in range(3):
+            conn.send_raw(f"PRIVMSG #x :{number}")
+        for number in range(3):
+            client.expect(f"PRIVMSG #x :{number}")
+        self.assertLess(time.monotonic() - started, 0.5)
+        self.assertFalse(any(t.startswith("Sending slowly") for t in self.frame.texts()))
+
+    def test_answering_the_server_jumps_the_queue(self):
+        conn, client = self.welcomed()
+        for number in range(10):
+            conn.send_raw(f"PRIVMSG #x :{number}")
+        client.send("PING :are-you-there")
+        client.expect("PONG :are-you-there")
+        self.assertLess(len([s for s in client.seen if s.startswith("PRIVMSG")]), 10)
+
+    def test_lines_still_waiting_at_goodbye_are_reported(self):
+        conn, client = self.welcomed()
+        for number in range(10):
+            conn.send_raw(f"PRIVMSG #x :{number}")
+        conn.stop()
+        client.expect("QUIT")
+        self.assertTrue(any(t.startswith("Sending slowly") for t in self.frame.texts()))
+        wait_until(lambda: any("still waiting" in t for t in self.frame.texts()), "the lines not sent")
+        waiting = [t for t in self.frame.texts() if "still waiting and not sent" in t]
+        self.assertEqual(len(waiting), 1)
+        self.assertRegex(waiting[0], r"^\d+ lines were still waiting and not sent\.$")
 
 
 class GoodbyeTests(ConnectionTestCase):

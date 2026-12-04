@@ -9,6 +9,7 @@ This file connects, notices a dead connection, reconnects automatically and
 sends lines. The rest is done by helpers that each look after one job:
   irc_events.py           what to do with each line the server sends
   sasl_login.py           signing in while connecting
+  send_pacer.py           the flood guard, which paces the lines sent
   ctcp.py                 answering CTCP requests
   connection_commands.py  the slash commands for one server
 
@@ -31,6 +32,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
+from simple_irc.network.send_pacer import BURST, GAP, TELL_AT, SendPacer, is_urgent
 from simple_irc.protocol.irc_protocol import decode_line, parse_channels, split_text, strip_codes
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
@@ -54,6 +56,8 @@ GOODBYE_WAIT = 2.0
 LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
 SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
+SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
+SEND_GAP = GAP  # then one line every this many seconds
 
 
 async def open_stream(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
@@ -125,6 +129,8 @@ class ServerConnection:
         # Used only on the network thread:
         self.writer: asyncio.StreamWriter | None = None  # the open connection, if there is one
         self.saying_goodbye = False  # QUIT has been sent on this connection
+        self.pacer = SendPacer(SEND_BURST, SEND_GAP)  # the flood guard, and the lines it holds back
+        self.drain_handle: asyncio.TimerHandle | None = None  # when the next held-back line goes
         self.connecting: asyncio.Task[tuple[asyncio.StreamReader, asyncio.StreamWriter]] | None = None
         self.wake: asyncio.Event | None = None  # ends the wait between attempts early
         # The helpers.
@@ -304,8 +310,56 @@ class ServerConnection:
             self.add_message("Not connected right now.", speak=True)
         elif self.saying_goodbye or writer.is_closing():
             self.add_message("Could not send. The connection may have dropped.")
-        else:
+        elif is_urgent(line) or not self.registered:
+            # Answering the server and saying goodbye never wait, and nor does
+            # signing in, which the server expects to be quick.
+            self.pacer.take()
             writer.write((line + "\r\n").encode("utf-8"))
+        elif not self.pacer.waiting and self.pacer.take():
+            writer.write((line + "\r\n").encode("utf-8"))
+        else:
+            self.hold_back(line)
+
+    def hold_back(self, line: str) -> None:
+        """The flood guard: keep a line to send in a moment, after the ones already waiting."""
+        pacer = self.pacer
+        pacer.waiting.append(line)
+        if len(pacer.waiting) >= TELL_AT and not pacer.told:
+            pacer.told = True
+            self.add_message(
+                f"Sending slowly so the server does not cut you off. {len(pacer.waiting)} lines are waiting.",
+                speak=True,
+            )
+        if self.drain_handle is None:
+            self.drain_handle = asyncio.get_running_loop().call_later(pacer.wait_time(), self.send_waiting)
+
+    def send_waiting(self) -> None:
+        """Send the held-back lines that may go now, and come back for the rest."""
+        self.drain_handle = None
+        writer, pacer = self.writer, self.pacer
+        if writer is None or self.saying_goodbye or writer.is_closing():
+            self.drop_waiting()
+            return
+        while pacer.waiting and pacer.take():
+            writer.write((pacer.waiting.popleft() + "\r\n").encode("utf-8"))
+        if pacer.waiting:
+            self.drain_handle = asyncio.get_running_loop().call_later(pacer.wait_time(), self.send_waiting)
+        elif pacer.told:
+            pacer.told = False
+            self.add_message("All the waiting lines are sent.")
+
+    def drop_waiting(self) -> None:
+        """Forget the held-back lines, because the connection has ended. Says so if there were any."""
+        if self.drain_handle is not None:
+            self.drain_handle.cancel()
+            self.drain_handle = None
+        count = len(self.pacer.waiting)
+        self.pacer = SendPacer(SEND_BURST, SEND_GAP)
+        if count:
+            self.add_message(
+                ("1 line was" if count == 1 else f"{count} lines were") + " still waiting and not sent.",
+                speak=True,
+            )
 
     # ---- on the network thread -------------------------------------------------------
 
@@ -316,6 +370,7 @@ class ServerConnection:
         if writer is None or self.saying_goodbye:
             return
         self.write("QUIT :" + text)
+        self.drop_waiting()
         self.saying_goodbye = True
         asyncio.get_running_loop().call_later(GOODBYE_WAIT, writer.close)
 
@@ -453,6 +508,7 @@ class ServerConnection:
         reader, writer = opened
         self.reached = True
         self.writer = writer
+        self.drop_waiting()  # a fresh start for the flood guard
         self.saying_goodbye = False
         try:
             self.sign_in.start()  # asks about signing in, only if a password is saved
@@ -461,6 +517,7 @@ class ServerConnection:
             reason = await self.read_lines(reader)
         finally:
             self.writer = None
+            self.drop_waiting()
             writer.close()
             with contextlib.suppress(Exception):
                 await asyncio.wait_for(writer.wait_closed(), GOODBYE_WAIT)

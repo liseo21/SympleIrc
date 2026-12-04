@@ -1,10 +1,11 @@
 """Finding links in chat text, and deciding which may be opened (links.py)."""
 
 import unittest
+from unittest import mock
 
 import support  # noqa: F401
 
-from simple_irc.protocol.links import LinkRecord, domain_of, find_links, is_openable
+from simple_irc.protocol.links import LinkRecord, domain_of, find_links, is_openable, lookalike
 
 
 class FindLinksTests(unittest.TestCase):
@@ -78,6 +79,14 @@ class OpenableTests(unittest.TestCase):
         for url in ("ftp://example.com", "file:///C:/x", "javascript:alert(1)", "https://"):
             self.assertFalse(is_openable(url), url)
 
+    def test_lookalike(self):
+        # A Cyrillic a, which looks the same as an ordinary one.
+        self.assertEqual(lookalike("https://p\u0430ypal.com/login"), "xn--pypal-4ve.com")
+        self.assertEqual(lookalike("https://xn--pypal-4ve.com/"), "xn--pypal-4ve.com")
+        self.assertEqual(lookalike("https://m\u00fcnchen.de"), "xn--mnchen-3ya.de")
+        for url in ("https://paypal.com", "http://Example.COM/x", "not a url", "https://[::1]/"):
+            self.assertIsNone(lookalike(url), url)
+
     def test_domain_of(self):
         self.assertEqual(domain_of("https://Example.COM/page"), "example.com")
         self.assertEqual(domain_of("not a url"), "not a url")
@@ -90,6 +99,55 @@ class LinkWindowTests(unittest.TestCase):
         record = LinkRecord("https://example.com", "bob", "#python", "Libera", "13:59")
         self.assertEqual(describe(record, False), "bob in #python, 13:59: https://example.com")
         self.assertEqual(describe(record, True), "Libera, bob in #python, 13:59: https://example.com")
+
+
+class OpeningLookalikeTests(unittest.TestCase):
+    """A link with lookalike letters is only opened after a warning, and you choose."""
+
+    def setUp(self):
+        from simple_irc.ui.links_support import LinkList
+
+        self.frame = mock.Mock()
+        self.links = LinkList(self.frame)
+        browser = mock.patch("simple_irc.ui.links_support.webbrowser.open")
+        self.browser = browser.start()
+        self.addCleanup(browser.stop)
+
+    def said(self):
+        return [c.args[0] for c in self.frame.add_message.call_args_list]
+
+    def open(self, url, answer):
+        with mock.patch.object(self.links, "open_lookalike_anyway", return_value=answer) as asked:
+            self.links.open_record(LinkRecord(url, "bob", "#test", "Libera", "12:00"))
+        return asked
+
+    def test_ordinary_link_opens_without_asking(self):
+        asked = self.open("https://paypal.com", answer=False)
+        asked.assert_not_called()
+        self.browser.assert_called_once_with("https://paypal.com")
+
+    def test_lookalike_link_asks_and_no_means_not_opened(self):
+        asked = self.open("https://p\u0430ypal.com", answer=False)
+        asked.assert_called_once_with("https://p\u0430ypal.com", "xn--pypal-4ve.com")
+        self.browser.assert_not_called()
+        self.assertEqual(self.said(), ["The link was not opened."])
+
+    def test_lookalike_link_opens_if_you_say_yes(self):
+        self.open("https://p\u0430ypal.com", answer=True)
+        self.browser.assert_called_once_with("https://p\u0430ypal.com")
+
+    def test_copying_a_lookalike_link_warns(self):
+        from simple_irc.ui import links_support
+
+        with mock.patch.object(links_support, "copy_to_clipboard", return_value=True):
+            self.links.copy_record(LinkRecord("https://p\u0430ypal.com", "bob", "#test", "Libera", "12:00"))
+        self.assertEqual(
+            self.said(),
+            [
+                "Copied the link to p\u0430ypal.com. Careful: it uses lookalike letters. "
+                "Its real address is xn--pypal-4ve.com."
+            ],
+        )
 
 
 if __name__ == "__main__":

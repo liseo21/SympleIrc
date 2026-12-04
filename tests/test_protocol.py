@@ -156,6 +156,32 @@ class TextTests(unittest.TestCase):
         )
         self.assertEqual(strip_codes("10\x03 = 10"), "10 = 10")
 
+    def test_hidden_characters_are_taken_out(self):
+        # Right-to-left marks that would show "gnp.exe" as "exe.png", and so on.
+        self.assertEqual(strip_codes("photo\u202egnp.exe"), "photognp.exe")
+        self.assertEqual(strip_codes("\u2066evil\u2069 \u200fname\u200e"), "evil name")
+        # Zero-width characters inside a word, so it can be found and read.
+        self.assertEqual(
+            strip_codes("pay\u200bpal ad\u200dmin no\u2060w so\u00adft \ufeffhi"), "paypal admin now soft hi"
+        )
+        # Invisible tag characters, and control characters such as the bell.
+        self.assertEqual(strip_codes("hi\U000e0041\U000e0042 there\x07\x00\x7f"), "hi there")
+        # A line separator does not start a new line inside a message.
+        self.assertEqual(strip_codes("one\u2028two\u2029three"), "one two three")
+
+    def test_ordinary_text_is_left_alone(self):
+        for text in (
+            "caf\u00e9 na\u00efve",
+            "\u05e9\u05dc\u05d5\u05dd",
+            "a\tb",
+            "\U0001f44d\ufe0f",
+            "\u65e5\u672c",
+        ):
+            self.assertEqual(strip_codes(text), text)
+
+    def test_hidden_characters_do_not_dodge_a_mention(self):
+        self.assertTrue(mentions("Apple", "hi Ap\u200bple"))
+
     def test_mentions(self):
         self.assertTrue(mentions("Apple", "hi apple"))
         self.assertTrue(mentions("[Apple]", "hi [apple]!"))

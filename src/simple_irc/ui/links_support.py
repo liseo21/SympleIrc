@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.protocol.links import LinkRecord, domain_of, is_openable
+from simple_irc.protocol.links import LinkRecord, domain_of, is_openable, lookalike
 from simple_irc.ui.links_dialog import LinksDialog
 
 if TYPE_CHECKING:
@@ -72,7 +72,9 @@ class LinkList:
 
     def copy_record(self, record: LinkRecord) -> None:
         if copy_to_clipboard(record.url):
-            self.say(f"Copied the link to {domain_of(record.url)}.")
+            real = lookalike(record.url)
+            careful = f" Careful: it uses lookalike letters. Its real address is {real}." if real else ""
+            self.say(f"Copied the link to {domain_of(record.url)}.{careful}")
         else:
             self.say("Could not copy. Another program is using the clipboard.")
 
@@ -86,11 +88,30 @@ class LinkList:
         if not is_openable(url):
             self.say("That is not an ordinary web address, so it was not opened.")
             return
+        real = lookalike(url)
+        if real is not None and not self.open_lookalike_anyway(url, real):
+            self.say("The link was not opened.")
+            return
         self.say(f"Opening the link to {domain_of(url)}.")
         try:
             webbrowser.open(url)
         except Exception as error:
             self.say("Could not open it: " + str(error))
+
+    def open_lookalike_anyway(self, url: str, real: str) -> bool:
+        """Warn about a site name with lookalike letters. True if you still want it opened."""
+        dialog = wx.MessageDialog(
+            self.frame,
+            f"The address of this link, {domain_of(url)}, uses letters from another alphabet, "
+            "which can look just like ordinary letters. A fake site can use this to pass "
+            f"for one you know. Its real address is {real}.\n\nOpen it anyway?",
+            "Lookalike address",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+        )
+        try:
+            return dialog.ShowModal() == wx.ID_YES
+        finally:
+            dialog.Destroy()
 
     def show(self) -> None:
         """Control+L. A window listing the links, newest first."""

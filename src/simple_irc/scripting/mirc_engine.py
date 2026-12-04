@@ -7,10 +7,27 @@ import os
 import re
 import time
 
-from mirc_commands import MircCommandsMixin
-from mirc_common import MAX_DEPTH, MAX_LOOP, MAX_STEPS, MAX_TEXT, ScriptError, _Break, _Continue, _Frame, _Halt, _Return, _VAR, depth_map, matching_paren, split_top, to_number, wild_match
-from mirc_functions import MircFunctionsMixin
-from mirc_parser import parse_script
+from simple_irc.scripting.mirc_commands import MircCommandsMixin
+from simple_irc.scripting.mirc_common import (
+    _VAR,
+    MAX_DEPTH,
+    MAX_LOOP,
+    MAX_STEPS,
+    MAX_TEXT,
+    ScriptError,
+    _Break,
+    _Continue,
+    _Frame,
+    _Halt,
+    _Return,
+    depth_map,
+    matching_paren,
+    split_top,
+    to_number,
+    wild_match,
+)
+from simple_irc.scripting.mirc_functions import MircFunctionsMixin
+from simple_irc.scripting.mirc_parser import parse_script
 
 _OP = re.compile(
     r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter)(?=\s|$)",

@@ -10,9 +10,9 @@ import tempfile
 import unittest
 
 import support  # noqa: F401
-from mirc_common import ScriptError, safe_calc, wild_match
-from mirc_engine import ScriptEngine
-from mirc_parser import parse_script
+from simple_irc.scripting.mirc_common import ScriptError, safe_calc, wild_match
+from simple_irc.scripting.mirc_engine import ScriptEngine
+from simple_irc.scripting.mirc_parser import parse_script
 
 
 class FakeTimer:
@@ -149,7 +149,7 @@ class ParserTests(unittest.TestCase):
         self.assertEqual((aliases, events, warnings), ({}, [], []))
 
     def test_example_script_loads_cleanly(self):
-        from script_host import EXAMPLE_SCRIPT
+        from simple_irc.scripting.script_host import EXAMPLE_SCRIPT
 
         aliases, events, warnings = parse_script(EXAMPLE_SCRIPT)
         self.assertEqual(sorted(aliases), ["double", "hi", "remind"])

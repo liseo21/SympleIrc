@@ -1,7 +1,7 @@
 """The slash commands that act on one server: joining and leaving channels,
 nicknames, messages and kicks. The main window handles everything else."""
 
-from irc_protocol import parse_channels
+from simple_irc.protocol.irc_protocol import parse_channels
 
 # The commands handled here. The main window passes these on to the active server.
 CONNECTION_COMMANDS = (

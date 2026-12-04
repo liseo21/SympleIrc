@@ -3,7 +3,20 @@ one is a method called cmd_NAME. Scripts can only do what is listed here."""
 
 import re
 
-from mirc_common import MAX_TIMERS, ScriptError, _Break, _Continue, _Frame, _Halt, _Return, _VAR, fmt_num, strip_flags, to_number
+from simple_irc.scripting.mirc_common import (
+    _VAR,
+    MAX_TIMERS,
+    ScriptError,
+    _Break,
+    _Continue,
+    _Frame,
+    _Halt,
+    _Return,
+    fmt_num,
+    strip_flags,
+    to_number,
+)
+
 
 class MircCommandsMixin:
     """Running one script command."""

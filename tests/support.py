@@ -22,7 +22,7 @@ TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
 os.environ["APPDATA"] = TEST_APPDATA
 
 # Imported after the path is set up.
-from settings_store import DEFAULT_PROFILE, DEFAULT_SETTINGS  # noqa: E402
+from simple_irc.settings.settings_store import DEFAULT_PROFILE, DEFAULT_SETTINGS  # noqa: E402
 
 
 class Message:
@@ -80,7 +80,7 @@ def make_profile(**changes):
 
 def make_connection(frame=None, **profile_changes):
     """A ServerConnection with no network: lines it sends are kept in conn.sent."""
-    from server_connection import ServerConnection
+    from simple_irc.network.server_connection import ServerConnection
 
     frame = frame or FakeFrame()
     conn = ServerConnection(frame, make_profile(**profile_changes))

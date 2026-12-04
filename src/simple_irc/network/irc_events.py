@@ -1,7 +1,8 @@
 """What happens when the server says something: messages, joins, parts, kicks,
 invites, nickname changes and errors."""
 
-from irc_protocol import JOIN_FAILURES, is_ctcp_request, parse_line
+from simple_irc.protocol.irc_protocol import JOIN_FAILURES, is_ctcp_request, parse_line
+
 
 class EventsMixin:
     """Reacting to each line from the server."""

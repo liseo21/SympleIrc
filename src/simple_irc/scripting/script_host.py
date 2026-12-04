@@ -6,8 +6,8 @@ import time
 
 import wx
 
-import sounds
-import speech
+from simple_irc.ui import sounds, speech
+
 
 def scripts_folder():
     base = os.environ.get("APPDATA") or os.path.expanduser("~")

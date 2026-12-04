@@ -4,7 +4,7 @@ quietly in the list, and never spoken, so they do not interrupt you."""
 
 import time
 
-from app_info import VERSION
+from simple_irc.app_info import VERSION
 
 CTCP_LIMIT = 3         # at most this many replies...
 CTCP_WINDOW = 10       # ...in this many seconds, so nobody can use you to flood a server

@@ -5,10 +5,15 @@ import os
 import unittest
 
 import support
-import settings_store
-from settings_store import (
-    DEFAULT_PROFILE, default_name, load_settings, log_event, save_settings,
-    settings_path, validate_profile,
+from simple_irc.settings import settings_store
+from simple_irc.settings.settings_store import (
+    DEFAULT_PROFILE,
+    default_name,
+    load_settings,
+    log_event,
+    save_settings,
+    settings_path,
+    validate_profile,
 )
 
 

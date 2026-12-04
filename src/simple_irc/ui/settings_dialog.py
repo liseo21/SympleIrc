@@ -3,8 +3,8 @@ buttons. Everything else is a checkbox."""
 
 import wx
 
-from server_dialog import ServerDialog
-from settings_store import new_profile_id
+from simple_irc.settings.settings_store import new_profile_id
+from simple_irc.ui.server_dialog import ServerDialog
 
 
 def describe(profile):

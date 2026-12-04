@@ -265,11 +265,11 @@ class CtcpTests(unittest.TestCase):
 
     def test_at_most_three_replies_in_ten_seconds(self):
         conn = registered(make_connection())
-        with mock.patch("ctcp.time.time", return_value=1000.0):
+        with mock.patch("simple_irc.network.ctcp.time.time", return_value=1000.0):
             for _ in range(5):
                 conn.handle_line(":bob!u@h PRIVMSG Apple :\x01VERSION\x01")
         self.assertEqual(len(conn.sent), 3)
-        with mock.patch("ctcp.time.time", return_value=1011.0):
+        with mock.patch("simple_irc.network.ctcp.time.time", return_value=1011.0):
             conn.handle_line(":bob!u@h PRIVMSG Apple :\x01VERSION\x01")
         self.assertEqual(len(conn.sent), 4)
 

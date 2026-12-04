@@ -3,7 +3,7 @@
 import unittest
 
 import support  # noqa: F401  (sets up the path and a safe APPDATA)
-from irc_protocol import decode_line, is_ctcp_request, parse_channels, parse_line
+from simple_irc.protocol.irc_protocol import decode_line, is_ctcp_request, parse_channels, parse_line
 
 
 class ParseLineTests(unittest.TestCase):

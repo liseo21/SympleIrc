@@ -2,7 +2,7 @@
 to, switching between them, and the /servers, /server, /connect and
 /disconnect commands."""
 
-from server_connection import ServerConnection
+from simple_irc.network.server_connection import ServerConnection
 
 
 class ServersMixin:

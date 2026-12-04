@@ -87,7 +87,7 @@ class SaslTests(unittest.TestCase):
 
     def test_server_that_never_answers(self):
         conn = started()
-        with mock.patch("sasl_login.time.time", return_value=conn.cap_started + 21):
+        with mock.patch("simple_irc.network.sasl_login.time.time", return_value=conn.cap_started + 21):
             conn.check_login_timeout()
         self.assertEqual(conn.sent[-1], "CAP END")
 

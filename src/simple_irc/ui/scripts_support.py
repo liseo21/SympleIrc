@@ -6,9 +6,10 @@ import os
 
 import wx
 
-from mirc_engine import ScriptEngine
-from script_host import ScriptHost, make_example_script, scripts_folder
-from settings_store import log_event, settings_path
+from simple_irc.scripting.mirc_engine import ScriptEngine
+from simple_irc.scripting.script_host import ScriptHost, make_example_script, scripts_folder
+from simple_irc.settings.settings_store import log_event, settings_path
+
 
 class ScriptsMixin:
     """Starting and stopping scripts, and passing events to them."""

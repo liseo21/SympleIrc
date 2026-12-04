@@ -5,7 +5,7 @@ import socket
 import ssl
 import time
 
-from irc_protocol import decode_line, parse_channels
+from simple_irc.protocol.irc_protocol import decode_line, parse_channels
 
 # How the client notices a dead connection. When Wi-Fi drops, the connection does
 # not close, it just goes silent, so the client has to check for itself.

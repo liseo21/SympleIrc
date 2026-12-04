@@ -4,7 +4,7 @@ $replace(), $calc() and $gettok(). Each one is a method called fn_NAME."""
 import random
 import re
 
-from mirc_common import MAX_TEXT, ScriptError, fmt_num, safe_calc, to_number
+from simple_irc.scripting.mirc_common import MAX_TEXT, ScriptError, fmt_num, safe_calc, to_number
 
 _CODES = re.compile(r"\x03\d{1,2}(?:,\d{1,2})?|[\x02\x0f\x16\x1d\x1f]")
 

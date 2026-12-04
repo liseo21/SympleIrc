@@ -6,6 +6,7 @@ import ast
 import operator
 import re
 
+
 class ScriptError(Exception):
     def __init__(self, message, line=None):
         super().__init__(message)

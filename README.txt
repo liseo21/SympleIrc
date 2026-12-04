@@ -47,41 +47,43 @@ Typing and commands like /join go to the server you are on. With more than one
 server, every message starts with its server's name, such as "Libera, bob: hi".
 
 WHICH FILE DOES WHAT
+The program lives in src\simple_irc, in five folders. Paths below start there.
+
 Start here
-    main.py              Starts the program. Run this file.
-    main_window.py       The window itself. Joins all the pieces together.
+    main.py (in this folder)  Starts the program. Run this file.
+    __main__.py          What main.py runs: makes the window and starts it.
+    ui\main_window.py    The window itself. Joins all the pieces together.
     app_info.py          The version number and window title.
 
-One server
+protocol: reading IRC
+    irc_protocol.py      Reading IRC lines, tidying channel names, join-failure reasons.
+    links.py             Finding web addresses in text.
+
+network: one server
     server_connection.py One connection to one server: its nickname, channels and thread.
     connection.py        The network side: connecting, noticing a dead connection, reconnecting.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
-    links.py             Finding web addresses in text.
     irc_events.py        What happens for each message, join, part, kick, invite ...
     connection_commands.py  The commands for one server (/join, /part, /nick, /msg ...).
-    irc_protocol.py      Reading IRC lines, tidying channel names, join-failure reasons.
 
-Links
+ui: the window, and what you hear
+    main_window.py       The window itself.
+    typed_commands.py    Pressing Enter, and the commands for the whole program.
+    servers_support.py   The list of servers, switching, /server /servers /connect /disconnect.
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
-
-Several servers, and what you type
-    servers_support.py   The list of servers, switching, /server /servers /connect /disconnect.
-    typed_commands.py    Pressing Enter, and the commands for the whole program.
-
-Hearing and reviewing
+    review_buffer.py     Ctrl+1 to 9, Ctrl+arrow keys, and Ctrl+Page Up and Down.
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program.
-    review_buffer.py     Ctrl+1 to 9, Ctrl+arrow keys, and Ctrl+Page Up and Down.
-
-Settings
-    settings_store.py    Defaults, loading and saving, the list of servers, the connection log.
     settings_dialog.py   The settings window, with the list of servers.
     server_dialog.py     The window for adding or changing one server.
-
-Scripts (the mIRC-style extensions)
     scripts_support.py   Loading scripts, running events, /load /unload /reload.
+
+settings
+    settings_store.py    Defaults, loading and saving, the list of servers, the connection log.
+
+scripting: the mIRC-style extensions
     script_host.py       What scripts are allowed to do. The sample script lives here.
     mirc_parser.py       Reading a .mrc file.
     mirc_engine.py       Running scripts: events, conditions, variables.
@@ -90,18 +92,18 @@ Scripts (the mIRC-style extensions)
     mirc_common.py       Shared helpers and the safety limits for scripts.
 
 IF YOU WANT TO CHANGE SOMETHING
-    A sound .................. sounds.py (SOUND_NOTES)
-    How long before a dead connection is noticed ... connection.py (top of file)
-    A default setting ........ settings_store.py (DEFAULT_SETTINGS)
-    The default server ....... settings_store.py (DEFAULT_PROFILE)
-    What a script may do ..... mirc_commands.py (each command is cmd_NAME)
-    A script $function ....... mirc_functions.py (each one is fn_NAME)
-    What is spoken for an event ... irc_events.py
-    A CTCP reply ............. ctcp.py
-    What counts as a link .... links.py
-    How sign in works ........ sasl_login.py
-    A command for one server . connection_commands.py
-    A command for the whole program ... typed_commands.py
+    A sound .................. ui\sounds.py (SOUND_NOTES)
+    How long before a dead connection is noticed ... network\connection.py (top of file)
+    A default setting ........ settings\settings_store.py (DEFAULT_SETTINGS)
+    The default server ....... settings\settings_store.py (DEFAULT_PROFILE)
+    What a script may do ..... scripting\mirc_commands.py (each command is cmd_NAME)
+    A script $function ....... scripting\mirc_functions.py (each one is fn_NAME)
+    What is spoken for an event ... network\irc_events.py
+    A CTCP reply ............. network\ctcp.py
+    What counts as a link .... protocol\links.py
+    How sign in works ........ network\sasl_login.py
+    A command for one server . network\connection_commands.py
+    A command for the whole program ... ui\typed_commands.py
 
 RUNNING THE TESTS
 From this folder (the one with README.txt in it), type:
@@ -110,5 +112,17 @@ Nothing extra needs installing, and no window opens. The tests use a throwaway
 folder, never your real settings, and a fake IRC server on your own computer.
 A few tests are marked "expected failure": each one is a known bug, and starts
 to pass once that bug is fixed.
+
+TOOLS FOR CHANGING THE CODE (optional)
+The project's details, what it needs and how its tools are set up are in
+pyproject.toml. To set up the tools once, from this folder:
+    python -m venv --system-site-packages .venv
+    .venv\Scripts\python -m pip install pytest ruff "pyright[nodejs]"
+Then:
+    .venv\Scripts\python -m pytest     runs the tests, with a tidier report
+    .venv\Scripts\ruff check           points out style problems and likely mistakes
+    .venv\Scripts\ruff format          tidies the layout of the code
+    .venv\Scripts\pyright              checks the code for type mistakes
+The .venv folder is only for these tools. The program itself does not need it.
 
 See CHANGELOG.md for the full history of the project.

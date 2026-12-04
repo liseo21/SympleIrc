@@ -3,6 +3,7 @@ names, and the plain-English reasons a join can fail."""
 
 import re
 
+
 def parse_line(line):
     """Split one IRC line into (nick, command, params)."""
     prefix = ""

@@ -7,7 +7,7 @@ import os
 import time
 import uuid
 
-from irc_protocol import parse_channels
+from simple_irc.protocol.irc_protocol import parse_channels
 
 # One server you can connect to. Your settings hold a list of these.
 DEFAULT_PROFILE = {

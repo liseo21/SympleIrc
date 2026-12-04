@@ -1,0 +1,57 @@
+[project]
+name = "simple-irc"
+version = "19"
+description = "An accessible IRC client for Windows, built for NVDA users."
+readme = "README.txt"
+requires-python = ">=3.12"
+dependencies = [
+    "wxPython>=4.2",     # the window, so NVDA can read its controls
+    "prismatoid",        # speaking through NVDA
+]
+
+[project.gui-scripts]
+simple-irc = "simple_irc.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "pyright[nodejs]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/simple_irc"]
+
+# ---- tools --------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle: basic style
+    "F",        # pyflakes: unused names, undefined names
+    "I",        # import sorting
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: newer Python syntax
+    "SIM",      # simpler code
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["simple_irc"]
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"

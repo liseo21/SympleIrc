@@ -3,7 +3,8 @@ repeat recent messages, and Ctrl with the arrow keys steps through history."""
 
 import wx
 
-import speech
+from simple_irc.ui import speech
+
 
 class ReviewMixin:
     """Repeating and reviewing messages by keyboard."""

@@ -4,17 +4,17 @@ mixin classes in the other files."""
 
 import wx
 
-import sounds
-import speech
-from app_info import TITLE
-from links_support import LinksMixin
-from review_buffer import ReviewMixin
-from scripts_support import ScriptsMixin
-from servers_support import ServersMixin
-from settings_dialog import SettingsDialog
-from settings_store import load_settings, save_settings
-from sounds import make_sound_files
-from typed_commands import TypedCommandsMixin
+from simple_irc.app_info import TITLE
+from simple_irc.settings.settings_store import load_settings, save_settings
+from simple_irc.ui import sounds, speech
+from simple_irc.ui.links_support import LinksMixin
+from simple_irc.ui.review_buffer import ReviewMixin
+from simple_irc.ui.scripts_support import ScriptsMixin
+from simple_irc.ui.servers_support import ServersMixin
+from simple_irc.ui.settings_dialog import SettingsDialog
+from simple_irc.ui.sounds import make_sound_files
+from simple_irc.ui.typed_commands import TypedCommandsMixin
+
 
 class MainFrame(
     ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, ScriptsMixin, wx.Frame

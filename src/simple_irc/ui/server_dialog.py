@@ -2,7 +2,7 @@
 
 import wx
 
-from settings_store import validate_profile
+from simple_irc.settings.settings_store import validate_profile
 
 
 class ServerDialog(wx.Dialog):

@@ -9,13 +9,13 @@ slash commands for one server are in connection_commands.py."""
 import socket
 import threading
 
-from connection import ConnectionMixin
-from connection_commands import ConnectionCommandsMixin
-from ctcp import CtcpMixin
-from irc_events import EventsMixin
-from links import find_links
-from sasl_login import SaslMixin
-from settings_store import log_event
+from simple_irc.network.connection import ConnectionMixin
+from simple_irc.network.connection_commands import ConnectionCommandsMixin
+from simple_irc.network.ctcp import CtcpMixin
+from simple_irc.network.irc_events import EventsMixin
+from simple_irc.network.sasl_login import SaslMixin
+from simple_irc.protocol.links import find_links
+from simple_irc.settings.settings_store import log_event
 
 
 class ServerConnection(

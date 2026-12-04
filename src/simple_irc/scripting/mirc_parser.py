@@ -3,7 +3,7 @@ the engine can run. Nothing here runs a script."""
 
 import re
 
-from mirc_common import ScriptError, matching_paren
+from simple_irc.scripting.mirc_common import ScriptError, matching_paren
 
 # How many ":" separated fields each event has before its commands.
 EVENT_FIELDS = {

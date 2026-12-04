@@ -3,7 +3,7 @@
 import unittest
 
 import support  # noqa: F401
-from links import domain_of, find_links, is_openable
+from simple_irc.protocol.links import domain_of, find_links, is_openable
 
 
 class FindLinksTests(unittest.TestCase):

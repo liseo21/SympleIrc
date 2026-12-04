@@ -6,8 +6,8 @@ import webbrowser
 
 import wx
 
-from links import domain_of, is_openable
-from links_dialog import LinksDialog
+from simple_irc.protocol.links import domain_of, is_openable
+from simple_irc.ui.links_dialog import LinksDialog
 
 MAX_LINKS = 200
 

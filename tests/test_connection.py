@@ -13,8 +13,8 @@ import unittest
 from unittest import mock
 
 import support
+from simple_irc.network.server_connection import ServerConnection
 from support import FakeFrame, make_profile
-from server_connection import ServerConnection
 
 WAIT = 5.0   # longest any test waits for something to happen
 
@@ -130,7 +130,7 @@ def wait_until(condition, what):
 
 class ConnectionTestCase(unittest.TestCase):
     def setUp(self):
-        patcher = mock.patch("connection.ssl.create_default_context", return_value=PlainContext())
+        patcher = mock.patch("simple_irc.network.connection.ssl.create_default_context", return_value=PlainContext())
         patcher.start()
         self.addCleanup(patcher.stop)
         self.server = FakeServer()
@@ -256,7 +256,7 @@ class ReconnectTests(ConnectionTestCase):
         self.wait_for_text("Reconnecting.")
 
     def test_silent_server_is_noticed(self):
-        with mock.patch.multiple("connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
+        with mock.patch.multiple("simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
             conn, client = self.connect()
             client.welcome()
             self.wait_for_text("Connected as Apple.")
@@ -266,7 +266,7 @@ class ReconnectTests(ConnectionTestCase):
         self.assertRegex(reason[0], r"^Reason: no reply from the server for \d+ seconds\.$")
 
     def test_quiet_but_healthy_server_is_kept(self):
-        with mock.patch.multiple("connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
+        with mock.patch.multiple("simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8):
             conn, client = self.connect()
             client.welcome()
             for _ in range(3):

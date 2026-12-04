@@ -2,8 +2,9 @@
 that belong to the whole program. Commands that act on one server (join, part,
 nick ...) are in connection_commands.py."""
 
-from connection_commands import CONNECTION_COMMANDS
-from settings_store import log_event
+from simple_irc.network.connection_commands import CONNECTION_COMMANDS
+from simple_irc.settings.settings_store import log_event
+
 
 class TypedCommandsMixin:
     """Handling what you type."""

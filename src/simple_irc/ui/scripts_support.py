@@ -33,6 +33,7 @@ class Scripting:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.engine: ScriptEngine | None = None  # None while scripts are switched off
+        self.host: ScriptHost | None = None  # what the engine works through
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -40,11 +41,13 @@ class Scripting:
     def start(self) -> None:
         """Load every .mrc file from the scripts folder."""
         self.engine = None
+        self.host = None
         if not self.frame.settings.scripts:
             return
         make_example_script()
         vars_path = data_folder() / "script_vars.json"
-        self.engine = ScriptEngine(ScriptHost(self.frame), scripts_folder(), vars_path)
+        self.host = ScriptHost(self.frame)
+        self.engine = ScriptEngine(self.host, scripts_folder(), vars_path)
         self.report(self.engine.load_all())
         count = len(self.engine.names())
         if count:
@@ -54,6 +57,7 @@ class Scripting:
         if self.engine is not None:
             self.engine.close()
         self.engine = None
+        self.host = None
 
     def report(self, messages: list[str]) -> None:
         for message in messages:
@@ -66,7 +70,7 @@ class Scripting:
     @contextlib.contextmanager
     def in_server(self, conn: ServerConnection | None) -> Iterator[None]:
         """While this is open, anything a script sends goes to this server."""
-        host = self.engine.host if self.engine is not None else None
+        host = self.host
         previous = host.current if host is not None else None
         if host is not None:
             host.current = conn

@@ -24,7 +24,12 @@ TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
 os.environ["APPDATA"] = TEST_APPDATA
 
 # Imported after the path is set up.
-from simple_irc.settings.settings_store import DEFAULT_PROFILE, DEFAULT_SETTINGS  # noqa: E402
+from simple_irc.network.server_connection import ServerConnection  # noqa: E402
+from simple_irc.settings.settings_store import (  # noqa: E402
+    DEFAULT_PROFILE,
+    DEFAULT_SETTINGS,
+    ServerProfile,
+)
 
 
 class Message:
@@ -48,8 +53,8 @@ class FakeFrame:
 
     def __init__(self, **settings):
         self.settings = replace(DEFAULT_SETTINGS, **settings)
-        self.connections = []
-        self.messages = []
+        self.connections: list[ServerConnection] = []
+        self.messages: list[Message] = []
         self.links = []
         self.script_events = []
 
@@ -77,19 +82,28 @@ def make_profile(**changes):
     return replace(DEFAULT_PROFILE, **{"id": "test0001", **changes})
 
 
-def make_connection(frame=None, **profile_changes):
-    """A ServerConnection with no network: lines it sends are kept in conn.sent."""
-    from simple_irc.network.server_connection import ServerConnection
+class RecordingConnection(ServerConnection):
+    """A ServerConnection with no network: lines it sends are kept in sent."""
 
+    frame: FakeFrame  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    def __init__(self, frame: FakeFrame, profile: ServerProfile) -> None:
+        super().__init__(frame, profile)
+        self.sent: list[str] = []
+
+    def send_raw(self, line: str) -> None:
+        self.sent.append(line)
+
+
+def make_connection(frame: FakeFrame | None = None, **profile_changes) -> RecordingConnection:
+    """A connection with no network, belonging to frame (a new FakeFrame if none)."""
     frame = frame or FakeFrame()
-    conn = ServerConnection(frame, make_profile(**profile_changes))
+    conn = RecordingConnection(frame, make_profile(**profile_changes))
     frame.connections.append(conn)
-    conn.sent = []
-    conn.send_raw = conn.sent.append
     return conn
 
 
-def registered(conn, channels=("#test",)):
+def registered(conn: RecordingConnection, channels=("#test",)):
     """Make a connection look welcomed and in some channels."""
     conn.handle_line(f":irc.example.net 001 {conn.nick} :Welcome")
     for channel in channels:

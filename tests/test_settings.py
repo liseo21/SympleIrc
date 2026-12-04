@@ -205,6 +205,7 @@ class ValidateProfileTests(unittest.TestCase):
     def test_good_profile(self):
         profile, problem, field = validate_profile(self.fields(), [])
         self.assertIsNone(problem)
+        assert profile is not None
         self.assertEqual(profile.port, 6697)
         self.assertEqual(profile.channels, "#a, #b")
 
@@ -237,6 +238,7 @@ class LogTests(unittest.TestCase):
 
     def test_log_goes_to_the_test_folder(self):
         path = setup_logging()
+        assert path is not None
         self.assertEqual(path, settings_path().parent / "connection.log")
         logging.getLogger("simple_irc.network.server_connection").info("[Libera] hello from the tests")
         text = path.read_text(encoding="utf-8")
@@ -245,6 +247,7 @@ class LogTests(unittest.TestCase):
     def test_big_log_starts_again(self):
         folder = Path(support.TEST_APPDATA) / "rotating"
         path = setup_logging(folder)
+        assert path is not None
         logger = logging.getLogger("simple_irc.test")
         for number in range(MAX_BYTES // 50 + 10):
             logger.info("line %05d %s", number, "x" * 30)

@@ -8,7 +8,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from simple_irc.scripting.mirc_commands import ScriptCommands
 from simple_irc.scripting.mirc_common import (
@@ -19,6 +19,7 @@ from simple_irc.scripting.mirc_common import (
     MAX_TEXT,
     Context,
     Deferred,
+    Host,
     Pieces,
     ScriptError,
     Statement,
@@ -42,10 +43,6 @@ _OP = re.compile(
 )
 
 
-if TYPE_CHECKING:
-    from simple_irc.scripting.script_host import ScriptHost
-
-
 class ScriptEngine:
     """Loads .mrc scripts, matches events to them, and runs them.
 
@@ -53,7 +50,7 @@ class ScriptEngine:
     mirc_commands.py. This class keeps the rest: loading, events, conditions,
     variables and substitution."""
 
-    def __init__(self, host: ScriptHost, folder: str | Path, vars_path: str | Path | None = None) -> None:
+    def __init__(self, host: Host, folder: str | Path, vars_path: str | Path | None = None) -> None:
         self.host = host
         self.folder = Path(folder)
         self.vars_path = Path(vars_path) if vars_path else None

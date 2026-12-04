@@ -235,6 +235,7 @@ class GoodbyeTests(ConnectionTestCase):
         task = conn.stop()
         client.expect("QUIT :Goodbye")
         client.expect_hangup()
+        assert task is not None
         task.result(WAIT)  # the network task ends once the goodbye is done
         self.assertFalse(conn.connected)
         self.assertFalse(conn.running)
@@ -257,6 +258,7 @@ class GoodbyeTests(ConnectionTestCase):
             task = conn.stop()
             client.expect("QUIT :Goodbye")
             client.close()  # what a real server does after QUIT
+            assert task is not None
             task.result(2)  # well before GOODBYE_WAIT
 
     def test_lines_after_goodbye_are_not_shown(self):
@@ -279,7 +281,9 @@ class GoodbyeTests(ConnectionTestCase):
         with mock.patch(f"{MODULE}.open_stream", never_gets_through):
             conn = self.start()
             self.assertTrue(started.wait(WAIT))
-            conn.stop().result(WAIT)
+            stopped = conn.stop()
+            assert stopped is not None
+            stopped.result(WAIT)
         self.assertFalse(any(t.startswith("Could not") for t in self.frame.texts()))
 
 
@@ -386,6 +390,7 @@ class ReconnectTests(ConnectionTestCase):
         self.assertIn("simulated bug", logged.output[0])
         self.assertIn("BOOM", logged.output[0])
         self.assertIn("A line from the server could not be handled, so it was skipped.", self.frame.texts())
+        assert conn.task is not None
         self.assertFalse(conn.task.done())
 
     def test_a_mistake_in_the_network_task_is_reported(self):

@@ -2,7 +2,11 @@
 
 Settings are kept as settings.json in the SimpleIRC folder. The file looks the
 same as it did before these were data classes, so settings from any earlier
-version still load."""
+version still load.
+
+Server passwords are locked by Windows before they are saved (see secret.py),
+as "password_locked". A plain "password" from an earlier version still loads,
+and is locked the next time the settings are saved."""
 
 import json
 import shutil
@@ -12,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from simple_irc.protocol.irc_protocol import parse_channels
+from simple_irc.settings import secret
 from simple_irc.settings.paths import data_folder, write_safely
 
 
@@ -112,8 +117,12 @@ def validate_profile(
     return profile, None, None
 
 
-def clean_profile(raw: object, taken_names: set[str], taken_ids: set[str]) -> ServerProfile | None:
-    """Tidy one server read from the settings file. Returns None if it is unusable."""
+def clean_profile(
+    raw: object, taken_names: set[str], taken_ids: set[str], locked_out: list[str] | None = None
+) -> ServerProfile | None:
+    """Tidy one server read from the settings file. Returns None if it is unusable.
+    If its locked password cannot be unlocked, it has no password, and its name
+    is added to locked_out."""
     if not isinstance(raw, dict):
         return None
 
@@ -152,8 +161,22 @@ def clean_profile(raw: object, taken_names: set[str], taken_ids: set[str]) -> Se
         channels=", ".join(parse_channels(pick("channels"))),
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
-        password=pick("password"),
+        password=read_password(raw, name, locked_out),
     )
+
+
+def read_password(raw: dict[str, Any], name: str, locked_out: list[str] | None) -> str:
+    """The password saved for one server: unlocked, or plain from an earlier version."""
+    saved = raw.get("password_locked")
+    if isinstance(saved, str) and saved:
+        password = secret.unlock(saved)
+        if password is not None and not any(c in password for c in "\r\n\0"):
+            return password
+        if locked_out is not None:
+            locked_out.append(name)
+        return ""
+    plain = raw.get("password", "")
+    return plain if isinstance(plain, str) else ""
 
 
 def read_settings() -> tuple[Settings, str]:
@@ -178,9 +201,27 @@ def read_settings() -> tuple[Settings, str]:
         )
     except ValueError:
         loaded = None  # not JSON at all
-    if isinstance(loaded, dict):
-        return settings_from_data(loaded), ""
-    return settings_from_data({}), keep_broken_file(path)
+    if not isinstance(loaded, dict):
+        return settings_from_data({}), keep_broken_file(path)
+    locked_out: list[str] = []
+    settings = settings_from_data(loaded, locked_out)
+    if has_plain_password(loaded):
+        save_settings(settings)  # lock passwords saved by an earlier version, straight away
+    if locked_out:
+        return settings, (
+            f"The saved password for {', '.join(locked_out)} could not be unlocked. "
+            "It was probably saved on another computer or by another Windows account. "
+            "Type it again in the settings window to sign in."
+        )
+    return settings, ""
+
+
+def has_plain_password(data: dict[str, Any]) -> bool:
+    """Whether the settings file holds a password that is not locked."""
+    servers = data.get("servers")
+    return isinstance(servers, list) and any(
+        isinstance(raw, dict) and isinstance(raw.get("password"), str) and raw["password"] for raw in servers
+    )
 
 
 def keep_broken_file(path: Path) -> str:
@@ -204,8 +245,9 @@ def load_settings() -> Settings:
     return read_settings()[0]
 
 
-def settings_from_data(data: dict[str, Any]) -> Settings:
-    """Turn what was read from the settings file into Settings, checking every value."""
+def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None) -> Settings:
+    """Turn what was read from the settings file into Settings, checking every value.
+    Servers whose password could not be unlocked are named in locked_out."""
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)
@@ -223,7 +265,7 @@ def settings_from_data(data: dict[str, Any]) -> Settings:
     names: set[str] = set()
     ids: set[str] = set()
     for raw in raw_servers:
-        profile = clean_profile(raw, names, ids)
+        profile = clean_profile(raw, names, ids, locked_out)
         if profile:
             servers.append(profile)
             names.add(profile.name.lower())
@@ -232,9 +274,18 @@ def settings_from_data(data: dict[str, Any]) -> Settings:
 
 
 def save_settings(settings: Settings) -> bool:
-    """Save settings. Returns True if it worked."""
+    """Save settings, with passwords locked. Returns True if it worked."""
+    data = asdict(settings)
+    for server in data["servers"]:
+        password = server.pop("password")
+        if password:
+            locked = secret.lock(password)
+            if locked is None:
+                server["password"] = password  # Windows could not lock it; keep signing in working
+            else:
+                server["password_locked"] = locked
     try:
-        write_safely(settings_path(), json.dumps(asdict(settings), indent=2))
+        write_safely(settings_path(), json.dumps(data, indent=2))
         return True
     except OSError:
         return False

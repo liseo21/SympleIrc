@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 and 22 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 23 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -295,15 +295,34 @@ Things only you can check, because they need NVDA, your ears, your keyboard or a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 23: saved passwords are locked
+
+- Server passwords used to be saved as plain text in settings.json, so anyone who could open that file could read them. They are now locked by Windows before they are saved.
+- Only you, signed in to Windows on this computer, can unlock them. A copy of settings.json taken to another computer, or opened by another Windows account, does not give the password away. There is no new password to remember.
+- Nothing changes when you use the program: you type your password in the settings window as before, and signing in works the same.
+- A password saved by an earlier version is locked as soon as this version starts.
+- If a saved password cannot be unlocked, for example after copying your settings to a new computer, the program tells you when it starts, and you type the password again in the settings window.
+- One thing to know: if you go back to an older version after this, it cannot read the locked password, so you would need to type it again there.
+- Tested with six new automatic tests: the password is never in the file as plain text, old plain passwords are locked, a password locked elsewhere is dropped with a message, and damaged values are ignored.
+
+**Your checklist**
+
+- [ ] Start the program: it connects and signs in to your server as before.
+- [ ] Open settings.json in the SimpleIRC folder (in AppData, Roaming): your password is not in it; there is a long "password_locked" value starting "dpapi:" instead.
+- [ ] Change the password in the settings window, press OK, restart: you still sign in.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, 20, 21, and 22. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 23** (saved passwords are locked) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20, 21 and 22 you have.
 
-## Quick reference for version 22
+## Quick reference for version 23
 
 ### Keys
 

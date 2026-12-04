@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 22
+SIMPLE IRC CLIENT, version 23
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -32,8 +32,9 @@ SIGNING IN TO A SERVER
     settings, edit the server and fill in the login name (leave it blank to
     use your nickname) and the password. It signs in as it connects, before it
     joins your channels. A server with no password is not signed in to.
-    The password is kept as plain text in your settings file, so only save it
-    on a computer you trust. It is never shown, spoken or written to the log.
+    The password is locked by Windows before it is saved, so only you, signed
+    in to Windows on this computer, can read it. It is never shown, spoken or
+    written to the log. After moving to a new computer, type it again.
 
 SEVERAL SERVERS
     Control+comma opens settings. The Servers list there has Add, Edit and Remove.

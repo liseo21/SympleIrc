@@ -10,6 +10,7 @@ from unittest import mock
 
 import support
 
+from simple_irc.settings import secret
 from simple_irc.settings.log import MAX_BYTES, setup_logging
 from simple_irc.settings.settings_store import (
     BROKEN_FILE,
@@ -204,6 +205,64 @@ class DamagedFileTests(SettingsTestCase):
         server = replace(settings.servers[0], password="secret")
         settings = replace(settings, quiet_mode=True, servers=(server,))
         self.assertTrue(save_settings(settings))
+        self.assertEqual(load_settings(), settings)
+
+
+class PasswordLockTests(SettingsTestCase):
+    """Server passwords are locked by Windows in settings.json, never plain text."""
+
+    def saved_server(self):
+        return json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]
+
+    def save_with_password(self, password="hunter2"):
+        settings = load_settings()
+        server = replace(settings.servers[0], password=password)
+        settings = replace(settings, servers=(server,))
+        self.assertTrue(save_settings(settings))
+        return settings
+
+    def test_saved_password_is_locked(self):
+        settings = self.save_with_password("hunter2 \u00e9")
+        saved = self.saved_server()
+        self.assertNotIn("password", saved)
+        self.assertTrue(saved["password_locked"].startswith(secret.PREFIX))
+        self.assertNotIn("hunter2", settings_path().read_text(encoding="utf-8"))
+        self.assertEqual(load_settings(), settings)
+
+    def test_no_password_saves_nothing_to_lock(self):
+        self.save_with_password("")
+        saved = self.saved_server()
+        self.assertNotIn("password", saved)
+        self.assertNotIn("password_locked", saved)
+
+    def test_plain_password_from_an_earlier_version_is_locked_on_loading(self):
+        write_settings({"servers": [{"name": "Home", "server": "irc.example.org", "password": "old secret"}]})
+        settings, problem = read_settings()
+        self.assertEqual(problem, "")
+        self.assertEqual(settings.servers[0].password, "old secret")
+        saved = self.saved_server()
+        self.assertNotIn("password", saved)
+        self.assertIn("password_locked", saved)
+        self.assertEqual(load_settings().servers[0].password, "old secret")
+
+    def test_password_locked_elsewhere_is_dropped_and_you_are_told(self):
+        # A locked value Windows will not unlock, as from another computer or account.
+        write_settings(
+            {"servers": [{"name": "Home", "server": "irc.example.org", "password_locked": "dpapi:AAAA"}]}
+        )
+        settings, problem = read_settings()
+        self.assertEqual(settings.servers[0].password, "")
+        self.assertIn("password for Home could not be unlocked", problem)
+
+    def test_damaged_locked_value_is_not_used(self):
+        for value in ("dpapi:not base64!", "plain words", 42):
+            write_settings({"servers": [{"server": "irc.example.org", "password_locked": value}]})
+            self.assertEqual(load_settings().servers[0].password, "")
+
+    def test_if_windows_cannot_lock_it_signing_in_still_works(self):
+        with mock.patch.object(secret, "lock", return_value=None):
+            settings = self.save_with_password("hunter2")
+        self.assertEqual(self.saved_server()["password"], "hunter2")
         self.assertEqual(load_settings(), settings)
 
 

@@ -11,9 +11,11 @@ import support
 
 from simple_irc.settings.log import MAX_BYTES, setup_logging
 from simple_irc.settings.settings_store import (
+    BROKEN_FILE,
     DEFAULT_PROFILE,
     default_name,
     load_settings,
+    read_settings,
     save_settings,
     settings_path,
     validate_profile,
@@ -54,11 +56,55 @@ class LoadTests(SettingsTestCase):
         self.assertFalse(settings.quiet_mode)
 
     def test_damaged_file_falls_back_to_defaults(self):
-        # Recorded as it is today: no warning, and the server list is replaced
-        # by the default (bug 5 in the audit).
         write_settings("{ this is not json")
         settings = load_settings()
         self.assertEqual([s.name for s in settings.servers], ["Libera"])
+
+
+class DamagedFileTests(SettingsTestCase):
+    # Bug 5 in the audit: a damaged file was silently replaced by the defaults,
+    # and saving settings then lost your servers for good.
+
+    def setUp(self):
+        super().setUp()
+        self.broken = settings_path().with_name(BROKEN_FILE)
+        self.broken.unlink(missing_ok=True)
+
+    def test_first_run_has_no_problem(self):
+        self.assertEqual(read_settings()[1], "")
+        self.assertFalse(self.broken.exists())
+
+    def test_good_file_has_no_problem(self):
+        write_settings({"servers": [{"server": "irc.oftc.net"}]})
+        settings, problem = read_settings()
+        self.assertEqual(problem, "")
+        self.assertEqual(settings.servers[0].server, "irc.oftc.net")
+        self.assertFalse(self.broken.exists())
+
+    def test_damaged_file_is_kept_and_you_are_told(self):
+        damaged = '{"servers": [{"server": "irc.mine.net"}]'  # the closing } is missing
+        write_settings(damaged)
+        settings, problem = read_settings()
+        self.assertEqual([s.name for s in settings.servers], ["Libera"])
+        self.assertTrue(
+            problem.startswith("Your settings file is damaged, so the default settings are in use.")
+        )
+        self.assertIn(BROKEN_FILE, problem)
+        self.assertEqual(self.broken.read_text(encoding="utf-8"), damaged)
+
+    def test_saving_afterwards_leaves_the_kept_copy(self):
+        write_settings("[1, 2, 3]")  # JSON, but not settings
+        settings, problem = read_settings()
+        self.assertTrue(problem)
+        save_settings(settings)
+        self.assertEqual(self.broken.read_text(encoding="utf-8"), "[1, 2, 3]")
+
+    def test_byte_order_mark_is_not_damage(self):
+        # Notepad can put one at the start when you save the file yourself.
+        settings_path().write_bytes(b"\xef\xbb\xbf" + json.dumps({"sounds": False}).encode())
+        settings, problem = read_settings()
+        self.assertEqual(problem, "")
+        self.assertFalse(settings.sounds)
 
     def test_old_single_server_settings_are_carried_over(self):
         write_settings(

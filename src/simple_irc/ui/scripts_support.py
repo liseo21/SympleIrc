@@ -15,11 +15,11 @@ from simple_irc.scripting.mirc_engine import ScriptEngine
 from simple_irc.scripting.script_host import ScriptHost, make_example_script, scripts_folder
 from simple_irc.settings.paths import data_folder
 
-logger = logging.getLogger(__name__)
-
-
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
+    from simple_irc.ui.main_window import MainFrame
+
+logger = logging.getLogger(__name__)
 
 
 def plural(count: int) -> str:
@@ -27,35 +27,46 @@ def plural(count: int) -> str:
     return "" if count == 1 else "s"
 
 
-class ScriptsMixin:
+class Scripting:
     """Starting and stopping scripts, and passing events to them."""
 
-    def start_scripts(self) -> None:
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        self.engine: ScriptEngine | None = None  # None while scripts are switched off
+
+    def say(self, text: str) -> None:
+        self.frame.add_message(text, speak=True)
+
+    def start(self) -> None:
         """Load every .mrc file from the scripts folder."""
-        self.scripts = None
-        if not self.settings.scripts:
+        self.engine = None
+        if not self.frame.settings.scripts:
             return
         make_example_script()
         vars_path = data_folder() / "script_vars.json"
-        self.scripts = ScriptEngine(ScriptHost(self), scripts_folder(), vars_path)
-        self.report_script_messages(self.scripts.load_all())
-        count = len(self.scripts.names())
+        self.engine = ScriptEngine(ScriptHost(self.frame), scripts_folder(), vars_path)
+        self.report(self.engine.load_all())
+        count = len(self.engine.names())
         if count:
-            self.add_message(f"{count} script{plural(count)} loaded.", speak=True)
+            self.say(f"{count} script{plural(count)} loaded.")
 
-    def stop_scripts(self) -> None:
-        if self.scripts is not None:
-            self.scripts.close()
-        self.scripts = None
+    def stop(self) -> None:
+        if self.engine is not None:
+            self.engine.close()
+        self.engine = None
 
-    def report_script_messages(self, messages: list[str]) -> None:
+    def report(self, messages: list[str]) -> None:
         for message in messages:
-            self.add_message("Script: " + message, speak=True)
+            self.say("Script: " + message)
+
+    def problem(self, error: Exception) -> None:
+        logger.error("Script engine problem: %r", error)
+        self.say("A script caused a problem and was stopped: " + str(error))
 
     @contextlib.contextmanager
     def in_server(self, conn: ServerConnection | None) -> Iterator[None]:
         """While this is open, anything a script sends goes to this server."""
-        host = self.scripts.host if self.scripts is not None else None
+        host = self.engine.host if self.engine is not None else None
         previous = host.current if host is not None else None
         if host is not None:
             host.current = conn
@@ -65,65 +76,77 @@ class ScriptsMixin:
             if host is not None:
                 host.current = previous
 
-    def run_script_event(self, event: str, ctx: dict[str, str]) -> bool:
+    def run_event(self, event: str, ctx: dict[str, str]) -> bool:
         """Run the scripts for one event. Returns True if a script used halt."""
-        engine = self.scripts
+        engine = self.engine
         if engine is None:
             return False
-        conn = self.connection_named(ctx.get("server")) or self.active
+        servers = self.frame.servers
+        conn = servers.named(ctx.get("server")) or servers.active
         try:
             with self.in_server(conn):
                 return engine.fire(event, ctx)
         except Exception as error:
-            logger.error("Script engine problem: %r", error)
-            self.add_message("A script caused a problem and was stopped: " + str(error), speak=True)
+            self.problem(error)
             return False
 
-    def fire_script_event(self, event: str, **ctx: str) -> None:
+    def fire_event(self, event: str, **ctx: str) -> None:
         """Called from the network thread. The scripts themselves run on the main thread."""
-        if self.scripts is not None:
-            wx.CallAfter(self.run_script_event, event, ctx)
+        if self.engine is not None:
+            wx.CallAfter(self.run_event, event, ctx)
 
-    def open_scripts_folder(self, event: wx.CommandEvent | None = None) -> None:
+    def run_alias(self, name: str, argument: str, conn: ServerConnection | None) -> bool:
+        """You typed /name for a script alias. Returns False if there is no such alias."""
+        engine = self.engine
+        if engine is None or not engine.has_alias(name):
+            return False
+        try:
+            with self.in_server(conn):
+                engine.run_alias_from_user(name, argument)
+        except Exception as error:
+            self.problem(error)
+        return True
+
+    def open_folder(self, event: wx.CommandEvent | None = None) -> None:
         make_example_script()
         folder = scripts_folder()
         try:
             os.startfile(folder)
         except Exception:
-            self.add_message(f"The scripts folder is {folder}", speak=True)
+            self.say(f"The scripts folder is {folder}")
 
-    def script_command(self, command: str, argument: str) -> None:
-        engine = self.scripts
+    def command(self, command: str, argument: str) -> None:
+        """/scripts, /reload, /load name and /unload name."""
+        engine = self.engine
         if engine is None:
-            self.add_message("Scripts are switched off. Turn them on in settings.", speak=True)
+            self.say("Scripts are switched off. Turn them on in settings.")
             return
         if command == "scripts":
             names = engine.names()
             if names:
-                self.add_message(
+                self.say(
                     f"{len(names)} script{plural(len(names))} loaded: {', '.join(names)}. "
-                    f"Folder: {scripts_folder()}",
-                    speak=True,
+                    f"Folder: {scripts_folder()}"
                 )
             else:
-                self.add_message(f"No scripts are loaded. Put .mrc files in {scripts_folder()}", speak=True)
+                self.say(f"No scripts are loaded. Put .mrc files in {scripts_folder()}")
         elif command == "reload":
-            self.report_script_messages(engine.reload_all())
-            self.add_message(f"{len(engine.names())} script(s) loaded.", speak=True)
+            self.report(engine.reload_all())
+            self.say(f"{len(engine.names())} script(s) loaded.")
         elif command == "load":
             if not argument:
-                self.add_message("Usage: /load name", speak=True)
+                self.say("Usage: /load name")
                 return
             name = argument if argument.lower().endswith(".mrc") else argument + ".mrc"
             path = scripts_folder() / name  # a full path in name replaces the folder
             loaded, messages = engine.load_file(path)
-            self.report_script_messages(messages)
+            self.report(messages)
             if loaded:
-                self.add_message(f"Loaded {path.name}.", speak=True)
+                self.say(f"Loaded {path.name}.")
         elif command == "unload":
             if not argument:
-                self.add_message("Usage: /unload name", speak=True)
+                self.say("Usage: /unload name")
             elif engine.unload(argument):
-                self.add_message("Unloaded " + argument + ".", speak=True)
+                self.say("Unloaded " + argument + ".")
             else:
-                self.add_message("No script called " + argument + " is loaded.", speak=True)
+                self.say("No script called " + argument + " is loaded.")

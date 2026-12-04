@@ -93,11 +93,12 @@ class ScriptHost:
         """The server a script is working with right now."""
         return self.current if self.current is not None else self.f.active
 
-    def ready(self) -> bool:
+    def ready(self) -> ServerConnection | None:
+        """The server a script may send to now, or None (after saying why not)."""
         conn = self.conn()
         if conn is None or not conn.connected:
             self.f.add_message("A script tried to send something while you are not connected.", speak=True)
-            return False
+            return None
         # A speed limit, so a script cannot flood the server and get you banned.
         now = time.time()
         self.sends = [t for t in self.sends if now - t < 5]
@@ -105,10 +106,10 @@ class ScriptHost:
             if not self.warned:
                 self.warned = True
                 self.f.add_message("A script is sending too fast. Some messages were not sent.", speak=True)
-            return False
+            return None
         self.warned = False
         self.sends.append(now)
-        return True
+        return conn
 
     def echo(self, text: str) -> None:
         self.f.add_message(text, speak=True, source=self.current)
@@ -117,9 +118,9 @@ class ScriptHost:
         self.f.add_message(text, speak=True)
 
     def send_message(self, target: str, text: str) -> None:
-        if not self.ready():
+        conn = self.ready()
+        if conn is None:
             return
-        conn = self.conn()
         text = text[:400]
         conn.send_raw(f"PRIVMSG {target} :{text}")
         if target[:1] in ("#", "&"):
@@ -128,27 +129,28 @@ class ScriptHost:
             conn.add_message(f"You to {target}: {text}")
 
     def send_action(self, target: str, text: str) -> None:
-        if not self.ready():
+        conn = self.ready()
+        if conn is None:
             return
-        conn = self.conn()
         text = text[:400]
         conn.send_raw(f"PRIVMSG {target} :\x01ACTION {text}\x01")
         conn.add_message(conn.channel_label(target, f"* {conn.nick} {text}"))
 
     def send_notice(self, target: str, text: str) -> None:
-        if not self.ready():
+        conn = self.ready()
+        if conn is None:
             return
-        conn = self.conn()
         text = text[:400]
         conn.send_raw(f"NOTICE {target} :{text}")
         conn.add_message(f"Notice to {target}: {text}")
 
     def raw(self, line: str) -> None:
-        if self.ready():
-            self.conn().send_raw(line)
+        conn = self.ready()
+        if conn is not None:
+            conn.send_raw(line)
 
     def client_command(self, line: str) -> None:
-        self.f.handle_command(line if line.startswith("/") else "/" + line, connection=self.conn())
+        self.f.commands.handle(line if line.startswith("/") else "/" + line, connection=self.conn())
 
     def speak(self, text: str) -> None:
         if speech.SPEAKER is not None:

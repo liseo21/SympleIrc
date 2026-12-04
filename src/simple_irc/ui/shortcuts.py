@@ -1,0 +1,46 @@
+"""The window's keyboard shortcuts.
+
+Control+1 to 9 and Control+0 repeat messages, and can be switched off in settings.
+Control+Page Up and Page Down switch server, Control+L lists links and
+Control+Shift+C copies the newest link. Those are always on. The arrow keys
+for the review buffer are handled in review_buffer.py."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+import wx
+
+if TYPE_CHECKING:
+    from simple_irc.ui.main_window import MainFrame
+
+
+class Shortcuts:
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        review = frame.review
+        self.repeat_entries = [self.add(wx.ACCEL_CTRL, ord("0"), review.repeat_mention)]
+        for number in range(1, 10):
+            self.repeat_entries.append(
+                self.add(wx.ACCEL_CTRL, ord(str(number)), lambda n=number: review.repeat_message(n))
+            )
+        self.always_entries = [
+            self.add(wx.ACCEL_CTRL, wx.WXK_PAGEUP, lambda: frame.servers.switch(-1)),
+            self.add(wx.ACCEL_CTRL, wx.WXK_PAGEDOWN, lambda: frame.servers.switch(1)),
+            self.add(wx.ACCEL_CTRL, ord("L"), frame.links.show),
+            self.add(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("C"), frame.links.copy),
+        ]
+        self.apply()
+
+    def add(self, flags: int, key: int, action: Callable[[], object]) -> wx.AcceleratorEntry:
+        item_id = wx.NewIdRef()
+        self.frame.Bind(wx.EVT_MENU, lambda event: action(), id=item_id)
+        return wx.AcceleratorEntry(flags, key, item_id)
+
+    def apply(self) -> None:
+        """Switch the repeat shortcuts on or off to match the settings."""
+        entries = list(self.always_entries)
+        if self.frame.settings.repeat_shortcuts:
+            entries += self.repeat_entries
+        self.frame.SetAcceleratorTable(wx.AcceleratorTable(entries))

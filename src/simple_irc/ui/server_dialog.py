@@ -86,9 +86,10 @@ class ServerDialog(wx.Dialog):
             },
             self.other_names,
         )
-        if problem:
+        if problem is not None:
             wx.MessageBox(problem, "Check your settings", wx.OK | wx.ICON_WARNING, self)
-            self.boxes[field].SetFocus()
+            if field is not None:
+                self.boxes[field].SetFocus()
             return
         self.result = profile
         event.Skip()  # everything is fine, so let the dialog close

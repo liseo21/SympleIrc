@@ -2,9 +2,15 @@
 which program they are using. Replies go back as notices. They are only shown
 quietly in the list, and never spoken, so they do not interrupt you."""
 
+from __future__ import annotations
+
 import time
+from typing import TYPE_CHECKING
 
 from simple_irc.app_info import VERSION
+
+if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
 
 CTCP_LIMIT = 3  # at most this many replies...
 CTCP_WINDOW = 10  # ...in this many seconds, so nobody can use you to flood a server
@@ -17,18 +23,22 @@ ASKED_FOR = {
 }
 
 
-class CtcpMixin:
-    """Replying to CTCP."""
+class CtcpResponder:
+    """Replying to CTCP, for one server."""
 
-    def allow_ctcp_reply(self) -> bool:
+    def __init__(self, conn: ServerConnection) -> None:
+        self.conn = conn
+        self.reply_times: list[float] = []  # when we last answered
+
+    def allow_reply(self) -> bool:
         now = time.time()
-        self.ctcp_times = [t for t in self.ctcp_times if now - t < CTCP_WINDOW]
-        if len(self.ctcp_times) >= CTCP_LIMIT:
+        self.reply_times = [t for t in self.reply_times if now - t < CTCP_WINDOW]
+        if len(self.reply_times) >= CTCP_LIMIT:
             return False
-        self.ctcp_times.append(now)
+        self.reply_times.append(now)
         return True
 
-    def handle_ctcp_request(self, nick: str, text: str) -> None:
+    def on_request(self, nick: str, text: str) -> None:
         body = text.strip("\x01")
         verb, _, argument = body.partition(" ")
         verb = verb.upper()
@@ -39,9 +49,9 @@ class CtcpMixin:
             "CLIENTINFO": "VERSION PING TIME CLIENTINFO",
         }
         if verb not in replies:
-            self.add_message(f"{nick} sent a request we do not answer: {verb[:20]}.")
+            self.conn.add_message(f"{nick} sent a request we do not answer: {verb[:20]}.")
             return
-        self.add_message(f"{nick} asked for {ASKED_FOR[verb]}.")
-        if self.allow_ctcp_reply():
+        self.conn.add_message(f"{nick} asked for {ASKED_FOR[verb]}.")
+        if self.allow_reply():
             reply = replies[verb].replace("\r", "").replace("\n", "")
-            self.send_raw(f"NOTICE {nick} :\x01{verb} {reply}\x01")
+            self.conn.send_raw(f"NOTICE {nick} :\x01{verb} {reply}\x01")

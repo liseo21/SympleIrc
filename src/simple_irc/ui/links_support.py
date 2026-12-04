@@ -1,13 +1,19 @@
 """Collecting the links people post, and bringing them up, copying them and
 opening them. Copying is the safe default. Opening a link is always your choice."""
 
+from __future__ import annotations
+
 import time
 import webbrowser
+from typing import TYPE_CHECKING
 
 import wx
 
 from simple_irc.protocol.links import LinkRecord, domain_of, is_openable
 from simple_irc.ui.links_dialog import LinksDialog
+
+if TYPE_CHECKING:
+    from simple_irc.ui.main_window import MainFrame
 
 MAX_LINKS = 200
 
@@ -27,95 +33,95 @@ def copy_to_clipboard(text: str) -> bool:
     return False
 
 
-class LinksMixin:
-    """The main window's side of links."""
+class LinkList:
+    """The links people have posted, newest first."""
 
-    def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None:
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        self.records: list[LinkRecord] = []
+
+    def say(self, text: str) -> None:
+        self.frame.add_message(text, speak=True)
+
+    def add(self, urls: list[str], nick: str, where: str, server: str) -> None:
         """Remember links that were just posted. Safe to call from any thread."""
-        wx.CallAfter(self.remember_links, urls, nick, where, server)
+        wx.CallAfter(self.remember, urls, nick, where, server)
 
-    def remember_links(self, urls: list[str], nick: str, where: str, server: str) -> None:
+    def remember(self, urls: list[str], nick: str, where: str, server: str) -> None:
         stamp = time.strftime("%H:%M")
         for url in urls:
-            self.links = [r for r in self.links if r.url != url]  # a repeat moves to the top
-            self.links.insert(0, LinkRecord(url, nick, where, server, stamp))
-        del self.links[MAX_LINKS:]
+            self.records = [r for r in self.records if r.url != url]  # a repeat moves to the top
+            self.records.insert(0, LinkRecord(url, nick, where, server, stamp))
+        del self.records[MAX_LINKS:]
 
-    def nth_link(self, number: int) -> LinkRecord | None:
+    def nth(self, number: int) -> LinkRecord | None:
         """The link that is number places from the newest, or None after saying why not."""
-        if not self.links:
-            self.add_message("No links have been posted yet.", speak=True)
+        if not self.records:
+            self.say("No links have been posted yet.")
             return None
-        count = len(self.links)
+        count = len(self.records)
         if not 1 <= number <= count:
-            self.add_message(
-                f"There is only {count} link." if count == 1 else f"There are only {count} links.",
-                speak=True,
-            )
+            self.say(f"There is only {count} link." if count == 1 else f"There are only {count} links.")
             return None
-        return self.links[number - 1]
+        return self.records[number - 1]
 
-    def copy_link(self, number: int = 1) -> None:
-        record = self.nth_link(number)
-        if record is None:
-            return
-        self.copy_record(record)
+    def copy(self, number: int = 1) -> None:
+        record = self.nth(number)
+        if record is not None:
+            self.copy_record(record)
 
     def copy_record(self, record: LinkRecord) -> None:
         if copy_to_clipboard(record.url):
-            self.add_message(f"Copied the link to {domain_of(record.url)}.", speak=True)
+            self.say(f"Copied the link to {domain_of(record.url)}.")
         else:
-            self.add_message("Could not copy. Another program is using the clipboard.", speak=True)
+            self.say("Could not copy. Another program is using the clipboard.")
 
-    def open_link(self, number: int = 1) -> None:
-        record = self.nth_link(number)
+    def open(self, number: int = 1) -> None:
+        record = self.nth(number)
         if record is not None:
             self.open_record(record)
 
     def open_record(self, record: LinkRecord) -> None:
         url = record.url
         if not is_openable(url):
-            self.add_message("That is not an ordinary web address, so it was not opened.", speak=True)
+            self.say("That is not an ordinary web address, so it was not opened.")
             return
-        self.add_message(f"Opening the link to {domain_of(url)}.", speak=True)
+        self.say(f"Opening the link to {domain_of(url)}.")
         try:
             webbrowser.open(url)
         except Exception as error:
-            self.add_message("Could not open it: " + str(error), speak=True)
+            self.say("Could not open it: " + str(error))
 
-    def show_links(self) -> None:
+    def show(self) -> None:
         """Control+L. A window listing the links, newest first."""
-        if not self.links:
-            self.add_message("No links have been posted yet.", speak=True)
+        if not self.records:
+            self.say("No links have been posted yet.")
             return
-        show_server = len(self.connections) > 1
-        dialog = LinksDialog(self, list(self.links), show_server)
+        frame = self.frame
+        dialog = LinksDialog(frame, list(self.records), show_server=len(frame.connections) > 1)
         answer = dialog.ShowModal()
         action, chosen = dialog.action, dialog.chosen
         dialog.Destroy()
-        self.input_box.SetFocus()
+        frame.input_box.SetFocus()
         if answer == wx.ID_OK and chosen is not None:
             if action == "copy":
                 self.copy_record(chosen)
             elif action == "open":
                 self.open_record(chosen)
 
-    def link_command(self, command: str, argument: str) -> None:
+    def command(self, command: str, argument: str) -> None:
         """/links, /copylink [number] and /openlink [number]."""
         if command == "links":
-            self.show_links()
+            self.show()
             return
         number = 1
         if argument:
             try:
                 number = int(argument.split()[0])
             except ValueError:
-                self.add_message(
-                    f"Usage: /{command} with a number, such as /{command} 2 for the second newest.",
-                    speak=True,
-                )
+                self.say(f"Usage: /{command} with a number, such as /{command} 2 for the second newest.")
                 return
         if command == "copylink":
-            self.copy_link(number)
+            self.copy(number)
         else:
-            self.open_link(number)
+            self.open(number)

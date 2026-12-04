@@ -1,85 +1,88 @@
-"""The hidden review buffer and the keyboard shortcuts: Ctrl+1 to 9 and Ctrl+0
-repeat recent messages, and Ctrl with the arrow keys steps through history."""
+"""The hidden review buffer: Ctrl+1 to 9 and Ctrl+0 repeat recent messages, and
+Ctrl with the arrow keys steps through history."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Literal
 
 import wx
 
 from simple_irc.ui import speech
 
+if TYPE_CHECKING:
+    from simple_irc.ui.main_window import MainFrame
 
-class ReviewMixin:
-    """Repeating and reviewing messages by keyboard."""
+MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
+MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Ctrl+Left and Right
+MAX_MENTIONS = 50
 
-    def apply_settings(self) -> None:
-        """Switch the repeat shortcuts on or off to match the settings.
-        Switching server with Control+Page Up and Page Down is always on."""
-        entries = list(self.server_entries) + list(self.link_entries)
-        if self.settings.repeat_shortcuts:
-            entries += self.repeat_entries
-        self.SetAcceleratorTable(wx.AcceleratorTable(entries))
 
-    def setup_shortcuts(self) -> None:
-        entries = []
-        for number in range(1, 10):
-            item_id = wx.NewIdRef()
-            entries.append(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord(str(number)), item_id))
-            self.Bind(wx.EVT_MENU, lambda event, n=number: self.repeat_message(n), id=item_id)
-        mention_id = wx.NewIdRef()
-        entries.append(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord("0"), mention_id))
-        self.Bind(wx.EVT_MENU, lambda event: self.repeat_mention(), id=mention_id)
-        self.repeat_entries = entries
-        self.server_entries = []
-        for key, step in ((wx.WXK_PAGEUP, -1), (wx.WXK_PAGEDOWN, 1)):
-            item_id = wx.NewIdRef()
-            self.server_entries.append(wx.AcceleratorEntry(wx.ACCEL_CTRL, key, item_id))
-            self.Bind(wx.EVT_MENU, lambda event, s=step: self.switch_server(s), id=item_id)
-        self.link_entries = []
-        for key, flags, action in (
-            (ord("L"), wx.ACCEL_CTRL, self.show_links),
-            (ord("C"), wx.ACCEL_CTRL | wx.ACCEL_SHIFT, self.copy_link),
-        ):
-            item_id = wx.NewIdRef()
-            self.link_entries.append(wx.AcceleratorEntry(flags, key, item_id))
-            self.Bind(wx.EVT_MENU, lambda event, a=action: a(), id=item_id)
-        self.apply_settings()
+class ReviewBuffer:
+    """Everything the window printed, and your reading places in it."""
+
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        self.all_lines: list[str] = []  # everything the client prints
+        self.history: list[str] = []  # recent chat messages from other people
+        self.mentions: list[str] = []  # messages that mention you, and private messages
+        # Your reading places. None means "past the newest line", which is
+        # where you are until you start stepping back.
+        self.review_pos: int | None = None
+        self.chat_pos: int | None = None
+
+    def record(self, text: str, chat: bool, mention: bool) -> None:
+        """Remember a line that was just shown. Your reading place stays on the same line."""
+        self.all_lines.append(text)
+        if len(self.all_lines) > MAX_LINES:
+            self.all_lines.pop(0)
+            if self.review_pos is not None:
+                self.review_pos = max(0, self.review_pos - 1)
+        if chat:
+            self.history.append(text)
+            if len(self.history) > MAX_HISTORY:
+                self.history.pop(0)
+                if self.chat_pos is not None:
+                    self.chat_pos = max(0, self.chat_pos - 1)
+        if mention:
+            self.mentions.append(text)
+            self.mentions = self.mentions[-MAX_MENTIONS:]
 
     def speak_now(self, text: str) -> None:
         """Speak right away, even if automatic speaking is switched off."""
         if speech.SPEAKER is None:
-            self.messages.Append("Speech is not available.")
+            self.frame.messages.Append("Speech is not available.")
             return
         try:
             speech.SPEAKER.speak(text, interrupt=True)
         except Exception as error:
-            self.messages.Append("Speech error: " + str(error))
+            self.frame.messages.Append("Speech error: " + str(error))
 
     def on_key(self, event: wx.KeyEvent) -> None:
         """Control with an arrow key steps through the hidden review buffer.
         Up and Down step through every line the client printed.
         Left and Right step through just the messages from other people."""
+        settings = self.frame.settings
         wanted = (
-            self.settings.review_buffer
-            and event.ControlDown()
-            and not event.AltDown()
-            and not event.ShiftDown()
+            settings.review_buffer and event.ControlDown() and not event.AltDown() and not event.ShiftDown()
         )
         if wanted:
             code = event.GetKeyCode()
             if code == wx.WXK_UP:
-                self.review_step("all", -1)
+                self.step("all", -1)
                 return
             if code == wx.WXK_DOWN:
-                self.review_step("all", 1)
+                self.step("all", 1)
                 return
-            if self.settings.chat_arrows:
+            if settings.chat_arrows:
                 if code == wx.WXK_LEFT:
-                    self.review_step("chat", -1)
+                    self.step("chat", -1)
                     return
                 if code == wx.WXK_RIGHT:
-                    self.review_step("chat", 1)
+                    self.step("chat", 1)
                     return
         event.Skip()
 
-    def review_step(self, which: str, direction: int) -> None:
+    def step(self, which: Literal["all", "chat"], direction: int) -> None:
         """Move one step older (-1) or newer (+1) and speak that line."""
         if which == "all":
             items = self.all_lines
@@ -94,7 +97,7 @@ class ReviewMixin:
 
         if position is None or position > len(items):
             position = len(items)
-        new_position = position + direction
+        new_position: int | None = position + direction
 
         if new_position < 0:
             new_position = 0
@@ -118,7 +121,7 @@ class ReviewMixin:
             self.speak_now("No message there yet.")
 
     def repeat_mention(self) -> None:
-        """Control+0 repeats the last message that mentioned you."""
+        """Control+0 repeats the last message that mentions you."""
         if self.mentions:
             self.speak_now(self.mentions[-1])
         else:

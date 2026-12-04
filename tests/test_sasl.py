@@ -9,7 +9,7 @@ from support import make_connection
 
 def started(password="hunter2", **changes):
     conn = make_connection(password=password, **changes)
-    conn.start_login()
+    conn.sign_in.start()
     return conn
 
 
@@ -17,7 +17,7 @@ class SaslTests(unittest.TestCase):
     def test_no_password_means_no_sign_in(self):
         conn = started(password="")
         self.assertEqual(conn.sent, [])
-        self.assertEqual(conn.cap_state, "done")
+        self.assertEqual(conn.sign_in.stage, "done")
 
     def test_full_sign_in(self):
         conn = started()
@@ -31,7 +31,7 @@ class SaslTests(unittest.TestCase):
         self.assertEqual(conn.sent[-1], "AUTHENTICATE " + expected)
         conn.handle_line(":srv 903 Apple :SASL authentication successful")
         self.assertEqual(conn.sent[-1], "CAP END")
-        self.assertEqual(conn.cap_state, "done")
+        self.assertEqual(conn.sign_in.stage, "done")
         self.assertIn("Signed in as Apple.", conn.frame.texts())
 
     def test_login_name_is_used_when_given(self):
@@ -81,12 +81,12 @@ class SaslTests(unittest.TestCase):
     def test_old_server_without_cap(self):
         conn = started()
         conn.handle_line(":srv 421 Apple CAP :Unknown command")
-        self.assertEqual(conn.cap_state, "done")
+        self.assertEqual(conn.sign_in.stage, "done")
 
     def test_server_that_never_answers(self):
         conn = started()
-        with mock.patch("simple_irc.network.sasl_login.time.time", return_value=conn.cap_started + 21):
-            conn.check_login_timeout()
+        with mock.patch("simple_irc.network.sasl_login.time.time", return_value=conn.sign_in.started + 21):
+            conn.sign_in.check_timeout()
         self.assertEqual(conn.sent[-1], "CAP END")
 
     def test_password_never_appears_in_messages(self):

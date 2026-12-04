@@ -1,10 +1,11 @@
-"""Reading IRC lines, channel names and text decoding (irc_protocol.py)."""
+"""Reading IRC lines, channel names and text decoding (message.py, irc_protocol.py)."""
 
 import unittest
 
 import support  # noqa: F401  (sets up the path and a safe APPDATA)
 
 from simple_irc.protocol.irc_protocol import decode_line, is_ctcp_request, parse_channels, parse_line
+from simple_irc.protocol.message import Message
 
 
 class ParseLineTests(unittest.TestCase):
@@ -42,11 +43,40 @@ class ParseLineTests(unittest.TestCase):
         self.assertEqual(parse_line(""), ("", "", []))
         self.assertEqual(parse_line(":onlyprefix"), ("", "", []))
 
-    def test_message_tags_are_not_understood_yet(self):
-        # Recorded as it is today: IRCv3 tags are not stripped, so the tag
-        # block is read as the command. Step 3 of the plan changes this.
-        nick, command, _ = parse_line("@time=2026-01-01T00:00:00Z :a!b@c PRIVMSG #x :hi")
-        self.assertEqual(command, "@TIME=2026-01-01T00:00:00Z")
+    def test_message_tags_are_set_aside(self):
+        # Version 19 read the tag block as the command. Now tags are kept apart.
+        self.assertEqual(
+            parse_line("@time=2026-01-01T00:00:00Z :a!b@c PRIVMSG #x :hi"),
+            ("a", "PRIVMSG", ["#x", "hi"]),
+        )
+
+
+class MessageTests(unittest.TestCase):
+    def test_parts(self):
+        message = Message.parse(":bob!user@host PRIVMSG #chan :hello there")
+        self.assertEqual(message.prefix, "bob!user@host")
+        self.assertEqual(message.nick, "bob")
+        self.assertEqual(message.command, "PRIVMSG")
+        self.assertEqual(message.params, ("#chan", "hello there"))
+
+    def test_param_past_the_end_is_blank(self):
+        message = Message.parse("PING")
+        self.assertEqual(message.param(0), "")
+
+    def test_tags(self):
+        message = Message.parse(r"@time=2026-01-01T00:00:00Z;msgid=a\sb\:c\\d;bot :a PRIVMSG #x :hi")
+        self.assertEqual(message.tags, {"time": "2026-01-01T00:00:00Z", "msgid": "a b;c\\d", "bot": ""})
+        self.assertEqual(message.command, "PRIVMSG")
+
+    def test_tags_without_prefix(self):
+        message = Message.parse("@a=1 PING :x")
+        self.assertEqual((message.command, message.params), ("PING", ("x",)))
+
+    def test_error_replies(self):
+        self.assertTrue(Message.parse(":srv 401 Apple bob :No such nick").is_error_reply)
+        self.assertTrue(Message.parse(":srv 502 Apple :no").is_error_reply)
+        self.assertFalse(Message.parse(":srv 332 Apple #x :topic").is_error_reply)
+        self.assertFalse(Message.parse(":a PRIVMSG #x :hi").is_error_reply)
 
 
 class ParseChannelsTests(unittest.TestCase):

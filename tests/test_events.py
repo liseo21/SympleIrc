@@ -34,14 +34,20 @@ class WelcomeTests(unittest.TestCase):
         self.assertEqual(conn.nick, "Apple_")
         self.assertEqual(conn.sent, ["NICK Apple_"])
 
-    @unittest.expectedFailure
     def test_taken_nickname_after_connecting_keeps_your_nick(self):
-        # Bug 2 in the audit: /nick bob when bob is taken renames you to Apple_.
-        # When this is fixed, this test will pass: remove expectedFailure.
+        # Bug 2 in the audit: /nick bob when bob was taken renamed you to Apple_.
         conn = registered(make_connection())
         conn.handle_line(":srv 433 Apple bob :Nickname is already in use")
         self.assertEqual(conn.nick, "Apple")
-        self.assertNotIn("NICK Apple_", conn.sent)
+        self.assertEqual(conn.sent, [])
+        self.assertEqual(conn.frame.last().text, "bob is taken. You are still Apple.")
+        self.assertTrue(conn.frame.last().speak)
+
+    def test_unknown_reply_numbers_are_ignored(self):
+        conn = registered(make_connection())
+        conn.handle_line(":srv 266 Apple :Current global users: 5")
+        self.assertEqual(conn.frame.messages, [])
+        self.assertEqual(conn.sent, [])
 
 
 class ChannelTests(unittest.TestCase):

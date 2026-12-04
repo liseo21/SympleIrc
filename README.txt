@@ -56,12 +56,13 @@ Start here
     app_info.py          The version number and window title.
 
 protocol: reading IRC
-    irc_protocol.py      Reading IRC lines, tidying channel names, join-failure reasons.
+    message.py           Splitting one line from the server into its parts.
+    irc_protocol.py      Tidying channel names, join-failure reasons, decoding text.
     links.py             Finding web addresses in text.
 
 network: one server
     server_connection.py One connection to one server: its nickname, channels and thread.
-    connection.py        The network side: connecting, noticing a dead connection, reconnecting.
+                         Connecting, noticing a dead connection, reconnecting.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     irc_events.py        What happens for each message, join, part, kick, invite ...
@@ -73,7 +74,8 @@ ui: the window, and what you hear
     servers_support.py   The list of servers, switching, /server /servers /connect /disconnect.
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
-    review_buffer.py     Ctrl+1 to 9, Ctrl+arrow keys, and Ctrl+Page Up and Down.
+    review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
+    shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program.
     settings_dialog.py   The settings window, with the list of servers.
@@ -81,7 +83,9 @@ ui: the window, and what you hear
     scripts_support.py   Loading scripts, running events, /load /unload /reload.
 
 settings
-    settings_store.py    Defaults, loading and saving, the list of servers, the connection log.
+    settings_store.py    Defaults, loading and saving, the list of servers.
+    paths.py             Where your files are kept.
+    log.py               The connection log.
 
 scripting: the mIRC-style extensions
     script_host.py       What scripts are allowed to do. The sample script lives here.
@@ -93,7 +97,7 @@ scripting: the mIRC-style extensions
 
 IF YOU WANT TO CHANGE SOMETHING
     A sound .................. ui\sounds.py (SOUND_NOTES)
-    How long before a dead connection is noticed ... network\connection.py (top of file)
+    How long before a dead connection is noticed ... network\server_connection.py (top of file)
     A default setting ........ settings\settings_store.py (DEFAULT_SETTINGS)
     The default server ....... settings\settings_store.py (DEFAULT_PROFILE)
     What a script may do ..... scripting\mirc_commands.py (each command is cmd_NAME)

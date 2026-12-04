@@ -105,7 +105,7 @@ class SettingsDialog(wx.Dialog):
 
     def on_add(self, event: wx.CommandEvent) -> None:
         dialog = ServerDialog(self, None, self.names_except(-1), "Add server")
-        if dialog.ShowModal() == wx.ID_OK:
+        if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             self.servers.append(replace(dialog.result, id=new_profile_id()))
             self.refresh_servers(len(self.servers) - 1)
         dialog.Destroy()
@@ -116,7 +116,7 @@ class SettingsDialog(wx.Dialog):
         if index == wx.NOT_FOUND:
             return
         dialog = ServerDialog(self, self.servers[index], self.names_except(index), "Edit server")
-        if dialog.ShowModal() == wx.ID_OK:
+        if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             # the same server, with new details
             self.servers[index] = replace(dialog.result, id=self.servers[index].id)
             self.refresh_servers(index)

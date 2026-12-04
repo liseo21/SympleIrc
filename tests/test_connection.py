@@ -1,5 +1,5 @@
 """The network side, end to end, against a fake IRC server on this computer
-(connection.py, server_connection.py).
+(server_connection.py).
 
 The real program always uses a secure connection. Here the secure layer is
 swapped for a plain one, so no certificates are needed; everything else is
@@ -130,7 +130,7 @@ def wait_until(condition, what):
 class ConnectionTestCase(unittest.TestCase):
     def setUp(self):
         patcher = mock.patch(
-            "simple_irc.network.connection.ssl.create_default_context", return_value=PlainContext()
+            "simple_irc.network.server_connection.ssl.create_default_context", return_value=PlainContext()
         )
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -245,7 +245,7 @@ class HangUpTests(unittest.TestCase):
 
     def test_stop_says_goodbye_before_marking_itself_stopped(self):
         conn, sock = self.make()
-        with mock.patch("simple_irc.network.connection.threading.Timer") as timer:
+        with mock.patch("simple_irc.network.server_connection.threading.Timer") as timer:
             conn.stop()
         self.assertEqual(sock.calls[0], ("send", "QUIT :Goodbye\r\n", True))
         self.assertEqual(sock.calls[1], ("shutdown", socket.SHUT_WR, True))
@@ -258,7 +258,7 @@ class HangUpTests(unittest.TestCase):
 
     def test_reconnect_says_goodbye_the_same_way(self):
         conn, sock = self.make()
-        with mock.patch("simple_irc.network.connection.threading.Timer"):
+        with mock.patch("simple_irc.network.server_connection.threading.Timer"):
             conn.request_reconnect("manual")
         self.assertEqual(
             [c[:2] for c in sock.calls],
@@ -311,7 +311,7 @@ class ReconnectTests(ConnectionTestCase):
 
     def test_silent_server_is_noticed(self):
         with mock.patch.multiple(
-            "simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
+            "simple_irc.network.server_connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
         ):
             conn, client = self.connect()
             client.welcome()
@@ -323,7 +323,7 @@ class ReconnectTests(ConnectionTestCase):
 
     def test_quiet_but_healthy_server_is_kept(self):
         with mock.patch.multiple(
-            "simple_irc.network.connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
+            "simple_irc.network.server_connection", POLL_SECONDS=0.1, PING_AFTER=0.3, DEAD_AFTER=0.8
         ):
             conn, client = self.connect()
             client.welcome()
@@ -332,11 +332,9 @@ class ReconnectTests(ConnectionTestCase):
                 client.send(":irc.test PONG irc.test :keepalive")
             self.assertTrue(conn.connected)
 
-    @unittest.expectedFailure
     def test_an_error_handling_one_line_does_not_end_the_connection(self):
-        # Bug 1 in the audit: any unexpected error while handling a line ends
-        # the network thread, silently and for good. Remove expectedFailure
-        # once that is fixed.
+        # Bug 1 in the audit: any unexpected error while handling a line ended
+        # the network thread, silently and for good. Now the line is skipped.
         conn, client = self.connect()
         real = conn.handle_line
 
@@ -346,12 +344,16 @@ class ReconnectTests(ConnectionTestCase):
             real(line)
 
         conn.handle_line = handle
-        with mock.patch("threading.excepthook"):  # keep the test output tidy
+        with self.assertLogs("simple_irc.network.server_connection", "ERROR") as logged:
             client.welcome()
             self.wait_for_text("Connected as Apple.")
             client.send(":bob!u@h PRIVMSG #x :BOOM")
             client.send("PING :still-there")
             client.expect("PONG :still-there")
+        self.assertIn("simulated bug", logged.output[0])
+        self.assertIn("BOOM", logged.output[0])
+        self.assertIn("A line from the server could not be handled, so it was skipped.", self.frame.texts())
+        self.assertTrue(conn.thread.is_alive())
 
 
 if __name__ == "__main__":

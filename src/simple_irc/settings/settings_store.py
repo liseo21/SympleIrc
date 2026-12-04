@@ -5,6 +5,7 @@ same as it did before these were data classes, so settings from any earlier
 version still load."""
 
 import json
+import shutil
 import uuid
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
@@ -48,6 +49,7 @@ class Settings:
 DEFAULT_PROFILE = ServerProfile()
 DEFAULT_SETTINGS = Settings()
 
+BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 
 
@@ -152,17 +154,56 @@ def clean_profile(raw: object, taken_names: set[str], taken_ids: set[str]) -> Se
     )
 
 
-def load_settings() -> Settings:
-    """Read saved settings. Anything missing or broken falls back to the default.
-    Settings saved by older versions, which had a single server, are carried over."""
-    data: dict[str, Any] = {}
+def read_settings() -> tuple[Settings, str]:
+    """Read saved settings. Returns (settings, problem).
+
+    Anything missing or broken in the file falls back to the default. Settings
+    saved by older versions, which had a single server, are carried over.
+
+    problem is "" when all is well. If the file is there but damaged, the
+    default settings are used, and problem is a sentence to tell you so. The
+    damaged file is first copied to settings.broken.json, so your servers can
+    still be found in it even after the settings are saved again."""
+    path = settings_path()
     try:
-        with settings_path().open(encoding="utf-8") as handle:
-            loaded = json.load(handle)
-        if isinstance(loaded, dict):
-            data = loaded
-    except Exception:
-        pass
+        loaded = json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return settings_from_data({}), ""  # the first time the program runs
+    except OSError as error:
+        return settings_from_data({}), (
+            f"Your settings file could not be read ({error.strerror or error}), "
+            "so the default settings are in use for now."
+        )
+    except ValueError:
+        loaded = None  # not JSON at all
+    if isinstance(loaded, dict):
+        return settings_from_data(loaded), ""
+    return settings_from_data({}), keep_broken_file(path)
+
+
+def keep_broken_file(path: Path) -> str:
+    """Copy a damaged settings file out of the way. Returns what to tell you."""
+    broken = path.with_name(BROKEN_FILE)
+    try:
+        shutil.copyfile(path, broken)
+    except OSError:
+        return (
+            "Your settings file is damaged, so the default settings are in use. "
+            "A copy of it could not be kept, so saving your settings will replace it."
+        )
+    return (
+        "Your settings file is damaged, so the default settings are in use. "
+        f"The damaged file was kept as {BROKEN_FILE} in {path.parent}."
+    )
+
+
+def load_settings() -> Settings:
+    """Read saved settings, without saying whether anything was wrong."""
+    return read_settings()[0]
+
+
+def settings_from_data(data: dict[str, Any]) -> Settings:
+    """Turn what was read from the settings file into Settings, checking every value."""
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)

@@ -1,6 +1,12 @@
 """The main window. It puts the pieces together: the window itself, showing
-messages, the menu, and the settings. The rest of its behaviour comes from the
-mixin classes in the other files."""
+messages, the menu, and the settings. The rest of its work is done by helpers,
+each in its own file:
+  servers_support.py  the servers, and the one you are typing to
+  typed_commands.py   what you type, and the commands for the whole program
+  review_buffer.py    reviewing and repeating messages
+  shortcuts.py        the keyboard shortcuts
+  links_support.py    links people have posted
+  scripts_support.py  extension scripts"""
 
 from __future__ import annotations
 
@@ -9,40 +15,33 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.app_info import TITLE
-from simple_irc.settings.settings_store import load_settings, save_settings
+from simple_irc.settings.settings_store import read_settings, save_settings
 from simple_irc.ui import sounds, speech
-from simple_irc.ui.links_support import LinksMixin
-from simple_irc.ui.review_buffer import ReviewMixin
-from simple_irc.ui.scripts_support import ScriptsMixin
-from simple_irc.ui.servers_support import ServersMixin
+from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.review_buffer import ReviewBuffer
+from simple_irc.ui.scripts_support import Scripting
+from simple_irc.ui.servers_support import ServerList
 from simple_irc.ui.settings_dialog import SettingsDialog
-from simple_irc.ui.sounds import make_sound_files
-from simple_irc.ui.typed_commands import TypedCommandsMixin
+from simple_irc.ui.shortcuts import Shortcuts
+from simple_irc.ui.typed_commands import TypedCommands
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
 
-class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, ScriptsMixin, wx.Frame):
+class MainFrame(wx.Frame):
     """The Simple IRC Client window."""
 
     def __init__(self) -> None:
         super().__init__(None, title=TITLE, size=(700, 500))
 
-        self.settings = load_settings()
-        self.sound_files = make_sound_files() if sounds.winsound else {}
-        self.scripts = None  # the script engine, when scripts are switched on
-        self.links = []  # links people have posted, newest first
-        self.connections = []  # one ServerConnection for each server
-        self.active = None  # the server your typing goes to
-        self.history = []  # recent chat messages from other people
-        self.mentions = []  # messages that mention you, and private messages
-        # The hidden review buffer. all_lines holds everything the client prints.
-        # review_pos and chat_pos are your reading places. None means "past the
-        # newest line", which is where you are until you start stepping back.
-        self.all_lines = []
-        self.review_pos = None
-        self.chat_pos = None
+        self.settings, settings_problem = read_settings()
+        self.sound_files = sounds.make_sound_files() if sounds.winsound else {}
+        self.servers = ServerList(self)
+        self.review = ReviewBuffer(self)
+        self.links = LinkList(self)
+        self.scripting = Scripting(self)
+        self.commands = TypedCommands(self)
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -67,19 +66,38 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
         panel.SetSizer(sizer)
 
         self.build_menu()
-        self.input_box.Bind(wx.EVT_TEXT_ENTER, self.on_enter)
-        self.setup_shortcuts()
-        self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
+        self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
+        self.shortcuts = Shortcuts(self)
+        self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)
 
         if speech.SPEAKER is None:
             self.add_message("Speech is not available: " + speech.SPEAK_ERROR)
         else:
             self.add_message("Speech is ready, using " + str(speech.SPEAKER.name) + ".", speak=True)
+        if settings_problem:
+            self.add_message(settings_problem, speak=True)
         self.input_box.SetFocus()
 
-        self.start_scripts()
-        self.setup_connections()
+        self.scripting.start()
+        self.servers.setup()
+
+    # ---- what connections and scripts use (see Window in server_connection.py) ----
+
+    @property
+    def connections(self) -> list[ServerConnection]:
+        return self.servers.connections
+
+    @property
+    def active(self) -> ServerConnection | None:
+        """The server your typing goes to."""
+        return self.servers.active
+
+    def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None:
+        self.links.add(urls, nick, where, server)
+
+    def fire_script_event(self, event: str, **ctx: str) -> None:
+        self.scripting.fire_event(event, **ctx)
 
     def add_message(
         self,
@@ -103,6 +121,8 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
             text = source.name + ", " + text
         wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable)
 
+    # ---- showing messages ---------------------------------------------------------
+
     def play_sound(self, name: str) -> None:
         if not self.settings.sounds:
             return
@@ -121,20 +141,7 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
     ) -> None:
         # The list is only added to. Your reading position never moves.
         self.messages.Append(text)
-        self.all_lines.append(text)
-        if len(self.all_lines) > 2000:
-            self.all_lines.pop(0)
-            if self.review_pos is not None:
-                self.review_pos = max(0, self.review_pos - 1)
-        if chat:
-            self.history.append(text)
-            if len(self.history) > 200:
-                self.history.pop(0)
-                if self.chat_pos is not None:
-                    self.chat_pos = max(0, self.chat_pos - 1)
-        if mention:
-            self.mentions.append(text)
-            self.mentions = self.mentions[-50:]
+        self.review.record(text, chat, mention)
         if sound:
             self.play_sound(sound)
         quiet = self.settings.quiet_mode and skippable
@@ -143,6 +150,8 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
                 speech.SPEAKER.speak(text, interrupt=False)
             except Exception as error:
                 self.messages.Append("Speech error: " + str(error))
+
+    # ---- the menu and settings ------------------------------------------------------
 
     def build_menu(self) -> None:
         menu = wx.Menu()
@@ -154,7 +163,7 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
         bar.Append(menu, "&File")
         self.SetMenuBar(bar)
         self.Bind(wx.EVT_MENU, self.open_settings, settings_item)
-        self.Bind(wx.EVT_MENU, self.open_scripts_folder, folder_item)
+        self.Bind(wx.EVT_MENU, self.scripting.open_folder, folder_item)
         self.Bind(wx.EVT_MENU, lambda event: self.Close(), exit_item)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
@@ -163,22 +172,22 @@ class MainFrame(ReviewMixin, ServersMixin, LinksMixin, TypedCommandsMixin, Scrip
             old = self.settings
             self.settings = dialog.get_settings()
             saved = save_settings(self.settings)
-            self.apply_settings()
+            self.shortcuts.apply()
             if saved:
                 self.add_message("Settings saved.", speak=True)
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
-            self.apply_server_changes(old)
+            self.servers.apply_changes(old)
             if old.scripts != self.settings.scripts:
                 if self.settings.scripts:
-                    self.start_scripts()
+                    self.scripting.start()
                 else:
-                    self.stop_scripts()
+                    self.scripting.stop()
                     self.add_message("Scripts are switched off.", speak=True)
         dialog.Destroy()
         self.input_box.SetFocus()
 
     def on_close(self, event: wx.CloseEvent) -> None:
-        self.stop_scripts()
-        self.shutdown_connections()
+        self.scripting.stop()
+        self.servers.shutdown()
         self.Destroy()

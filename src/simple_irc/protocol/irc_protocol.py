@@ -3,22 +3,13 @@ names, and the plain-English reasons a join can fail."""
 
 import re
 
+from simple_irc.protocol.message import Message
+
 
 def parse_line(line: str) -> tuple[str, str, list[str]]:
-    """Split one IRC line into (nick, command, params)."""
-    prefix = ""
-    if line.startswith(":"):
-        prefix, line = line[1:].split(" ", 1) if " " in line else (line[1:], "")
-    if " :" in line:
-        head, trailing = line.split(" :", 1)
-        parts = head.split()
-        parts.append(trailing)
-    else:
-        parts = line.split()
-    if not parts:
-        return "", "", []
-    nick = prefix.split("!")[0]
-    return nick, parts[0].upper(), parts[1:]
+    """Split one IRC line into (nick, command, params). See Message for the details."""
+    message = Message.parse(line)
+    return message.nick, message.command, list(message.params)
 
 
 # Reasons a join can fail, in plain words. The key is the server's number for it.

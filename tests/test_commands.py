@@ -1,11 +1,13 @@
 """Commands for one server, and settings changes made while connected
-(connection_commands.py, connection.py apply_connection_changes)."""
+(connection_commands.py, server_connection.py apply_connection_changes)."""
 
 import unittest
 from dataclasses import replace
 from unittest import mock
 
 from support import make_connection, registered
+
+from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 
 
 def run(conn, command, argument=""):
@@ -88,6 +90,17 @@ class CommandTests(unittest.TestCase):
             run(conn, command, argument)
             self.assertEqual(conn.frame.last().text, "You are not in a channel.", command)
         self.assertEqual(conn.sent, [])
+
+
+class CommandTableTests(unittest.TestCase):
+    def test_every_listed_command_has_a_handler(self):
+        # The main window sends exactly these to the server, so they must match.
+        conn = make_connection()
+        self.assertEqual(sorted(conn.commands.table), sorted(CONNECTION_COMMANDS))
+
+    def test_other_commands_are_not_ours(self):
+        conn = make_connection()
+        self.assertFalse(conn.handle_command("settings", ""))
 
 
 class SettingsChangeTests(unittest.TestCase):

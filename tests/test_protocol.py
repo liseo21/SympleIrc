@@ -9,11 +9,16 @@ from simple_irc.protocol.irc_protocol import (
     is_ctcp_request,
     mentions,
     parse_channels,
-    parse_line,
     split_text,
     strip_codes,
 )
 from simple_irc.protocol.message import Message
+
+
+def parse_line(line):
+    """The parts of a line that most code uses: (nick, command, params)."""
+    message = Message.parse(line)
+    return message.nick, message.command, list(message.params)
 
 
 class ParseLineTests(unittest.TestCase):

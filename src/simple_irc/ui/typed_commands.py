@@ -35,7 +35,7 @@ HELP = (
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
     "Slash timers off stops every script timer. "
-    "Sounds and quiet mode are in settings."
+    "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
 

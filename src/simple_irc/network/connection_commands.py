@@ -11,7 +11,8 @@ from simple_irc.protocol.irc_protocol import parse_channels
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
-# The commands handled here. The main window passes these on to the active server.
+# The commands handled here, each by the method of the same name. The main window
+# passes these on to the active server.
 CONNECTION_COMMANDS = (
     "join",
     "kick",
@@ -30,16 +31,9 @@ class ConnectionCommands:
 
     def __init__(self, conn: ServerConnection) -> None:
         self.conn = conn
+        # Each command is the method of the same name.
         self.table: dict[str, Callable[[str], None]] = {
-            "join": self.join,
-            "kick": self.kick,
-            "channel": self.channel,
-            "channels": self.channels,
-            "part": self.part,
-            "nick": self.nick,
-            "msg": self.msg,
-            "me": self.me,
-            "reconnect": self.reconnect,
+            name: getattr(self, name) for name in CONNECTION_COMMANDS
         }
 
     def handle(self, command: str, argument: str) -> bool:

@@ -1,9 +1,8 @@
-"""Reading IRC. Splitting a line from the server into its parts, tidying channel
-names, and the plain-English reasons a join can fail."""
+"""Reading IRC text: formatting codes, mentions, splitting long messages, tidying
+channel names, and the plain-English reasons a join can fail. Whole lines from
+the server are read by message.py."""
 
 import re
-
-from simple_irc.protocol.message import Message
 
 # Bold, colour, italic and other formatting codes that chat programs put inside
 # text: \x03 colours (with up to two numbers), \x04 hex colours, and the
@@ -51,12 +50,6 @@ def mentions(nick: str, text: str) -> bool:
         return False
     pattern = rf"(?<![{_NICK_CHARS}]){re.escape(nick)}(?![{_NICK_CHARS}])"
     return re.search(pattern, strip_codes(text), re.IGNORECASE) is not None
-
-
-def parse_line(line: str) -> tuple[str, str, list[str]]:
-    """Split one IRC line into (nick, command, params). See Message for the details."""
-    message = Message.parse(line)
-    return message.nick, message.command, list(message.params)
 
 
 # Reasons a join can fail, in plain words. The key is the server's number for it.

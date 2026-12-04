@@ -58,7 +58,7 @@ Start here
 
 protocol: reading IRC
     message.py           Splitting one line from the server into its parts.
-    irc_protocol.py      Tidying channel names, join-failure reasons, decoding text.
+    irc_protocol.py      Formatting codes, mentions, splitting long messages, channel names.
     links.py             Finding web addresses in text.
 
 network: one server
@@ -116,6 +116,8 @@ From this folder (the one with README.txt in it), type:
     python -m unittest discover -s tests
 Nothing extra needs installing, and no window opens. The tests use a throwaway
 folder, never your real settings, and a fake IRC server on your own computer.
+test_wiring.py checks the pieces are joined up: every command in /help is
+handled, every table points at real code, and the parts fit each other.
 
 TOOLS FOR CHANGING THE CODE (optional)
 The project's details, what it needs and how its tools are set up are in

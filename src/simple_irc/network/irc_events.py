@@ -92,6 +92,12 @@ class EventHandler:
             "TAGMSG": self.on_tagmsg,
             "MARKREAD": self.on_markread,
             "352": self.on_who_reply,
+            # The channel list (channel_list.py)
+            "321": lambda message: self.conn.channel_list.on_start(),
+            "322": lambda message: self.conn.channel_list.on_item(list(message.params)),
+            "323": lambda message: self.conn.channel_list.on_end(),
+            "263": self.on_list_refused,  # try again later
+            "416": self.on_list_refused,  # too many matches
         }
         for number in WHOIS_PARTS:
             self.table[number] = self.on_whois_part
@@ -630,6 +636,12 @@ class EventHandler:
         stamp = message.param(1)
         if stamp.startswith("timestamp=") and len(stamp) > len("timestamp="):
             self.conn.read_elsewhere(message.param(0), stamp[len("timestamp=") :])
+
+    def on_list_refused(self, message: Message) -> None:
+        """The server would not send its channel list, or not now."""
+        self.conn.channel_list.stopped()
+        why = message.params[-1] if message.params else "no reason given"
+        self.conn.add_message(f"The server would not send its channel list now: {why}", speak=True)
 
     def on_server_error(self, message: Message) -> None:
         """Server error replies, for example "no such nick" or "cannot join"."""

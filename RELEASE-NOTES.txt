@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.3: RELEASE NOTES
+SIMPLE IRC CLIENT 1.4: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,11 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.4
+
+- The channel list: F11, or /list, gets the server's channels. Type in the
+  search box to narrow them by name and topic, then Enter joins one.
 
 NEW IN 1.3
 

@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from simple_irc.network import client_certificate, proxy
 from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
+from simple_irc.network.channel_list import ChannelList
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
@@ -277,6 +278,7 @@ class ServerConnection:
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
         self.dcc = Dcc(self)
+        self.channel_list = ChannelList(self)  # the server's channels, for /list
         self.commands = ConnectionCommands(self)
 
     @property
@@ -925,6 +927,7 @@ class ServerConnection:
             reason = await self.read_lines(reader)
         finally:
             self.writer = None
+            self.channel_list.stopped()
             self.drop_waiting()
             writer.close()
             with contextlib.suppress(Exception):

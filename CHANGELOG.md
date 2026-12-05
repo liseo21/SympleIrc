@@ -901,16 +901,43 @@ You need someone else on IRC with a program that does DCC, such as mIRC or HexCh
 
 - Status: not yet confirmed on your machine.
 
+### Version 1.4: the channel list
+
+You no longer need to know a channel's name to find it.
+
+- **F11, or /list,** asks the server for its channels and opens the Channels window. Each reads as "#python, 1,204 people: The Python language", busiest first.
+- **The search box comes first** (Alt+S). Type words, and the list keeps only channels with every word in the name or topic, as you type. Enter or Down goes to the list.
+- **In the list, Enter (or Alt+J) joins** the channel you are on, and the window closes. Alt+R gets the list again from the server; Close (Alt+L), or Escape, closes without joining.
+- **/list python** opens it already searched.
+- **Big networks work:** Libera has tens of thousands of channels, which take a few seconds to arrive. The list's label says how many so far, the window keeps working while they come, and NVDA says when all of them have arrived. The busiest 1,000 matches are shown at once: more makes the window slow, so search to narrow it. Up to 100,000 channels are kept.
+- **A list fetched in the last 10 minutes is used again**, so F11 a second time opens at once.
+- Topics are cleaned up: formatting codes and the "[+nt]" modes some servers put first are taken out, and each is cut to 300 characters.
+- If the server will not send its list now (some limit how often you can ask), you hear what it said.
+- Searching is done on your computer, not by the server, so topics are searched too.
+- Version 1.4 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.4).
+- 715 automatic tests, 18 of them new.
+
+**Your checklist**
+
+- [ ] On Libera, F11 opens the Channels window, and its label says how many have arrived; NVDA says when they all have.
+- [ ] Typing "python" in the search box narrows the list; Down goes to it, and each line says the channel, how many people and the topic.
+- [ ] Enter on a channel joins it, and the window closes.
+- [ ] /list rust opens it already searched for rust.
+- [ ] Escape closes it without joining.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0, 1.1 and 1.2. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Version 1.3** (a double-click, or Enter if you choose, on a name in the people list talks privately) passed my own tests; its checklist is for you.
+- **Version 1.4** (the channel list, F11) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0, 1.1 and 1.2 you have.
 
-## Quick reference for version 1.3
+## Quick reference for version 1.4
 
 ### Keys
 
@@ -935,6 +962,7 @@ You need someone else on IRC with a program that does DCC, such as mIRC or HexCh
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
+- F11: the server's channel list, to search and join.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
@@ -951,6 +979,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /soundpack next, /sound join next, /sound leave next
 - /history
 - /dcc, /dcc accept, /dcc send name
+- /list
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
@@ -959,6 +988,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /names, /query name [message], /close, /unread
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
+- /list [words]: the channel list, already searched for the words
 - /dcc send name [file], /dcc chat name, /dcc accept [number or name], /dcc close [number or name]
 - /downloads: open the folder received files go in
 - /raw line, or /quote line

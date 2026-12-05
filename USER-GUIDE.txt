@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.3: USER GUIDE
+SIMPLE IRC CLIENT 1.4: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -55,6 +55,7 @@ HEARING MESSAGES AGAIN
 TALKING
 
     /join #channel          join a channel (Control+Shift+J starts it for you)
+    F11                     find channels: the server's list, to search and join (/list)
     /part                   leave the channel you are in
     /channel name           talk in another channel you are in
     /msg name text          a private message
@@ -69,6 +70,10 @@ Control+Shift and a letter puts the start of a command in the typing box for
 you to finish: J join, P part, M msg, E me, Q query, X close, W whois, N nick,
 A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect,
 V version, H ping, F send a file.
+
+The channel list (F11) has a search box first: type words, and only channels
+with all of them in the name or topic stay. Down goes to the list, busiest
+first, and Enter joins. /list python opens it already searched.
 
 
 PEOPLE

@@ -66,6 +66,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+F", "/dcc send ...", ""),
     ("Ctrl+Shift+Y", "/dcc accept", ""),
     ("F12", "/dcc", ""),
+    # Release 1.4: the channel list.
+    ("F11", "/list", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),

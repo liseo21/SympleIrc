@@ -14,6 +14,7 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
+from simple_irc.ui import channel_list_dialog
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -116,6 +117,9 @@ HELP = (
     "and slash dcc close turns it down or stops it. "
     "F12, or slash dcc, lists what is going on, with a number to choose each by. "
     "Slash downloads opens the folder received files go in. "
+    "F11, or slash list, opens the server's channel list. Type in the search box to narrow it "
+    "by name and topic, then Down to the list, and Enter joins a channel. "
+    "Slash list and words opens it already searched. "
     "Slash help says all this again."
 )
 
@@ -166,6 +170,7 @@ COMMANDS = (
     "soundpack",
     "soundsfolder",
     "downloads",
+    "list",
 )
 
 
@@ -533,6 +538,8 @@ class TypedCommands:
             frame.scripting.open_folder()
         elif command == "downloads":
             self.open_downloads()
+        elif command == "list":
+            channel_list_dialog.open_list(frame, argument)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

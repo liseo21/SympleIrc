@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.app_info import TITLE
+from simple_irc.protocol.links import short_links
 from simple_irc.settings.settings_store import (
     clean_raw_allowed,
     read_settings,
@@ -197,6 +198,10 @@ class MainFrame(wx.Frame):
 
     # ---- showing messages ---------------------------------------------------------
 
+    def spoken(self, text: str) -> str:
+        """How text is said: with web addresses as just their site, if you chose that."""
+        return short_links(text) if self.settings.short_links else text
+
     def play_sound(self, name: str) -> None:
         if not self.settings.sounds:
             return
@@ -229,7 +234,7 @@ class MainFrame(wx.Frame):
         quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.speak_box.GetValue():
             try:
-                speech.SPEAKER.speak(text, interrupt=False)
+                speech.SPEAKER.speak(self.spoken(text), interrupt=False)
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
 

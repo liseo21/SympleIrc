@@ -85,10 +85,23 @@ class SettingsDialog(wx.Dialog):
             settings.quiet_mode,
         )
         self.own_box = self.check(page, "Speak your o&wn messages", settings.speak_own)
+        self.short_links_box = self.check(
+            page, "Say &links as just their site, such as: link to example.com", settings.short_links
+        )
         self.quiet_own_box = self.check(
             page, "Quiet mode &also silences your own messages", settings.quiet_own
         )
-        self.lay_out(page, [words_label, self.words_box, self.quiet_box, self.own_box, self.quiet_own_box])
+        self.lay_out(
+            page,
+            [
+                words_label,
+                self.words_box,
+                self.quiet_box,
+                self.own_box,
+                self.quiet_own_box,
+                self.short_links_box,
+            ],
+        )
 
         # ---- Window ----
         page = pages["Window"]
@@ -293,6 +306,7 @@ class SettingsDialog(wx.Dialog):
             chat_arrows=self.chat_box.GetValue(),
             repeat_shortcuts=self.repeat_box.GetValue(),
             speak_own=self.own_box.GetValue(),
+            short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
             mention_words=clean_mention_words(self.words_box.GetValue()),

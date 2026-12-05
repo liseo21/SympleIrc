@@ -62,7 +62,7 @@ class ReviewBuffer:
             self.frame.append_line("Speech is not available.")
             return
         try:
-            speech.SPEAKER.speak(text, interrupt=True)
+            speech.SPEAKER.speak(self.frame.spoken(text), interrupt=True)
         except Exception as error:
             self.frame.append_line("Speech error: " + str(error))
 

@@ -56,6 +56,7 @@ class Settings:
     chat_arrows: bool = True  # Ctrl+Left and Ctrl+Right step through chat only
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_own: bool = False  # also speak the messages you send
+    short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 43
+SIMPLE IRC CLIENT, version 44
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -38,6 +38,8 @@ IRCV3
     have read up to with your other devices.
 
 LINKS
+    In settings, on the Speech tab, you can have links said as just their
+    site, such as "link to example.com", instead of the whole address.
     Every web address people post (in channels, private messages, actions,
     notices and topics) is remembered, newest first, up to 200. A link that
     comes up again moves to the top.

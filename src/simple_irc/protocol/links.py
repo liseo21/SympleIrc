@@ -67,6 +67,27 @@ def domain_of(url: str) -> str:
         return url
 
 
+def short_links(text: str) -> str:
+    """text with each web address said as just its site: "see link to example.com"
+    rather than the whole address, letter by letter (version 44, for speech only).
+    A site whose name uses lookalike letters is said in plain letters, with a warning."""
+
+    def shorten(match: re.Match[str]) -> str:
+        whole = match.group(0)
+        url = _trim(whole)
+        found = find_links(url)
+        if not found:
+            return whole
+        plain = lookalike(found[0])
+        if plain:
+            return f"link to {plain}, a site name in unusual letters{whole[len(url) :]}"
+        site = domain_of(found[0])
+        site = site[4:] if site.startswith("www.") else site
+        return f"link to {site}{whole[len(url) :]}"
+
+    return _LINK.sub(shorten, text)
+
+
 def lookalike(url: str) -> str | None:
     """If the site's name uses letters from outside the plain a to z, which can
     look just like ordinary letters (a Cyrillic a in a fake paypal.com), return

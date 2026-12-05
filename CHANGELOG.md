@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 43 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 44 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -766,23 +766,41 @@ The settings window had grown long, so it is now in six tabs. Every setting is s
 
 **Your checklist**
 
-- [ ] Control+comma opens settings on the Servers tab, in the server list, and NVDA says the tab.
-- [ ] Control+Tab goes through all six tabs and back round, and each one reads sensibly.
-- [ ] On the Window tab, Alt+T goes to times on messages; on the Scripts and privacy tab, Alt+T goes to CTCP replies. Each Alt key only goes somewhere on the tab you are on.
-- [ ] Changing something on any tab and pressing OK keeps it.
+- [x] Control+comma opens settings on the Servers tab, in the server list, and NVDA says the tab.
+- [x] Control+Tab goes through all six tabs and back round, and each one reads sensibly.
+- [x] On the Window tab, Alt+T goes to times on messages; on the Scripts and privacy tab, Alt+T goes to CTCP replies. Each Alt key only goes somewhere on the tab you are on.
+- [x] Changing something on any tab and pressing OK keeps it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 44: links said short
+
+A web address no longer has to be read out in full. Switch on "Say links as just their site" on the Speech tab of settings (Alt+L there), and "look at https://www.example.com/news/2026/12/story?id=4471" is said as "look at link to example.com".
+
+- Only speech changes. The message list, Control+L, copying and opening all keep the whole address.
+- Repeating a message (Control+1 to 9) and stepping through the review buffer say it short too.
+- A site whose name uses letters that only look like ordinary ones, as a fake paypal.com might, is said in plain letters with a warning: "link to xn--..., a site name in unusual letters".
+- It is off until you switch it on.
+- 623 automatic tests, 6 of them new.
+
+**Your checklist**
+
+- [ ] With it on, someone posting a long link is said as "link to" and the site.
+- [ ] The message list still shows the whole address, and Control+L still copies and opens it.
+- [ ] With it off, links are read in full as before.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 42. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 43. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 43** (settings in tabs) passed my own tests; its checklist is for you.
+- **Version 44** (links said short) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 42 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 43 you have.
 
-## Quick reference for version 43
+## Quick reference for version 44
 
 ### Keys
 
@@ -792,7 +810,7 @@ The settings window had grown long, so it is now in six tabs. Every setting is s
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
-  Speech tab, Alt+A: quiet mode also silences your own messages.
+  Speech tab, Alt+A: quiet mode also silences your own messages. Alt+L: say links as just their site.
   Scripts and privacy tab, Alt+T: tell people who ask which client you use (CTCP replies).
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.

@@ -394,25 +394,24 @@ The things most IRC users expect, which were missing.
 - **Now shown:** topic changes, mode changes, someone being away when you message them (spoken only when their away message is new), and the replies to the commands above.
 - Tested with 28 new automatic tests, and in the real window against a test server: every new command, the names list, Control+U and Control+J with a real unread message, and Up, Down and Tab in the typing box. That found two bugs, both fixed before release: on servers that use ! as a rank, names with it were dropped from the list; and Tab could bring back an old name after the box had been changed another way.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] Control+N in a channel: the list reads well with NVDA, and Enter puts the name in the typing box.
-- [ ] Type the start of someone's name and press Tab: NVDA says the name. Tab again goes on to the next one. Tab in an empty box still moves to the next control.
-- [ ] Up and Down in the typing box bring back what you typed.
-- [ ] `/query name hello`, then type a reply: it goes to them. `/close` brings you back to the channel.
-- [ ] Have someone message you in another channel: Control+U says so, and Control+J takes you there.
-- [ ] `/whois`, `/topic` and `/away` each give a clear spoken reply.
+- [x] Control+N in a channel: the list reads well with NVDA, and Enter puts the name in the typing box.
+- [x] Type the start of someone's name and press Tab: NVDA says the name. Tab again goes on to the next one. Tab in an empty box still moves to the next control.
+- [x] Up and Down in the typing box bring back what you typed.
+- [x] `/query name hello`, then type a reply: it goes to them. `/close` brings you back to the channel.
+- [x] Have someone message you in another channel: Control+U says so, and Control+J takes you there.
+- [x] `/whois`, `/topic` and `/away` each give a clear spoken reply.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 27. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 28. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 28** (everyday basics) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 27 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 28 you have.
 
 ## Quick reference for version 28
 

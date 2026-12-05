@@ -27,6 +27,7 @@ class ChannelMembers:
         # channel (irc_lower) -> {name (irc_lower) -> (marks, name as written)}
         self.channels: dict[str, dict[str, tuple[str, str]]] = {}
         self.loading: set[str] = set()  # channels whose list is being sent right now
+        self.away: frozenset[str] = frozenset()  # who is away (irc_lower), when the server says (away-notify)
         self.modes, self.marks = DEFAULT_PREFIXES
 
     def set_prefixes(self, value: str) -> None:
@@ -40,6 +41,15 @@ class ChannelMembers:
         """The connection ended: nobody is known any more."""
         self.channels = {}
         self.loading = set()
+        self.away = frozenset()
+
+    def set_away(self, nick: str, away: bool) -> None:
+        """nick went away, or came back."""
+        key = irc_lower(nick)
+        self.away = self.away | {key} if away else self.away - {key}
+
+    def is_away(self, nick: str) -> bool:
+        return irc_lower(nick) in self.away
 
     # ---- the server's list ----------------------------------------------------
 
@@ -99,6 +109,8 @@ class ChannelMembers:
 
     def renamed(self, old: str, new: str) -> None:
         before, after = irc_lower(old), irc_lower(new)
+        if before in self.away:
+            self.away = (self.away - {before}) | {after}
         for key, people in list(self.channels.items()):
             if before in people:
                 marks, _ = people[before]

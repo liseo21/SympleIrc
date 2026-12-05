@@ -8,6 +8,7 @@ own task, so a problem with one server never affects another.
 This file connects, notices a dead connection, reconnects automatically and
 sends lines. The rest is done by helpers that each look after one job:
   irc_events.py           what to do with each line the server sends
+  capabilities.py         asking the server what it can do (IRCv3)
   sasl_login.py           signing in while connecting
   send_pacer.py           the flood guard, which paces the lines sent
   ctcp.py                 answering CTCP requests
@@ -25,9 +26,11 @@ import logging
 import ssl
 import time
 from collections.abc import Sequence
+from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
 from simple_irc.network import client_certificate, proxy
+from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
@@ -70,6 +73,20 @@ ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your ni
 SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
 SEND_GAP = GAP  # then one line every this many seconds
 UNREAD_KEPT = 5  # missed messages kept for each place, which Control+J reads
+HISTORY_COUNT = 50  # messages asked for from a server's history, unless you ask for more
+HISTORY_MOST = 100  # the most asked for at once, unless the server allows fewer
+MARK_READ_GAP = 30  # seconds between read markers for the place you are in
+TYPING_GAP = 3  # seconds between "typing" notices to one person (the IRCv3 rule)
+
+
+def server_time(value: str | None) -> datetime | None:
+    """An IRCv3 time tag, such as 2026-12-05T10:00:00.000Z, as a local time."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone().replace(tzinfo=None)
+    except ValueError:
+        return None
 
 
 async def open_stream(
@@ -175,6 +192,7 @@ class Window(Protocol):
         skippable: bool = False,
         source: ServerConnection | None = None,
         place: str | None = None,
+        when: datetime | None = None,
     ) -> None: ...
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
@@ -230,8 +248,18 @@ class ServerConnection:
         self.unread_lines: dict[str, list[str]] = {}  # the latest few of them, for Control+J
         self.log_problem_said = False  # a chat log that cannot be written is reported once
         self.members = ChannelMembers()  # who is in each channel
+        # IRCv3 (version 42). Used on the network thread, unless it says otherwise.
+        self.line_time: datetime | None = None  # when the line being handled was sent (server-time)
+        self.line_stamp = ""  # the same, as the server wrote it, for read markers and history
+        self.replaying: str | None = None  # the place whose history is being handled, if any
+        self.history_limit = 0  # the most history the server gives at once, 0 if it did not say
+        self.latest: dict[str, str] = {}  # place (irc_lower) -> the newest message's time tag
+        self.read_up_to: dict[str, str] = {}  # place (irc_lower) -> the read marker's time tag
+        self.marked_at: dict[str, float] = {}  # place (irc_lower) -> when a marker was last sent
+        self.typing_sent: dict[str, float] = {}  # place (irc_lower) -> when "typing" was last sent
         # The helpers.
         self.events = EventHandler(self)
+        self.caps = Capabilities(self)
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
         self.commands = ConnectionCommands(self)
@@ -255,6 +283,7 @@ class ServerConnection:
         skippable: bool = False,
         place: str | None = None,
         where: str | None = None,
+        when: datetime | None = None,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
@@ -262,14 +291,26 @@ class ServerConnection:
         to, if any: what you chose with /speak there decides whether it is spoken
         and plays a sound. where is the channel or conversation whose window it
         goes in, if that is not place; your own messages are shown there, but
-        /speak does not silence them."""
+        /speak does not silence them. when is when it was sent: the server's time
+        for the line being handled, if it gave one, or else now. History is shown
+        but not spoken, and plays no sound."""
+        if self.replaying:
+            speak, sound, mention = False, None, False
         if place:
             mode = self.speech_mode(place)
             if mode == "off" or (mode == "mentions" and not mention):
                 speak, sound = False, None
         window = where if where is not None else place
         self.frame.add_message(
-            strip_codes(text), speak, chat, mention, sound, skippable, source=self, place=window
+            strip_codes(text),
+            speak,
+            chat,
+            mention,
+            sound,
+            skippable,
+            source=self,
+            place=window,
+            when=when or self.line_time,
         )
 
     def through(self) -> str:
@@ -301,10 +342,42 @@ class ServerConnection:
         """Show a message you sent. It is spoken only if you chose that, with
         "Speak your own messages", and quiet mode silences it only if you chose
         "Quiet mode also silences your own messages". logged is how it goes in
-        place's chat log, if you keep logs."""
+        place's chat log, if you keep logs.
+
+        When the server echoes your messages back (echo-message, if you switched
+        it on), nothing is shown now: it is shown when it comes back, by show_echo."""
+        if self.echoing():
+            return
         settings = self.frame.settings
         self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own, where=place)
         if place and logged:
+            self.log_chat(place, logged)
+
+    def echoing(self) -> bool:
+        """Whether the server sends your own messages back (IRCv3 echo-message)."""
+        return self.frame.settings.echo_messages and self.caps.has("echo-message")
+
+    def show_echo(self, kind: str, target: str, text: str) -> None:
+        """One of your own messages, as the server sent it back (or from history,
+        or from another of your devices). kind is PRIVMSG or NOTICE."""
+        own = self.frame.settings
+        action = text.startswith("\x01ACTION ")
+        if action:
+            text = text[len("\x01ACTION ") :].rstrip("\x01")
+        channel = target[:1] in ("#", "&")
+        place = target if channel else self.open_query(target)
+        if kind == "NOTICE":
+            shown, logged = f"Notice to {target}: {text}", f"Notice from {self.nick}: {text}"
+        elif action:
+            shown = logged = f"* {self.nick} {text}"
+            shown = self.channel_label(target, shown) if channel else shown
+        elif channel:
+            shown, logged = self.channel_label(target, "You: " + text), f"{self.nick}: {text}"
+        else:
+            shown, logged = f"You to {target}: {text}", f"{self.nick}: {text}"
+        self.add_message(shown, speak=own.speak_own, skippable=own.quiet_own, where=place)
+        self.note_time(place)
+        if not self.replaying:
             self.log_chat(place, logged)
 
     def log_chat(self, place: str, text: str) -> None:
@@ -313,7 +386,9 @@ class ServerConnection:
         such as NickServ are never logged, as what you send them can be a password."""
         if not self.frame.settings.chat_logs or irc_lower(place).endswith("serv"):
             return
-        problem = chat_logs.write(self.profile.name, place, strip_codes(text))
+        if self.replaying:
+            return  # history: it was logged when it first arrived, if you were here
+        problem = chat_logs.write(self.profile.name, place, strip_codes(text), self.line_time)
         if problem and not self.log_problem_said:
             self.log_problem_said = True
             self.add_message(f"The chat log could not be written: {problem}.", speak=True)
@@ -351,6 +426,66 @@ class ServerConnection:
         self.channel = name
         self.unread.pop(irc_lower(name), None)
         self.unread_lines.pop(irc_lower(name), None)
+        self.mark_read(name, now=True)
+
+    # ---- IRCv3: times, read markers, history and typing ------------------------------
+
+    def note_time(self, place: str) -> None:
+        """A message arrived in place: remember its time, for read markers."""
+        stamp = self.line_stamp
+        if stamp and stamp > self.latest.get(irc_lower(place), ""):
+            self.latest[irc_lower(place)] = stamp
+
+    def mark_read(self, place: str, now: bool = False) -> None:
+        """Tell the server you have read place up to its newest message, so your
+        other devices know (read-marker, if you switched it on). Unless now, at
+        most once every MARK_READ_GAP seconds. Safe to call from the window."""
+        if not (self.frame.settings.read_markers and self.caps.has(*READ_MARKER) and self.registered):
+            return
+        key = irc_lower(place)
+        newest = self.latest.get(key, "")
+        if not newest or newest <= self.read_up_to.get(key, ""):
+            return
+        if not now and time.time() - self.marked_at.get(key, 0.0) < MARK_READ_GAP:
+            return
+        self.read_up_to[key] = newest
+        self.marked_at[key] = time.time()
+        self.send_raw(f"MARKREAD {place} timestamp={newest}")
+
+    def read_elsewhere(self, place: str, stamp: str) -> None:
+        """The server says place was read up to stamp, perhaps on another device."""
+        key = irc_lower(place)
+        if stamp > self.read_up_to.get(key, ""):
+            self.read_up_to[key] = stamp
+        if stamp >= self.latest.get(key, "") and key in self.unread:
+            self.unread.pop(key, None)
+            self.unread_lines.pop(key, None)
+
+    def ask_history(self, place: str, count: int | None = None, quiet: bool = True) -> bool:
+        """Ask the server for place's latest messages. Only those since the newest
+        already seen, if any were. Returns False if the server keeps no history."""
+        if not self.caps.has(*CHATHISTORY):
+            if not quiet:
+                self.add_message("This server does not keep history for the program to ask for.", speak=True)
+            return False
+        count = max(1, min(count or HISTORY_COUNT, self.history_limit or HISTORY_MOST, HISTORY_MOST))
+        since = self.latest.get(irc_lower(place))
+        self.send_raw(f"CHATHISTORY LATEST {place} {'timestamp=' + since if since else '*'} {count}")
+        return True
+
+    def send_typing(self, place: str, state: str) -> None:
+        """Tell place you are typing ("active") or stopped ("done"), if you switched
+        that on and the server allows it. Called from the window."""
+        if not (self.frame.settings.share_typing and self.caps.has("message-tags") and self.registered):
+            return
+        key = irc_lower(place)
+        if state == "active":
+            if time.time() - self.typing_sent.get(key, 0.0) < TYPING_GAP:
+                return
+            self.typing_sent[key] = time.time()
+        elif self.typing_sent.pop(key, None) is None or state == "sent":
+            return  # nothing was said, or the message itself says you stopped
+        self.send_raw(f"@+typing={state} TAGMSG {place}")
 
     def open_query(self, nick: str) -> str:
         """Open a private conversation with nick, if it is not open. Returns its name as written."""
@@ -384,6 +519,7 @@ class ServerConnection:
         """A message arrived in where. Counted unless you are typing there now.
         line is how it reads, kept so Control+J can read the latest ones."""
         if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
+            self.mark_read(where)  # you are there, so it is read
             return
         key = irc_lower(where)
         count, mentioned, _ = self.unread.get(key, (0, 0, where))
@@ -404,7 +540,14 @@ class ServerConnection:
 
     def handle_line(self, line: str) -> None:
         """One line from the server."""
-        self.events.handle(Message.parse(line))
+        message = Message.parse(line)
+        self.line_stamp = message.tags.get("time", "")
+        self.line_time = server_time(self.line_stamp)
+        try:
+            self.events.handle(message)
+        finally:
+            self.line_time, self.line_stamp = None, ""
+            self.replaying = None
 
     def handle_line_safely(self, line: str) -> None:
         """Handle one line, without letting a mistake in this program end the connection.
@@ -454,6 +597,10 @@ class ServerConnection:
         """Drop the connection and connect again.
         reason is "settings" (start fresh from the saved settings) or "manual"."""
         network.call(self.restart, reason)
+
+    def apply_settings(self) -> None:
+        """Your settings changed: switch IRCv3 abilities on or off to match, if connected."""
+        network.call(self.caps.apply_settings)
 
     def wake_up(self) -> None:
         """Try again now, instead of waiting for the next attempt."""
@@ -744,7 +891,7 @@ class ServerConnection:
         self.drop_waiting()  # a fresh start for the flood guard
         self.saying_goodbye = False
         try:
-            self.sign_in.start()  # asks about signing in, only if a password is saved
+            self.caps.start()  # asks what the server can do, and signs in if a password is saved
             self.send_raw("NICK " + self.nick)
             self.send_raw("USER apple 0 * :Apple")
             reason = await self.read_lines(reader)
@@ -802,7 +949,7 @@ class ServerConnection:
                 # Nothing arrived for a few seconds. That is normal, unless it lasts.
                 if self.saying_goodbye:
                     continue
-                self.sign_in.check_timeout()
+                self.caps.check_timeout()
                 quiet = time.monotonic() - last_heard
                 if quiet > DEAD_AFTER:
                     return f"no reply from the server for {int(quiet)} seconds"

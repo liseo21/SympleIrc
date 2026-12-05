@@ -19,6 +19,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
@@ -44,6 +45,8 @@ settings = {
     "sounds": False,
     "show_times": True,
     "chat_logs": True,
+    "chat_history": True,  # IRCv3: the pretend server keeps history...
+    "echo_messages": True,  # ...and sends your messages back
 }
 (appdata / "SimpleIRC" / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
 os.environ["APPDATA"] = str(appdata)
@@ -56,8 +59,16 @@ def serve() -> None:
         threading.Thread(target=client, args=(sock,), daemon=True).start()
 
 
+OFFERED = b"server-time message-tags batch draft/chathistory echo-message away-notify multi-prefix"
+
+
+def stamp() -> bytes:
+    return b"@time=" + time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()).encode() + b" "
+
+
 def client(sock: socket.socket) -> None:
     buffer = b""
+    capped = user = False  # like a real server: no welcome until CAP END and USER
     while True:
         try:
             data = sock.recv(65536)
@@ -69,8 +80,20 @@ def client(sock: socket.socket) -> None:
         while b"\r\n" in buffer:
             line, buffer = buffer.split(b"\r\n", 1)
             received.append(line.decode("utf-8", "replace"))
-            if line.startswith(b"USER"):
-                sock.sendall(b":srv 001 Apple :Welcome\r\n")
+            if line == b"CAP LS 302":
+                sock.sendall(b":srv CAP * LS :" + OFFERED + b"\r\n")
+            elif line.startswith(b"CAP REQ :"):
+                sock.sendall(b":srv CAP * ACK :" + line[len(b"CAP REQ :") :] + b"\r\n")
+            elif line.startswith(b"CHATHISTORY LATEST #test"):
+                sock.sendall(b":srv BATCH +h1 chathistory #test\r\n")
+                sock.sendall(b"@batch=h1;time=2026-12-05T09:00:00.000Z :carol!u@h PRIVMSG #test :earlier\r\n")
+                sock.sendall(b":srv BATCH -h1\r\n")
+            elif line.startswith((b"PRIVMSG ", b"NOTICE ")):
+                sock.sendall(stamp() + b":Apple!u@h " + line + b"\r\n")  # echo-message
+            if line == b"CAP END" or line.startswith(b"USER"):
+                capped, user = capped or line == b"CAP END", user or line.startswith(b"USER")
+                if capped and user:
+                    sock.sendall(b":srv 001 Apple :Welcome\r\n")
             elif line.startswith(b"JOIN"):
                 channel = line.split()[1]
                 sock.sendall(b":Apple!u@h JOIN " + channel + b"\r\n")
@@ -185,6 +208,8 @@ TYPED = [
     "/sound join next",
     "/sound leave off",
     "/soundsfolder",
+    "/caps",
+    "/history 10",
     "/nosuchcommand",
 ]
 covered = {command.split()[0][1:] for command in TYPED} | {w[1:] for w in WAITS}
@@ -290,6 +315,20 @@ def finish(frame: MainFrame, start: int) -> None:
     ):
         check(f"the server got {line}", line in sent)
     check("nothing sent carried a NUL", not any("\0" in r for r in received))
+    check(
+        "IRCv3: asked what the server can do, took what it uses, then CAP END",
+        "CAP LS 302" in sent and "CAP END" in sent and any("draft/chathistory" in r for r in received),
+    )
+    check(
+        "IRCv3: history asked for on joining #test",
+        any(r.startswith("CHATHISTORY LATEST #test") for r in received),
+    )
+    check(
+        "IRCv3: history shown, and said",
+        any(t.endswith("1 earlier message from the history of #test.") for t in shown),
+    )
+    echoed = [t for t in shown if t.endswith("You: plain chat line")]
+    check("IRCv3: your message shown once, as the server sent it back", len(echoed) == 1, echoed)
     check("no web page or folder really opened", all(isinstance(o, str) for o in opened), opened)
     frame.Close()
 

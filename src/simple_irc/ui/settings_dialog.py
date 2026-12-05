@@ -19,6 +19,37 @@ def describe(profile: ServerProfile) -> str:
     return f"{profile.name}: {profile.server} port {profile.port}, nickname {profile.nick}, {start}{signs_in}"
 
 
+# The IRCv3 choices (capabilities.py): the setting, and its checkbox.
+FEATURES = (
+    ("chat_history", "When joining a channel, &fetch its recent messages from servers that keep history"),
+    ("echo_messages", "Show your messages as the server sends them &back (echo)"),
+    ("hear_typing", "&Say when someone is typing to you privately"),
+    ("share_typing", "&Let people see when you are typing to them"),
+    ("read_markers", "Share where you have &read up to with your other devices (read markers)"),
+)
+
+
+class FeaturesDialog(wx.Dialog):
+    """The IRCv3 choices, opened from the settings window. Each works only on
+    servers that offer it, and is off until you switch it on."""
+
+    def __init__(self, parent: wx.Window | None, values: dict[str, bool]) -> None:
+        super().__init__(parent, title="IRCv3 features")
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        self.boxes: dict[str, wx.CheckBox] = {}
+        for name, label in FEATURES:
+            box = wx.CheckBox(self, label=label)
+            box.SetValue(values[name])
+            self.boxes[name] = box
+            sizer.Add(box, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        self.SetSizerAndFit(sizer)
+        self.boxes[FEATURES[0][0]].SetFocus()
+
+    def values(self) -> dict[str, bool]:
+        return {name: box.GetValue() for name, box in self.boxes.items()}
+
+
 class SettingsDialog(wx.Dialog):
     def __init__(self, parent: wx.Window, settings: Settings) -> None:
         super().__init__(parent, title="Settings")
@@ -108,6 +139,10 @@ class SettingsDialog(wx.Dialog):
         self.people_box = wx.CheckBox(
             self, label="Show the people &in the channel you are in, beside the messages"
         )
+        # IRCv3, on servers that offer it (capabilities.py), in a window of its own.
+        self.features = {name: getattr(settings, name) for name, _ in FEATURES}
+        self.features_button = wx.Button(self, label="IRCv3 &features...")
+        self.features_button.Bind(wx.EVT_BUTTON, self.on_features)
         self.people_box.SetValue(settings.people_list)
         self.buffers_box.SetValue(settings.buffers)
         self.shown_only_box.SetValue(settings.speak_shown_only)
@@ -154,6 +189,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.ctcp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.times_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.logs_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.features_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
 
@@ -161,6 +197,13 @@ class SettingsDialog(wx.Dialog):
         self.on_buffers_toggle(None)
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
+
+    def on_features(self, event: wx.CommandEvent) -> None:
+        dialog = FeaturesDialog(self, self.features)
+        if dialog.ShowModal() == wx.ID_OK:
+            self.features = dialog.values()
+        dialog.Destroy()
+        self.features_button.SetFocus()
 
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
         # Hearing only the window you are in needs separate windows.
@@ -247,6 +290,11 @@ class SettingsDialog(wx.Dialog):
             buffers=self.buffers_box.GetValue(),
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
+            chat_history=self.features["chat_history"],
+            echo_messages=self.features["echo_messages"],
+            hear_typing=self.features["hear_typing"],
+            share_typing=self.features["share_typing"],
+            read_markers=self.features["read_markers"],
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.event_sounds(),
         )

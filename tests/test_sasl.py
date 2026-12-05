@@ -9,21 +9,24 @@ from support import make_connection
 
 def started(password="hunter2", **changes):
     conn = make_connection(password=password, **changes)
-    conn.sign_in.start()
+    conn.caps.start()
     return conn
 
 
 class SaslTests(unittest.TestCase):
     def test_no_password_means_no_sign_in(self):
         conn = started(password="")
-        self.assertEqual(conn.sent, [])
+        self.assertEqual(conn.sent, ["CAP LS 302"])  # asked what the server can do, all the same
         self.assertEqual(conn.sign_in.stage, "done")
+        conn.handle_line(":srv CAP * LS :sasl")
+        self.assertEqual(conn.sent, ["CAP LS 302", "CAP END"], "no signing in without a password")
 
     def test_full_sign_in(self):
         conn = started()
         self.assertEqual(conn.sent, ["CAP LS 302"])
         conn.handle_line(":srv CAP * LS :multi-prefix sasl=PLAIN,EXTERNAL")
         self.assertEqual(conn.sent[-1], "CAP REQ :sasl")
+        conn.handle_line(":srv CAP * ACK :multi-prefix")
         conn.handle_line(":srv CAP * ACK :sasl")
         self.assertEqual(conn.sent[-1], "AUTHENTICATE PLAIN")
         conn.handle_line("AUTHENTICATE +")
@@ -47,11 +50,12 @@ class SaslTests(unittest.TestCase):
         conn.handle_line(":srv CAP * LS * :multi-prefix away-notify")
         self.assertEqual(conn.sent, ["CAP LS 302"])
         conn.handle_line(":srv CAP * LS :sasl")
-        self.assertEqual(conn.sent[-1], "CAP REQ :sasl")
+        self.assertEqual(conn.sent[-2:], ["CAP REQ :multi-prefix away-notify", "CAP REQ :sasl"])
 
     def test_no_sasl_offered(self):
         conn = started()
         conn.handle_line(":srv CAP * LS :multi-prefix")
+        conn.handle_line(":srv CAP * ACK :multi-prefix")
         self.assertEqual(conn.sent[-1], "CAP END")
         self.assertIn("This server does not offer signing in, so carrying on without it.", conn.frame.texts())
 
@@ -85,8 +89,8 @@ class SaslTests(unittest.TestCase):
 
     def test_server_that_never_answers(self):
         conn = started()
-        with mock.patch("simple_irc.network.sasl_login.time.time", return_value=conn.sign_in.started + 21):
-            conn.sign_in.check_timeout()
+        with mock.patch("time.time", return_value=conn.sign_in.started + 21):
+            conn.caps.check_timeout()
         self.assertEqual(conn.sent[-1], "CAP END")
 
     def test_password_never_appears_in_messages(self):

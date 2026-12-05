@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 41 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 42 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -688,7 +688,7 @@ A check of the whole program before a release: is it safe, is anything broken, a
 
 ### Version 41: sound packs
 
-Choose your own sounds, and swap them whenever you like. Nothing changes until you do: the sounds are the same as before, and the Standard pack is the files already in your sounds folder.
+Choose your own sounds, and swap them whenever you like. Nothing changes until you do: the sounds are the same as before, and the Standard pack is the files already in your sounds folder. This is a first, simple version of sound packs: how they work may change later.
 
 - **A sound pack is a folder** inside the sounds folder, holding WAV files named after the sounds: message, mention, private, join, leave, connect and disconnect, each ending in .wav. A pack needs only the sounds you want to change; the rest play the standard ones. The folder's name is the pack's name.
 - **Swapping is easy:** put a new file in, or take one out, and it plays the next time. No restart or reload.
@@ -704,23 +704,61 @@ Choose your own sounds, and swap them whenever you like. Nothing changes until y
 
 Windows has sounds you can borrow, in C:\Windows\Media.
 
-- [ ] `/soundsfolder` opens the sounds folder. Make a folder in it called Test, and copy a WAV file from C:\Windows\Media into it, renamed join.wav.
-- [ ] F6 says "Sound pack: Test." and plays that sound. When someone joins a channel, you hear it. F6 again goes back to Standard.
-- [ ] F8 goes through the leave sounds, ending at off; with it off, nobody leaving makes a sound.
-- [ ] In settings (Control+comma), the sound pack and the join and leave sounds read sensibly with NVDA, and what you choose there is kept.
+- [x] `/soundsfolder` opens the sounds folder. Make a folder in it called Test, and copy a WAV file from C:\Windows\Media into it, renamed join.wav.
+- [x] F6 says "Sound pack: Test." and plays that sound. When someone joins a channel, you hear it. F6 again goes back to Standard.
+- [x] F8 goes through the leave sounds, ending at off; with it off, nobody leaving makes a sound.
+- [x] In settings (Control+comma), the sound pack and the join and leave sounds read sensibly with NVDA, and what you choose there is kept.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 42: IRCv3
+
+Servers that speak IRCv3, a newer version of the IRC protocol, are now asked what they can do every time you connect, not only when signing in. Servers without it connect as they always did.
+
+**On its own, with nothing to switch on:**
+
+- **The right times.** Each line shows the time the server sent it. This matters most for history, and for bouncers that replay what you missed. Chat logs use those times too.
+- **Every rank.** Someone who is both an operator and voiced keeps their voice when the operator rank is taken away.
+- **Who is away.** The people list says "away" after anyone who is.
+- **No false leaving.** When someone's address changes, it no longer looks like they left and came back.
+- **Abilities can come and go** while you are connected, if the server adds or removes them.
+- **`/caps`** says which IRCv3 abilities are switched on for the server you are talking to.
+- **F9, or `/history`,** asks the server for the latest messages where you are talking, on servers that keep history. `/history 20` asks for 20.
+
+**In settings, under IRCv3 features (Alt+F), each off until you switch it on:**
+
+- **Fetch history when you join a channel.** It is shown but not spoken, plays no sounds, runs no scripts and answers nothing, then you hear how many earlier messages there were. After a reconnect, only messages newer than what you already have are asked for.
+- **Show your messages as the server sends them back.** What you see is exactly what everyone else got, and messages you send from your other devices show up here too.
+- **Say when someone is typing to you privately.** Said once each time they start.
+- **Let people see when you are typing to them.** Slash commands are never shared.
+- **Share where you have read up to with your other devices.** A channel you read on your phone no longer counts as unread here, and the other way round.
+
+The settings window had run out of Alt keys, which is why these five are in a window of their own.
+
+- 616 automatic tests, 38 of them new. Ten ways of breaking it on purpose are all caught. release_check.py's pretend server now speaks IRCv3, with history and echoed messages (31 checks).
+
+**Your checklist**
+
+Libera.Chat supports most of this, but not history or typing. A server running Ergo, such as ergo.chat, supports all of it.
+
+- [ ] Connecting, signing in and joining work as before, and `/caps` names the abilities switched on.
+- [ ] With the people list on, someone who is away has "away" after their name.
+- [ ] In settings, IRCv3 features (Alt+F) opens a window with five checkboxes, and NVDA reads it sensibly.
+- [ ] On a server with history, F9 shows recent messages without reading them all out, then says how many there were.
+- [ ] Optional: with showing your messages as the server sends them back switched on, each message you send appears once.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 40. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 41. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 41** (sound packs) passed my own tests; its checklist is for you.
+- **Version 42** (IRCv3) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 40 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 41 you have.
 
-## Quick reference for version 41
+## Quick reference for version 42
 
 ### Keys
 
@@ -740,6 +778,7 @@ Windows has sounds you can borrow, in C:\Windows\Media.
 - With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
+- F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
@@ -754,6 +793,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /keys [key or reset], /bind key /command (end with ... to put it in the typing box), /unbind key
 - /speak next
 - /soundpack next, /sound join next, /sound leave next
+- /history
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
@@ -771,6 +811,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /scripts, /load name, /unload name, /reload, /timers, /timers off
 - /scriptraw: scripts allowed to send raw lines. /scriptraw forget name: make one ask again
 - /soundpack [name, standard or next], /soundsfolder
+- /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)

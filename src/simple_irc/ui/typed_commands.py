@@ -96,6 +96,12 @@ HELP = (
     "F7, or slash sound join next, changes the sound for people joining, "
     "and F8, or slash sound leave next, the sound for people leaving or quitting. "
     "Slash sound on its own says every sound, and slash sound join off silences one. "
+    "On servers with IRCv3, slash caps says which abilities are switched on. "
+    "F9, or slash history, asks the server for the latest messages where you are talking, "
+    "and slash history and a number asks for that many. "
+    "In settings you can choose to fetch history when you join, to hear when someone is typing to you, "
+    "to let people see when you type, to show your messages as the server sends them back, "
+    "and to share where you have read up to with your other devices. "
     "Slash help says all this again."
 )
 
@@ -162,6 +168,9 @@ class TypedCommands:
         text = frame.input_box.GetValue().strip()
         if not text:
             return
+        conn = frame.servers.active
+        if conn is not None and conn.channel:
+            conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
         frame.input_box.Clear()
         frame.typing.history.add(text)
         if text.startswith("/"):

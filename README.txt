@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 41
+SIMPLE IRC CLIENT, version 42
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -24,6 +24,18 @@ SOUND PACKS
     and F8, or /sound leave next, choose the sounds for people joining and
     leaving, including off. /sound on its own says every sound. The settings
     window has the pack and the join and leave sounds too.
+
+IRCV3
+    Servers with IRCv3 are asked what they can do as you connect. Without you
+    doing anything: each line shows the time the server sent it, the people
+    list shows everyone's ranks and who is away, and someone's address
+    changing no longer looks like them leaving and coming back.
+    /caps says what is switched on. F9, or /history, asks for the latest
+    messages where you are talking. In settings, IRCv3 features (Alt+F) has
+    five choices, each off until you switch it on: fetch history when you
+    join, show your messages as the server sends them back, say when someone
+    is typing to you, let people see when you type, and share where you
+    have read up to with your other devices.
 
 LINKS
     Every web address people post (in channels, private messages, actions,
@@ -107,6 +119,7 @@ network: one server
     server_connection.py One connection to one server: its nickname and channels.
                          Connecting, noticing a dead connection, reconnecting.
     event_loop.py        The network thread, which looks after every server's connection.
+    capabilities.py      Asking the server what it can do (IRCv3) as you connect.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     irc_events.py        What happens for each message, join, part, kick, invite ...

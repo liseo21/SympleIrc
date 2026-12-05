@@ -78,6 +78,12 @@ class Settings:
     key_bindings: tuple[tuple[str, str], ...] = ()
     # Sound packs (sound_choices.py): the pack in use, "" for the program's own sounds,
     # and (event, choice) for an event that plays something else, or "off".
+    # IRCv3 (capabilities.py), each only on servers that offer it:
+    echo_messages: bool = False  # your messages are shown as the server sends them back
+    chat_history: bool = False  # recent messages are asked for when you join a channel
+    hear_typing: bool = False  # say when someone is typing to you privately
+    share_typing: bool = False  # let whoever you are typing to know
+    read_markers: bool = False  # share where you have read up to with your other devices
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()
 

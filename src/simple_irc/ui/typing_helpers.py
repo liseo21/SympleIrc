@@ -83,6 +83,17 @@ class TypingHelpers:
         self.after = ""
         self.filled = ""  # what Tab last put in the box
 
+    def on_text(self, event: wx.CommandEvent) -> None:
+        """What is in the typing box changed: tell whoever you are typing to, if you
+        switched that on in settings and the server allows it (IRCv3 typing)."""
+        event.Skip()
+        frame = self.frame
+        conn = frame.servers.active
+        if conn is None or not conn.channel or not frame.settings.share_typing:
+            return
+        text = frame.input_box.GetValue()
+        conn.send_typing(conn.channel, "active" if text.strip() and not text.startswith("/") else "done")
+
     def on_key(self, event: wx.KeyEvent) -> None:
         code = event.GetKeyCode()
         plain = not (event.ControlDown() or event.AltDown())

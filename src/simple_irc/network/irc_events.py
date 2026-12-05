@@ -6,6 +6,7 @@ Each command the server can send has its own method, looked up in a table."""
 from __future__ import annotations
 
 import random
+import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -20,7 +21,10 @@ if TYPE_CHECKING:
 # What an ignored person sends that is hidden: messages, actions, notices,
 # CTCP requests (which are not answered either), and invites. Joining, leaving
 # and nickname changes are still shown, so you know who is in the channel.
-IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE"})
+IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG"})
+HISTORY_BATCHES = ("chathistory", "draft/chathistory")
+TYPING_TAGS = ("+typing", "+draft/typing")
+TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 
 
 def in_channel(target: str) -> bool:
@@ -47,6 +51,9 @@ class EventHandler:
         self.conn = conn
         self.whois: dict[str, list[str]] = {}  # the parts of a /whois reply, until it ends
         self.away_said: dict[str, str] = {}  # the last away message heard from each person
+        # IRCv3 batches, by their id: (kind, the channel or person it is about, lines so far).
+        self.batches: dict[str, tuple[str, str, int]] = {}
+        self.typing: dict[str, float] = {}  # person (irc_lower) -> when they were said to be typing
         self.table: dict[str, Callable[[Message], None]] = {
             "PING": self.on_ping,
             "001": self.on_welcome,
@@ -78,6 +85,13 @@ class EventHandler:
             "305": self.on_back,
             "306": self.on_away,
             "318": self.on_whois_end,
+            # IRCv3 (capabilities.py)
+            "BATCH": self.on_batch,
+            "AWAY": self.on_away_notify,
+            "CHGHOST": self.on_chghost,
+            "TAGMSG": self.on_tagmsg,
+            "MARKREAD": self.on_markread,
+            "352": self.on_who_reply,
         }
         for number in WHOIS_PARTS:
             self.table[number] = self.on_whois_part
@@ -91,6 +105,12 @@ class EventHandler:
         # A name with a dot in it is a server (nicknames cannot have dots), and is never ignored.
         if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
+        batch = self.batches.get(message.tags.get("batch", ""))
+        if batch is not None and batch[0] in HISTORY_BATCHES:
+            # History the server is replaying: shown, but not spoken or answered.
+            self.conn.replaying = batch[1]
+            if message.command in ("PRIVMSG", "NOTICE"):
+                self.batches[message.tags["batch"]] = (batch[0], batch[1], batch[2] + 1)
         handler = self.table.get(message.command)
         if handler is not None:
             handler(message)
@@ -122,6 +142,7 @@ class EventHandler:
         conn.registered = True
         conn.connected = True
         conn.sign_in.stage = SignInStage.DONE
+        conn.caps.welcomed()
         # The server says which nickname you got. It can differ from the one
         # asked for, for example when the server cut it to its length limit.
         conn.nick = message.param(0) or conn.nick
@@ -186,7 +207,7 @@ class EventHandler:
 
     def on_cap(self, message: Message) -> None:
         if len(message.params) >= 2:
-            self.conn.sign_in.on_cap(message.params)
+            self.conn.caps.on_cap(message.params)
 
     def on_authenticate(self, message: Message) -> None:
         if message.params:
@@ -197,7 +218,7 @@ class EventHandler:
 
     def on_unknown_command(self, message: Message) -> None:
         if len(message.params) >= 2 and message.params[1].upper() == "CAP":
-            self.conn.sign_in.on_unknown_cap()
+            self.conn.caps.unknown()
         else:
             self.on_server_error(message)
 
@@ -219,6 +240,8 @@ class EventHandler:
                 # Nothing chosen yet, so use this one for now.
                 conn.channel = where
             conn.add_message("You joined " + where + ".", speak=True, where=where)
+            if conn.frame.settings.chat_history:
+                conn.ask_history(where)
         else:
             conn.add_message(
                 who + " joined " + where + ".", speak=True, sound="join", skippable=True, place=where
@@ -328,10 +351,12 @@ class EventHandler:
             conn.add_message(f"{who} cleared the topic of {channel}.", speak=True, place=channel)
 
     def on_server_features(self, message: Message) -> None:
-        """005: what this server supports. Only the marks for ranks are used."""
+        """005: what this server supports. The marks for ranks, and how much history it gives."""
         for token in message.params[1:-1]:
             if token.startswith("PREFIX="):
                 self.conn.members.set_prefixes(token[len("PREFIX=") :])
+            elif token.upper().startswith("CHATHISTORY=") and token.partition("=")[2].isdigit():
+                self.conn.history_limit = int(token.partition("=")[2])
 
     def on_names(self, message: Message) -> None:
         """353: some of the people in a channel. Kept for the names list, not shown."""
@@ -341,6 +366,9 @@ class EventHandler:
     def on_names_end(self, message: Message) -> None:
         if len(message.params) >= 2:
             self.conn.members.end_names(message.params[1])
+            if self.conn.caps.has("away-notify") and in_channel(message.params[1]):
+                # Who is away already; away-notify tells of changes from now on.
+                self.conn.send_raw("WHO " + message.params[1])
 
     def on_mode(self, message: Message) -> None:
         if len(message.params) < 2:
@@ -436,6 +464,21 @@ class EventHandler:
             conn.add_message(nick + " is now known as " + new_nick + ".", speak=True, skippable=True)
         conn.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
+    def on_away_notify(self, message: Message) -> None:
+        """AWAY from someone (away-notify): they went away, or came back. Kept for the
+        people list, not shown."""
+        if message.nick:
+            self.conn.members.set_away(message.nick, bool(message.param(0)))
+
+    def on_who_reply(self, message: Message) -> None:
+        """352: one person in a WHO reply. G in their flags means they are away."""
+        if len(message.params) >= 7:
+            self.conn.members.set_away(message.params[5], "G" in message.params[6])
+
+    def on_chghost(self, message: Message) -> None:
+        """Someone's address changed (chghost). Nothing to show: without this, the
+        server would have made it look like they left and came back."""
+
     def on_quit(self, message: Message) -> None:
         nick = message.nick
         self.conn.members.quit(nick)
@@ -450,10 +493,16 @@ class EventHandler:
         conn = self.conn
         nick = message.nick
         target, text = message.params[0], message.params[1]
+        if self.is_me(nick) and (conn.echoing() or conn.replaying):
+            if not is_ctcp_request(text) or text.startswith("\x01ACTION "):
+                conn.show_echo("PRIVMSG", target, text)
+            return  # your own message, back from the server
         if is_ctcp_request(text):
-            # CTCP requests are answered quietly. They are not chat.
-            conn.ctcp.on_request(nick, text)
+            # CTCP requests are answered quietly. They are not chat. Old ones in history are not.
+            if not conn.replaying:
+                conn.ctcp.on_request(nick, text)
             return
+        self.typing.pop(irc_lower(nick), None)  # they finished typing
         private = self.is_me(target)
         mention = private or conn.is_mention(text)
         is_action = text.startswith("\x01ACTION ")
@@ -479,9 +528,13 @@ class EventHandler:
             line, speak=True, chat=True, mention=mention, sound=sound, skippable=not mention, place=place
         )
         if place:
-            conn.note_unread(place, mention, short)  # Control+J says the place first
+            conn.note_time(place)
+            if not conn.replaying:
+                conn.note_unread(place, mention, short)  # Control+J says the place first
             conn.log_chat(place, short)
         conn.note_links(text, nick, target if channel else "private message")
+        if conn.replaying:
+            return  # scripts are not run again for old messages
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
             nick=nick,
@@ -496,6 +549,10 @@ class EventHandler:
         conn = self.conn
         nick = message.nick
         target, text = message.params[0], message.params[1]
+        if self.is_me(nick) and (conn.echoing() or conn.replaying):
+            if not text.startswith("\x01"):
+                conn.show_echo("NOTICE", target, text)
+            return  # your own notice, or your answer to a CTCP request, back from the server
         if text.startswith("\x01"):
             reply = text.strip("\x01")
             conn.add_message(f"Reply from {nick or 'server'}: {reply}")
@@ -515,8 +572,11 @@ class EventHandler:
         if not is_server:
             channel = in_channel(target)
             if channel:
+                conn.note_time(target)
                 conn.log_chat(target, f"Notice from {who}: {text}")
             conn.note_links(text, nick, target if channel else "private message")
+            if conn.replaying:
+                return
             conn.fire_script_event(
                 "NOTICE",
                 nick=nick,
@@ -524,6 +584,49 @@ class EventHandler:
                 target=target if channel else nick,
                 text=text,
             )
+
+    # ---- IRCv3 ---------------------------------------------------------------------
+
+    def on_batch(self, message: Message) -> None:
+        """BATCH +id kind [about]: lines that belong together start. BATCH -id: they end.
+        History says how many messages it brought, once it ends."""
+        tag = message.param(0)
+        if tag.startswith("+") and len(tag) > 1:
+            self.batches[tag[1:]] = (message.param(1).lower(), message.param(2), 0)
+            if len(self.batches) > 50:  # a server that never ends its batches
+                self.batches.pop(next(iter(self.batches)))
+        elif tag.startswith("-"):
+            kind, about, count = self.batches.pop(tag[1:], ("", "", 0))
+            if kind in HISTORY_BATCHES:
+                self.conn.replaying = None
+                if count:
+                    many = "1 earlier message" if count == 1 else f"{count} earlier messages"
+                    self.conn.add_message(f"{many} from the history of {about}.", speak=True, where=about)
+                else:
+                    self.conn.add_message(f"No earlier messages in {about}.", where=about)
+
+    def on_tagmsg(self, message: Message) -> None:
+        """A message with only tags. Used for someone typing to you privately, which
+        is said if you switched that on."""
+        conn = self.conn
+        state = next((message.tags[t] for t in TYPING_TAGS if t in message.tags), "")
+        nick = message.nick
+        if not state or conn.replaying or not self.is_me(message.param(0)) or self.is_me(nick):
+            return
+        key = irc_lower(nick)
+        if state != "active":
+            self.typing.pop(key, None)
+            return
+        fresh = time.monotonic() - self.typing.get(key, -TYPING_FRESH) < TYPING_FRESH
+        self.typing[key] = time.monotonic()
+        if not fresh and conn.frame.settings.hear_typing:
+            conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
+
+    def on_markread(self, message: Message) -> None:
+        """MARKREAD place timestamp=...: where you have read up to, perhaps on another device."""
+        stamp = message.param(1)
+        if stamp.startswith("timestamp=") and len(stamp) > len("timestamp="):
+            self.conn.read_elsewhere(message.param(0), stamp[len("timestamp=") :])
 
     def on_server_error(self, message: Message) -> None:
         """Server error replies, for example "no such nick" or "cannot join"."""

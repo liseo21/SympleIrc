@@ -31,6 +31,7 @@ class PeopleList:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.names: list[str] = []  # as the server gave them, with marks, as now shown
+        self.shown: list[str] = []  # how they read in the list, with who is away
         self.where: tuple[str, str] | None = None  # (server id, channel) now shown
         self.timer = wx.Timer(frame)
         frame.Bind(wx.EVT_TIMER, lambda event: self.refresh(), self.timer)
@@ -111,10 +112,17 @@ class PeopleList:
             self.where = (conn.profile.id, channel.lower())
         if frame.people_label.GetLabel() != label:
             frame.people_label.SetLabel(label)
-        if names != self.names:
+        # "away" after someone who is, when the server says (IRCv3 away-notify).
+        members = found[0].members if found else None
+        shown = [
+            spoken_name(name, marks) + (", away" if members and members.is_away(name.lstrip(marks)) else "")
+            for name in names
+        ]
+        if names != self.names or shown != self.shown:
             chosen = self.chosen()
             self.names = names
-            listbox.Set([spoken_name(name, marks) for name in names])
+            self.shown = shown
+            listbox.Set(shown)
             plain = [name.lstrip(marks) for name in names]
             if chosen in plain:
                 listbox.SetSelection(plain.index(chosen))

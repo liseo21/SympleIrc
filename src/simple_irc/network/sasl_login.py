@@ -3,8 +3,8 @@
 Some servers and channels only let you in once you have signed in to your
 account. This happens while connecting, before you join any channel, so the
 channels you join already know who you are. It is only used for a server that
-has a password or a certificate saved. Without either, connecting works
-exactly as before.
+has a password or a certificate saved. Asking the server what it can do is
+done by capabilities.py, which hands the list over here.
 
 Two ways of signing in: with your certificate (EXTERNAL), which sends no
 password at all, and with your login name and password (PLAIN). With a
@@ -29,7 +29,7 @@ class SignInStage(StrEnum):
     """How far signing in has got, on the current connection."""
 
     DONE = "done"  # finished, failed, or not wanted
-    LISTING = "listing"  # asked the server what it can do
+    LISTING = "listing"  # waiting for the server's list of what it can do
     REQUESTED = "requested"  # asked to sign in
     AUTHENTICATING = "authenticating"  # sending the login name and password
 
@@ -69,14 +69,12 @@ class SignIn:
         self.started = time.time()
         self.offered = {}
         self.mechanism = ""
-        if self.stage == SignInStage.LISTING:
-            self.conn.send_raw("CAP LS 302")
 
     def finish(self) -> None:
-        """Tell the server we are finished, so it can welcome us."""
+        """Finished, so the server can welcome us once the rest is done."""
         if self.stage != SignInStage.DONE:
             self.stage = SignInStage.DONE
-            self.conn.send_raw("CAP END")
+            self.conn.caps.sign_in_finished()
 
     def give_up(self, reason: str) -> None:
         """Carry on connecting without signing in, and say why."""
@@ -89,18 +87,10 @@ class SignIn:
             self.conn.log("Sign in timed out in state " + self.stage)
             self.give_up("The server did not finish signing you in, so carrying on without it.")
 
-    def on_cap(self, params: tuple[str, ...]) -> None:
-        """The server answering our request to negotiate. params look like
-        (your name, LS, the list) or (your name, ACK, sasl)."""
-        sub = params[1].upper()
-        if sub == "LS":
-            listed = params[-1]
-            more = len(params) > 3 and params[2] == "*"  # the list continues on the next line
-            for item in listed.split():
-                name, _, value = item.partition("=")
-                self.offered[name.lower()] = value
-            if more or self.stage != SignInStage.LISTING:
-                return
+    def listed(self, offered: dict[str, str]) -> None:
+        """The server's whole list of what it can do has arrived."""
+        self.offered = dict(offered)
+        if self.stage == SignInStage.LISTING:
             if "sasl" not in self.offered:
                 self.give_up("This server does not offer signing in, so carrying on without it.")
                 return
@@ -119,12 +109,17 @@ class SignIn:
                 return
             self.mechanism = choices[0]
             self.stage = SignInStage.REQUESTED
-            self.conn.send_raw("CAP REQ :sasl")
-        elif sub == "ACK" and self.stage == SignInStage.REQUESTED:
-            if "sasl" in params[-1].lower().split():
-                self.stage = SignInStage.AUTHENTICATING
-                self.conn.send_raw("AUTHENTICATE " + self.mechanism)
-        elif sub == "NAK" and self.stage == SignInStage.REQUESTED:
+            self.conn.caps.request(["sasl"])
+
+    def acked(self, names: list[str]) -> None:
+        """The server agreed to some of what was asked for."""
+        if self.stage == SignInStage.REQUESTED and "sasl" in names:
+            self.stage = SignInStage.AUTHENTICATING
+            self.conn.send_raw("AUTHENTICATE " + self.mechanism)
+
+    def refused(self, names: list[str]) -> None:
+        """The server refused some of what was asked for."""
+        if self.stage == SignInStage.REQUESTED and "sasl" in names:
             self.give_up("The server refused to let you sign in, so carrying on without it.")
 
     def on_authenticate(self, data: str) -> None:

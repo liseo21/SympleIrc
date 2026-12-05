@@ -88,9 +88,12 @@ class SettingsTests(unittest.TestCase):
 class SignInTests(unittest.TestCase):
     def connect(self, password="", certificate=GOOD, offered="sasl=EXTERNAL,PLAIN"):
         conn = make_connection(password=password, certificate=certificate)
-        conn.sign_in.start()
+        conn.caps.start()
         self.assertEqual(conn.sent, ["CAP LS 302"])
         conn.handle_line(f":srv CAP * LS :multi-prefix {offered}")
+        # multi-prefix is asked for on its own (capabilities.py); these tests are about signing in.
+        conn.sent.remove("CAP REQ :multi-prefix")
+        conn.handle_line(":srv CAP * ACK :multi-prefix")
         return conn
 
     def texts(self, conn):
@@ -157,8 +160,9 @@ class SignInTests(unittest.TestCase):
 
     def test_nothing_changes_without_a_password_or_certificate(self):
         conn = make_connection()
-        conn.sign_in.start()
-        self.assertEqual(conn.sent, [])
+        conn.caps.start()
+        conn.handle_line(":srv CAP * LS :sasl")
+        self.assertEqual(conn.sent, ["CAP LS 302", "CAP END"], "asked what the server can do, but no sign in")
 
 
 class FingerprintCommandTests(unittest.TestCase):

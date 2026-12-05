@@ -65,7 +65,7 @@ class PasswordTests(LogTestCase):
 
     def test_signing_in(self):
         conn = make_connection(password=self.PASSWORD)
-        conn.sign_in.start()
+        conn.caps.start()
         for line in (
             ":srv CAP * LS :sasl=PLAIN",
             ":srv CAP * ACK :sasl",
@@ -80,7 +80,7 @@ class PasswordTests(LogTestCase):
 
     def test_a_wrong_password(self):
         conn = make_connection(password=self.PASSWORD)
-        conn.sign_in.start()
+        conn.caps.start()
         for line in (
             ":srv CAP * LS :sasl",
             ":srv CAP * ACK :sasl",

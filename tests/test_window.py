@@ -27,7 +27,7 @@ from simple_irc.ui import links_support, main_window, servers_support, sounds, s
 from simple_irc.ui.links_dialog import LinksDialog
 from simple_irc.ui.names_dialog import NamesDialog
 from simple_irc.ui.server_dialog import ServerDialog
-from simple_irc.ui.settings_dialog import SettingsDialog
+from simple_irc.ui.settings_dialog import FEATURES, FeaturesDialog, SettingsDialog
 
 APP = wx.GetApp() or wx.App()
 
@@ -531,6 +531,7 @@ class DialogTests(unittest.TestCase):
             ServerDialog(None, self.every_value_changed(), [], "Edit server"),  # pyright: ignore[reportArgumentType]
             LinksDialog(None, [record], True),  # pyright: ignore[reportArgumentType]
             NamesDialog(None, "#test", ["@bob", "carol"], "@+"),  # pyright: ignore[reportArgumentType]
+            FeaturesDialog(None, {name: False for name, _ in FEATURES}),
         ]
         for dialog in dialogs:
             with self.subTest(dialog=type(dialog).__name__):
@@ -597,8 +598,17 @@ class DialogTests(unittest.TestCase):
                 self.assertEqual(len(changed), 1, "a checkbox changes no setting, or more than one")
             switched += changed
         self.assertEqual(len(switched), len(set(switched)), "two checkboxes change the same setting")
+        # The IRCv3 choices have a window of their own, opened from the settings window.
+        features = FeaturesDialog(None, {name: False for name, _ in FEATURES})
+        self.addCleanup(features.Destroy)
+        for name, box in features.boxes.items():
+            box.SetValue(True)
+            self.assertEqual([n for n, on in features.values().items() if on], [name])
+            box.SetValue(False)
+        switched += [name for name, _ in FEATURES]
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
         self.assertEqual(switches - set(switched), set(), "a switch with no checkbox")
+        self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
 
     def test_mention_words_box(self):
         dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]

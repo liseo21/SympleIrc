@@ -132,6 +132,7 @@ class MainFrame(wx.Frame):
         self.build_menu()
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
         self.input_box.Bind(wx.EVT_KEY_DOWN, self.typing.on_key)
+        self.input_box.Bind(wx.EVT_TEXT, self.typing.on_text)
         self.shortcuts = Shortcuts(self)
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)
@@ -176,6 +177,7 @@ class MainFrame(wx.Frame):
         skippable: bool = False,
         source: ServerConnection | None = None,
         place: str | None = None,
+        when: datetime | None = None,
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -185,13 +187,13 @@ class MainFrame(wx.Frame):
         mention: it mentions you, or is a private message.
         sound: the name of a sound to play, such as "message" or "join".
         skippable: quiet mode does not speak it (ordinary chat, other people joining).
-        place: the channel or conversation it belongs to, for its window (buffers_support.py)."""
+        place: the channel or conversation it belongs to, for its window (buffers_support.py).
+        when: when it was sent, if the server said (IRCv3 server-time); otherwise now."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         # The time is taken now, as it arrives, not when the window gets round to it.
-        wx.CallAfter(
-            self.show_message, text, speak, chat, mention, sound, skippable, datetime.now(), source, place
-        )
+        when = when or datetime.now()
+        wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable, when, source, place)
 
     # ---- showing messages ---------------------------------------------------------
 
@@ -378,6 +380,8 @@ class MainFrame(wx.Frame):
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
             self.servers.apply_changes(old)
+            for conn in self.connections:
+                conn.apply_settings()  # IRCv3 abilities that follow your settings
             if old.scripts != self.settings.scripts:
                 if self.settings.scripts:
                     self.scripting.start()

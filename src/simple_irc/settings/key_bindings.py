@@ -64,6 +64,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),
     ("F8", "/sound leave next", ""),
+    # Version 42: IRCv3.
+    ("F9", "/history", ""),
     # Separate windows, when they are on (buffers_support.py).
     ("Ctrl+Tab", "/window next", "window"),
     ("Ctrl+Shift+Tab", "/window previous", "window"),

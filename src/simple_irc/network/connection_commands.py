@@ -34,6 +34,8 @@ CONNECTION_COMMANDS = (
     "mode",
     "raw",
     "quote",
+    "caps",
+    "history",
 )
 
 
@@ -271,3 +273,19 @@ class ConnectionCommands:
 
     def quote(self, argument: str) -> None:
         self.raw(argument)
+
+    def caps(self, argument: str) -> None:
+        """/caps: which IRCv3 abilities are switched on for this server."""
+        self.usage(self.conn.caps.describe())
+
+    def history(self, argument: str) -> None:
+        """/history [how many]: ask the server for the latest messages where you are talking."""
+        conn = self.conn
+        if argument and not (argument.isdigit() and 0 < int(argument) <= 1000):
+            self.usage("Usage: /history, or /history and how many messages.")
+            return
+        if not conn.channel:
+            self.usage("You are not in a channel or conversation.")
+            return
+        if conn.ask_history(conn.channel, int(argument) if argument else None, quiet=False):
+            conn.add_message(f"Asking for the history of {conn.channel}.")

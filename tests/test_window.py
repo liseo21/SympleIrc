@@ -27,7 +27,7 @@ from simple_irc.ui import links_support, main_window, servers_support, sounds, s
 from simple_irc.ui.links_dialog import LinksDialog
 from simple_irc.ui.names_dialog import NamesDialog
 from simple_irc.ui.server_dialog import ServerDialog
-from simple_irc.ui.settings_dialog import FEATURES, FeaturesDialog, SettingsDialog
+from simple_irc.ui.settings_dialog import TABS, SettingsDialog
 
 APP = wx.GetApp() or wx.App()
 
@@ -477,7 +477,16 @@ class EveryKeyHasACommandTests(WindowTestCase):
 
 def check_labels(test: unittest.TestCase, window: wx.Window, extra_keys=()) -> None:
     """What a screen reader user relies on: each box has a label just before it,
-    which names it, and every Alt key in the window is different."""
+    which names it, and every Alt key in the window is different. In a window
+    with tabs, Alt keys only reach the tab you are on, so each tab is checked
+    on its own."""
+    tabs = [c for c in window.GetChildren() if isinstance(c, wx.Notebook)]
+    for notebook in tabs:
+        for index in range(notebook.GetPageCount()):
+            with test.subTest(tab=notebook.GetPageText(index)):
+                check_labels(test, notebook.GetPage(index), extra_keys)
+    if tabs:
+        return
     children = all_children(window)
     keys = [k for k in extra_keys if k]
     for i, child in enumerate(children):
@@ -531,7 +540,6 @@ class DialogTests(unittest.TestCase):
             ServerDialog(None, self.every_value_changed(), [], "Edit server"),  # pyright: ignore[reportArgumentType]
             LinksDialog(None, [record], True),  # pyright: ignore[reportArgumentType]
             NamesDialog(None, "#test", ["@bob", "carol"], "@+"),  # pyright: ignore[reportArgumentType]
-            FeaturesDialog(None, {name: False for name, _ in FEATURES}),
         ]
         for dialog in dialogs:
             with self.subTest(dialog=type(dialog).__name__):
@@ -598,17 +606,39 @@ class DialogTests(unittest.TestCase):
                 self.assertEqual(len(changed), 1, "a checkbox changes no setting, or more than one")
             switched += changed
         self.assertEqual(len(switched), len(set(switched)), "two checkboxes change the same setting")
-        # The IRCv3 choices have a window of their own, opened from the settings window.
-        features = FeaturesDialog(None, {name: False for name, _ in FEATURES})
-        self.addCleanup(features.Destroy)
-        for name, box in features.boxes.items():
-            box.SetValue(True)
-            self.assertEqual([n for n, on in features.values().items() if on], [name])
-            box.SetValue(False)
-        switched += [name for name, _ in FEATURES]
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
         self.assertEqual(switches - set(switched), set(), "a switch with no checkbox")
         self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
+
+    def test_settings_tabs(self):
+        dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
+        notebook = dialog.notebook
+        self.assertEqual([notebook.GetPageText(i) for i in range(notebook.GetPageCount())], list(TABS))
+        self.assertEqual(notebook.GetSelection(), 0, "opens on Servers")
+
+        def tab_of(control):
+            return next(
+                notebook.GetPageText(i)
+                for i in range(notebook.GetPageCount())
+                if control in all_children(notebook.GetPage(i))
+            )
+
+        for control, tab in (
+            (dialog.server_list, "Servers"),
+            (dialog.words_box, "Speech"),
+            (dialog.quiet_box, "Speech"),
+            (dialog.buffers_box, "Window"),
+            (dialog.shown_only_box, "Window"),  # beside the box it depends on
+            (dialog.review_box, "Window"),
+            (dialog.chat_box, "Window"),
+            (dialog.pack_choice, "Sounds"),
+            (dialog.logs_box, "Scripts and privacy"),
+            (dialog.feature_boxes["chat_history"], "IRCv3"),
+        ):
+            with self.subTest(tab):
+                self.assertEqual(tab_of(control), tab)
+        for i in range(notebook.GetPageCount()):
+            self.assertTrue(all_children(notebook.GetPage(i)), "an empty tab")
 
     def test_mention_words_box(self):
         dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]

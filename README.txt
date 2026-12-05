@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 42
+SIMPLE IRC CLIENT, version 43
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -31,7 +31,7 @@ IRCV3
     list shows everyone's ranks and who is away, and someone's address
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
-    messages where you are talking. In settings, IRCv3 features (Alt+F) has
+    messages where you are talking. In settings, the IRCv3 tab has
     five choices, each off until you switch it on: fetch history when you
     join, show your messages as the server sends them back, say when someone
     is typing to you, let people see when you type, and share where you
@@ -138,7 +138,7 @@ ui: the window, and what you hear
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program, and finding sound packs.
     sound_support.py     Choosing sounds: /soundpack /sound /soundsfolder.
-    settings_dialog.py   The settings window, with the list of servers.
+    settings_dialog.py   The settings window, in tabs, with the list of servers.
     server_dialog.py     The window for adding or changing one server.
     scripts_support.py   Loading scripts, running events, /load /unload /reload.
 

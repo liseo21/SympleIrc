@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 42 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 43 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -741,24 +741,48 @@ The settings window had run out of Alt keys, which is why these five are in a wi
 
 Libera.Chat supports most of this, but not history or typing. A server running Ergo, such as ergo.chat, supports all of it.
 
-- [ ] Connecting, signing in and joining work as before, and `/caps` names the abilities switched on.
-- [ ] With the people list on, someone who is away has "away" after their name.
-- [ ] In settings, IRCv3 features (Alt+F) opens a window with five checkboxes, and NVDA reads it sensibly.
-- [ ] On a server with history, F9 shows recent messages without reading them all out, then says how many there were.
-- [ ] Optional: with showing your messages as the server sends them back switched on, each message you send appears once.
+- [x] Connecting, signing in and joining work as before, and `/caps` names the abilities switched on.
+- [x] With the people list on, someone who is away has "away" after their name.
+- [x] In settings, IRCv3 features (Alt+F) opens a window with five checkboxes, and NVDA reads it sensibly.
+- [x] On a server with history, F9 shows recent messages without reading them all out, then says how many there were.
+- [x] Optional: with showing your messages as the server sends them back switched on, each message you send appears once.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 43: settings in tabs
+
+The settings window had grown long, so it is now in six tabs. Every setting is still there, and works as before. Control+Tab and Control+Shift+Tab, or Control+Page Down and Control+Page Up, go to the next and previous tab. It opens on Servers, with the server list ready.
+
+- **Servers:** the list of servers, with Add, Edit and Remove.
+- **Speech:** other words that count as mentions, quiet mode, and speaking your own messages.
+- **Window:** separate windows, speaking only the one you are in, the people list, the channel name on every message, times on messages, the review buffer and its keys, and the repeat keys.
+- **Sounds:** sounds on or off, the sound pack, and the join and leave sounds.
+- **Scripts and privacy:** scripts, scripts asking before raw lines, CTCP replies, and chat logs.
+- **IRCv3:** the five IRCv3 choices. They had a window of their own (Alt+F) only because the settings window had run out of Alt keys. That window is gone; they are on this tab instead.
+
+**Alt keys only reach the tab you are on**, the way Windows' own settings pages work, so each tab has its own. Most keep the letter they had; a few changed, on the Window tab: Alt+C for the channel name on every message, and Alt+T for times on messages (Alt+T on the Scripts and privacy tab is still CTCP replies).
+
+- 617 automatic tests, 1 of them new: it checks the tabs, their order, and which tab each setting is on. The Alt key check now goes tab by tab.
+
+**Your checklist**
+
+- [ ] Control+comma opens settings on the Servers tab, in the server list, and NVDA says the tab.
+- [ ] Control+Tab goes through all six tabs and back round, and each one reads sensibly.
+- [ ] On the Window tab, Alt+T goes to times on messages; on the Scripts and privacy tab, Alt+T goes to CTCP replies. Each Alt key only goes somewhere on the tab you are on.
+- [ ] Changing something on any tab and pressing OK keeps it.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 41. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 42. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 42** (IRCv3) passed my own tests; its checklist is for you.
+- **Version 43** (settings in tabs) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 41 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 42 you have.
 
-## Quick reference for version 42
+## Quick reference for version 43
 
 ### Keys
 
@@ -767,21 +791,22 @@ Libera.Chat supports most of this, but not history or typing. A server running E
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
-- Control+comma: settings. In there, Alt+A: quiet mode also silences your own messages.
-  Alt+T: tell people who ask which client you use (CTCP replies).
+- Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
+  Speech tab, Alt+A: quiet mode also silences your own messages.
+  Scripts and privacy tab, Alt+T: tell people who ask which client you use (CTCP replies).
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there and hear what you missed.
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
-- With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
+- With separate windows on (settings, Window tab, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
-- With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
+- With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
 
 ### Commands
 

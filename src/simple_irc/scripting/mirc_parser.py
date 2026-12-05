@@ -23,6 +23,8 @@ EVENT_FIELDS = {
     "NICK": 0,
     "CONNECT": 0,
     "DISCONNECT": 0,
+    "NOTIFY": 0,  # someone on your friends list came online
+    "UNOTIFY": 0,  # ...or went offline
     "START": 0,
 }
 

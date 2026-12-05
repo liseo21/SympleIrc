@@ -31,6 +31,7 @@ SOUND_NOTES = {
     "leave": [(659, 70), (523, 90)],  # small step down
     "connect": [(392, 80), (523, 80), (659, 150)],  # rising, you are in
     "disconnect": [(523, 110), (392, 110), (262, 220)],  # falling, you are out
+    "notify": [(784, 60), (0, 40), (988, 60), (0, 40), (784, 90)],  # a friend came or went
 }
 
 

@@ -12,7 +12,7 @@ listed plays what the sound pack has."""
 
 from __future__ import annotations
 
-EVENTS = ("message", "mention", "private", "join", "leave", "connect", "disconnect")
+EVENTS = ("message", "mention", "private", "join", "leave", "connect", "disconnect", "notify")
 STANDARD = "standard"
 OFF = "off"
 
@@ -29,6 +29,8 @@ EVENT_WORDS = {event: event for event in EVENTS} | {
     "leaves": "leave",
     "connected": "connect",
     "disconnected": "disconnect",
+    "friends": "notify",
+    "friend": "notify",
 }
 
 # How each event is said.
@@ -40,6 +42,7 @@ SPOKEN = {
     "leave": "Leave sound",
     "connect": "Connect sound",
     "disconnect": "Disconnect sound",
+    "notify": "Friends sound",
 }
 
 MAX_NAME = 100  # longest pack name kept

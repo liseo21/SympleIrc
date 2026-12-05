@@ -98,6 +98,13 @@ class EventHandler:
             "323": lambda message: self.conn.channel_list.on_end(),
             "263": self.on_list_refused,  # try again later
             "416": self.on_list_refused,  # too many matches
+            # The friends list (notify.py)
+            "376": lambda message: self.conn.notify.start(),  # the end of the welcome message
+            "422": lambda message: self.conn.notify.start(),  # no welcome message
+            "730": lambda message: self.conn.notify.on_online(message.params[-1] if message.params else ""),
+            "731": lambda message: self.conn.notify.on_offline(message.params[-1] if message.params else ""),
+            "303": lambda message: self.conn.notify.on_ison(message.params[-1] if message.params else ""),
+            "734": lambda message: self.conn.notify.on_full(),
         }
         for number in WHOIS_PARTS:
             self.table[number] = self.on_whois_part
@@ -364,6 +371,8 @@ class EventHandler:
                 self.conn.members.set_prefixes(token[len("PREFIX=") :])
             elif token.upper().startswith("CHATHISTORY=") and token.partition("=")[2].isdigit():
                 self.conn.history_limit = int(token.partition("=")[2])
+            elif token.upper() == "MONITOR" or token.upper().startswith("MONITOR="):
+                self.conn.notify.server_features(token)
 
     def on_names(self, message: Message) -> None:
         """353: some of the people in a channel. Kept for the names list, not shown."""

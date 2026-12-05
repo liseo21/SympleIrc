@@ -95,6 +95,8 @@ class Settings:
     read_markers: bool = False  # share where you have read up to with your other devices
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()
+    # The friends list (/notify, notify.py): (the server's id, nickname).
+    notify_list: tuple[tuple[str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -104,6 +106,7 @@ MAX_IGNORED = 500  # most nicknames on the ignore list
 MAX_RAW_ALLOWED = 200  # most scripts remembered as allowed to send raw lines
 MAX_MENTION_WORDS = 50  # most words that count as mentions
 MAX_PLACE_SPEECH = 500  # most channels and conversations with their own speech setting
+MAX_NOTIFY = 200  # most names on one server's friends list
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
@@ -329,6 +332,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "dcc_folder",
             "dcc_ports",
             "dcc_address",
+            "notify_list",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -343,6 +347,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["dcc_folder"] = clean_folder(data.get("dcc_folder"))
     switches["dcc_ports"] = clean_ports(data.get("dcc_ports"))
     switches["dcc_address"] = clean_address(data.get("dcc_address"))
+    switches["notify_list"] = clean_notify_list(data.get("notify_list"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -424,6 +429,36 @@ def clean_place_speech(raw: object) -> tuple[tuple[str, str, str], ...]:
             kept[(item[0], irc_lower(item[1]))] = item[2]
     # The newest choices are kept, as they are added at the end.
     return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def clean_notify_list(raw: object) -> tuple[tuple[str, str], ...]:
+    """The friends list from the settings file: [server id, nickname] each, no repeats,
+    at most MAX_NOTIFY for each server."""
+    if not isinstance(raw, list):
+        return ()
+    kept: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in raw:
+        if not (isinstance(item, list | tuple) and len(item) == 2 and all(isinstance(p, str) for p in item)):
+            continue
+        server, nick = item[0].strip(), item[1].strip()
+        key = (server, irc_lower(nick))
+        if not server or nick_problem(nick) or key in seen:
+            continue
+        if sum(1 for where, _ in kept if where == server) >= MAX_NOTIFY:
+            continue
+        seen.add(key)
+        kept.append((server, nick))
+    return tuple(kept)
+
+
+def with_notify(
+    current: tuple[tuple[str, str], ...], server: str, nick: str, add: bool
+) -> tuple[tuple[str, str], ...]:
+    """current with nick added to, or taken off, one server's friends list."""
+    key = (server, irc_lower(nick))
+    kept = tuple(item for item in current if (item[0], irc_lower(item[1])) != key)
+    return (*kept, (server, nick)) if add else kept
 
 
 def with_place_speech(

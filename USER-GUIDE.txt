@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.4: USER GUIDE
+SIMPLE IRC CLIENT 1.5: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -88,6 +88,8 @@ Their answers are spoken. In a private conversation, you can leave out the
 name. Other people's programs can ask yours the same things; that can be
 switched off in settings, on the Scripts and privacy tab.
     /ignore name            hide someone's messages; /unignore name to stop
+    /notify add name        your friends list: hear when they come online and go offline
+    F4                      who on your friends list is online (/notify)
 In settings, on the Window tab, you can have the people list beside the
 messages all the time (Alt+I there). Then Alt+P goes to it, and the
 Applications key on a name gives a menu of what you can do. Double-clicking
@@ -131,11 +133,13 @@ saying web addresses as just their site ("link to example.com").
 SOUNDS
 
 There are sounds for messages, mentions, private messages, people joining and
-leaving, and connecting. Turn them on or off in settings, on the Sounds tab.
+leaving, connecting, and friends coming and going. Turn them on or off in
+settings, on the Sounds tab.
 
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
-connect.wav and disconnect.wav. A pack needs only the files you want to change.
+connect.wav, disconnect.wav and notify.wav. A pack needs only the files you
+want to change.
     F6                      the next sound pack
     F7                      the next sound for people joining (including off)
     F8                      the next sound for people leaving (including off)

@@ -586,6 +586,7 @@ class DialogTests(unittest.TestCase):
             dcc_ports="5000-5010",
             dcc_address="203.0.113.7",
             event_sounds=(("mention", "off"), ("join", "Retro"), ("leave", "standard")),
+            notify_list=(("m1", "bob"), ("m1", "Carol")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         for f in fields(DEFAULT_SETTINGS):

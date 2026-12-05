@@ -11,7 +11,8 @@ each in its own file:
   typing_helpers.py   Up and Down for what you typed before, Tab to finish names
   finding_support.py  searching the messages, when a line arrived, the logs folder
   buffers_support.py  separate windows for each server, channel and conversation
-  people_support.py   the people list beside the messages"""
+  people_support.py   the people list beside the messages
+  notify_support.py   /notify, the friends list"""
 
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ from simple_irc.settings.settings_store import (
     clean_raw_allowed,
     read_settings,
     save_settings,
+    with_notify,
     with_place_speech,
 )
 from simple_irc.ui import sounds, speech
@@ -34,6 +36,7 @@ from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
@@ -72,6 +75,7 @@ class MainFrame(wx.Frame):
         self.finding = Finding(self)
         self.buffers = Buffers(self)
         self.people = PeopleList(self)
+        self.notify = NotifySupport(self)  # /notify, the friends list
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
@@ -369,6 +373,13 @@ class MainFrame(wx.Frame):
         Returns True if it was saved."""
         speech = with_place_speech(self.settings.place_speech, server, place, mode)
         self.settings = replace(self.settings, place_speech=speech)
+        return save_settings(self.settings)
+
+    def set_notify(self, server: str, nick: str, add: bool) -> bool:
+        """Put someone on one server's friends list, or take them off, and save it.
+        Returns True if it was saved."""
+        friends = with_notify(self.settings.notify_list, server, nick, add)
+        self.settings = replace(self.settings, notify_list=friends)
         return save_settings(self.settings)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:

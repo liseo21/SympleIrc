@@ -120,6 +120,9 @@ HELP = (
     "F11, or slash list, opens the server's channel list. Type in the search box to narrow it "
     "by name and topic, then Down to the list, and Enter joins a channel. "
     "Slash list and words opens it already searched. "
+    "Slash notify add name puts someone on your friends list for the server you are on: "
+    "you hear when they come online and go offline. Slash notify remove name takes them off. "
+    "F4, or slash notify, says who on your list is online, and slash notify list says everyone on it. "
     "Slash help says all this again."
 )
 
@@ -171,6 +174,7 @@ COMMANDS = (
     "soundsfolder",
     "downloads",
     "list",
+    "notify",
 )
 
 
@@ -540,6 +544,8 @@ class TypedCommands:
             self.open_downloads()
         elif command == "list":
             channel_list_dialog.open_list(frame, argument)
+        elif command == "notify":
+            frame.notify.command(argument, connection)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

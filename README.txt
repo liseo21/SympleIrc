@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.4
+SIMPLE IRC CLIENT, version 1.5
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -23,7 +23,7 @@ from older versions, which had one server, are carried over automatically.
 SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
     holding WAV files named after the sounds: message.wav, mention.wav,
-    private.wav, join.wav, leave.wav, connect.wav and disconnect.wav. A pack
+    private.wav, join.wav, leave.wav, connect.wav, disconnect.wav and notify.wav. A pack
     needs only the ones you want to change; the rest play the standard sound.
     The folder's name is the pack's name. Swap a file and it plays next time.
     F6, or /soundpack next, goes to the next pack. F7, or /sound join next,
@@ -136,6 +136,7 @@ network: one server
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     dcc.py               File transfers and direct chats (DCC), off until switched on.
     channel_list.py      The server's list of channels, collected as it arrives.
+    notify.py            The friends list: who is online, by MONITOR or ISON.
     irc_events.py        What happens for each message, join, part, kick, invite ...
     connection_commands.py  The commands for one server (/join, /part, /nick, /msg ...).
 
@@ -146,6 +147,7 @@ ui: the window, and what you hear
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
     channel_list_dialog.py  The channel list window, F11 and /list.
+    notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
     people_support.py    The people list beside the messages, and its menu.
@@ -227,7 +229,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.4 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.5 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

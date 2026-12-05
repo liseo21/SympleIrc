@@ -213,6 +213,9 @@ TYPED = [
     "/history 10",
     "/dcc",
     "/downloads",
+    "/notify add bob",
+    "/notify",
+    "/notify remove bob",
     "/nosuchcommand",
 ]
 covered = {command.split()[0][1:] for command in TYPED} | {w[1:] for w in WAITS}

@@ -927,15 +927,42 @@ You no longer need to know a channel's name to find it.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.5: a friends list
+
+You can hear when people you know come and go.
+
+- **/notify add bob** puts bob on your friends list for the server you are on. From then on NVDA says "bob is online" and "bob went offline", with a sound of its own.
+- **When you connect,** who on your list is already online is said as one line: "Friends online now: bob and carol." Nobody online says nothing.
+- **F4, or /notify,** says who is online and who is not. **/notify list** says everyone on your list for this server. **/notify remove bob** takes them off.
+- **The people list's menu** (the Applications key on a name) has "Tell me when they come and go", which adds them.
+- Each server has its own list, kept in your settings, at most 200 names.
+- Where the server offers it (MONITOR), the server tells the program the moment someone comes or goes. Elsewhere the program asks once a minute (ISON), many names to a line.
+- If a server watches fewer people than your list has, you are told, and the first ones are watched.
+- **A new sound, notify.wav,** in the sounds folder and in sound packs. /sound friends chooses it, like the other sounds.
+- **Scripts:** on *:NOTIFY: and on *:UNOTIFY:, as in mIRC, with $nick the person.
+- Version 1.5 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.5).
+- 736 automatic tests, 21 of them new.
+
+**Your checklist**
+
+- [ ] /notify add and the nickname of someone online: you hear they are online within a minute (at once on most servers).
+- [ ] When they leave IRC, you hear "went offline", with the friends sound.
+- [ ] F4 says who on your list is online and who is not.
+- [ ] Reconnecting (/reconnect) says "Friends online now" with whoever is on.
+- [ ] The Applications key on a name in the people list has "Tell me when they come and go", and it adds them.
+- [ ] /notify remove and the name: nothing more is said about them.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.4. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.4. Release 1.5 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.4 you have.
 
-## Quick reference for version 1.4
+## Quick reference for version 1.5
 
 ### Keys
 
@@ -961,9 +988,10 @@ You no longer need to know a channel's name to find it.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
+- F4: who on your friends list is online.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
-- With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
+- With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them, including "Tell me when they come and go".
 
 ### Commands
 
@@ -978,6 +1006,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /history
 - /dcc, /dcc accept, /dcc send name
 - /list
+- /notify
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
@@ -989,6 +1018,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /list [words]: the channel list, already searched for the words
 - /dcc send name [file], /dcc chat name, /dcc accept [number or name], /dcc close [number or name]
 - /downloads: open the folder received files go in
+- /notify add name, /notify remove name, /notify list: your friends list for this server
 - /raw line, or /quote line
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which

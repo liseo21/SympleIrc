@@ -60,6 +60,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "ignored": "/ignore",
         "scripts_raw_allowed": "/scriptraw",
         "place_speech": "/speak",
+        "notify_list": "/notify",
         "key_bindings": "/bind",
         "mention_words": "the settings window",
     }

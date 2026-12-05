@@ -39,6 +39,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
+from simple_irc.network.notify import Notify
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.protocol.irc_protocol import (
@@ -279,6 +280,7 @@ class ServerConnection:
         self.ctcp = CtcpResponder(self)
         self.dcc = Dcc(self)
         self.channel_list = ChannelList(self)  # the server's channels, for /list
+        self.notify = Notify(self)  # who on your friends list is online
         self.commands = ConnectionCommands(self)
 
     @property
@@ -928,6 +930,7 @@ class ServerConnection:
         finally:
             self.writer = None
             self.channel_list.stopped()
+            self.notify.stop()
             self.drop_waiting()
             writer.close()
             with contextlib.suppress(Exception):
@@ -981,6 +984,7 @@ class ServerConnection:
                 if self.saying_goodbye:
                     continue
                 self.caps.check_timeout()
+                self.notify.tick()
                 quiet = time.monotonic() - last_heard
                 if quiet > DEAD_AFTER:
                     return f"no reply from the server for {int(quiet)} seconds"
@@ -1004,3 +1008,4 @@ class ServerConnection:
             line = raw.rstrip(b"\r\n")
             if line:
                 self.handle_line_safely(decode_line(line))
+                self.notify.tick()

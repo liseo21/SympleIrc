@@ -35,6 +35,8 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.5: a friends list (/notify)
 
+**Done**, 6 December 2026, waiting for your checklist. Also added: /notify list, and the first answer after connecting is said as one line, "Friends online now: bob and carol", instead of one line each.
+
 **What you get:** /notify add bob. NVDA then says "bob is online" and "bob went offline" on that server. F4, or /notify on its own, says who is online now. /notify remove bob takes them off. The people list's menu gets "Tell me when they come and go".
 
 **How:**

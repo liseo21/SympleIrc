@@ -680,20 +680,19 @@ A check of the whole program before a release: is it safe, is anything broken, a
 
 **Your checklist**
 
-- [ ] The program starts and connects as before, and your keys work.
-- [ ] `/help` mentions slash links, slash unload and slash reload.
-- [ ] Optional: `.venv\Scripts\python release_check.py` shows a window for a few seconds, then says 25 of 25 checks passed.
+- [x] The program starts and connects as before, and your keys work.
+- [x] `/help` mentions slash links, slash unload and slash reload.
+- [x] Optional: `.venv\Scripts\python release_check.py` shows a window for a few seconds, then says 25 of 25 checks passed.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 39. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 40. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 40** (checked for release) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 39 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 40 you have.
 
 ## Quick reference for version 40
 

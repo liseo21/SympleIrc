@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from simple_irc.network import client_certificate, proxy
-from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
+from simple_irc.protocol.irc_protocol import irc_lower, nick_problem, parse_channels
 from simple_irc.settings import secret
 from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
@@ -105,6 +105,11 @@ def settings_path() -> Path:
     return data_folder() / "settings.json"
 
 
+def is_first_run() -> bool:
+    """Whether the program has never saved its settings here."""
+    return not settings_path().exists()
+
+
 def new_profile_id() -> str:
     return uuid.uuid4().hex[:8]
 
@@ -137,8 +142,8 @@ def validate_profile(
     except ValueError:
         return None, "The port must be a number from 1 to 65535. Libera.Chat uses 6697.", "port"
     nick = str(boxes.get("nick", "")).strip()
-    if not nick or " " in nick:
-        return None, "Enter a nickname with no spaces.", "nick"
+    if nick_problem(nick):
+        return None, nick_problem(nick), "nick"
     account = str(boxes.get("account", "")).strip()
     if any(c.isspace() or c == "\0" for c in account):
         return None, "The login name cannot contain spaces.", "account"

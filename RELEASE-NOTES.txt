@@ -1,0 +1,52 @@
+SIMPLE IRC CLIENT 1.0: RELEASE NOTES
+
+5 December 2026
+
+This is the first release of Simple IRC Client, an IRC chat program for
+Windows made for people who use the NVDA screen reader. It was built and
+tested in 44 small versions; the full history is in CHANGELOG.md, with the
+source code.
+
+WHAT IT DOES
+
+- Speaks new messages through NVDA as they arrive, with quiet mode, a choice
+  per channel, and keys to hear the latest messages again.
+- Every action has a hotkey, and every hotkey is also a command. Keys can be
+  changed with /bind.
+- Several servers at once, reconnecting by itself when a connection drops.
+- Signing in to your account, with the password locked by Windows, or with a
+  certificate. Connections are encrypted (TLS), and can go through a proxy
+  such as Tor.
+- Optional separate windows for each channel, and an optional people list.
+- Sounds, with sound packs you can make from your own WAV files.
+- Links: a list of every web address posted, to copy or open, and an option
+  to hear them as just their site.
+- IRCv3: server times, ranks, away status, and, if you choose, history,
+  typing notices and read markers.
+- mIRC-style scripts, off until you switch them on.
+- An ignore list, chat logs (off until you switch them on), and finding text
+  in the messages.
+
+NEW IN 1.0, SINCE VERSION 44
+
+- SimpleIRC.exe: a single file that runs without Python installed.
+- The first start asks for your nickname. It used to start as "Apple" in a
+  test channel; now, without a choice, you are a guest such as Guest4821, in
+  no channel until you join one.
+- What is sent to the server as your user name and real name now comes from
+  your nickname, instead of always "apple".
+- Nicknames are checked as you type them, with a sentence saying what is
+  allowed, instead of the server refusing them later.
+- A security review of the newest features: a server can no longer make the
+  program use ever more memory by sending endless new names.
+- A user guide (USER-GUIDE.txt), the MIT licence (LICENSE.txt), and the
+  licences of everything it is built with (THIRD-PARTY-NOTICES.txt).
+- Tested on Python 3.13, 3.14 and 3.15 for anyone running it from the source
+  code; 3.13 is now the oldest it supports.
+
+KNOWN LIMITS
+
+- Windows only.
+- Not yet tried on a real network: reconnecting after Wi-Fi drops, and the
+  IRCv3 history and typing notices (the program's own tests cover them).
+- Sound packs are a first version and may change.

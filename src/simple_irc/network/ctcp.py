@@ -43,7 +43,7 @@ class CtcpResponder:
         verb, _, argument = body.partition(" ")
         verb = verb.upper()
         replies = {
-            "VERSION": "Simple IRC Client " + str(VERSION),
+            "VERSION": "Simple IRC Client " + VERSION,
             "PING": argument[:100],
             "TIME": time.strftime("%a %b %d %H:%M:%S %Y"),
             "CLIENTINFO": "VERSION PING TIME CLIENTINFO",

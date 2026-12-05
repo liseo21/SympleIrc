@@ -30,7 +30,8 @@ def checks(fix: bool) -> list[tuple[str, list[str]]]:
         ("layout (ruff format)", [python, "-m", *layout]),
         ("style (ruff check)", [python, "-m", *style]),
         ("types (pyright)", [python, "-m", "pyright"]),
-        ("tests (unittest)", [python, "-m", "unittest", "discover", "-s", "tests"]),
+        # faulthandler: if the tests ever crash, it says which test and where
+        ("tests (unittest)", [python, "-X", "faulthandler", "-m", "unittest", "discover", "-s", "tests"]),
     ]
 
 

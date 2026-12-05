@@ -11,7 +11,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from simple_irc.network.sasl_login import SignInStage
-from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request
+from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
 from simple_irc.protocol.message import Message
 
 if TYPE_CHECKING:
@@ -618,7 +618,7 @@ class EventHandler:
             self.typing.pop(key, None)
             return
         fresh = time.monotonic() - self.typing.get(key, -TYPING_FRESH) < TYPING_FRESH
-        self.typing[key] = time.monotonic()
+        remember(self.typing, key, time.monotonic())
         if not fresh and conn.frame.settings.hear_typing:
             conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
 

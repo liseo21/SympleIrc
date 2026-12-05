@@ -5,3 +5,7 @@ __pycache__/
 # Virtual environments
 .venv/
 venv/
+
+# Built by build_exe.py
+build/
+dist/

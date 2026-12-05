@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 44 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 44 and release 1.0 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -791,15 +791,44 @@ A web address no longer has to be read out in full. Switch on "Say links as just
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Release 1.0
+
+The first release, after the 44 test versions. It is about being ready for other people: a single program file, a first start that asks your name, a licence, a guide, and a last review.
+
+- **SimpleIRC.exe**, a single file that runs without Python installed. build_exe.py makes it, in a folder with the guide, the release notes and the licences, plus a zip of that folder to share. Before it finishes, it starts the new exe with --check, which loads wxPython, the speech library and secure connections without opening a window. That check caught a real problem: the speech library's compiled part was left out of the exe, so it would have been silent. It is now included by name.
+- **The first start asks for your nickname**, before anything connects. Until now, everyone started as Apple, in the test channel ##apple-test. Now the nickname you choose goes on every server still using Apple, and the test channel is dropped, so you start in no channel. Press Escape, or leave it blank, and you are Guest and four digits. Your own settings already exist, so you will not be asked.
+- **Your user name and real name** sent to the server come from your nickname, instead of always "apple". As Apple it sends exactly what it did before.
+- **Nicknames are checked** in the server window and on the first start: letters, digits and _ - [ ] \ ` ^ { } |, not starting with a digit or a dash, at most 30 characters. A wrong one gets a sentence saying what is allowed, instead of the server refusing it later.
+- **A security review of versions 41 to 44.** A server could make the program remember ever more: the newest message time and read marker for every place, everyone said to be typing, and everyone away. Each now keeps at most 1000 places or people (forgetting the longest unchanged), the away list stops at 20,000, and someone who quits is forgotten as away. Sound packs and short links were already safe: sound files are only ever looked for inside the sounds folder, and short links only change what is spoken.
+- **The occasional failed check.** The commit check once failed for no clear reason. Running every test 64 times found one run that crashed inside wxPython itself, with no failed test and no message, then 40 more runs with no crash at all. That is too rare to track down by guessing, so check.py now runs the tests with Python's fault handler on: if it ever happens again, it names the test and the line.
+- **Python versions:** every test passes on Python 3.13, 3.14 and 3.15. Python 3.12 was never tried, so 3.13 is now the oldest the source code says it supports.
+- **MIT licence** (LICENSE.txt, Copyright 2026 Lisa), and THIRD-PARTY-NOTICES.txt for Python, wxPython, the Prism speech library and the rest. The exe comes with each one's full licence in a licenses folder.
+- **USER-GUIDE.txt**, written for NVDA: headings in capitals, every common key, and what to do when something goes wrong. **RELEASE-NOTES.txt**, one page on what the program does and what is new.
+- The version is now 1.0: the window title, the CTCP version reply and pyproject.toml.
+- 637 automatic tests, 14 of them new.
+
+**Your checklist**
+
+- [ ] Run dist\SimpleIRC-1.0\SimpleIRC.exe on a computer, or a Windows account, that has never had Simple IRC Client. It asks for a nickname, and NVDA reads the question.
+- [ ] Type a nickname starting with a digit: it says what is allowed and asks again. Then a good one: it connects to Libera.Chat with that nickname, in no channel.
+- [ ] Speech works in the exe: new messages are spoken.
+- [ ] Your own copy, run as usual, does not ask for a nickname and keeps all your settings.
+- [ ] USER-GUIDE.txt reads well with NVDA.
+- [ ] Still never tried on a real network: unplug or switch off Wi-Fi while connected, then switch it back on. It should reconnect and rejoin by itself (version 13).
+- [ ] Still never tried on a real network: on irc.ergo.chat (port 6697), with history and typing switched on in settings on the IRCv3 tab, F9 fetches recent messages, and someone typing to you privately is said.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Release 1.0** (the exe, first start, licence, guide) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 you have.
 
-## Quick reference for version 44
+## Quick reference for release 1.0
 
 ### Keys
 

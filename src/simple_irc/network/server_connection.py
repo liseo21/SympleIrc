@@ -43,9 +43,11 @@ from simple_irc.protocol.irc_protocol import (
     irc_lower,
     mentions,
     parse_channels,
+    remember,
     sendable,
     split_text,
     strip_codes,
+    user_line,
 )
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
@@ -434,7 +436,7 @@ class ServerConnection:
         """A message arrived in place: remember its time, for read markers."""
         stamp = self.line_stamp
         if stamp and stamp > self.latest.get(irc_lower(place), ""):
-            self.latest[irc_lower(place)] = stamp
+            remember(self.latest, irc_lower(place), stamp)
 
     def mark_read(self, place: str, now: bool = False) -> None:
         """Tell the server you have read place up to its newest message, so your
@@ -448,15 +450,15 @@ class ServerConnection:
             return
         if not now and time.time() - self.marked_at.get(key, 0.0) < MARK_READ_GAP:
             return
-        self.read_up_to[key] = newest
-        self.marked_at[key] = time.time()
+        remember(self.read_up_to, key, newest)
+        remember(self.marked_at, key, time.time())
         self.send_raw(f"MARKREAD {place} timestamp={newest}")
 
     def read_elsewhere(self, place: str, stamp: str) -> None:
         """The server says place was read up to stamp, perhaps on another device."""
         key = irc_lower(place)
         if stamp > self.read_up_to.get(key, ""):
-            self.read_up_to[key] = stamp
+            remember(self.read_up_to, key, stamp)
         if stamp >= self.latest.get(key, "") and key in self.unread:
             self.unread.pop(key, None)
             self.unread_lines.pop(key, None)
@@ -482,7 +484,7 @@ class ServerConnection:
         if state == "active":
             if time.time() - self.typing_sent.get(key, 0.0) < TYPING_GAP:
                 return
-            self.typing_sent[key] = time.time()
+            remember(self.typing_sent, key, time.time())
         elif self.typing_sent.pop(key, None) is None or state == "sent":
             return  # nothing was said, or the message itself says you stopped
         self.send_raw(f"@+typing={state} TAGMSG {place}")
@@ -893,7 +895,7 @@ class ServerConnection:
         try:
             self.caps.start()  # asks what the server can do, and signs in if a password is saved
             self.send_raw("NICK " + self.nick)
-            self.send_raw("USER apple 0 * :Apple")
+            self.send_raw(user_line(self.nick))
             reason = await self.read_lines(reader)
         finally:
             self.writer = None

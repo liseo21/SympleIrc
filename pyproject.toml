@@ -1,9 +1,11 @@
 [project]
 name = "simple-irc"
-version = "44"
+version = "1.0"
 description = "An accessible IRC client for Windows, built for NVDA users."
 readme = "README.txt"
-requires-python = ">=3.12"
+requires-python = ">=3.13"  # tested on 3.13, 3.14 and 3.15
+license = "MIT"
+license-files = ["LICENSE.txt", "THIRD-PARTY-NOTICES.txt"]
 dependencies = [
     # The versions tested with NVDA. ~= allows bug-fix releases only (4.3.x and
     # 0.18.x), so a new version cannot change things underneath you.
@@ -59,7 +61,7 @@ section-order = ["future", "standard-library", "third-party", "test-support", "f
 test-support = ["support"]
 
 [tool.pyright]
-include = ["src", "tests", "check.py", "main.py", "release_check.py"]
+include = ["src", "tests", "check.py", "main.py", "release_check.py", "build_exe.py"]
 extraPaths = ["src", "tests"]
-pythonVersion = "3.12"
+pythonVersion = "3.13"
 typeCheckingMode = "basic"

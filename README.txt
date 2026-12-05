@@ -1,14 +1,20 @@
-SIMPLE IRC CLIENT, version 44
+SIMPLE IRC CLIENT, version 1.0
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
+The easy way: run SimpleIRC.exe from the release zip. It needs nothing else.
+USER-GUIDE.txt explains how to use the program.
+
+From this source code instead:
 1. Open a Command Prompt in this folder.
 2. Type:  python main.py   and press Enter.
 
-You need Python, plus two things installed once:
+You need Python 3.13 or newer, plus two things installed once:
     python -m pip install wxPython
     python -m pip install prismatoid
+
+The first time it runs, it asks for your nickname.
 
 Your settings, sounds and scripts are kept in the SimpleIRC folder inside
 AppData. They are not in this folder, so a new version keeps them. Settings
@@ -105,11 +111,15 @@ The program lives in src\simple_irc, in five folders. Paths below start there.
 
 Start here
     main.py (in this folder)  Starts the program. Run this file.
+    build_exe.py (in this folder) Builds SimpleIRC.exe and the release zip, in dist.
+    USER-GUIDE.txt, RELEASE-NOTES.txt, LICENSE.txt, THIRD-PARTY-NOTICES.txt
+                              Go in the release, beside SimpleIRC.exe.
     check.py (in this folder) Runs every check on the code (for changing the code).
     release_check.py          Runs the real program against a pretend server and
                               checks everything works together (before a release).
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
+    ui\first_run.py      The first time: asks for your nickname.
     app_info.py          The version number and window title.
 
 protocol: reading IRC
@@ -209,5 +219,13 @@ Then:
     .venv\Scripts\ruff format          tidies the layout of the code
     .venv\Scripts\pyright              checks the code for type mistakes
 The .venv folder is only for these tools. The program itself does not need it.
+
+BUILDING THE RELEASE
+    .venv\Scripts\python -m pip install pyinstaller    once
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.0 and its zip
+It tests the new SimpleIRC.exe before it finishes.
+
+LICENCE
+MIT; see LICENSE.txt. What it is built with is in THIRD-PARTY-NOTICES.txt.
 
 See CHANGELOG.md for the full history of the project.

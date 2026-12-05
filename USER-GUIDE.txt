@@ -1,0 +1,197 @@
+SIMPLE IRC CLIENT 1.0: USER GUIDE
+
+Simple IRC Client is a chat program for IRC, made for people who use the NVDA
+screen reader on Windows. New messages are spoken as they arrive, everything
+has a hotkey, and every hotkey is also a command you can type.
+
+This guide is plain text. Each section starts with a heading in capitals, so
+you can move between them with NVDA's find (NVDA+Control+F) or by searching
+for the heading.
+
+
+STARTING IT
+
+Run SimpleIRC.exe. It needs nothing else installed; NVDA is used if it is
+running, and the program still works without it.
+
+The first time, it asks for your nickname: the name people see you as. Type
+one and press Enter. A nickname can use letters, digits and _ - [ ] \ ` ^ { } |
+and cannot start with a digit or a dash. If you press Escape, you are given a
+guest name such as Guest4821, and you can change it later.
+
+It then connects to Libera.Chat (irc.libera.chat), a large network with
+channels on almost every subject. To join a channel, type /join and its name,
+such as:  /join #libera
+
+Your settings are kept in the SimpleIRC folder inside your AppData folder, not
+next to the program, so a new version keeps them.
+
+
+THE WINDOW
+
+There are two places to be:
+    Alt+M      the message list: everything that has happened, newest at the bottom
+    Alt+T      the typing box: type a message and press Enter to send it
+
+A line starting with / is a command, such as /join #python. Anything else is a
+message to the channel or person you are talking to.
+
+New messages are spoken as they arrive. Alt+S turns that on and off.
+F1, or /help, says the most useful keys. /keys lists every key.
+
+
+HEARING MESSAGES AGAIN
+
+    Control+1 to 9          repeat the latest messages (1 is the newest)
+    Control+0               repeat the last time someone mentioned you
+    Control+Up and Down     step through everything printed, without moving
+    Control+Left and Right  step through messages from other people only
+    Control+F               find in the messages; F3 and Shift+F3 find again
+    Control+T               when the line you are on arrived
+    Control+U               what is unread, and where
+    Control+J               go to where there is something unread, and hear it
+
+
+TALKING
+
+    /join #channel          join a channel (Control+Shift+J starts it for you)
+    /part                   leave the channel you are in
+    /channel name           talk in another channel you are in
+    /msg name text          a private message
+    /query name             talk privately with someone
+    /me waves               an action: "* yourname waves"
+    /nick newname           change your nickname
+    /away reason            say you are away; /away on its own says you are back
+    Tab                     finish the nickname you have started typing
+    Up and Down             what you typed before
+
+Control+Shift and a letter puts the start of a command in the typing box for
+you to finish: J join, P part, M msg, E me, Q query, X close, W whois, N nick,
+A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
+
+
+PEOPLE
+
+    Control+N               who is in the channel
+    /whois name             who someone is
+    /ignore name            hide someone's messages; /unignore name to stop
+In settings, on the Window tab, you can have the people list beside the
+messages all the time (Alt+I there). Then Alt+P goes to it, and the
+Applications key on a name gives a menu of what you can do.
+
+
+WHAT YOU HEAR
+
+    Alt+S                   speech on or off
+    Alt+W                   speak your own messages too, or not
+    Control+Shift+B         in this channel: speak everything, only mentions, or nothing
+In settings, on the Speech tab: quiet mode (only mentions, private messages
+and important notices are spoken), other words that count as mentions, and
+saying web addresses as just their site ("link to example.com").
+
+
+SOUNDS
+
+There are sounds for messages, mentions, private messages, people joining and
+leaving, and connecting. Turn them on or off in settings, on the Sounds tab.
+
+A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
+opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
+connect.wav and disconnect.wav. A pack needs only the files you want to change.
+    F6                      the next sound pack
+    F7                      the next sound for people joining (including off)
+    F8                      the next sound for people leaving (including off)
+
+
+LINKS
+
+Every web address people post is remembered, newest first.
+    Control+L               the list of links: Enter copies, or open it in your browser
+    Control+Shift+C         copy the newest link
+    Control+Shift+O         open the newest link
+A link is only ever opened when you choose to, and only ordinary web pages.
+
+
+SEVERAL SERVERS
+
+Control+comma opens settings. The Servers tab lists your servers, with Add,
+Edit and Remove. Each server has its address, port, nickname, the channels to
+join, whether to connect at the start, and how to sign in.
+    Control+Page Down and Up  the next and previous server
+    /servers                  your servers and whether each is connected
+    /connect name             connect one; /disconnect name to stop
+With more than one server, each message starts with its server's name.
+
+If the connection drops, it reconnects by itself and joins your channels again.
+
+
+SIGNING IN TO YOUR ACCOUNT
+
+On networks such as Libera.Chat you can register your nickname, so nobody else
+can use it. Once registered, edit the server in settings and fill in the
+password (and the login name, if it is not your nickname). It signs in as it
+connects. Windows locks the password before it is saved, and it is never
+shown, spoken or written to a log. Signing in with a certificate instead is
+also possible: see /fingerprint.
+
+
+SEPARATE WINDOWS
+
+Normally there is one message list for everything. In settings, on the Window
+tab, "Separate windows" (Alt+B) gives each server, channel and conversation its
+own window instead.
+    Alt+N                   the list of windows, with how many new messages each has
+    Control+Tab             the next window (Control+Shift+Tab the one before)
+    Alt+1 to 9              straight to a window
+
+
+SETTINGS
+
+Control+comma opens settings, in six tabs. Control+Tab and Control+Shift+Tab
+move between them. Alt keys only reach the tab you are on.
+    Servers                 your servers
+    Speech                  mentions, quiet mode, your own messages, short links
+    Window                  separate windows, the people list, times, the review keys
+    Sounds                  sounds, the sound pack, join and leave sounds
+    Scripts and privacy     scripts, telling people which client you use, chat logs
+    IRCv3                   newer server abilities, each off until you choose it:
+                            history when you join, your messages echoed back,
+                            hearing and sharing typing, and read markers
+
+Changing a hotkey: /bind key /command, such as  /bind F2 /join #python
+/unbind key removes one, and /keys reset puts them all back.
+
+
+SCRIPTS
+
+Simple IRC Client can run small mIRC-style scripts (.mrc files) from the
+scripts folder (/scriptsfolder opens it). They are off until you switch them on
+in settings. A script must ask you before sending anything straight to the
+server. See example.txt in the scripts folder.
+
+
+PRIVACY
+
+- Nothing is sent anywhere except to the IRC servers you set up.
+- Chat logs are off until you switch them on.
+- Telling people which client you use (CTCP replies) can be switched off.
+- Each server can go through a proxy, such as Tor: edit the server and fill in
+  the proxy (tor, socks5://host:port or http://host:port).
+
+
+IF SOMETHING GOES WRONG
+
+- No speech: check NVDA is running. The first message says whether speech is
+  ready. The program works without speech; Alt+M reads the messages.
+- Cannot connect: the message list says why. /reconnect tries again.
+- Your files, in the SimpleIRC folder in AppData: settings.json (your
+  settings), connection.log (what happened on the network, useful when
+  something goes wrong), sounds, scripts and logs.
+- If the settings file is ever damaged, the program says so, starts with the
+  defaults, and keeps a copy as settings.broken.json.
+
+
+LICENCE
+
+Simple IRC Client is free software under the MIT licence; see LICENSE.txt. The
+software it is built with is listed in THIRD-PARTY-NOTICES.txt.

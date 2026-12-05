@@ -15,6 +15,7 @@ from simple_irc.protocol.irc_protocol import irc_lower
 # The marks in front of a name, highest rank first: owner, admin, operator,
 # half-operator, voice. A server can say otherwise, in its 005 PREFIX line.
 DEFAULT_PREFIXES = ("qaohv", "~&@%+")
+MAX_AWAY = 20000  # most people remembered as away (a guard against a flood of AWAY lines)
 # Channel modes that always take a parameter, besides the rank ones (ban, ban
 # exception, invite exception, key). The limit (l) takes one only when set.
 MODES_WITH_PARAMETER = "beIk"
@@ -46,7 +47,10 @@ class ChannelMembers:
     def set_away(self, nick: str, away: bool) -> None:
         """nick went away, or came back."""
         key = irc_lower(nick)
-        self.away = self.away | {key} if away else self.away - {key}
+        if not away:
+            self.away = self.away - {key}
+        elif len(self.away) < MAX_AWAY:
+            self.away = self.away | {key}
 
     def is_away(self, nick: str) -> bool:
         return irc_lower(nick) in self.away
@@ -98,6 +102,7 @@ class ChannelMembers:
     def quit(self, nick: str) -> list[str]:
         """nick left the server. Returns the channels (as stored) they were in."""
         who = irc_lower(nick)
+        self.away = self.away - {who}
         were_in = []
         for key, people in list(self.channels.items()):
             if who in people:

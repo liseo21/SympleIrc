@@ -71,6 +71,44 @@ def split_text(text: str, limit: int) -> list[str]:
 _NICK_CHARS = r"\w\[\]\\`^{}|-"
 
 
+MAX_REMEMBERED = 1000  # most places or people a per-connection note keeps (see remember)
+
+
+def remember(notes: dict, key: str, value: object, limit: int = MAX_REMEMBERED) -> None:
+    """notes[key] = value, forgetting the longest-unchanged notes past limit, so a
+    server sending endless new names cannot make the program use ever more memory."""
+    notes.pop(key, None)
+    notes[key] = value
+    while len(notes) > limit:
+        del notes[next(iter(notes))]
+
+
+MAX_NICK = 30  # longer than any server allows; each server may cut it shorter
+_NICK_FIRST = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ[]\\`^{}|_"
+_NICK_REST = _NICK_FIRST + "0123456789-"
+
+
+def nick_problem(nick: str) -> str:
+    """Why nick cannot be used as a nickname, in a sentence; "" if it can."""
+    if not nick or " " in nick:
+        return "Enter a nickname with no spaces."
+    if len(nick) > MAX_NICK:
+        return f"A nickname can be at most {MAX_NICK} characters."
+    if nick[0] not in _NICK_FIRST or any(c not in _NICK_REST for c in nick):
+        return (
+            "A nickname can use letters, digits, and these: _ - [ ] \\ ` ^ { } |. "
+            "It cannot start with a digit or -."
+        )
+    return ""
+
+
+def user_line(nick: str) -> str:
+    """The USER line sent when connecting: a user name made from the nickname
+    (letters and digits, lower case, at most 10), and the nickname as real name."""
+    user = "".join(c for c in nick.lower() if c.isascii() and c.isalnum())[:10] or "user"
+    return f"USER {user} 0 * :{nick}"
+
+
 def mentions(nick: str, text: str) -> bool:
     """Whether text says nick as a word of its own: "apple: hi" and "hi Apple!"
     do, "pineapple" does not."""

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.2: USER GUIDE
+SIMPLE IRC CLIENT 1.3: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -85,7 +85,10 @@ switched off in settings, on the Scripts and privacy tab.
     /ignore name            hide someone's messages; /unignore name to stop
 In settings, on the Window tab, you can have the people list beside the
 messages all the time (Alt+I there). Then Alt+P goes to it, and the
-Applications key on a name gives a menu of what you can do.
+Applications key on a name gives a menu of what you can do. Double-clicking
+a name talks privately with them, as Control+Q does. Enter puts the name in
+the typing box, unless you choose on the Window tab (Alt+E there) for Enter
+to talk privately with them instead.
 
 
 FILES AND DIRECT CHATS (DCC)

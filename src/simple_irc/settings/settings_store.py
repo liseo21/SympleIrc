@@ -81,6 +81,7 @@ class Settings:
     buffers: bool = False
     speak_shown_only: bool = False  # with separate windows: speak only the one you are in, and mentions
     people_list: bool = False  # the people in the channel you are in, beside the messages (people_support.py)
+    people_enter_query: bool = False  # Enter on a name talks privately, instead of typing the name
     # Your own shortcut keys, on top of the ones the program comes with (/bind, key_bindings.py):
     # (key, command), and an empty command means the key does nothing.
     key_bindings: tuple[tuple[str, str], ...] = ()

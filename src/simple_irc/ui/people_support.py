@@ -4,7 +4,9 @@ are in, kept beside the messages and up to date (Alt+P goes to it).
 Each person reads as "alice, operator", like the Control+N window. Enter puts
 their name in the typing box. Control+Q talks privately with them, and
 Control+P starts a private message to them in the typing box, without leaving
-where you are. The Applications key (or Shift+F10) gives a menu of what you
+where you are. Double-clicking a name talks privately with them too, and so
+can Enter, if you choose that in settings (Window tab). The
+Applications key (or Shift+F10) gives a menu of what you
 can do with them: those, ask who they are, which client they use, ping
 them, or, if you are an operator, change
 their rank or kick them.
@@ -173,13 +175,19 @@ class PeopleList:
         else:
             self.frame.commands.handle(command.format(nick=nick, channel=channel), connection=conn)
 
+    def on_double_click(self, event: wx.CommandEvent) -> None:
+        """Double-clicking a name talks privately with them, as Control+Q does."""
+        self.act(self.actions[0][1])
+
     def on_key(self, event: wx.KeyEvent) -> None:
-        """Enter puts the name in the typing box. Control+Q talks privately with
-        them, and Control+P starts a private message to them."""
+        """Enter puts the name in the typing box, or talks privately with them if you
+        chose that in settings. Control+Q talks privately with them, and Control+P
+        starts a private message to them."""
         code = event.GetKeyCode()
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            nick = self.chosen()
-            if nick:
+            if self.frame.settings.people_enter_query:
+                self.act(self.actions[0][1])
+            elif nick := self.chosen():
                 self.insert(nick)
             return
         plain_control = event.ControlDown() and not (event.AltDown() or event.ShiftDown())

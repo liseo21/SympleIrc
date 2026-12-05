@@ -2,6 +2,7 @@
 window, built hidden."""
 
 import unittest
+from dataclasses import replace
 from unittest import mock
 
 import wx
@@ -64,6 +65,34 @@ class PeopleTests(PeopleTestCase):
         self.frame.people_list.GetEventHandler().ProcessEvent(key)
         self.assertEqual(self.frame.input_box.GetValue(), "bob: ")
 
+    def test_enter_can_talk_privately_instead(self):
+        conn = self.sign_in()
+        self.frame.settings = replace(self.frame.settings, people_enter_query=True)
+        self.choose("carol, voice")
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(wx.WXK_RETURN)
+        key.SetEventObject(self.frame.people_list)
+        self.frame.people_list.GetEventHandler().ProcessEvent(key)
+        settle()
+        self.assertEqual(conn.channel, "carol")
+        self.assertEqual(self.frame.input_box.GetValue(), "", "the name is not typed")
+
+    def test_enter_shows_their_window(self):
+        # With separate windows on, Enter (when chosen) opens the conversation's window.
+        conn = self.sign_in()
+        self.frame.settings = replace(self.frame.settings, people_enter_query=True, buffers=True)
+        self.frame.buffers.apply_setting()
+        self.frame.commands.handle("/window #test")
+        settle()
+        self.choose("carol, voice")
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(wx.WXK_RETURN)
+        key.SetEventObject(self.frame.people_list)
+        self.frame.people_list.GetEventHandler().ProcessEvent(key)
+        settle()
+        self.assertEqual(conn.channel, "carol")
+        self.assertEqual(self.frame.buffers.shown, (conn.profile.id, "carol"))
+
     def test_the_menu_does_what_it_says(self):
         conn = self.sign_in()
         self.choose("carol, voice")
@@ -120,6 +149,17 @@ class PeopleTests(PeopleTestCase):
         conn = self.sign_in()
         self.choose("carol, voice")
         self.press("Q")
+        self.assertEqual(conn.channel, "carol")
+        self.assertIn("carol", conn.queries)
+
+    def test_double_click_talks_privately(self):
+        conn = self.sign_in()
+        self.choose("carol, voice")
+        listbox = self.frame.people_list
+        click = wx.CommandEvent(wx.wxEVT_LISTBOX_DCLICK, listbox.GetId())
+        click.SetEventObject(listbox)
+        listbox.GetEventHandler().ProcessEvent(click)
+        settle()
         self.assertEqual(conn.channel, "carol")
         self.assertIn("carol", conn.queries)
 

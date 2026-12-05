@@ -872,29 +872,45 @@ You can now send people files, receive files from them, and talk to them directl
 
 You need someone else on IRC with a program that does DCC, such as mIRC or HexChat, or a second copy of Simple IRC Client on another computer.
 
-- [ ] Settings has a DCC tab after Scripts and privacy. Alt+A there switches on "Allow file transfers and direct chats with people (DCC)", and the folder, ports and address boxes can only be used once it is on.
-- [ ] Browse for a folder (Alt+B) chooses a folder, and the next file you receive goes there. /downloads opens it.
-- [ ] Typing 80 in the ports box and pressing OK says what ports can be, and leaves you in that box.
-- [ ] Someone sends you a file: NVDA says who, the file's name and its size.
-- [ ] Control+Shift+Y takes it. NVDA says when it has arrived, and /downloads opens the folder with the file in it.
-- [ ] F12 while a big file is arriving says how far it has got.
-- [ ] Control+Shift+F, then a nickname and Enter, opens a window to choose a file, and they receive it.
-- [ ] /dcc chat and a nickname: once they accept, typing in =their name reaches them, and what they type is spoken.
-- [ ] In the people list, the Applications key menu has "Send them a file" and "Chat directly", and both work.
-- [ ] With the setting off again, an offer is only noted quietly in the list.
+- [x] Settings has a DCC tab after Scripts and privacy. Alt+A there switches on "Allow file transfers and direct chats with people (DCC)", and the folder, ports and address boxes can only be used once it is on.
+- [x] Browse for a folder (Alt+B) chooses a folder, and the next file you receive goes there. /downloads opens it.
+- [x] Typing 80 in the ports box and pressing OK says what ports can be, and leaves you in that box.
+- [x] Someone sends you a file: NVDA says who, the file's name and its size.
+- [x] Control+Shift+Y takes it. NVDA says when it has arrived, and /downloads opens the folder with the file in it.
+- [x] F12 while a big file is arriving says how far it has got.
+- [x] Control+Shift+F, then a nickname and Enter, opens a window to choose a file, and they receive it.
+- [x] /dcc chat and a nickname: once they accept, typing in =their name reaches them, and what they type is spoken.
+- [x] In the people list, the Applications key menu has "Send them a file" and "Chat directly", and both work.
+- [x] With the setting off again, an offer is only noted quietly in the list.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
+
+### Version 1.3: a name in the people list opens a private conversation
+
+- **Double-clicking a name in the people list** opens a private conversation with them, the same as Control+Q. Your typing goes to them. Before, double-clicking did nothing.
+- A single click still only chooses the name, so you can move through the list.
+- **Enter can do the same, if you choose.** Settings, Window tab: "Enter on a name in the people list talks privately with them, instead of typing the name", Alt+E there. It is off, so Enter still puts the name in the typing box unless you switch it on, and it can only be switched on while the people list is.
+- Version 1.3 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.3).
+- 697 automatic tests, 3 of them new.
+
+**Your checklist**
+
+- [ ] With the people list on, double-clicking someone's name opens a private conversation with them, and NVDA says so.
+- [ ] Settings, Window tab: Alt+E switches on the Enter choice. Then Enter on a name opens a private conversation instead of typing the name.
+- [ ] With the choice off again, Enter puts the name in the typing box, as before.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 and 1.1. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0, 1.1 and 1.2. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
-- **Version 1.2** (file transfers and direct chats with DCC) passed my own tests; its checklist is for you.
+- **Version 1.3** (a double-click, or Enter if you choose, on a name in the people list talks privately) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 and 1.1 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0, 1.1 and 1.2 you have.
 
-## Quick reference for version 1.2
+## Quick reference for version 1.3
 
 ### Keys
 
@@ -921,7 +937,7 @@ You need someone else on IRC with a program that does DCC, such as mIRC or HexCh
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
-- With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
+- With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
 
 ### Commands
 

@@ -93,6 +93,7 @@ class MainFrame(wx.Frame):
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")
         self.people_list = wx.ListBox(panel, name="People", size=(200, -1))
         self.people_list.Bind(wx.EVT_KEY_DOWN, self.people.on_key)
+        self.people_list.Bind(wx.EVT_LISTBOX_DCLICK, self.people.on_double_click)
         self.people_list.Bind(wx.EVT_CONTEXT_MENU, self.people.on_menu)
 
         # Alt+T jumps to the typing box.

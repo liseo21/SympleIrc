@@ -118,6 +118,11 @@ class SettingsDialog(wx.Dialog):
         self.people_box = self.check(
             page, "Show the people &in the channel you are in, beside the messages", settings.people_list
         )
+        self.people_enter_box = self.check(
+            page,
+            "&Enter on a name in the people list talks privately with them, instead of typing the name",
+            settings.people_enter_query,
+        )
         self.label_box = self.check(
             page, "Always show the &channel name on every message", settings.always_label
         )
@@ -134,6 +139,7 @@ class SettingsDialog(wx.Dialog):
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
+        self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
         self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
         self.lay_out(
             page,
@@ -141,6 +147,7 @@ class SettingsDialog(wx.Dialog):
                 self.buffers_box,
                 self.shown_only_box,
                 self.people_box,
+                self.people_enter_box,
                 self.label_box,
                 self.times_box,
                 self.review_box,
@@ -248,6 +255,7 @@ class SettingsDialog(wx.Dialog):
 
         self.on_review_toggle(None)
         self.on_buffers_toggle(None)
+        self.on_people_toggle(None)
         self.on_dcc_toggle(None)
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
         self.refresh_servers(0 if self.servers else None)
@@ -274,6 +282,10 @@ class SettingsDialog(wx.Dialog):
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
         # Hearing only the window you are in needs separate windows.
         self.shown_only_box.Enable(self.buffers_box.GetValue())
+
+    def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
+        # What Enter does in the people list only matters with the list on.
+        self.people_enter_box.Enable(self.people_box.GetValue())
 
     def on_dcc_toggle(self, event: wx.CommandEvent | None) -> None:
         # The folder, ports and address only matter with DCC on.
@@ -397,6 +409,7 @@ class SettingsDialog(wx.Dialog):
             buffers=self.buffers_box.GetValue(),
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
+            people_enter_query=self.people_enter_box.GetValue(),
             chat_history=self.feature_boxes["chat_history"].GetValue(),
             echo_messages=self.feature_boxes["echo_messages"].GetValue(),
             hear_typing=self.feature_boxes["hear_typing"].GetValue(),

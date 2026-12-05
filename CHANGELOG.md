@@ -413,23 +413,22 @@ The things most IRC users expect, which were missing.
 - **No chat text in the connection log.** If a line from the server could not be handled, the log kept a copy of the whole line, which could be someone's message. Now it records only the kind of line and its length.
 - Tested with 10 new automatic tests, and against real certificates made for the test: a valid one connects, and an expired one, one for another name, a self-signed one and a port that is not secure each give the right message.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] In settings, Alt+T reaches the new checkbox, and NVDA reads it.
-- [ ] With it off, have someone ask your version (in many clients, /ctcp Apple version): you hear nothing and they get no answer; the message list says they asked.
-- [ ] Everything connects as before.
-- [ ] Optional: edit a server's port to 6667 and connect. You hear that it is not a secure port. Put it back afterwards.
+- [x] In settings, Alt+T reaches the new checkbox, and NVDA reads it.
+- [x] With it off, have someone ask your version (in many clients, /ctcp Apple version): you hear nothing and they get no answer; the message list says they asked.
+- [x] Everything connects as before.
+- [x] Optional: edit a server's port to 6667 and connect. You hear that it is not a secure port. Put it back afterwards.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 28. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 29. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 29** (clearer security) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 28 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 29 you have.
 
 ## Quick reference for version 29
 

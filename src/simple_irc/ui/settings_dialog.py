@@ -59,6 +59,10 @@ class SettingsDialog(wx.Dialog):
         self.own_box = wx.CheckBox(self, label="Speak your o&wn messages")
         self.quiet_own_box = wx.CheckBox(self, label="Quiet mode &also silences your own messages")
         self.scripts_box = wx.CheckBox(self, label="Enable mIRC-style e&xtension scripts (.mrc files)")
+        self.ctcp_box = wx.CheckBox(
+            self, label="&Tell people who ask which client you use, and your time (CTCP replies)"
+        )
+        self.ctcp_box.SetValue(settings.ctcp_replies)
         self.own_box.SetValue(settings.speak_own)
         self.quiet_own_box.SetValue(settings.quiet_own)
         self.scripts_box.SetValue(settings.scripts)
@@ -83,6 +87,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.quiet_own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.scripts_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.ctcp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
 
@@ -156,4 +161,5 @@ class SettingsDialog(wx.Dialog):
             repeat_shortcuts=self.repeat_box.GetValue(),
             speak_own=self.own_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
+            ctcp_replies=self.ctcp_box.GetValue(),
         )

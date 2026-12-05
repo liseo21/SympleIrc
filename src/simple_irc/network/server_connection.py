@@ -81,6 +81,54 @@ def describe(error: BaseException) -> str:
     return str(error) or type(error).__name__
 
 
+# Why a server's security certificate was refused, by OpenSSL's number for it.
+CERTIFICATE_PROBLEMS = {
+    10: "its security certificate has expired",
+    9: "its security certificate is not valid yet. Check that your computer's date and time are right",
+    18: "its security certificate is self-signed, so nobody vouches that it is really that server",
+    19: "its security certificate is self-signed, so nobody vouches that it is really that server",
+    20: "its security certificate is not from an authority your computer trusts",
+    21: "its security certificate is not from an authority your computer trusts",
+    23: "its security certificate has been withdrawn by whoever issued it",
+}
+# What an SSL error means when the port is not a secure one at all.
+NOT_SECURE_PORT = ("WRONG_VERSION_NUMBER", "RECORD_LAYER_FAILURE", "PACKET_LENGTH_TOO_LONG", "HTTP_REQUEST")
+
+
+def line_kind(line: str) -> str:
+    """The command in a line from the server, such as PRIVMSG or 353, for the log.
+    Anything that does not look like a command is just "unrecognised"."""
+    words = line.split()
+    while words and words[0][:1] in ("@", ":"):  # tags, then who it is from
+        words.pop(0)
+    kind = words[0] if words else ""
+    return kind.upper() if kind.isalnum() and len(kind) <= 20 else "unrecognised"
+
+
+def explain_connect_error(error: BaseException, server: str, port: int) -> str | None:
+    """A failure to connect securely, in plain words, or None if it is some other kind.
+    Without this you would hear OpenSSL's own text, such as
+    "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"."""
+    if isinstance(error, ssl.SSLCertVerificationError):
+        code = error.verify_code
+        if code == 62:  # the certificate is for some other name
+            why = f"its security certificate is for a different name. Check the address {server} in settings"
+        else:
+            why = CERTIFICATE_PROBLEMS.get(code) or (
+                f"its security certificate could not be checked ({error.verify_message or 'no reason given'})"
+            )
+        return (
+            f"Could not connect to {server} securely: {why}. The connection was refused, "
+            "to keep your password and messages safe."
+        )
+    if isinstance(error, ssl.SSLError) and (error.reason or "") in NOT_SECURE_PORT:
+        return (
+            f"Port {port} on {server} is not a secure port, so the program would not connect. "
+            "Secure IRC is usually on port 6697. Check the port in settings."
+        )
+    return None
+
+
 class Window(Protocol):
     """What a connection needs from the main window. The tests use a fake one."""
 
@@ -132,6 +180,7 @@ class ServerConnection:
         self.last_channel: str | None = None
         self.last_reason = ""
         self.server_said = ""  # the reason in the server's ERROR line, if it sent one
+        self.connect_problem = ""  # why the last attempt could not connect securely, in plain words
         self.reached = False  # whether the last attempt got through to the server
         self.nick_tries = 0  # how many other nicknames were tried while connecting
         self.nick_limit: int | None = None  # the server's longest nickname, once known
@@ -278,7 +327,14 @@ class ServerConnection:
         try:
             self.handle_line(line)
         except Exception:
-            logger.exception("[%s] Problem handling a line from the server: %r", self.name, line)
+            # The log says what kind of line it was, not what it said: the line may
+            # be someone's message, and the log is kept on disk.
+            logger.exception(
+                "[%s] Problem handling a %s line from the server (%d characters)",
+                self.name,
+                line_kind(line),
+                len(line),
+            )
             self.add_message("A line from the server could not be handled, so it was skipped.")
 
     def handle_command(self, command: str, argument: str) -> bool:
@@ -537,6 +593,8 @@ class ServerConnection:
                 speak_it = self.failures <= 2 or self.failures % 10 == 0
                 if self.server_said:
                     what = "The server closed the connection: " + self.server_said + "."
+                elif self.connect_problem:
+                    what = self.connect_problem
                 elif self.reached:
                     what = "The server closed the connection before you were signed in."
                 else:
@@ -577,6 +635,7 @@ class ServerConnection:
         self.registered = False
 
         self.server_said = ""
+        self.connect_problem = ""
         self.reached = False
         self.nick_tries = 0
 
@@ -623,8 +682,12 @@ class ServerConnection:
             self.log("Stopped trying to connect")
             return None
         except Exception as error:
-            self.add_message("Could not connect: " + describe(error))
             self.log("Could not connect: " + repr(error))
+            explained = explain_connect_error(error, self.profile.server, self.profile.port)
+            if explained:
+                self.connect_problem = explained  # said when the attempt is reported
+            else:
+                self.add_message("Could not connect: " + describe(error))
             return None
         finally:
             self.connecting = None

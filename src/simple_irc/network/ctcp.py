@@ -51,6 +51,9 @@ class CtcpResponder:
         if verb not in replies:
             self.conn.add_message(f"{nick} sent a request we do not answer: {verb[:20]}.")
             return
+        if not self.conn.frame.settings.ctcp_replies:
+            self.conn.add_message(f"{nick} asked for {ASKED_FOR[verb]}. Not answered, as set in settings.")
+            return
         self.conn.add_message(f"{nick} asked for {ASKED_FOR[verb]}.")
         if self.allow_reply():
             reply = replies[verb].replace("\r", "").replace("\n", "")

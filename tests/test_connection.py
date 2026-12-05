@@ -509,7 +509,9 @@ class ReconnectTests(ConnectionTestCase):
             client.send("PING :still-there")
             client.expect("PONG :still-there")
         self.assertIn("simulated bug", logged.output[0])
-        self.assertIn("BOOM", logged.output[0])
+        # Since version 29 the log says what kind of line it was, not what it said.
+        self.assertIn("Problem handling a PRIVMSG line", logged.output[0])
+        self.assertNotIn("BOOM", logged.output[0])
         self.assertIn("A line from the server could not be handled, so it was skipped.", self.frame.texts())
         assert conn.task is not None
         self.assertFalse(conn.task.done())

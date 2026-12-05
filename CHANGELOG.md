@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 28 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 29 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -405,15 +405,33 @@ The things most IRC users expect, which were missing.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 29: clearer security
+
+- **Certificate problems in plain words.** When a server's security certificate is not right, the program has always refused to connect, but you heard OpenSSL's own text, such as "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed". Now you hear what is wrong: the certificate has expired, is not valid yet (check your computer's clock), is for a different name (check the address), is self-signed, or is not from an authority your computer trusts. It also says the connection was refused to keep your password and messages safe.
+- **A port that is not secure** (often 6667) now says so, and that secure IRC is usually on port 6697, instead of "wrong version number".
+- **You can stop telling people which client you use.** Other IRC programs can ask yours which client and version you use, and your time (CTCP requests). A new checkbox in settings, "Tell people who ask which client you use, and your time" (Alt+T), turns the answers off. It is on by default, as before. When it is off, you still see that someone asked.
+- **No chat text in the connection log.** If a line from the server could not be handled, the log kept a copy of the whole line, which could be someone's message. Now it records only the kind of line and its length.
+- Tested with 10 new automatic tests, and against real certificates made for the test: a valid one connects, and an expired one, one for another name, a self-signed one and a port that is not secure each give the right message.
+
+**Your checklist**
+
+- [ ] In settings, Alt+T reaches the new checkbox, and NVDA reads it.
+- [ ] With it off, have someone ask your version (in many clients, /ctcp Apple version): you hear nothing and they get no answer; the message list says they asked.
+- [ ] Everything connects as before.
+- [ ] Optional: edit a server's port to 6667 and connect. You hear that it is not a secure port. Put it back afterwards.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 28. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 29** (clearer security) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 28 you have.
 
-## Quick reference for version 28
+## Quick reference for version 29
 
 ### Keys
 
@@ -423,6 +441,7 @@ The things most IRC users expect, which were missing.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings. In there, Alt+A: quiet mode also silences your own messages.
+  Alt+T: tell people who ask which client you use (CTCP replies).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there.

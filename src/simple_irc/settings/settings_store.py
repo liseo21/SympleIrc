@@ -52,6 +52,8 @@ class Settings:
     speak_own: bool = False  # also speak the messages you send
     quiet_own: bool = False  # quiet mode also silences the messages you send
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
+    # Answer CTCP requests, which tell whoever asks which client you use and your time.
+    ctcp_replies: bool = True
 
 
 DEFAULT_PROFILE = ServerProfile()

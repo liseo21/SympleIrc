@@ -1,12 +1,14 @@
 [project]
 name = "simple-irc"
-version = "39"
+version = "40"
 description = "An accessible IRC client for Windows, built for NVDA users."
 readme = "README.txt"
 requires-python = ">=3.12"
 dependencies = [
-    "wxPython>=4.2",     # the window, so NVDA can read its controls
-    "prismatoid",        # speaking through NVDA
+    # The versions tested with NVDA. ~= allows bug-fix releases only (4.3.x and
+    # 0.18.x), so a new version cannot change things underneath you.
+    "wxPython~=4.3.2",       # the window, so NVDA can read its controls
+    "prismatoid~=0.18.4",    # speaking through NVDA
 ]
 
 [project.gui-scripts]
@@ -57,7 +59,7 @@ section-order = ["future", "standard-library", "third-party", "test-support", "f
 test-support = ["support"]
 
 [tool.pyright]
-include = ["src", "tests", "check.py", "main.py"]
+include = ["src", "tests", "check.py", "main.py", "release_check.py"]
 extraPaths = ["src", "tests"]
 pythonVersion = "3.12"
 typeCheckingMode = "basic"

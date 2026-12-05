@@ -1,0 +1,310 @@
+"""The release check: start the real program the way main.py does, against a
+pretend IRC server on this computer, then run every command and press every
+shortcut through the window's own handlers, and check what reached the server,
+the settings file and the chat logs.
+
+    .venv\\Scripts\\python release_check.py
+
+The window shows for a few seconds and closes by itself. Your own settings are
+not touched: everything happens in a new folder that is deleted afterwards.
+No keys are pressed on your computer, no web page opens, and no folder opens.
+It says PASS or FAIL for each check, and exits with 1 if anything failed."""
+
+import asyncio
+import json
+import logging
+import os
+import shutil
+import socket
+import sys
+import tempfile
+import threading
+import webbrowser
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent
+appdata = Path(tempfile.mkdtemp(prefix="simpleirc-release-"))
+scripts = appdata / "SimpleIRC" / "scripts"
+scripts.mkdir(parents=True)
+(scripts / "hi.mrc").write_text(
+    "alias hi echo script alias works\nalias rawtest raw PING :fromscript\n", encoding="utf-8"
+)
+
+# ---- the pretend IRC server ---------------------------------------------------
+
+listener = socket.socket()
+listener.bind(("127.0.0.1", 0))
+listener.listen()
+port = listener.getsockname()[1]
+settings = {
+    "servers": [{"name": "Local", "server": "127.0.0.1", "port": port, "nick": "Apple", "channels": "#test"}],
+    "sounds": False,
+    "show_times": True,
+    "chat_logs": True,
+}
+(appdata / "SimpleIRC" / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
+os.environ["APPDATA"] = str(appdata)
+received: list[str] = []  # every line the program sent
+
+
+def serve() -> None:
+    while True:
+        sock, _ = listener.accept()
+        threading.Thread(target=client, args=(sock,), daemon=True).start()
+
+
+def client(sock: socket.socket) -> None:
+    buffer = b""
+    while True:
+        try:
+            data = sock.recv(65536)
+        except OSError:
+            return
+        if not data:
+            return
+        buffer += data
+        while b"\r\n" in buffer:
+            line, buffer = buffer.split(b"\r\n", 1)
+            received.append(line.decode("utf-8", "replace"))
+            if line.startswith(b"USER"):
+                sock.sendall(b":srv 001 Apple :Welcome\r\n")
+            elif line.startswith(b"JOIN"):
+                channel = line.split()[1]
+                sock.sendall(b":Apple!u@h JOIN " + channel + b"\r\n")
+                sock.sendall(b":srv 353 Apple = " + channel + b" :Apple @bob +carol\r\n")
+                sock.sendall(b":srv 366 Apple " + channel + b" :End\r\n")
+                sock.sendall(b":bob!u@h PRIVMSG #test :see https://example.com apple\r\n")
+            elif line.startswith(b"QUIT"):
+                sock.close()
+                return
+
+
+threading.Thread(target=serve, daemon=True).start()
+
+# ---- the real program, with nothing reaching outside this check --------------
+
+sys.path.insert(0, str(PROJECT / "src"))
+import wx  # noqa: E402
+
+from simple_irc import __main__ as entry  # noqa: E402
+from simple_irc.network import server_connection  # noqa: E402
+from simple_irc.scripting.script_host import ScriptHost  # noqa: E402
+from simple_irc.settings.key_bindings import FINISH  # noqa: E402
+from simple_irc.ui.main_window import MainFrame  # noqa: E402
+from simple_irc.ui.typed_commands import COMMANDS  # noqa: E402
+
+
+async def open_plain(host, port, certificate="", through=""):
+    return await asyncio.open_connection(host, port)
+
+
+server_connection.open_stream = open_plain  # the pretend server does not do TLS
+server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
+asked: list[tuple[str, str]] = []
+ScriptHost.ask_raw = lambda self, script, line: asked.append((script, line)) or True  # the Yes/No box
+opened: list[str] = []
+os.startfile = lambda path: opened.append(str(path))  # pyright: ignore[reportAttributeAccessIssue]
+webbrowser.open = lambda url, *args, **kwargs: opened.append(url) or True
+
+errors: list[str] = []
+
+
+class Catch(logging.Handler):
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.levelno >= logging.ERROR:
+            errors.append(self.format(record))
+
+
+logging.getLogger().addHandler(Catch())
+sys.excepthook = lambda *info: errors.append(repr(info[1]))
+
+# Commands that open a window and wait for you are left out; the hidden window
+# tests answer those. Everything else runs.
+WAITS = {"/links", "/people", "/find", "/settings", "/quit"}
+TYPED = [
+    "/help",
+    "/servers",
+    "/server Local",
+    "/copylink 1",
+    "/openlink 1",
+    "/scripts",
+    "/timers",
+    "/timers off",
+    "/reload",
+    "/unload hi",
+    "/load hi",
+    "/hi",
+    "/channels",
+    "/channel #test",
+    "/join #other",
+    "/part #other",
+    "/nick Pear",
+    "/nick Apple",
+    "/msg bob hello",
+    "/me waves",
+    "/channel #test",
+    "/kick bob bye",
+    "/topic",
+    "/whois bob",
+    "/names",
+    "/speakown on",
+    "/speakown off",
+    "/ignore eve",
+    "/ignore",
+    "/unignore eve",
+    "/speak",
+    "/speak off",
+    "/speak next",
+    "/speak all",
+    "/find SEE HTTPS",
+    "/findnext",
+    "/findprevious",
+    "/when",
+    "/unread",
+    "/jump",
+    "/logs",
+    "/scriptsfolder",
+    "/rawtest",
+    "/scriptraw",
+    "/repeat 1",
+    "/repeat mention",
+    "/speech off",
+    "/speech on",
+    "/keys",
+    "/keys F1",
+    "/fingerprint",
+    "/windows",
+    "/nosuchcommand",
+]
+covered = {command.split()[0][1:] for command in TYPED} | {w[1:] for w in WAITS}
+missing = (
+    set(COMMANDS)
+    - covered
+    - {"nextserver", "previousserver", "window", "bind", "unbind", "connect", "disconnect"}
+)
+assert not missing, f"the release check does not run {missing}"
+
+results: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, passed: bool, detail: object = "") -> None:
+    results.append((name, passed, str(detail)))
+
+
+def texts(frame: MainFrame) -> list[str]:
+    return [frame.messages.GetString(i) for i in range(frame.messages.GetCount())]
+
+
+def press(frame: MainFrame, item_id: int) -> None:
+    frame.ProcessEvent(wx.CommandEvent(wx.wxEVT_MENU, item_id))
+
+
+def drive(frame: MainFrame) -> None:
+    conn = frame.servers.active
+    if conn is None or conn.channel != "#test" or not frame.links.records:
+        wx.CallLater(50, drive, frame)
+        return
+    check("connected and joined #test", True)
+    start = frame.messages.GetCount()
+    for command in TYPED:
+        frame.commands.handle(command)
+    frame.input_box.SetValue("plain chat line")
+    frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
+
+    # Every shortcut, through the window's own handlers.
+    box = frame.input_box
+    shortcuts = frame.shortcuts
+    fired, finish_wrong = 0, []
+    for item_id, command in list(shortcuts.commands.items()):
+        if command in WAITS:
+            continue
+        box.SetValue("bob")
+        press(frame, item_id)
+        fired += 1
+        if command.endswith(FINISH):
+            expected = command[: -len(FINISH)] + " bob"
+            if box.GetValue() != expected:
+                finish_wrong.append((command, box.GetValue()))
+    box.SetValue("")
+    waits = sum(1 for c in shortcuts.commands.values() if c in WAITS)
+    check(f"every shortcut ran ({fired}, and {waits} that open windows left out)", fired >= 50, fired)
+    check("keys that need more put the command in the typing box", not finish_wrong, finish_wrong)
+
+    # Your own keys.
+    frame.commands.handle("/bind Control+Shift+H /msg nickserv ...")
+    frame.commands.handle("/bind Control+C /help")  # refused: typing needs it
+    frame.commands.handle("/unbind F1")
+    keys = shortcuts.keys
+    h = [i for i, k in keys.items() if k == "Ctrl+Shift+H"]
+    if h:
+        press(frame, h[0])
+    check("/bind made a working key", box.GetValue() == "/msg nickserv ", box.GetValue())
+    check("/bind refused Control+C", "Ctrl+C" not in keys.values())
+    check("/unbind removed F1", "F1" not in keys.values())
+    box.SetValue("")
+    wx.CallLater(800, finish, frame, start)
+
+
+def finish(frame: MainFrame, start: int) -> None:
+    shown = texts(frame)[start:]
+    unknown = [t for t in shown if "Unknown command" in t]
+    check("only /nosuchcommand was unknown", len(unknown) == 1, unknown)
+    check("a script alias ran", any(t.endswith("script alias works") for t in shown))
+    check("the script asked before its raw line", asked == [("hi.mrc", "PING :fromscript")], asked)
+    sent = set(received)
+    for line in (
+        "JOIN #other",
+        "PART #other",
+        "NICK Pear",
+        "PRIVMSG bob :hello",
+        "PRIVMSG #test :plain chat line",
+        "KICK #test bob :bye",
+        "PING :fromscript",
+        "TOPIC #test",
+        "WHOIS bob",
+    ):
+        check(f"the server got {line}", line in sent)
+    check("nothing sent carried a NUL", not any("\0" in r for r in received))
+    check("no web page or folder really opened", all(isinstance(o, str) for o in opened), opened)
+    frame.Close()
+
+
+original_init = MainFrame.__init__
+
+
+def init_and_drive(self, *args, **kwargs):
+    original_init(self, *args, **kwargs)
+    wx.CallLater(100, drive, self)
+    wx.CallLater(20000, self.Close)  # in case something hangs
+
+
+MainFrame.__init__ = init_and_drive
+try:
+    entry.main()  # the real start-up: logging, app, window, main loop
+    check("QUIT sent on closing", any(r.startswith("QUIT") for r in received))
+    saved = json.loads((appdata / "SimpleIRC" / "settings.json").read_text(encoding="utf-8"))
+    check(
+        "your keys reached the settings file",
+        saved.get("key_bindings") == [["Ctrl+Shift+H", "/msg nickserv ..."], ["F1", ""]],
+        saved.get("key_bindings"),
+    )
+    logs = list((appdata / "SimpleIRC" / "logs").rglob("#test *.txt"))
+    check(
+        "a chat log was written for #test",
+        bool(logs) and "plain chat line" in logs[0].read_text(encoding="utf-8"),
+    )
+    log = appdata / "SimpleIRC" / "connection.log"
+    check(
+        "the connection log has no chat in it",
+        log.exists() and "plain chat line" not in log.read_text("utf-8"),
+    )
+    check("nothing raised or logged an error", not errors, errors)
+finally:
+    logging.shutdown()
+    shutil.rmtree(appdata, ignore_errors=True)
+
+for name, passed, detail in results:
+    print(("PASS  " if passed else "FAIL  ") + name + ("" if passed or not detail else f": {detail}"))
+failed = [name for name, passed, _ in results if not passed]
+print(f"\n{len(results) - len(failed)} of {len(results)} checks passed." + (" FAILED." if failed else ""))
+sys.exit(1 if failed else 0)

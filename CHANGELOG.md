@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 39 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 40 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -577,13 +577,13 @@ Control+N has always shown who is in a channel, in a window you open and close. 
 - Letters on their own still jump to a name in the list, as in any list.
 - Tested with 5 new automatic tests in the real window, built hidden: both hotkeys, the message being sent with you staying in the channel, what you had typed becoming the message, other keys being left alone, and the Control+N window's new button.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] In the people list, Control+Q on someone opens a private conversation with them.
-- [ ] Control+P on someone puts "/msg" and their name in the typing box, and Enter sends it while you stay in the channel.
-- [ ] In the Control+N window, Alt+M does the same as Control+P.
+- [x] In the people list, Control+Q on someone opens a private conversation with them.
+- [x] Control+P on someone puts "/msg" and their name in the typing box, and Enter sends it while you stay in the channel.
+- [x] In the Control+N window, Alt+M does the same as Control+P.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ### Version 38: every hotkey is also a command
 
@@ -605,13 +605,13 @@ The rule now: anything a key does, a command you can type does too. Each shortcu
 - `/help` says the rule, and names each key's command.
 - Tested with 8 new automatic tests: every shortcut, menu item and people list choice must run a command the program knows, keys can only be made in one place, and each new command works. Breaking the rule on purpose, by giving Control+T a command that does not exist, made the test fail.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] Your keys work as in version 37.
-- [ ] `/repeat 1`, `/when` and `/jump` do what Control+1, Control+T and Control+J do.
-- [ ] `/speech off` silences new messages, saying so, and `/speech on` brings them back.
+- [x] Your keys work as in version 37.
+- [x] `/repeat 1`, `/when` and `/jump` do what Control+1, Control+T and Control+J do.
+- [x] `/speech off` silences new messages, saying so, and `/speech on` brings them back.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ### Version 39: a hotkey for just about everything
 
@@ -649,27 +649,53 @@ Most commands now have a key, so there is less typing. Keys for commands that on
   It says why, and asks you to choose another.
 - Tested with 20 new automatic tests: how keys are written, every key it comes with being one that is safe to use, `/bind`, `/unbind` and `/keys reset`, and the typing box keys. Giving `/join` the people list's Control+Q on purpose made three tests fail. A real run against a pretend server checked the keys, `/bind` and the settings file, with no errors.
 
+**Your checklist** (all passed)
+
+- [x] Control+Shift+J puts `/join ` in the typing box, and NVDA says it.
+- [x] F1 reads the help, and Control+Shift+T says the topic.
+- [x] `/bind Control+Shift+H /msg nickserv ...` then Control+Shift+H gives `/msg nickserv `, and the key is still there after restarting.
+- [x] `/keys reset` puts Control+Shift+H back to doing nothing.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 40: checked for release
+
+A check of the whole program before a release: is it safe, is anything broken, and does every piece still reach the next. Nothing you use changes, apart from two small fixes and clearer help.
+
+- **Security review.** These were already right, and each now has a test so it cannot quietly stop working:
+  - Your password goes only to your own server, inside the sign-in. It is never in the connection log or the window, even if a server repeats it back.
+  - Every connection is secure, and the server must prove who it is. There is no way to switch that off.
+  - Conversations with services, such as NickServ, are never in chat logs.
+  - A channel or server name, which comes from other people, can never choose where a chat log is written.
+  - Scripts can only use their own commands. They cannot change your keys or settings, or allow themselves to send raw lines. Their kick, mode, topic, invite and whois always send that kind of line and nothing else.
+- **Fixed:** if the script variables file was damaged, the connection log recorded what was in it, which could be private. Now it only says it was damaged.
+- **Fixed:** `/load` with a hidden character in the name stopped with an error, instead of saying the script could not be read.
+- **Help:** `/help` now names `/links`, `/unload` and `/reload` in full.
+- **The libraries the program needs are pinned** to the versions tested with NVDA: wxPython 4.3 and prismatoid 0.18. Bug-fix releases are allowed, but not new feature versions.
+- **Broken code:** every program command was given every kind of junk, in the real window, with no errors. The deliberate-breakage check from version 34 was run on versions 35 to 39: 15 breakages, all caught by a test once one gap was filled (old key handlers being let go after `/bind`).
+- **Wiring:** a test checks that every setting can be changed, in the settings window or by a command, and that every command is in `/help`.
+- **release_check.py**, new in the project folder: it starts the real program against a pretend server, runs every command, presses every shortcut through the window's own handlers, and checks what reached the server, the settings file and the chat logs. All 25 checks passed. It never touches your own settings, presses no keys on your computer, and opens no web pages or folders.
+- **Installing and upgrading:** tests for the first run on a new computer, and for settings files from the one-server versions, from before passwords were locked, from before the newer settings, from a newer version, and damaged ones.
+- 555 automatic tests, 27 of them new.
+
 **Your checklist**
 
-- [ ] Control+Shift+J puts `/join ` in the typing box, and NVDA says it.
-- [ ] F1 reads the help, and Control+Shift+T says the topic.
-- [ ] `/bind Control+Shift+H /msg nickserv ...` then Control+Shift+H gives `/msg nickserv `, and the key is still there after restarting.
-- [ ] `/keys reset` puts Control+Shift+H back to doing nothing.
+- [ ] The program starts and connects as before, and your keys work.
+- [ ] `/help` mentions slash links, slash unload and slash reload.
+- [ ] Optional: `.venv\Scripts\python release_check.py` shows a window for a few seconds, then says 25 of 25 checks passed.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 36. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 39. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 37** (hotkeys for talking privately) passed my own tests; its checklist is for you.
-- **Version 38** (every hotkey is also a command) passed my own tests; its checklist is for you.
-- **Version 39** (a hotkey for just about everything) passed my own tests; its checklist is for you.
+- **Version 40** (checked for release) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 36 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 39 you have.
 
-## Quick reference for version 39
+## Quick reference for version 40
 
 ### Keys
 

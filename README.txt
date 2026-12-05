@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 39
+SIMPLE IRC CLIENT, version 40
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -81,6 +81,8 @@ The program lives in src\simple_irc, in five folders. Paths below start there.
 Start here
     main.py (in this folder)  Starts the program. Run this file.
     check.py (in this folder) Runs every check on the code (for changing the code).
+    release_check.py          Runs the real program against a pretend server and
+                              checks everything works together (before a release).
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
     app_info.py          The version number and window title.
@@ -172,6 +174,8 @@ pyproject.toml. To set up the tools once, from this folder:
 Then:
     .venv\Scripts\python check.py    runs every check below, then says which passed
     .venv\Scripts\python check.py --fix   the same, but first tidies what it can
+    .venv\Scripts\python release_check.py   the real program, start to finish, on its own;
+                                            the window shows for a few seconds
     .venv\Scripts\python -m pytest     runs the tests, with a tidier report
     .venv\Scripts\ruff check           points out style problems and likely mistakes
     .venv\Scripts\ruff format          tidies the layout of the code

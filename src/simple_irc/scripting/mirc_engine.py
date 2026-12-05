@@ -83,7 +83,8 @@ class ScriptEngine:
         if isinstance(data, dict):
             self.globals = {str(k): str(v) for k, v in data.items()}
             return
-        logger.warning("Script variables file is damaged: %r", data)
+        # Only what kind of damage: what scripts keep in the file may be private.
+        logger.warning("Script variables file is damaged (%s)", type(data).__name__)
         broken = self.vars_path.with_name(self.vars_path.stem + ".broken.json")
         try:
             shutil.copyfile(self.vars_path, broken)
@@ -126,6 +127,8 @@ class ScriptEngine:
         name = path.name
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
+        except ValueError:  # a name Windows cannot have, such as one with a NUL in it
+            return False, [f"Could not read {name}: that is not a file name Windows allows."]
         except OSError as error:
             return False, [f"Could not read {name}: {error}"]
         try:

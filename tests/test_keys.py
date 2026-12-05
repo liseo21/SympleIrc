@@ -169,6 +169,14 @@ class KeyWindowTests(WindowTestCase):
                 self.assertTrue(self.speaker.spoken[-1].startswith(said), self.speaker.spoken[-1])
         self.assertEqual(len(self.saved), before, "nothing was saved")
 
+    def test_old_keys_are_let_go(self):
+        old_ids = list(self.frame.shortcuts.commands)
+        self.typed("/bind F2 /help")
+        for item_id in old_ids:
+            self.assertNotIn(item_id, self.frame.shortcuts.commands)
+            # Nothing answers an old key any more, so they do not pile up.
+            self.assertFalse(self.frame.ProcessEvent(wx.CommandEvent(wx.wxEVT_MENU, item_id)))
+
     def test_unbind_and_reset(self):
         count = len(self.frame.shortcuts.commands)
         self.typed("/unbind F1")

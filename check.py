@@ -7,6 +7,11 @@ It runs, in order: ruff format (layout), ruff check (style and likely mistakes),
 pyright (type mistakes) and the tests. Each one runs even if an earlier one
 failed, and a short summary at the end says which passed. The exit code is 0
 only if all of them passed, so this also works in a git hook.
+
+hooks/pre-commit runs it on exactly what is staged before every commit, and
+refuses the commit if anything fails. Git uses it after, once per copy:
+
+    git config core.hooksPath hooks
 """
 
 import subprocess

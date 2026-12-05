@@ -1,0 +1,30 @@
+#!/bin/sh
+# Refuses a commit if the code being committed fails any check.
+#
+# It copies exactly what is staged (not the working folder, so an unstaged fix
+# cannot hide broken staged code) to a temporary folder and runs check.py there:
+# layout, style, types, and every test, including the wiring tests that check
+# each command, shortcut and window reaches the code behind it.
+#
+# Git runs this because the project sets: git config core.hooksPath hooks
+
+root=$(git rev-parse --show-toplevel) || exit 1
+python="$root/.venv/Scripts/python.exe"
+[ -x "$python" ] || python="$root/.venv/bin/python"
+if [ ! -x "$python" ]; then
+    echo "Commit refused: the checks need the project's .venv, and it was not found."
+    exit 1
+fi
+
+snapshot=$(mktemp -d) || exit 1
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/" || exit 1
+
+echo "Checking what is about to be committed..."
+if "$python" "$snapshot/check.py"; then
+    exit 0
+fi
+echo
+echo "Commit refused: the code being committed failed a check (see above)."
+echo "Fix it, stage the fix with git add, and commit again."
+exit 1

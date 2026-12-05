@@ -360,21 +360,20 @@ An audit of versions 22 to 25 found three gaps. Nothing else was broken: every c
 - **`/ignore bob!*@*`** (the way some other IRC programs write it) used to be accepted but never matched anyone. It now asks for just the nickname.
 - Tested with two new automatic tests, and a deliberate breakage check proving the limit's test catches a missing limit.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] `/ignore irc.libera.chat` says it is a server, and `/ignore bob!*@*` asks for just the nickname.
-- [ ] `/ignore` and `/unignore` with a plain name still work as in version 25.
+- [x] `/ignore irc.libera.chat` says it is a server, and `/ignore bob!*@*` asks for just the nickname.
+- [x] `/ignore` and `/unignore` with a plain name still work as in version 25.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 25. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 26. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 26** (fixes from an audit) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 25 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 26 you have.
 
 ## Quick reference for version 26
 

@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 29 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 30 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -422,15 +422,43 @@ The things most IRC users expect, which were missing.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 30: signing in with a certificate
+
+- **Sign in without sending a password.** Each server's settings have a new box, "Certificate file for signing in without a password" (Alt+F), with a Browse button (Alt+B). The file holds your certificate and its private key. Once your account knows the certificate, the program signs you in with it by itself, and no password is sent at all (SASL EXTERNAL, often called CertFP).
+- **Your password still works as a back-up.** If you have both, the certificate is tried first. If the server does not accept it (for example, before you have added it to your account), you hear that, and the password is used instead.
+- **Problems are said plainly:** a file that is missing, does not hold both a certificate and its key, or has a key locked with a password is refused when you press OK in the server window, and again when connecting if the file has moved since.
+- **`/fingerprint`** puts your certificate's fingerprints in the message list and copies the SHA-512 one, for networks that ask you to register it.
+- **A wrong label is fixed.** The server window still said the password was "saved as plain text"; since version 23 it has been locked to your Windows account, and the label now says so.
+- Left out on purpose: strict transport security (STS). It stops a program falling back to an insecure connection, and this program only ever connects securely, so it would protect nothing. The warning when a server does not support signing in was already there.
+- Tested with 16 new automatic tests, using throwaway certificates kept with the tests, and for real against a secure server on this computer that asks for a certificate and checks its fingerprint: a registered certificate signs in; an unregistered one falls back to the password; without a password you hear the certificate may not be added yet; and a missing file is explained.
+
+**Making a certificate and adding it to Libera.Chat** (OpenSSL comes with Git for Windows):
+
+1. In PowerShell: `& "C:\Program Files\Git\usr\bin\openssl.exe" req -x509 -newkey rsa:4096 -sha256 -days 1096 -nodes -keyout libera.pem -out libera.pem -subj "/CN=Apple"`. This makes libera.pem in the current folder. Keep it private: it is like a password.
+2. In Simple IRC, edit your Libera server, choose libera.pem as its certificate file, and keep your password there too for now.
+3. Reconnect. You are signed in with your password, as the certificate is not known yet.
+4. Type `/msg NickServ CERT ADD`. From the next connection on, the certificate signs you in.
+
+**Your checklist**
+
+- [ ] The server window reads the new certificate box and Browse button well with NVDA, and the password label says it is locked to your Windows account.
+- [ ] Choosing a file that is not a certificate gives a clear message when you press OK.
+- [ ] With a certificate on Libera.Chat, steps 1 to 4 above end with "Signed in with your certificate." when you reconnect.
+- [ ] `/fingerprint` says the fingerprints are in the message list.
+- [ ] Connecting with just a password works as before.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 29. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 30** (signing in with a certificate) passed my own tests; its checklist is for you, and needs a real network such as Libera.Chat.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 29 you have.
 
-## Quick reference for version 29
+## Quick reference for version 30
 
 ### Keys
 
@@ -455,6 +483,7 @@ The things most IRC users expect, which were missing.
 - /names, /query name [message], /close, /unread
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /raw line, or /quote line
+- /fingerprint: your certificate's fingerprints, for signing in without a password
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

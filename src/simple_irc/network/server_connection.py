@@ -27,6 +27,7 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
+from simple_irc.network import client_certificate
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
@@ -68,9 +69,14 @@ SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pac
 SEND_GAP = GAP  # then one line every this many seconds
 
 
-async def open_stream(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
-    """Open a secure connection to a server. The tests swap this for a plain one."""
+async def open_stream(
+    host: str, port: int, certificate: str = ""
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    """Open a secure connection to a server, showing it your certificate if you
+    have one (for signing in without a password). The tests swap this for a plain one."""
     context = ssl.create_default_context()
+    if certificate:
+        client_certificate.load_into(context, certificate)
     return await asyncio.open_connection(host, port, ssl=context, server_hostname=host, limit=LINE_LIMIT)
 
 
@@ -109,6 +115,10 @@ def explain_connect_error(error: BaseException, server: str, port: int) -> str |
     """A failure to connect securely, in plain words, or None if it is some other kind.
     Without this you would hear OpenSSL's own text, such as
     "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"."""
+    if isinstance(error, client_certificate.CertificateFileError):
+        return (
+            f"Could not connect to {server}: {error}. Check the certificate file in this server's settings."
+        )
     if isinstance(error, ssl.SSLCertVerificationError):
         code = error.verify_code
         if code == 62:  # the certificate is for some other name
@@ -378,7 +388,11 @@ class ServerConnection:
         """Make new server, nickname and channel settings take effect now.
         old is this server's profile from before the change."""
         new = self.profile
-        sign_in_changed = (old.account, old.password) != (new.account, new.password)
+        sign_in_changed = (old.account, old.password, old.certificate) != (
+            new.account,
+            new.password,
+            new.certificate,
+        )
         if old.server != new.server or old.port != new.port:
             self.request_reconnect("settings")  # connects again, using the new sign-in details
             return
@@ -673,7 +687,10 @@ class ServerConnection:
     async def open(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:
         """Reach the server. Returns None if that failed, or was called off by
         stop or request_reconnect while it was still going on."""
-        self.connecting = asyncio.ensure_future(open_stream(self.profile.server, self.profile.port))
+        profile = self.profile
+        self.connecting = asyncio.ensure_future(
+            open_stream(profile.server, profile.port, profile.certificate)
+        )
         try:
             reader, writer = await asyncio.wait_for(self.connecting, CONNECT_TIMEOUT)
         except asyncio.CancelledError:

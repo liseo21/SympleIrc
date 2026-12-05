@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
+from simple_irc.network import client_certificate
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 from simple_irc.settings import secret
 from simple_irc.settings.paths import data_folder, write_safely
@@ -34,6 +35,8 @@ class ServerProfile:
     autoconnect: bool = True  # connect when the program starts
     account: str = ""  # login name for signing in (blank means use the nickname)
     password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
+    # Your certificate file, for signing in without a password (client_certificate.py).
+    certificate: str = ""
     id: str = ""  # stays the same when the server is renamed, so changes can be matched up
 
 
@@ -108,6 +111,11 @@ def validate_profile(
     password = str(boxes.get("password", ""))
     if any(c in password for c in "\r\n\0"):
         return None, "The password cannot contain line breaks.", "password"
+    certificate = str(boxes.get("certificate", "")).strip().strip('"')
+    if certificate:
+        problem = client_certificate.check(certificate)
+        if problem:
+            return None, problem, "certificate"
     profile = ServerProfile(
         name=name,
         server=server,
@@ -117,6 +125,7 @@ def validate_profile(
         autoconnect=bool(boxes.get("autoconnect", True)),
         account=account,
         password=password,
+        certificate=certificate,
     )
     return profile, None, None
 
@@ -166,6 +175,7 @@ def clean_profile(
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
         password=read_password(raw, name, locked_out),
+        certificate=pick("certificate").strip(),  # not checked here: a missing file is said when connecting
     )
 
 

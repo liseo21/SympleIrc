@@ -33,9 +33,15 @@ class ServerDialog(wx.Dialog):
         )
         self.account_box = wx.TextCtrl(self, value=profile.account, name="Login name")
         password_label = wx.StaticText(
-            self, label="&Password for signing in (saved as plain text in your settings file)"
+            self, label="&Password for signing in (saved locked to your Windows account)"
         )
         self.password_box = wx.TextCtrl(self, value=profile.password, style=wx.TE_PASSWORD, name="Password")
+        certificate_label = wx.StaticText(
+            self, label="Certificate &file for signing in without a password (optional)"
+        )
+        self.certificate_box = wx.TextCtrl(self, value=profile.certificate, name="Certificate file")
+        self.browse_button = wx.Button(self, label="&Browse for a certificate file...")
+        self.browse_button.Bind(wx.EVT_BUTTON, self.on_browse)
         self.auto_box = wx.CheckBox(self, label="Connect &when the program starts")
         self.auto_box.SetValue(profile.autoconnect)
 
@@ -49,6 +55,7 @@ class ServerDialog(wx.Dialog):
             (channels_label, self.channels_box),
             (account_label, self.account_box),
             (password_label, self.password_box),
+            (certificate_label, self.certificate_box),
         ]:
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(box, 1, wx.EXPAND)
@@ -61,15 +68,29 @@ class ServerDialog(wx.Dialog):
             "nick": self.nick_box,
             "account": self.account_box,
             "password": self.password_box,
+            "certificate": self.certificate_box,
         }
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
 
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
+        sizer.Add(self.browse_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.auto_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
         self.name_box.SetFocus()
+
+    def on_browse(self, event: wx.CommandEvent) -> None:
+        dialog = wx.FileDialog(
+            self,
+            "Choose your certificate file",
+            wildcard="Certificate files (*.pem)|*.pem|All files (*.*)|*.*",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        )
+        if dialog.ShowModal() == wx.ID_OK:
+            self.certificate_box.SetValue(dialog.GetPath())
+        dialog.Destroy()
+        self.certificate_box.SetFocus()
 
     def on_ok(self, event: wx.CommandEvent) -> None:
         """Check the boxes before closing. If something is wrong, stay open."""
@@ -83,6 +104,7 @@ class ServerDialog(wx.Dialog):
                 "autoconnect": self.auto_box.GetValue(),
                 "account": self.account_box.GetValue(),
                 "password": self.password_box.GetValue(),
+                "certificate": self.certificate_box.GetValue(),
             },
             self.other_names,
         )

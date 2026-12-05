@@ -8,9 +8,11 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.network import client_certificate
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.settings_store import MAX_IGNORED
+from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -31,7 +33,9 @@ HELP = (
     "Slash servers lists your servers. Slash server name switches to one, "
     "and Control Page Up and Page Down go to the previous and next server. "
     "Slash connect and slash disconnect start and stop a server. "
-    "To sign in to a server, put your login name and password in its settings. "
+    "To sign in to a server, put your login name and password in its settings, "
+    "or a certificate file to sign in without a password. "
+    "Slash fingerprint says your certificate's fingerprints, and copies one. "
     "Control L lists the links people have posted, and you can copy one or open it. "
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
@@ -163,6 +167,29 @@ class TypedCommands:
         note = "" if saved else " This could not be saved."
         self.say(f"No longer ignoring {nick}.{note}")
 
+    def fingerprint(self) -> None:
+        """/fingerprint: your certificate's fingerprints, for networks that ask you to register them."""
+        conn = self.frame.servers.active
+        if conn is None:
+            self.say(NO_SERVER)
+            return
+        path = conn.profile.certificate
+        if not path:
+            self.say(f"{conn.name} has no certificate file. Add one in its settings, with Control+comma.")
+            return
+        prints = client_certificate.fingerprints(path)
+        if not prints:
+            self.say(f"The certificate file {path} could not be read.")
+            return
+        for kind, value in prints.items():
+            self.frame.add_message(f"{kind} fingerprint: {value}")
+        copied = "The SHA-512 one is copied. " if copy_to_clipboard(prints["SHA-512"]) else ""
+        self.say(
+            f"Your certificate's fingerprints for {conn.name} are in the message list. {copied}"
+            "On Libera.Chat you do not need them: connect with the certificate while signed in "
+            "with your password, then type /msg NickServ CERT ADD."
+        )
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -185,6 +212,8 @@ class TypedCommands:
             self.unignore(argument)
         elif command == "unread":
             frame.places.summary()
+        elif command == "fingerprint":
+            self.fingerprint()
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

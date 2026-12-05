@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from simple_irc.network.sasl_login import SignInStage
-from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, mentions
+from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request
 from simple_irc.protocol.message import Message
 
 if TYPE_CHECKING:
@@ -220,7 +220,9 @@ class EventHandler:
                 conn.channel = where
             conn.add_message("You joined " + where + ".", speak=True)
         else:
-            conn.add_message(who + " joined " + where + ".", speak=True, sound="join", skippable=True)
+            conn.add_message(
+                who + " joined " + where + ".", speak=True, sound="join", skippable=True, place=where
+            )
         conn.fire_script_event("JOIN", nick=who, chan=where, target=where, text="")
 
     def on_part(self, message: Message) -> None:
@@ -233,7 +235,9 @@ class EventHandler:
             conn.members.forget(where)
         else:
             conn.members.left(where, nick)
-            conn.add_message(nick + " left " + where + ".", speak=True, sound="leave", skippable=True)
+            conn.add_message(
+                nick + " left " + where + ".", speak=True, sound="leave", skippable=True, place=where
+            )
         conn.fire_script_event("PART", nick=nick, chan=where, target=where, text="")
 
     def on_kick(self, message: Message) -> None:
@@ -262,6 +266,7 @@ class EventHandler:
                 speak=True,
                 sound="leave",
                 skippable=True,
+                place=channel,
             )
         conn.fire_script_event(
             "KICK", nick=nick, chan=channel, target=channel, knick=victim, reason=reason, text=reason
@@ -314,10 +319,10 @@ class EventHandler:
         channel, topic = message.params[0], message.param(1)
         who = "You" if self.is_me(message.nick) else message.nick
         if topic:
-            conn.add_message(f"{who} changed the topic of {channel} to: {topic}", speak=True)
+            conn.add_message(f"{who} changed the topic of {channel} to: {topic}", speak=True, place=channel)
             conn.note_links(topic, message.nick, channel)
         else:
-            conn.add_message(f"{who} cleared the topic of {channel}.", speak=True)
+            conn.add_message(f"{who} cleared the topic of {channel}.", speak=True, place=channel)
 
     def on_server_features(self, message: Message) -> None:
         """005: what this server supports. Only the marks for ranks are used."""
@@ -342,7 +347,9 @@ class EventHandler:
         who = message.nick or "The server"
         if in_channel(target):
             conn.members.mode(target, message.params[1], list(message.params[2:]))
-            conn.add_message(f"{who} sets mode {changes} on {target}.", speak=True, skippable=True)
+            conn.add_message(
+                f"{who} sets mode {changes} on {target}.", speak=True, skippable=True, place=target
+            )
         else:
             # Your own modes, which servers set as you connect: shown, not spoken.
             conn.add_message(f"Your modes changed: {changes}.")
@@ -445,26 +452,31 @@ class EventHandler:
             conn.ctcp.on_request(nick, text)
             return
         private = self.is_me(target)
-        mention = private or mentions(conn.nick, text)
+        mention = private or conn.is_mention(text)
         is_action = text.startswith("\x01ACTION ")
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
-            line = "* " + nick + " " + text
+            short = "* " + nick + " " + text
         else:
-            line = nick + ": " + text
-        line = "Private message from " + line if private else conn.channel_label(target, line)
+            short = nick + ": " + text
+        line = "Private message from " + short if private else conn.channel_label(target, short)
         if private:
             sound = "private"
         elif mention:
             sound = "mention"
         else:
             sound = "message"
-        conn.add_message(line, speak=True, chat=True, mention=mention, sound=sound, skippable=not mention)
         channel = in_channel(target)
+        place = None
         if private and nick and "." not in nick:
-            conn.note_unread(conn.open_query(nick), mention)
+            place = conn.open_query(nick)
         elif channel:
-            conn.note_unread(target, mention)
+            place = target
+        conn.add_message(
+            line, speak=True, chat=True, mention=mention, sound=sound, skippable=not mention, place=place
+        )
+        if place:
+            conn.note_unread(place, mention, short)  # Control+J says the place first
         conn.note_links(text, nick, target if channel else "private message")
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
@@ -494,6 +506,7 @@ class EventHandler:
             speak=not is_server,
             chat=not is_server,
             sound=None if is_server else "message",
+            place=target if in_channel(target) else None,
         )
         if not is_server:
             channel = in_channel(target)

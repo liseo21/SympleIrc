@@ -336,11 +336,11 @@ class PlacesTests(unittest.TestCase):
             "Unread. One, eve: 1 new, 1 mentioning you. Two, #b: 1 new. Control J goes to the first.",
         )
         places.jump()
-        self.assertEqual(frame.texts()[-1], "Now talking in One, eve. It had 1 new.")
+        self.assertEqual(frame.texts()[-1], "Now talking in One, eve. It had 1 new: eve: Apple, psst.")
         self.assertEqual(one.channel, "eve")
         places.jump()
         self.assertIs(frame.servers.active, two)
-        self.assertEqual(frame.texts()[-1], "Now talking in Two, #b. It had 1 new.")
+        self.assertEqual(frame.texts()[-1], "Now talking in Two, #b. It had 1 new: bob: hello.")
         places.jump()
         self.assertEqual(frame.texts()[-1], "Nothing unread.")
 

@@ -1,18 +1,18 @@
 """The settings window. The servers are a list with Add, Edit and Remove
-buttons. Everything else is a checkbox."""
+buttons. Then a box for the words that count as mentions, and checkboxes."""
 
 from dataclasses import replace
 
 import wx
 
-from simple_irc.settings.settings_store import ServerProfile, Settings, new_profile_id
+from simple_irc.settings.settings_store import ServerProfile, Settings, clean_mention_words, new_profile_id
 from simple_irc.ui.server_dialog import ServerDialog
 
 
 def describe(profile: ServerProfile) -> str:
     """How a server reads in the list."""
     start = "connects at start" if profile.autoconnect else "does not connect at start"
-    signs_in = ", signs in" if profile.password else ""
+    signs_in = ", signs in" if profile.password or profile.certificate else ""
     return f"{profile.name}: {profile.server} port {profile.port}, nickname {profile.nick}, {start}{signs_in}"
 
 
@@ -42,6 +42,12 @@ class SettingsDialog(wx.Dialog):
         buttons.Add(self.edit_button, 0, wx.RIGHT, 8)
         buttons.Add(self.remove_button, 0)
 
+        words_label = wx.StaticText(
+            self, label="Other words that count as me&ntions, separated by commas (your nickname always does)"
+        )
+        self.words_box = wx.TextCtrl(
+            self, value=", ".join(settings.mention_words), name="Other words that count as mentions"
+        )
         self.label_box = wx.CheckBox(self, label="Always show the channel name on e&very message")
         self.review_box = wx.CheckBox(self, label="Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)")
         self.chat_box = wx.CheckBox(
@@ -78,6 +84,8 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(servers_label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         sizer.Add(self.server_list, 0, wx.EXPAND | wx.ALL, 10)
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(words_label, 0, wx.LEFT | wx.RIGHT, 10)
+        sizer.Add(self.words_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.label_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.review_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.chat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -162,4 +170,5 @@ class SettingsDialog(wx.Dialog):
             speak_own=self.own_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
+            mention_words=clean_mention_words(self.words_box.GetValue()),
         )

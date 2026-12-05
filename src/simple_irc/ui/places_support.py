@@ -9,11 +9,18 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui.names_dialog import NamesDialog
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
+
+
+def ending(line: str) -> str:
+    """A line read in a row with others: it ends in a full stop, unless it already ends a sentence."""
+    line = line.rstrip()
+    return line if line.endswith((".", "!", "?")) else line + "."
 
 
 class Places:
@@ -59,10 +66,17 @@ class Places:
             self.say("Nothing unread.")
             return
         conn, count, _, name = found[0]
+        lines = conn.unread_lines.get(irc_lower(name), [])
         if conn is not self.frame.active:
             self.frame.servers.active = conn
         conn.switch_to(name)
-        self.say(f"Now talking in {self.where(conn, name)}. It had {count} new.")
+        text = f"Now talking in {self.where(conn, name)}. It had {count} new"
+        if not lines:
+            self.say(text + ".")
+        elif count > len(lines):
+            self.say(f"{text}. The latest {len(lines)}: " + " ".join(ending(line) for line in lines))
+        else:
+            self.say(f"{text}: " + " ".join(ending(line) for line in lines))
 
     # ---- the names list ---------------------------------------------------------------
 

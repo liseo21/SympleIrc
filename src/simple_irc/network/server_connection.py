@@ -38,6 +38,7 @@ from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, Send
 from simple_irc.protocol.irc_protocol import (
     decode_line,
     irc_lower,
+    mentions,
     parse_channels,
     sendable,
     split_text,
@@ -67,6 +68,7 @@ SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
 SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
 SEND_GAP = GAP  # then one line every this many seconds
+UNREAD_KEPT = 5  # missed messages kept for each place, which Control+J reads
 
 
 async def open_stream(
@@ -209,6 +211,7 @@ class ServerConnection:
         # Messages that arrived where you were not looking: where (irc_lower) ->
         # (how many, how many mention you, the name as written).
         self.unread: dict[str, tuple[int, int, str]] = {}
+        self.unread_lines: dict[str, list[str]] = {}  # the latest few of them, for Control+J
         self.members = ChannelMembers()  # who is in each channel
         # The helpers.
         self.events = EventHandler(self)
@@ -233,11 +236,30 @@ class ServerConnection:
         mention: bool = False,
         sound: str | None = None,
         skippable: bool = False,
+        place: str | None = None,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
-        they are not read aloud."""
+        they are not read aloud. place is the channel or conversation it belongs
+        to, if any: what you chose with /speak there decides whether it is spoken
+        and plays a sound."""
+        if place:
+            mode = self.speech_mode(place)
+            if mode == "off" or (mode == "mentions" and not mention):
+                speak, sound = False, None
         self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
+
+    def speech_mode(self, place: str) -> str:
+        """What you chose with /speak for a channel or conversation: "all", "mentions" or "off"."""
+        key = (self.profile.id, irc_lower(place))
+        for server, where, mode in self.frame.settings.place_speech:
+            if (server, where) == key:
+                return mode
+        return "all"
+
+    def is_mention(self, text: str) -> bool:
+        """Whether text mentions you: your nickname, or one of the words you chose in settings."""
+        return any(mentions(word, text) for word in (self.nick, *self.frame.settings.mention_words))
 
     def is_ignored(self, nick: str) -> bool:
         """Whether nick is on your ignore list (/ignore)."""
@@ -283,6 +305,7 @@ class ServerConnection:
         """Type to this channel or conversation from now on. Its messages are read."""
         self.channel = name
         self.unread.pop(irc_lower(name), None)
+        self.unread_lines.pop(irc_lower(name), None)
 
     def open_query(self, nick: str) -> str:
         """Open a private conversation with nick, if it is not open. Returns its name as written."""
@@ -296,6 +319,7 @@ class ServerConnection:
         key = irc_lower(nick)
         self.queries = [q for q in self.queries if irc_lower(q) != key]
         self.unread.pop(key, None)
+        self.unread_lines.pop(key, None)
         if self.channel and irc_lower(self.channel) == key:
             self.channel = self.joined[-1] if self.joined else None
 
@@ -306,15 +330,21 @@ class ServerConnection:
         if key in self.unread:
             count, mentioned, _ = self.unread.pop(key)
             self.unread[irc_lower(new)] = (count, mentioned, new)
+        if key in self.unread_lines:
+            self.unread_lines[irc_lower(new)] = self.unread_lines.pop(key)
         if self.channel and irc_lower(self.channel) == key:
             self.channel = new
 
-    def note_unread(self, where: str, mention: bool) -> None:
-        """A message arrived in where. Counted unless you are typing there now."""
+    def note_unread(self, where: str, mention: bool, line: str = "") -> None:
+        """A message arrived in where. Counted unless you are typing there now.
+        line is how it reads, kept so Control+J can read the latest ones."""
         if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
             return
-        count, mentioned, _ = self.unread.get(irc_lower(where), (0, 0, where))
-        self.unread[irc_lower(where)] = (count + 1, mentioned + mention, where)
+        key = irc_lower(where)
+        count, mentioned, _ = self.unread.get(key, (0, 0, where))
+        self.unread[key] = (count + 1, mentioned + mention, where)
+        if line:
+            self.unread_lines[key] = [*self.unread_lines.get(key, []), strip_codes(line)][-UNREAD_KEPT:]
 
     def status_text(self) -> str:
         """A short description, for /servers."""

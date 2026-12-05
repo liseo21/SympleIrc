@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.app_info import TITLE
-from simple_irc.settings.settings_store import read_settings, save_settings
+from simple_irc.settings.settings_store import read_settings, save_settings, with_place_speech
 from simple_irc.ui import sounds, speech
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.places_support import Places
@@ -224,6 +224,13 @@ class MainFrame(wx.Frame):
     def set_ignored(self, nicks: tuple[str, ...]) -> bool:
         """Change the ignore list and save it. Returns True if it was saved."""
         self.settings = replace(self.settings, ignored=nicks)
+        return save_settings(self.settings)
+
+    def set_place_speech(self, server: str, place: str, mode: str) -> bool:
+        """Choose what is spoken in one channel or conversation, and save it.
+        Returns True if it was saved."""
+        speech = with_place_speech(self.settings.place_speech, server, place, mode)
+        self.settings = replace(self.settings, place_speech=speech)
         return save_settings(self.settings)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:

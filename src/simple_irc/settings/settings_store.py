@@ -57,12 +57,20 @@ class Settings:
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
+    # Other words that count as mentioning you, besides your nickname, such as your real name.
+    mention_words: tuple[str, ...] = ()
+    # How much is spoken in each channel or conversation that is not "all" (/speak):
+    # (the server's id, the place in small letters, "mentions" or "off").
+    place_speech: tuple[tuple[str, str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
 DEFAULT_SETTINGS = Settings()
 
 MAX_IGNORED = 500  # most nicknames on the ignore list
+MAX_MENTION_WORDS = 50  # most words that count as mentions
+MAX_PLACE_SPEECH = 500  # most channels and conversations with their own speech setting
+SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 
@@ -265,11 +273,13 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)
-        if item.name in ("servers", "ignored"):
+        if item.name in ("servers", "ignored", "mention_words", "place_speech"):
             continue
         if type(data.get(item.name)) is type(default):
             switches[item.name] = data[item.name]
     switches["ignored"] = clean_ignored(data.get("ignored"))
+    switches["mention_words"] = clean_mention_words(data.get("mention_words"))
+    switches["place_speech"] = clean_place_speech(data.get("place_speech"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -303,6 +313,48 @@ def clean_ignored(raw: object) -> tuple[str, ...]:
                 seen.add(key)
                 nicks.append(nick)
     return tuple(nicks[:MAX_IGNORED])
+
+
+def clean_mention_words(raw: object) -> tuple[str, ...]:
+    """Words that count as mentions: from the settings file (a list), or as typed in
+    the settings window (separated by commas). No blanks, no repeats."""
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    if not isinstance(raw, list | tuple):
+        return ()
+    words: list[str] = []
+    for item in raw:
+        if isinstance(item, str):
+            word = " ".join(item.split())
+            if word and word.lower() not in [w.lower() for w in words]:
+                words.append(word[:100])
+    return tuple(words[:MAX_MENTION_WORDS])
+
+
+def clean_place_speech(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """The /speak choices from the settings file: [server id, place, mode] each."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if (
+            isinstance(item, list | tuple)
+            and len(item) == 3
+            and all(isinstance(part, str) and part for part in item)
+            and item[2] in SPEECH_MODES[1:]
+        ):
+            kept[(item[0], irc_lower(item[1]))] = item[2]
+    # The newest choices are kept, as they are added at the end.
+    return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def with_place_speech(
+    current: tuple[tuple[str, str, str], ...], server: str, place: str, mode: str
+) -> tuple[tuple[str, str, str], ...]:
+    """current with one place's speech changed. "all", the default, is not kept."""
+    key = irc_lower(place)
+    kept = tuple(item for item in current if (item[0], item[1]) != (server, key))
+    return kept if mode == "all" else (*kept, (server, key, mode))[-MAX_PLACE_SPEECH:]
 
 
 def save_settings(settings: Settings) -> bool:

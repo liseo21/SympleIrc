@@ -11,7 +11,7 @@ import wx
 from simple_irc.network import client_certificate
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.settings.settings_store import MAX_IGNORED
+from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -47,7 +47,11 @@ HELP = (
     "Control N lists who is in the channel. Slash names says it instead. "
     "Slash query name talks privately with someone, and slash close ends it. "
     "Control U, or slash unread, says which channels and conversations have new messages, "
-    "and Control J goes to the first. "
+    "and Control J goes to the first and reads the latest of them. "
+    "Slash speak mentions speaks only messages that mention you in the channel or conversation "
+    "you are in, slash speak off keeps it silent, slash speak all speaks everything again, "
+    "and slash speak on its own says which it is. "
+    "Other words that count as mentions are in settings. "
     "In the typing box, Up and Down bring back what you typed, and Tab finishes a name. "
     "Slash topic says the topic, and slash topic text changes it. "
     "Slash whois name says who someone is. Slash away reason marks you away, "
@@ -190,6 +194,32 @@ class TypedCommands:
             "with your password, then type /msg NickServ CERT ADD."
         )
 
+    def speak_place(self, argument: str) -> None:
+        """/speak all|mentions|off: what is spoken in the channel or conversation you are in.
+        /speak on its own says which it is."""
+        choice = argument.strip().lower()
+        if choice not in ("", *SPEECH_MODES):
+            self.say("Usage: /speak all, /speak mentions, or /speak off")
+            return
+        conn = self.frame.servers.active
+        if conn is None:
+            self.say(NO_SERVER)
+            return
+        place = conn.channel
+        if not place:
+            self.say("You are not in a channel or conversation. Join one first.")
+            return
+        what = {
+            "all": f"Everything in {place} is spoken.",
+            "mentions": f"In {place}, only messages that mention you are spoken.",
+            "off": f"Nothing in {place} is spoken.",
+        }
+        if not choice:
+            self.say(what[conn.speech_mode(place)] + " Change it with /speak all, mentions or off.")
+            return
+        saved = self.frame.set_place_speech(conn.profile.id, place, choice)
+        self.say(what[choice] if saved else what[choice] + " This could not be saved.")
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -212,6 +242,8 @@ class TypedCommands:
             self.unignore(argument)
         elif command == "unread":
             frame.places.summary()
+        elif command == "speak":
+            self.speak_place(argument)
         elif command == "fingerprint":
             self.fingerprint()
         elif command in ("servers", "server", "connect", "disconnect"):

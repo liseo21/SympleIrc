@@ -37,11 +37,12 @@ IRCV3
     list shows everyone's ranks and who is away, and someone's address
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
-    messages where you are talking. In settings, the IRCv3 tab has
-    five choices, each off until you switch it on: fetch history when you
-    join, show your messages as the server sends them back, say when someone
-    is typing to you, let people see when you type, and share where you
-    have read up to with your other devices.
+    messages where you are talking. In settings there are five IRCv3
+    choices, each off until you switch it on and each on the tab it belongs
+    with: fetch history when you join and show your messages as the server
+    sends them back (Window), say when someone is typing to you (Speech),
+    and let people see when you type and share where you have read up to
+    with your other devices (Privacy).
 
 LINKS
     In settings, on the Speech tab, you can have links said as just their

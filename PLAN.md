@@ -35,7 +35,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.5: a friends list (/notify)
 
-**Done**, 6 December 2026, waiting for your checklist. Also added: /notify list, and the first answer after connecting is said as one line, "Friends online now: bob and carol", instead of one line each. Then, as you asked: a Friends tab in settings, and the main window's two checkboxes moved to the Speech tab, with Alt+S and Alt+W kept as keys.
+**Done**, 6 December 2026, waiting for your checklist. Also added: /notify list, and the first answer after connecting is said as one line, "Friends online now: bob and carol", instead of one line each. Then, as you asked: a Friends tab in settings, and the main window's two checkboxes moved to the Speech tab, with Alt+S and Alt+W kept as keys. And settings grouped by what they are about, in nine tabs (the IRCv3 tab spread over the others).
 
 **What you get:** /notify add bob. NVDA then says "bob is online" and "bob went offline" on that server. F4, or /notify on its own, says who is online now. /notify remove bob takes them off. The people list's menu gets "Tell me when they come and go".
 
@@ -151,7 +151,7 @@ You said the first version was rudimentary, so this one starts with a question t
 
 **What you get:**
 - **SimpleIRC-2.0-setup.exe**, which installs to Program Files, adds Start menu and, if you choose, desktop shortcuts, and appears in Windows' installed apps list to uninstall. Your settings in AppData are kept on uninstall unless you tick "Also remove my settings". The zip stays, for running without installing.
-- **On the Scripts and privacy tab, "Tell me when a new version is out"** (off by default). Once a day it asks one fixed web address for the latest version number, and says if there is a newer one. It never downloads or runs anything by itself.
+- **On the Privacy tab, "Tell me when a new version is out"** (off by default). Once a day it asks one fixed web address for the latest version number, and says if there is a newer one. It never downloads or runs anything by itself.
 
 **How:** Inno Setup builds the installer. It is free, and its installers read well with NVDA. build_exe.py makes both the installer and the zip.
 

@@ -36,6 +36,9 @@ NEW IN 1.5
 - The two checkboxes under the typing box, Speak new messages and Speak your
   own messages, are now in settings, on the Speech tab. Alt+S and Alt+W still
   switch them, and Speak new messages is now remembered next time.
+- Settings are grouped by what they are about, in nine tabs: Servers,
+  Speech, Window, Keys, Sounds, Friends, Scripts, Privacy and DCC. The
+  IRCv3 tab is gone; each of its switches is on the tab it belongs with.
 
 NEW IN 1.4
 

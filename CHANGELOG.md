@@ -940,9 +940,16 @@ You can hear when people you know come and go.
 - If a server watches fewer people than your list has, you are told, and the first ones are watched.
 - **A new sound, notify.wav,** in the sounds folder and in sound packs. /sound friends chooses it, like the other sounds.
 - **Scripts:** on *:NOTIFY: and on *:UNOTIFY:, as in mIRC, with $nick the person.
-- **A Friends tab in settings** (between Sounds and Scripts and privacy): choose a server (Alt+S), and its list (Alt+F) shows who is on it. Type a name in the box (Alt+N) and press Enter, or Alt+A, to add; Delete, or Alt+R, removes the one you are on. Removing a server on the Servers tab removes its friends too. Changes are used as soon as you press OK.
+- **A Friends tab in settings** (between Sounds and Scripts): choose a server (Alt+S), and its list (Alt+F) shows who is on it. Type a name in the box (Alt+N) and press Enter, or Alt+A, to add; Delete, or Alt+R, removes the one you are on. Removing a server on the Servers tab removes its friends too. Changes are used as soon as you press OK.
 - **Two switches on the Friends tab, both on:** "Tell me when friends come online and go offline" (Alt+T); off, they are only shown, not said or heard. "Say who on the list is online when I connect" (Alt+O).
 - **No settings in the main window any more.** The checkboxes under the typing box, Speak new messages and Speak your own messages, are on the Speech tab of settings now (Alt+S and Alt+W there). In the main window Alt+S and Alt+W still switch them, as keys with commands (/speech and /speakown), and you can /bind them to something else. Speak new messages is now remembered when you close the program; if it is off when the program starts, NVDA says so.
+- **Settings grouped by what they are about,** in nine tabs: Servers, Speech, Window, Keys, Sounds, Friends, Scripts, Privacy and DCC.
+  - **Speech** is everything spoken: new messages, your own, quiet mode, someone typing to you (was on IRCv3), links, and mention words, now last.
+  - **Window** is everything shown: separate windows, the people list, channel names, times, and history when you join and echo (both were on IRCv3).
+  - **Keys** is new: the review keys and the repeat keys, which were on Window.
+  - **Scripts** and **Privacy** were one tab. Privacy has CTCP replies, sharing that you are typing and read markers (both were on IRCv3), and chat logs.
+  - **The IRCv3 tab is gone.** Its switches say "IRCv3" in their names, so you know they only work on servers that offer them.
+  - No setting changed its value, and the Alt keys are the same as before, except on Speech: Alt+T for someone typing, and Window: Alt+H for echo.
 - Version 1.5 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.5).
 - 745 automatic tests, 30 of them new.
 
@@ -958,6 +965,7 @@ You can hear when people you know come and go.
 - [ ] With "Tell me when friends come online and go offline" off, a friend leaving is shown in the messages but not spoken.
 - [ ] The main window has no checkboxes under the typing box now. Alt+S still says "New messages will not be spoken" and back, and Alt+W still switches your own messages.
 - [ ] Switch speech off with Alt+S, close and open the program: NVDA says new messages are not spoken. Alt+S switches them back on.
+- [ ] Control+comma, then Control+Tab through the tabs: Servers, Speech, Window, Keys, Sounds, Friends, Scripts, Privacy, DCC, and each tab's switches belong together.
 
 - Status: not yet confirmed. It passed my own tests; its checklist is for you.
 
@@ -979,10 +987,15 @@ You can hear when people you know come and go.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
-  Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+A: quiet mode also silences your own messages. Alt+L: say links as just their site.
+  Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo.
+  Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
-  Scripts and privacy tab, Alt+T: tell people who ask which client you use (CTCP replies).
+  Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.
+  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+L: let people see you typing.
+  Alt+R: share read markers. Alt+K: keep chat logs.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).

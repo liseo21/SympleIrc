@@ -87,7 +87,7 @@ PEOPLE
     /ctcp name request      ask anything else, such as /ctcp bob clientinfo
 Their answers are spoken. In a private conversation, you can leave out the
 name. Other people's programs can ask yours the same things; that can be
-switched off in settings, on the Scripts and privacy tab.
+switched off in settings, on the Privacy tab.
     /ignore name            hide someone's messages; /unignore name to stop
     /notify add name        your friends list: hear when they come online and go offline
     F4                      who on your friends list is online (/notify)
@@ -127,8 +127,9 @@ WHAT YOU HEAR
     Alt+W                   speak your own messages too, or not
     Control+Shift+B         in this channel: speak everything, only mentions, or nothing
 In settings, on the Speech tab: quiet mode (only mentions, private messages
-and important notices are spoken), other words that count as mentions, and
-saying web addresses as just their site ("link to example.com").
+and important notices are spoken), saying when someone is typing to you,
+other words that count as mentions, and saying web addresses as just their
+site ("link to example.com").
 
 
 SOUNDS
@@ -190,21 +191,27 @@ own window instead.
 
 SETTINGS
 
-Control+comma opens settings, in eight tabs. Control+Tab and Control+Shift+Tab
-move between them. Alt keys only reach the tab you are on.
+Control+comma opens settings, in nine tabs, each about one thing.
+Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
+tab you are on.
     Servers                 your servers
-    Speech                  speaking new messages, mentions, quiet mode, your own
-                            messages, short links
-    Window                  separate windows, the people list, times, the review keys
+    Speech                  what is spoken: new messages, your own, quiet mode,
+                            someone typing to you, short links, mention words
+    Window                  what is shown: separate windows, the people list,
+                            channel names, times, history when you join, and
+                            your messages echoed back
+    Keys                    the review keys and the repeat keys
     Sounds                  sounds, the sound pack, join and leave sounds
     Friends                 your friends list for each server, and whether you hear
                             friends come and go, and who is on when you connect
-    Scripts and privacy     scripts, telling people which client you use, chat logs
+    Scripts                 scripts, and asking before they send raw lines
+    Privacy                 what others learn about you: which client you use,
+                            when you are typing, where you have read up to, and
+                            whether chat logs are kept
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
-    IRCv3                   newer server abilities, each off until you choose it:
-                            history when you join, your messages echoed back,
-                            hearing and sharing typing, and read markers
+Switches marked IRCv3 only work on servers that offer them, and are off until
+you choose them.
 
 Changing a hotkey: /bind key /command, such as  /bind F2 /join #python
 /unbind key removes one, and /keys reset puts them all back.

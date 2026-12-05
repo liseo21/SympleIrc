@@ -643,15 +643,26 @@ class DialogTests(unittest.TestCase):
             (dialog.server_list, "Servers"),
             (dialog.words_box, "Speech"),
             (dialog.quiet_box, "Speech"),
+            (dialog.speak_new_box, "Speech"),
+            (dialog.own_box, "Speech"),
+            (dialog.hear_typing_box, "Speech"),
             (dialog.buffers_box, "Window"),
             (dialog.shown_only_box, "Window"),  # beside the box it depends on
-            (dialog.review_box, "Window"),
-            (dialog.chat_box, "Window"),
+            (dialog.history_box, "Window"),
+            (dialog.echo_box, "Window"),
+            (dialog.review_box, "Keys"),
+            (dialog.chat_box, "Keys"),  # beside the box it depends on
+            (dialog.repeat_box, "Keys"),
             (dialog.pack_choice, "Sounds"),
-            (dialog.logs_box, "Scripts and privacy"),
+            (dialog.friend_list, "Friends"),
+            (dialog.scripts_box, "Scripts"),
+            (dialog.raw_box, "Scripts"),
+            (dialog.ctcp_box, "Privacy"),
+            (dialog.share_typing_box, "Privacy"),
+            (dialog.read_markers_box, "Privacy"),
+            (dialog.logs_box, "Privacy"),
             (dialog.dcc_box, "DCC"),
             (dialog.ports_box, "DCC"),
-            (dialog.feature_boxes["chat_history"], "IRCv3"),
         ):
             with self.subTest(tab):
                 self.assertEqual(tab_of(control), tab)

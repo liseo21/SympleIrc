@@ -1,17 +1,20 @@
-"""The settings window, in tabs (version 43). Control+Tab and Control+Shift+Tab,
-or Control+Page Down and Page Up, go from one tab to the next:
+"""The settings window, in tabs (version 43, grouped by what they are about in
+1.5). Control+Tab and Control+Shift+Tab, or Control+Page Down and Page Up, go
+from one tab to the next:
 
-  Servers              the list of servers, with Add, Edit and Remove
-  Speech               speaking new messages, the words that count as mentions, quiet mode,
-                       your own messages
-  Window               separate windows, the people list, times, the review keys
-  Sounds               sounds on or off, the sound pack, the join and leave sounds
-  Friends              the friends list for each server (/notify), and what is said
-  Scripts and privacy  scripts, CTCP replies, chat logs
-  DCC                  file transfers and direct chats: on or off, the folder, ports and address
-  IRCv3                the IRCv3 choices (capabilities.py)
+  Servers   the list of servers, with Add, Edit and Remove
+  Speech    what is spoken: new messages, your own, quiet mode, typing, links, mentions
+  Window    what is shown: separate windows, the people list, labels, times, history, echo
+  Keys      the review keys and the repeat keys
+  Sounds    sounds on or off, the sound pack, the join and leave sounds
+  Friends   the friends list for each server (/notify), and what is said
+  Scripts   mIRC-style scripts, and asking before they send raw lines
+  Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs
+  DCC       file transfers and direct chats: on or off, the folder, ports and address
 
-Alt keys only reach the tab you are on, so each tab has its own."""
+Some switches only work on servers that offer them (IRCv3, capabilities.py):
+history and echo (Window), hearing typing (Speech), sharing typing and read
+markers (Privacy). Alt keys only reach the tab you are on, so each tab has its own."""
 
 from dataclasses import replace
 
@@ -38,17 +41,7 @@ def describe(profile: ServerProfile) -> str:
     return f"{profile.name}: {profile.server} port {profile.port}, nickname {profile.nick}, {start}{signs_in}"
 
 
-# The IRCv3 choices (capabilities.py): the setting, and its checkbox.
-FEATURES = (
-    ("chat_history", "When joining a channel, &fetch its recent messages from servers that keep history"),
-    ("echo_messages", "Show your messages as the server sends them &back (echo)"),
-    ("hear_typing", "&Say when someone is typing to you privately"),
-    ("share_typing", "&Let people see when you are typing to them"),
-    ("read_markers", "Share where you have &read up to with your other devices (read markers)"),
-)
-
-
-TABS = ("Servers", "Speech", "Window", "Sounds", "Friends", "Scripts and privacy", "DCC", "IRCv3")
+TABS = ("Servers", "Speech", "Window", "Keys", "Sounds", "Friends", "Scripts", "Privacy", "DCC")
 
 
 class SettingsDialog(wx.Dialog):
@@ -104,16 +97,20 @@ class SettingsDialog(wx.Dialog):
         self.quiet_own_box = self.check(
             page, "Quiet mode &also silences your own messages", settings.quiet_own
         )
+        self.hear_typing_box = self.check(
+            page, "Say when someone is &typing to you privately (IRCv3)", settings.hear_typing
+        )
         self.lay_out(
             page,
             [
                 self.speak_new_box,
+                self.own_box,
+                self.quiet_box,
+                self.quiet_own_box,
+                self.hear_typing_box,
+                self.short_links_box,
                 words_label,
                 self.words_box,
-                self.quiet_box,
-                self.own_box,
-                self.quiet_own_box,
-                self.short_links_box,
             ],
         )
 
@@ -139,6 +136,30 @@ class SettingsDialog(wx.Dialog):
             page, "Always show the &channel name on every message", settings.always_label
         )
         self.times_box = self.check(page, "Show the &time on each message", settings.show_times)
+        self.history_box = self.check(
+            page,
+            "When joining a channel, &fetch its recent messages from servers that keep history (IRCv3)",
+            settings.chat_history,
+        )
+        self.echo_box = self.check(
+            page, "Show your messages as the server sends them back (ec&ho, IRCv3)", settings.echo_messages
+        )
+        self.lay_out(
+            page,
+            [
+                self.buffers_box,
+                self.shown_only_box,
+                self.people_box,
+                self.people_enter_box,
+                self.label_box,
+                self.times_box,
+                self.history_box,
+                self.echo_box,
+            ],
+        )
+
+        # ---- Keys: reviewing and repeating messages ----
+        page = pages["Keys"]
         self.review_box = self.check(
             page, "Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)", settings.review_buffer
         )
@@ -153,20 +174,7 @@ class SettingsDialog(wx.Dialog):
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
         self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
         self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
-        self.lay_out(
-            page,
-            [
-                self.buffers_box,
-                self.shown_only_box,
-                self.people_box,
-                self.people_enter_box,
-                self.label_box,
-                self.times_box,
-                self.review_box,
-                self.chat_box,
-                self.repeat_box,
-            ],
-        )
+        self.lay_out(page, [self.review_box, self.chat_box, self.repeat_box])
 
         # ---- Sounds: the sound pack, and the sounds for people joining and leaving (sound_choices.py) ----
         page = pages["Sounds"]
@@ -234,8 +242,8 @@ class SettingsDialog(wx.Dialog):
             ],
         )
 
-        # ---- Scripts and privacy ----
-        page = pages["Scripts and privacy"]
+        # ---- Scripts ----
+        page = pages["Scripts"]
         self.scripts_box = self.check(
             page, "Enable mIRC-style e&xtension scripts (.mrc files)", settings.scripts
         )
@@ -244,6 +252,10 @@ class SettingsDialog(wx.Dialog):
             "Scripts must ask before sending lines straight to t&he server (/raw)",
             settings.scripts_ask_raw,
         )
+        self.lay_out(page, [self.scripts_box, self.raw_box])
+
+        # ---- Privacy: what other people and servers learn about you ----
+        page = pages["Privacy"]
         self.ctcp_box = self.check(
             page,
             "&Tell people who ask which client you use, and your time (CTCP replies)",
@@ -252,7 +264,15 @@ class SettingsDialog(wx.Dialog):
         self.logs_box = self.check(
             page, "&Keep chat logs: a file for each channel and conversation each day", settings.chat_logs
         )
-        self.lay_out(page, [self.scripts_box, self.raw_box, self.ctcp_box, self.logs_box])
+        self.share_typing_box = self.check(
+            page, "&Let people see when you are typing to them (IRCv3)", settings.share_typing
+        )
+        self.read_markers_box = self.check(
+            page,
+            "Share where you have &read up to with your other devices (read markers, IRCv3)",
+            settings.read_markers,
+        )
+        self.lay_out(page, [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box])
 
         # ---- DCC: file transfers and direct chats (dcc.py, dcc_choices.py) ----
         page = pages["DCC"]
@@ -290,13 +310,6 @@ class SettingsDialog(wx.Dialog):
                 self.address_box,
             ],
         )
-
-        # ---- IRCv3, each only on servers that offer it ----
-        page = pages["IRCv3"]
-        self.feature_boxes = {
-            name: self.check(page, label, getattr(settings, name)) for name, label in FEATURES
-        }
-        self.lay_out(page, list(self.feature_boxes.values()))
 
         for name in TABS:
             self.notebook.AddPage(pages[name], name)
@@ -543,11 +556,11 @@ class SettingsDialog(wx.Dialog):
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
-            chat_history=self.feature_boxes["chat_history"].GetValue(),
-            echo_messages=self.feature_boxes["echo_messages"].GetValue(),
-            hear_typing=self.feature_boxes["hear_typing"].GetValue(),
-            share_typing=self.feature_boxes["share_typing"].GetValue(),
-            read_markers=self.feature_boxes["read_markers"].GetValue(),
+            chat_history=self.history_box.GetValue(),
+            echo_messages=self.echo_box.GetValue(),
+            hear_typing=self.hear_typing_box.GetValue(),
+            share_typing=self.share_typing_box.GetValue(),
+            read_markers=self.read_markers_box.GetValue(),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.event_sounds(),
             speak_new=self.speak_new_box.GetValue(),

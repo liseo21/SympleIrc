@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 33
+SIMPLE IRC CLIENT, version 34
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -115,10 +115,18 @@ IF YOU WANT TO CHANGE SOMETHING
 RUNNING THE TESTS
 From this folder (the one with README.txt in it), type:
     python -m unittest discover -s tests
-Nothing extra needs installing, and no window opens. The tests use a throwaway
+Nothing extra needs installing, and no window appears. The tests use a throwaway
 folder, never your real settings, and a fake IRC server on your own computer.
-test_wiring.py checks the pieces are joined up: every command in /help is
-handled, every table points at real code, and the parts fit each other.
+Three of them do what audits used to do by hand, on every run:
+  test_wiring.py      the pieces are joined up: every command in /help is
+                      handled, every table points at real code, and the
+                      parts fit each other.
+  test_window.py      the real window, built hidden: every command, shortcut,
+                      menu item and checkbox does something, and every box
+                      has a label and its own Alt key.
+  test_robustness.py  awkward and hostile input for every server event,
+                      command, script command, script function and setting.
+A new command, event, function, setting or box is covered automatically.
 
 TOOLS FOR CHANGING THE CODE (optional)
 The project's details, what it needs and how its tools are set up are in

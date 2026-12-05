@@ -52,7 +52,7 @@ class ConnectionCommands:
         run = self.table.get(command)
         if run is None:
             return False
-        run(argument)
+        run(argument.strip())  # a script may pass only spaces, which is no argument at all
         return True
 
     def usage(self, text: str) -> None:

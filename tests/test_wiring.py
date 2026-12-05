@@ -117,11 +117,7 @@ class HelpTests(unittest.TestCase):
     """What /help tells you about must be what the program does."""
 
     def handled_commands(self):
-        source = inspect.getsource(TypedCommands.handle)
-        names = set(re.findall(r'command == "(\w+)"', source))
-        for group in re.findall(r"command in \(([^)]*)\)", source):
-            names |= set(re.findall(r'"(\w+)"', group))
-        return names | set(CONNECTION_COMMANDS)
+        return support.typed_command_names()
 
     def test_every_command_in_help_is_handled(self):
         mentioned = set(re.findall(r"/(\w+)", HELP)) | {

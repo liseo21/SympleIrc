@@ -169,10 +169,13 @@ def strip_flags(text: str) -> str:
 
 
 def to_number(text: str) -> int | float | None:
+    """The number in text, or None if it is not one. A number too big to hold,
+    such as 1e999, is not one either: it would break whatever used it."""
     text = text.strip()
     try:
         if "." in text or "e" in text.lower():
-            return float(text)
+            number = float(text)
+            return number if math.isfinite(number) else None
         return int(text)
     except ValueError:
         return None

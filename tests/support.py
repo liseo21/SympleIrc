@@ -113,3 +113,19 @@ def registered(conn: RecordingConnection, channels=("#test",)):
     conn.frame.messages.clear()
     conn.frame.script_events.clear()
     return conn
+
+
+def typed_command_names() -> set[str]:
+    """Every slash command the program handles: the ones TypedCommands.handle
+    checks for by name, and every server command."""
+    import inspect
+    import re
+
+    from simple_irc.network.connection_commands import CONNECTION_COMMANDS
+    from simple_irc.ui.typed_commands import TypedCommands
+
+    source = inspect.getsource(TypedCommands.handle)
+    names = set(re.findall(r'command == "(\w+)"', source))
+    for group in re.findall(r"command in \(([^)]*)\)", source):
+        names |= set(re.findall(r'"(\w+)"', group))
+    return names | set(CONNECTION_COMMANDS)

@@ -505,7 +505,9 @@ class ServerConnection:
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are
         sent in the order they were given."""
-        line = sendable(line.replace("\r", "").replace("\n", ""))
+        # A line break would make two lines, and IRC allows no NUL at all: some
+        # servers would cut the line short there.
+        line = sendable(line.replace("\r", "").replace("\n", "").replace("\0", ""))
         if self.writer is None:
             self.add_message("Not connected right now.", speak=True)
         elif network.in_loop():

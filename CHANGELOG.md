@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 33 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 34 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -504,15 +504,37 @@ The things most IRC users expect, which were missing.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 34: tests that do the audits
+
+The checks that audits used to do by hand now run every time the code is checked, and before every commit. Each one goes through every piece in turn, so something added later is covered without anyone remembering to write a test for it.
+
+- **The real window, built hidden.** Every typed command runs with nine kinds of argument, from nothing to emoji. Every keyboard shortcut and menu item must reach something, and the ones that open a window are answered and followed through: Control+L copies a link, Control+N puts a name in the typing box. The review keys must speak, Up and Down must bring back what you typed, and Tab must finish a name. Nothing may raise or write an error to the log.
+- **Every window a screen reader user meets.** In the main window, settings, a server's window, the links list and the people list, each box must have a label just before it that names it. Every label, checkbox and button must have an Alt key, and no Alt key may be used twice in one window. In settings, every checkbox must change exactly one setting, every on/off setting must have a checkbox, and pressing OK must keep every setting. A server's window must keep every detail of a server, and every problem it can report must point at a box that exists.
+- **Awkward input everywhere.** About 23,500 inputs each run: every server event with every number of odd parameters, from every kind of sender, both signed in and still signing in. Then every server command in every state, every script command and function, every script event, and every setting and server detail in a damaged settings file. Random server lines, scripts and settings files are thrown in as well, always the same ones, so a failure happens again the same way. What is sent must never contain a line break, so one command can never become two.
+- **Checked by breaking things on purpose.** I broke the program 13 ways, one at a time: an unbound menu item, a mis-wired shortcut, a checkbox not read back, a box not read back, a repeated Alt key, a box with no label, a crashing command, a missing check on a server line, and others. The new tests caught 12. The one they missed changed no behaviour.
+- **Three small bugs they found, now fixed:**
+  - A script passing only spaces to a server command, such as `join` followed by a space, crashed that command. Now it is treated as no argument, and you hear how to use the command.
+  - A number too big to hold, such as `1e999`, given to `$left`, `$int`, a timer and similar, made an error appear in the program's log. Now the script is told it is not a number, like other script mistakes.
+  - The NUL character, which a script's `$chr(0)` can produce, was sent to the server. IRC does not allow it, and some servers cut the line short there. Now it is left out.
+- The tests take about 3 seconds more. Nothing else about the program changed.
+
+**Your checklist**
+
+- [ ] The program starts, connects and chats as in version 33.
+- [ ] A script with `alias big echo -a $int(1e999)` says "Script error in big.mrc line 1: $int needs a number" when you type `/big`, and NVDA reads it.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 33. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 34** (tests that do the audits) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 33 you have.
 
-## Quick reference for version 33
+## Quick reference for version 34
 
 ### Keys
 

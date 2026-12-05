@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 31 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 32 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -456,26 +456,45 @@ The things most IRC users expect, which were missing.
 - **Control+J reads what you missed.** It now says the new messages as well as how many, for example "Now talking in #python. It had 2 new: bob: hello. eve: anyone here?". When there were more than 5, it reads the latest 5 and says so.
 - Tested with 18 new automatic tests, and in the real window: `/speak` with each choice, saved and read back from the settings file, and the new settings box with NVDA's name for it.
 
+**Your checklist** (all passed)
+
+- [x] In settings, Alt+N goes to the new mention words box and NVDA reads its label.
+- [x] With a word in that box, a message containing it plays the mention sound and is spoken in quiet mode.
+- [x] `/speak mentions` in a busy channel silences ordinary messages there but still speaks one that mentions you; other channels are unaffected.
+- [x] `/speak off`, then `/speak` on its own, says "Nothing in ... is spoken."; after restarting the program it is still off, and `/speak all` brings speech back.
+- [x] Have someone send two messages in another channel: Control+J takes you there and reads them.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 32: finding things again
+
+- **Search the messages.** **Control+F** asks what to find and goes to the newest line before where you are that has it, moving you to the message list and reading the line. **F3** finds the next older match and **Shift+F3** the next newer one. When it reaches the end it starts again from the other end and says so. Capitals do not matter. **`/find text`** does the same as Control+F.
+- **When did that arrive?** **Control+T** says when the line you are on arrived, and how long ago, for example "Arrived at 14:05:32, 3 minutes ago." That is the line chosen in the message list if you are there, or else the line you last stepped to with Control and the arrow keys, or else the newest line.
+- **The time on each line,** if you want it: settings has "Show the time on each message" (Alt+G). The time goes in front of the line in the message list, but is never spoken. Off by default.
+- **Chat logs,** if you want them: settings has "Keep chat logs" (Alt+K). Off by default. Each channel and private conversation gets one text file a day in the logs folder inside your SimpleIRC folder, for example `logs\Libera\#python 2026-12-05.txt`, with the time on each line. Messages, actions, channel notices, topic changes and your own messages are kept; joins and leaves are not. Conversations with services such as NickServ are never logged, as what you send them can be a password. If a log cannot be written, you hear that once.
+- **`/logs`**, or **Open chat logs folder** in the File menu, opens the logs folder.
+- Tested with 20 new automatic tests, and in the real window: the times on each line, `/find` with F3 and Shift+F3 landing on the right line with the message list focused, Control+T, `/logs`, and the log files each channel and conversation produced.
+
 **Your checklist**
 
-- [ ] In settings, Alt+N goes to the new mention words box and NVDA reads its label.
-- [ ] With a word in that box, a message containing it plays the mention sound and is spoken in quiet mode.
-- [ ] `/speak mentions` in a busy channel silences ordinary messages there but still speaks one that mentions you; other channels are unaffected.
-- [ ] `/speak off`, then `/speak` on its own, says "Nothing in ... is spoken."; after restarting the program it is still off, and `/speak all` brings speech back.
-- [ ] Have someone send two messages in another channel: Control+J takes you there and reads them.
+- [ ] Control+F, then type a word someone said: you land on that line in the message list and NVDA reads it. F3 and Shift+F3 move to the other matches.
+- [ ] Control+T in the typing box says when the newest line arrived; in the message list it says when the chosen line did.
+- [ ] With "Show the time on each message" ticked, new lines show the time in the list, but NVDA does not speak it when they arrive.
+- [ ] With "Keep chat logs" ticked, chat in a channel, then type `/logs`: the folder opens, and the channel's file for today has the messages.
+- [ ] `/msg NickServ` something, then check that the logs folder has no NickServ file.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 30. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 31. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 31** (choosing what you hear) passed my own tests; its checklist is for you.
+- **Version 32** (finding things again) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 30 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 31 you have.
 
-## Quick reference for version 31
+## Quick reference for version 32
 
 ### Keys
 
@@ -489,6 +508,7 @@ The things most IRC users expect, which were missing.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there and hear what you missed.
+- Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 
 ### Commands
@@ -502,6 +522,7 @@ The things most IRC users expect, which were missing.
 - /raw line, or /quote line
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which
+- /find text: search the messages. /logs: open the chat logs folder
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

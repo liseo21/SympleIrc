@@ -8,11 +8,13 @@ each in its own file:
   links_support.py    links people have posted
   scripts_support.py  extension scripts
   places_support.py   the names list, and unread messages in other channels
-  typing_helpers.py   Up and Down for what you typed before, Tab to finish names"""
+  typing_helpers.py   Up and Down for what you typed before, Tab to finish names
+  finding_support.py  searching the messages, when a line arrived, the logs folder"""
 
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 import wx
@@ -20,6 +22,7 @@ import wx
 from simple_irc.app_info import TITLE
 from simple_irc.settings.settings_store import read_settings, save_settings, with_place_speech
 from simple_irc.ui import sounds, speech
+from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
@@ -53,6 +56,8 @@ class MainFrame(wx.Frame):
         self.commands = TypedCommands(self)
         self.places = Places(self)
         self.typing = TypingHelpers(self)
+        self.finding = Finding(self)
+        self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -140,7 +145,8 @@ class MainFrame(wx.Frame):
         skippable: quiet mode does not speak it (ordinary chat, other people joining)."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
-        wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable)
+        # The time is taken now, as it arrives, not when the window gets round to it.
+        wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable, datetime.now())
 
     # ---- showing messages ---------------------------------------------------------
 
@@ -159,11 +165,11 @@ class MainFrame(wx.Frame):
         mention: bool = False,
         sound: str | None = None,
         skippable: bool = False,
+        when: datetime | None = None,
     ) -> None:
-        # The list is only added to. Your reading position never moves.
-        self.messages.Append(text)
-        self.trim_messages()
-        self.review.record(text, chat, mention)
+        when = when or datetime.now()
+        self.append_line(text, when)
+        self.review.record(text, chat, mention, when)
         if sound:
             self.play_sound(sound)
         quiet = self.settings.quiet_mode and skippable
@@ -171,7 +177,16 @@ class MainFrame(wx.Frame):
             try:
                 speech.SPEAKER.speak(text, interrupt=False)
             except Exception as error:
-                self.messages.Append("Speech error: " + str(error))
+                self.append_line("Speech error: " + str(error))
+
+    def append_line(self, text: str, when: datetime | None = None) -> None:
+        """Add a line to the message list, with its time in front if you chose that
+        in settings. Only the list shows the time: it is not spoken. The list is
+        only added to, so your reading position never moves."""
+        when = when or datetime.now()
+        self.messages.Append(f"{when:%H:%M} {text}" if self.settings.show_times else text)
+        self.line_times.append(when)
+        self.trim_messages()
 
     def trim_messages(self) -> None:
         """Keep the list from growing for ever. Once it has MAX_MESSAGES lines,
@@ -187,6 +202,7 @@ class MainFrame(wx.Frame):
                 listbox.Delete(0)
         finally:
             listbox.Thaw()
+        del self.line_times[:TRIM_BY]
         if chosen_text is None:
             return
         # Put the choice back on the same line, if it is still there and moved.
@@ -200,6 +216,7 @@ class MainFrame(wx.Frame):
         menu = wx.Menu()
         settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
+        logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
         menu.AppendSeparator()
         exit_item = menu.Append(wx.ID_EXIT, "E&xit")
         bar = wx.MenuBar()
@@ -207,6 +224,7 @@ class MainFrame(wx.Frame):
         self.SetMenuBar(bar)
         self.Bind(wx.EVT_MENU, self.open_settings, settings_item)
         self.Bind(wx.EVT_MENU, self.scripting.open_folder, folder_item)
+        self.Bind(wx.EVT_MENU, self.finding.open_logs, logs_item)
         self.Bind(wx.EVT_MENU, lambda event: self.Close(), exit_item)
 
     def set_speak_own(self, on: bool, announce: bool = False) -> None:

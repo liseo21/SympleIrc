@@ -130,7 +130,8 @@ class ConnectionCommands:
             self.usage("Usage: /msg name message")
             return
         self.conn.send_chat(target, message.strip())
-        self.conn.show_own("You to " + target + ": " + message.strip())
+        conn = self.conn
+        conn.show_own("You to " + target + ": " + message.strip(), target, f"{conn.nick}: {message.strip()}")
 
     def me(self, argument: str) -> None:
         conn = self.conn
@@ -141,7 +142,8 @@ class ConnectionCommands:
             self.usage("Usage: /me does something")
             return
         conn.send_chat(conn.channel, argument, action=True)
-        conn.show_own(conn.channel_label(conn.channel, "* " + conn.nick + " " + argument))
+        own = "* " + conn.nick + " " + argument
+        conn.show_own(conn.channel_label(conn.channel, own), conn.channel, own)
 
     def reconnect(self, argument: str) -> None:
         if not self.conn.running:
@@ -199,7 +201,10 @@ class ConnectionCommands:
             self.usage("Usage: /notice name message")
             return
         self.conn.send_chat(target, text.strip(), kind="NOTICE")
-        self.conn.show_own("Notice to " + target + ": " + text.strip())
+        conn = self.conn
+        conn.show_own(
+            "Notice to " + target + ": " + text.strip(), target, f"Notice from {conn.nick}: {text.strip()}"
+        )
 
     def query(self, argument: str) -> None:
         """/query name [message]: talk privately with someone. Your typing goes to them."""
@@ -215,7 +220,7 @@ class ConnectionCommands:
         )
         if text.strip():
             conn.send_chat(name, text.strip())
-            conn.show_own("You to " + name + ": " + text.strip())
+            conn.show_own("You to " + name + ": " + text.strip(), name, f"{conn.nick}: {text.strip()}")
 
     def close(self, argument: str) -> None:
         """/close [name]: end a private conversation."""

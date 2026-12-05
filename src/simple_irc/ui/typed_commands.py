@@ -59,6 +59,11 @@ HELP = (
     "Slash notice name message sends a notice. Slash invite name invites someone to the channel. "
     "Slash mode says the channel modes, and slash mode plus o name makes someone an operator. "
     "Slash raw, or slash quote, sends a line to the server as it is. "
+    "Control F, or slash find text, searches the messages, going back from where you are. "
+    "F3 finds the next older match, and Shift F3 the next newer one. "
+    "Control T says when the line you are on arrived. "
+    "Showing the time on each line, and keeping chat logs, are in settings. "
+    "Slash logs opens the chat logs folder. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
@@ -101,10 +106,11 @@ class TypedCommands:
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
             conn.send_chat(conn.channel, text)
+            logged = f"{conn.nick}: {text}"
             if private:
-                conn.show_own("You to " + conn.channel + ": " + text)
+                conn.show_own("You to " + conn.channel + ": " + text, conn.channel, logged)
             else:
-                conn.show_own(conn.channel_label(conn.channel, "You: " + text))
+                conn.show_own(conn.channel_label(conn.channel, "You: " + text), conn.channel, logged)
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
@@ -244,6 +250,10 @@ class TypedCommands:
             frame.places.summary()
         elif command == "speak":
             self.speak_place(argument)
+        elif command == "find":
+            frame.finding.find(argument)
+        elif command == "logs":
+            frame.finding.open_logs()
         elif command == "fingerprint":
             self.fingerprint()
         elif command in ("servers", "server", "connect", "disconnect"):

@@ -68,6 +68,12 @@ class SettingsDialog(wx.Dialog):
         self.ctcp_box = wx.CheckBox(
             self, label="&Tell people who ask which client you use, and your time (CTCP replies)"
         )
+        self.times_box = wx.CheckBox(self, label="Show the time on each messa&ge")
+        self.logs_box = wx.CheckBox(
+            self, label="&Keep chat logs: a file for each channel and conversation each day"
+        )
+        self.times_box.SetValue(settings.show_times)
+        self.logs_box.SetValue(settings.chat_logs)
         self.ctcp_box.SetValue(settings.ctcp_replies)
         self.own_box.SetValue(settings.speak_own)
         self.quiet_own_box.SetValue(settings.quiet_own)
@@ -96,6 +102,8 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.quiet_own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.scripts_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.ctcp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.times_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.logs_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
 
@@ -171,4 +179,6 @@ class SettingsDialog(wx.Dialog):
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
             mention_words=clean_mention_words(self.words_box.GetValue()),
+            show_times=self.times_box.GetValue(),
+            chat_logs=self.logs_box.GetValue(),
         )

@@ -320,6 +320,7 @@ class EventHandler:
         who = "You" if self.is_me(message.nick) else message.nick
         if topic:
             conn.add_message(f"{who} changed the topic of {channel} to: {topic}", speak=True, place=channel)
+            conn.log_chat(channel, f"{message.nick} changed the topic to: {topic}")
             conn.note_links(topic, message.nick, channel)
         else:
             conn.add_message(f"{who} cleared the topic of {channel}.", speak=True, place=channel)
@@ -477,6 +478,7 @@ class EventHandler:
         )
         if place:
             conn.note_unread(place, mention, short)  # Control+J says the place first
+            conn.log_chat(place, short)
         conn.note_links(text, nick, target if channel else "private message")
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
@@ -510,6 +512,8 @@ class EventHandler:
         )
         if not is_server:
             channel = in_channel(target)
+            if channel:
+                conn.log_chat(target, f"Notice from {who}: {text}")
             conn.note_links(text, nick, target if channel else "private message")
             conn.fire_script_event(
                 "NOTICE",

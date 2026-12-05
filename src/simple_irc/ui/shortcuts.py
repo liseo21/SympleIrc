@@ -3,7 +3,9 @@
 Control+1 to 9 and Control+0 repeat messages, and can be switched off in settings.
 Control+Page Up and Page Down switch server, Control+L lists links and
 Control+Shift+C copies the newest link, Control+N lists who is in the channel,
-Control+U says what is unread and Control+J goes there. Those are always on. The arrow keys
+Control+U says what is unread and Control+J goes there, Control+F finds text in the
+messages, F3 and Shift+F3 find it again, and Control+T says when a line arrived.
+Those are always on. The arrow keys
 for the review buffer are handled in review_buffer.py."""
 
 from __future__ import annotations
@@ -34,6 +36,10 @@ class Shortcuts:
             self.add(wx.ACCEL_CTRL, ord("N"), frame.places.show_names),
             self.add(wx.ACCEL_CTRL, ord("U"), frame.places.summary),
             self.add(wx.ACCEL_CTRL, ord("J"), frame.places.jump),
+            self.add(wx.ACCEL_CTRL, ord("F"), frame.finding.ask),
+            self.add(wx.ACCEL_NORMAL, wx.WXK_F3, lambda: frame.finding.next(-1)),
+            self.add(wx.ACCEL_SHIFT, wx.WXK_F3, lambda: frame.finding.next(1)),
+            self.add(wx.ACCEL_CTRL, ord("T"), frame.finding.say_time),
         ]
         self.apply()
 

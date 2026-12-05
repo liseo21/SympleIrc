@@ -57,6 +57,8 @@ class Settings:
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
+    show_times: bool = False  # the time in front of each line in the message list
+    chat_logs: bool = False  # a file for each channel and conversation each day (chat_logs.py)
     # Other words that count as mentioning you, besides your nickname, such as your real name.
     mention_words: tuple[str, ...] = ()
     # How much is spoken in each channel or conversation that is not "all" (/speak):

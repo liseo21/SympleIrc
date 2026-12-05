@@ -46,6 +46,7 @@ from simple_irc.protocol.irc_protocol import (
 )
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
+from simple_irc.settings import chat_logs
 
 if TYPE_CHECKING:
     from simple_irc.settings.settings_store import ServerProfile, Settings
@@ -212,6 +213,7 @@ class ServerConnection:
         # (how many, how many mention you, the name as written).
         self.unread: dict[str, tuple[int, int, str]] = {}
         self.unread_lines: dict[str, list[str]] = {}  # the latest few of them, for Control+J
+        self.log_problem_said = False  # a chat log that cannot be written is reported once
         self.members = ChannelMembers()  # who is in each channel
         # The helpers.
         self.events = EventHandler(self)
@@ -266,12 +268,26 @@ class ServerConnection:
         key = irc_lower(nick)
         return any(irc_lower(name) == key for name in self.frame.settings.ignored)
 
-    def show_own(self, text: str) -> None:
+    def show_own(self, text: str, place: str | None = None, logged: str = "") -> None:
         """Show a message you sent. It is spoken only if you chose that, with
         "Speak your own messages", and quiet mode silences it only if you chose
-        "Quiet mode also silences your own messages"."""
+        "Quiet mode also silences your own messages". logged is how it goes in
+        place's chat log, if you keep logs."""
         settings = self.frame.settings
         self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own)
+        if place and logged:
+            self.log_chat(place, logged)
+
+    def log_chat(self, place: str, text: str) -> None:
+        """Add a line to place's chat log, if you chose to keep logs in settings.
+        If the log cannot be written, you hear that once. Conversations with services
+        such as NickServ are never logged, as what you send them can be a password."""
+        if not self.frame.settings.chat_logs or irc_lower(place).endswith("serv"):
+            return
+        problem = chat_logs.write(self.profile.name, place, strip_codes(text))
+        if problem and not self.log_problem_said:
+            self.log_problem_said = True
+            self.add_message(f"The chat log could not be written: {problem}.", speak=True)
 
     def channel_label(self, channel: str | None, text: str) -> str:
         """Put the channel name in front of a message when it helps.

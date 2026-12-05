@@ -3,6 +3,7 @@ Ctrl with the arrow keys steps through history."""
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
 import wx
@@ -23,24 +24,32 @@ class ReviewBuffer:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.all_lines: list[str] = []  # everything the client prints
+        self.all_times: list[datetime] = []  # when each of them arrived, for Control+T
         self.history: list[str] = []  # recent chat messages from other people
+        self.history_times: list[datetime] = []
         self.mentions: list[str] = []  # messages that mention you, and private messages
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
         self.review_pos: int | None = None
         self.chat_pos: int | None = None
+        self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
 
-    def record(self, text: str, chat: bool, mention: bool) -> None:
+    def record(self, text: str, chat: bool, mention: bool, when: datetime | None = None) -> None:
         """Remember a line that was just shown. Your reading place stays on the same line."""
+        when = when or datetime.now()
         self.all_lines.append(text)
+        self.all_times.append(when)
         if len(self.all_lines) > MAX_LINES:
             self.all_lines.pop(0)
+            self.all_times.pop(0)
             if self.review_pos is not None:
                 self.review_pos = max(0, self.review_pos - 1)
         if chat:
             self.history.append(text)
+            self.history_times.append(when)
             if len(self.history) > MAX_HISTORY:
                 self.history.pop(0)
+                self.history_times.pop(0)
                 if self.chat_pos is not None:
                     self.chat_pos = max(0, self.chat_pos - 1)
         if mention:
@@ -50,12 +59,12 @@ class ReviewBuffer:
     def speak_now(self, text: str) -> None:
         """Speak right away, even if automatic speaking is switched off."""
         if speech.SPEAKER is None:
-            self.frame.messages.Append("Speech is not available.")
+            self.frame.append_line("Speech is not available.")
             return
         try:
             speech.SPEAKER.speak(text, interrupt=True)
         except Exception as error:
-            self.frame.messages.Append("Speech error: " + str(error))
+            self.frame.append_line("Speech error: " + str(error))
 
     def on_key(self, event: wx.KeyEvent) -> None:
         """Control with an arrow key steps through the hidden review buffer.
@@ -84,6 +93,7 @@ class ReviewBuffer:
 
     def step(self, which: Literal["all", "chat"], direction: int) -> None:
         """Move one step older (-1) or newer (+1) and speak that line."""
+        self.last_step = which
         if which == "all":
             items = self.all_lines
             position = self.review_pos

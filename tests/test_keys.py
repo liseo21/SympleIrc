@@ -68,10 +68,10 @@ class KeyTextTests(unittest.TestCase):
                 self.assertIn(name, support.typed_command_names())
 
     def test_your_choices_go_on_top(self):
-        yours = (("Ctrl+Shift+J", ""), ("Ctrl+Shift+H", "/msg nickserv ..."), ("Ctrl+1", "/help"))
+        yours = (("Ctrl+Shift+J", ""), ("Ctrl+Shift+Z", "/msg nickserv ..."), ("Ctrl+1", "/help"))
         table = {key: (command, group) for key, command, group in key_table(yours)}
         self.assertNotIn("Ctrl+Shift+J", table)  # unbound
-        self.assertEqual(table["Ctrl+Shift+H"], ("/msg nickserv ...", ""))
+        self.assertEqual(table["Ctrl+Shift+Z"], ("/msg nickserv ...", ""))
         self.assertEqual(table["Ctrl+1"], ("/help", ""))  # yours, so always on
         self.assertEqual(table["Ctrl+2"], ("/repeat 2", "repeat"))
 
@@ -79,11 +79,11 @@ class KeyTextTests(unittest.TestCase):
         bindings = with_binding((), "Ctrl+Shift+T", "/help")
         self.assertEqual(bindings, (("Ctrl+Shift+T", "/help"),))
         self.assertEqual(with_binding(bindings, "Ctrl+Shift+T", "/topic"), ())
-        self.assertEqual(with_binding((), "Ctrl+Shift+H", ""), ())  # it already did nothing
+        self.assertEqual(with_binding((), "Ctrl+Shift+Z", ""), ())  # it already did nothing
 
     def test_settings_file_is_checked_again(self):
         raw = [
-            ["control shift h", "/msg  nickserv   ..."],
+            ["control shift z", "/msg  nickserv   ..."],
             ["Ctrl+C", "/help"],  # typing needs it
             ["Ctrl+Shift+Y", "help"],  # not a slash command
             ["not a key", "/help"],
@@ -93,14 +93,14 @@ class KeyTextTests(unittest.TestCase):
             [1, 2],
             "Ctrl+K",
         ]
-        self.assertEqual(clean_bindings(raw), (("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")))
+        self.assertEqual(clean_bindings(raw), (("Ctrl+Shift+Z", "/msg nickserv ..."), ("F1", "")))
         self.assertEqual(clean_bindings("junk"), ())
 
     def test_the_settings_file_keeps_them(self):
         from simple_irc.settings.settings_store import settings_from_data
 
-        settings = settings_from_data({"key_bindings": [["Ctrl+Shift+H", "/whois ..."]]})
-        self.assertEqual(settings.key_bindings, (("Ctrl+Shift+H", "/whois ..."),))
+        settings = settings_from_data({"key_bindings": [["Ctrl+Shift+Z", "/whois ..."]]})
+        self.assertEqual(settings.key_bindings, (("Ctrl+Shift+Z", "/whois ..."),))
 
 
 class KeyWindowTests(WindowTestCase):
@@ -136,10 +136,10 @@ class KeyWindowTests(WindowTestCase):
         self.assertTrue(self.speaker.spoken[-1].startswith("Commands:"))
 
     def test_bind(self):
-        self.typed("/bind Control+Shift+H /msg nickserv ...")
-        self.assertEqual(self.speaker.spoken[-1], "Control+Shift+H now does /msg nickserv ...")
-        self.assertEqual(self.saved[-1].key_bindings, (("Ctrl+Shift+H", "/msg nickserv ..."),))
-        self.press("Ctrl+Shift+H")
+        self.typed("/bind Control+Shift+Z /msg nickserv ...")
+        self.assertEqual(self.speaker.spoken[-1], "Control+Shift+Z now does /msg nickserv ...")
+        self.assertEqual(self.saved[-1].key_bindings, (("Ctrl+Shift+Z", "/msg nickserv ..."),))
+        self.press("Ctrl+Shift+Z")
         self.assertEqual(self.frame.input_box.GetValue(), "/msg nickserv ")
 
     def test_bind_says_what_a_key_did(self):
@@ -158,11 +158,11 @@ class KeyWindowTests(WindowTestCase):
         before = len(self.saved)
         for typed, said in (
             ("/bind", "Usage: /bind key /command"),
-            ("/bind Control+Shift+H", "Usage: /bind key /command"),
+            ("/bind Control+Shift+Z", "Usage: /bind key /command"),
             ("/bind Banana /help", "Banana is not a key I know."),
             ("/bind Control+C /help", "Control+C is needed for typing"),
             ("/bind Control+Alt+H /help", "Control+Alt keys are left for NVDA"),
-            ("/bind Control+Shift+H /nonsense", "/nonsense is not a command."),
+            ("/bind Control+Shift+Z /nonsense", "/nonsense is not a command."),
         ):
             with self.subTest(typed):
                 self.typed(typed)

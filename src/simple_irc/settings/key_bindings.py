@@ -60,6 +60,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+U", "/unignore ...", ""),
     ("Ctrl+Shift+R", "/reconnect ...", ""),
     ("Ctrl+Shift+D", "/disconnect ...", ""),
+    ("Ctrl+Shift+V", "/version ...", ""),
+    ("Ctrl+Shift+H", "/ping ...", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),

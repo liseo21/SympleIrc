@@ -17,6 +17,7 @@ EVENT_FIELDS = {
     "PART": 1,
     "KICK": 1,
     "INVITE": 1,
+    "CTCPREPLY": 1,  # match text, such as VERSION*
     "INPUT": 1,  # target
     "QUIT": 0,
     "NICK": 0,

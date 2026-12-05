@@ -60,6 +60,13 @@ on *:TEXT:!count:#:{
   msg $chan I have been asked $+ $chr(32) $+ %count times
 }
 
+; Ask someone which client they use: type /whatclient bob. Their answer
+; comes back as a CTCPREPLY event, where $1 is the request and $2- the answer.
+alias whatclient ctcp $1 version
+on *:CTCPREPLY:VERSION*:{
+  echo $nick uses $2-
+}
+
 ; A timer: after 10 seconds, speak a reminder, once
 alias remind timerremind 1 10 speak Time to check the channel
 """

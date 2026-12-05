@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.0: USER GUIDE
+SIMPLE IRC CLIENT 1.1: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -67,13 +67,21 @@ TALKING
 
 Control+Shift and a letter puts the start of a command in the typing box for
 you to finish: J join, P part, M msg, E me, Q query, X close, W whois, N nick,
-A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
+A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect,
+V version, H ping.
 
 
 PEOPLE
 
     Control+N               who is in the channel
     /whois name             who someone is
+    /version name           which client they use (Control+Shift+V)
+    /ping name              how long their answer takes to come back (Control+Shift+H)
+    /time name              the time where they are
+    /ctcp name request      ask anything else, such as /ctcp bob clientinfo
+Their answers are spoken. In a private conversation, you can leave out the
+name. Other people's programs can ask yours the same things; that can be
+switched off in settings, on the Scripts and privacy tab.
     /ignore name            hide someone's messages; /unignore name to stop
 In settings, on the Window tab, you can have the people list beside the
 messages all the time (Alt+I there). Then Alt+P goes to it, and the
@@ -167,7 +175,8 @@ SCRIPTS
 Simple IRC Client can run small mIRC-style scripts (.mrc files) from the
 scripts folder (/scriptsfolder opens it). They are off until you switch them on
 in settings. A script must ask you before sending anything straight to the
-server. See example.txt in the scripts folder.
+server. See example.txt in the scripts folder. A script can ask people things
+with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 
 
 PRIVACY

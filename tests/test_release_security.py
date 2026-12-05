@@ -150,10 +150,11 @@ class ScriptPowerTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertNotIn(name, commands)
 
-    def test_only_join_part_and_nick_go_through_the_typed_commands(self):
+    def test_only_join_part_nick_and_ctcp_go_through_the_typed_commands(self):
+        # /ctcp (version 1.1) sends one checked request to one person; DCC is refused.
         source = inspect.getsource(ScriptCommands)
         passed = re.findall(r'client_command\("(/\w+) ', source)
-        self.assertEqual(sorted(passed), ["/join", "/nick", "/part"])
+        self.assertEqual(sorted(passed), ["/ctcp", "/join", "/nick", "/part"])
 
     def test_raw_lines_always_go_through_the_question(self):
         # A script's own /raw asks first (raw_line). Its other commands send a line

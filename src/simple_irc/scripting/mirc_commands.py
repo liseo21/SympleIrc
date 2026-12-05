@@ -184,6 +184,16 @@ class ScriptCommands:
             raise ScriptError("whois needs a nickname")
         self.engine.host.raw("WHOIS " + rest.strip().split()[0])
 
+    def cmd_ctcp(self, frame: _Frame, rest: str) -> None:
+        """ctcp nick request [text]: ask someone, as /ctcp does. The answer comes
+        back as a CTCPREPLY event. One person at a time, so it cannot flood many."""
+        words = rest.split(None, 2)
+        if len(words) < 2:
+            raise ScriptError("ctcp needs a nickname, then the request, such as: ctcp $nick version")
+        if "," in words[0]:
+            raise ScriptError("ctcp asks one person at a time")
+        self.engine.host.client_command("/ctcp " + " ".join(words))
+
     def cmd_raw(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("raw needs a line to send")

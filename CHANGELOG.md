@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 44 and release 1.0 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 44, release 1.0 and version 1.1 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -819,15 +819,44 @@ The first release, after the 44 test versions. It is about being ready for other
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 1.1: asking people things (CTCP)
+
+Since version 18 the program has answered when other people's programs ask it things, such as which client you use. Now you can ask them.
+
+- **/version name** asks which client someone uses, and says "bob uses mIRC 7.7". Control+Shift+V puts /version in the typing box for you to finish.
+- **/ping name** says how long their answer took to come back: "bob answered your ping in 0.42 seconds". Control+Shift+H puts /ping in the typing box.
+- **/time name** asks the time where they are.
+- **/ctcp name request** asks anything else, such as /ctcp bob clientinfo.
+- In a private conversation, leave out the name to ask the person you are talking to.
+- The people list's menu (the Applications key) has "Ask which client they use" (Alt+C there) and "Ping them" (Alt+P).
+- **Answers you asked for are spoken**, in plain words. Answers you did not ask for, or that come more than 2 minutes later, stay quiet in the list as before, so nobody can use them to talk over you. Each question gets one spoken answer.
+- Not allowed: DCC (file transfers and direct chats, which are not supported), and ACTION, which is what /me is for. Nothing hidden can ride along in a request.
+- Answering is unchanged, including switching it off in settings.
+- **Scripts can ask too.** The script command `ctcp nick request` asks, the same as /ctcp, one person at a time. A new event, `on *:CTCPREPLY:matchtext:`, runs when any answer arrives, with $nick who answered, $1 the request and $2- the answer, such as `on *:CTCPREPLY:VERSION*:{ echo $nick uses $2- }`. A new example.txt (made only where there is none yet) shows both, as /whatclient.
+- Version 1.1 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.1).
+- 652 automatic tests, 15 of them new.
+
+**Your checklist**
+
+- [ ] /version and the nickname of someone in a channel: NVDA says which client they use.
+- [ ] /ping and their nickname: NVDA says how many seconds it took.
+- [ ] Control+Shift+V and Control+Shift+H put /version and /ping in the typing box.
+- [ ] In the people list, the Applications key menu has "Ask which client they use" and "Ping them", and both work.
+- [ ] In a private conversation, /version on its own asks the person you are talking to.
+- [ ] A script with `alias whatclient ctcp $1 version` and `on *:CTCPREPLY:VERSION*:{ echo $nick uses $2- }`: /whatclient and a nickname shows which client they use.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and release 1.0. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
+- **Version 1.1** (asking people things with CTCP) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and release 1.0 you have.
 
-## Quick reference for release 1.0
+## Quick reference for version 1.1
 
 ### Keys
 
@@ -849,7 +878,7 @@ The first release, after the 44 test versions. It is about being ready for other
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
-- Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
+- Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
 
@@ -871,6 +900,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /ignore name, /unignore name, and /ignore on its own to list them
 - /names, /query name [message], /close, /unread
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
+- /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /raw line, or /quote line
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which

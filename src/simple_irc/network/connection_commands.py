@@ -36,6 +36,10 @@ CONNECTION_COMMANDS = (
     "quote",
     "caps",
     "history",
+    "ctcp",
+    "version",
+    "ping",
+    "time",
 )
 
 
@@ -192,6 +196,37 @@ class ConnectionCommands:
             self.usage("Usage: /whois name")
             return
         self.conn.send_raw("WHOIS " + argument.split()[0])
+
+    def ctcp(self, argument: str) -> None:
+        """/ctcp name request [more]: ask someone something, such as /ctcp bob CLIENTINFO."""
+        words = argument.split(None, 2)
+        if len(words) < 2:
+            self.usage("Usage: /ctcp name request, such as /ctcp bob version")
+            return
+        self.conn.ctcp.ask(words[0], words[1], words[2] if len(words) > 2 else "")
+
+    def ask_someone(self, verb: str, argument: str) -> None:
+        """/version, /ping and /time: with no name, the person you are talking to privately."""
+        conn = self.conn
+        name = argument.split()[0] if argument else ""
+        if not name and conn.channel and not conn.channel.startswith(("#", "&")):
+            name = conn.channel
+        if not name:
+            self.usage(f"Usage: /{verb.lower()} name")
+            return
+        conn.ctcp.ask(name, verb)
+
+    def version(self, argument: str) -> None:
+        """/version name: which client they use."""
+        self.ask_someone("VERSION", argument)
+
+    def ping(self, argument: str) -> None:
+        """/ping name: how long their answer takes to come back."""
+        self.ask_someone("PING", argument)
+
+    def time(self, argument: str) -> None:
+        """/time name: the time where they are."""
+        self.ask_someone("TIME", argument)
 
     def away(self, argument: str) -> None:
         """/away reason marks you away. /away on its own marks you back."""

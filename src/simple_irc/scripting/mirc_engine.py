@@ -236,6 +236,8 @@ class ScriptEngine:
             if not wild_match(spec[0] or "*", ctx.get("text", "")):
                 return False
             return self.target_matches(spec[1], ctx)
+        if event == "CTCPREPLY":
+            return wild_match(spec[0] or "*", ctx.get("text", ""))
         if spec:
             return self.target_matches(spec[0], ctx)
         return True

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.0
+SIMPLE IRC CLIENT, version 1.1
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -222,7 +222,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.0 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.1 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

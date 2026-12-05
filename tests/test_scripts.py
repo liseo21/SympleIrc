@@ -158,8 +158,8 @@ class ParserTests(unittest.TestCase):
         from simple_irc.scripting.script_host import EXAMPLE_SCRIPT
 
         aliases, events, warnings = parse_script(EXAMPLE_SCRIPT)
-        self.assertEqual(sorted(aliases), ["double", "hi", "remind"])
-        self.assertEqual(len(events), 4)
+        self.assertEqual(sorted(aliases), ["double", "hi", "remind", "whatclient"])
+        self.assertEqual(len(events), 5)
         self.assertEqual(warnings, [])
 
 

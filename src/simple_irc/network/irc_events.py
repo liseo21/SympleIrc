@@ -554,8 +554,7 @@ class EventHandler:
                 conn.show_echo("NOTICE", target, text)
             return  # your own notice, or your answer to a CTCP request, back from the server
         if text.startswith("\x01"):
-            reply = text.strip("\x01")
-            conn.add_message(f"Reply from {nick or 'server'}: {reply}")
+            conn.ctcp.on_reply(nick, text)
             return
         # Notices from people and services (like NickServ) are spoken.
         # Notices from the server itself (the name has a dot in it, like

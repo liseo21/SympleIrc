@@ -5,7 +5,8 @@ Each person reads as "alice, operator", like the Control+N window. Enter puts
 their name in the typing box. Control+Q talks privately with them, and
 Control+P starts a private message to them in the typing box, without leaving
 where you are. The Applications key (or Shift+F10) gives a menu of what you
-can do with them: those, ask who they are, or, if you are an operator, change
+can do with them: those, ask who they are, which client they use, ping
+them, or, if you are an operator, change
 their rank or kick them.
 
 While you are in the list it stays still, so people joining and leaving do not
@@ -43,6 +44,8 @@ class PeopleList:
             ("&Talk privately\tCtrl+Q", "/query {nick}"),
             ("Send a private &message\tCtrl+P", "/msg {nick} "),
             ("&Who is this?", "/whois {nick}"),
+            ("Ask which &client they use", "/version {nick}"),
+            ("&Ping them", "/ping {nick}"),
             ("&Insert name in the typing box", ""),
             ("Make an &operator (+o)", "/mode {channel} +o {nick}"),
             ("&Remove operator (-o)", "/mode {channel} -o {nick}"),

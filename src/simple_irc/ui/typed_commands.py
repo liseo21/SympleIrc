@@ -102,6 +102,12 @@ HELP = (
     "In settings you can choose to fetch history when you join, to hear when someone is typing to you, "
     "to let people see when you type, to show your messages as the server sends them back, "
     "and to share where you have read up to with your other devices. "
+    "Slash version name asks which client someone uses, or Control Shift V. "
+    "Slash ping name says how long their answer takes, or Control Shift H. "
+    "Slash time name asks their time. "
+    "In a private conversation, these ask the person you are talking to if you leave out the name. "
+    "Slash ctcp name request asks anything else, such as slash ctcp bob clientinfo. "
+    "Their answers are spoken. "
     "Slash help says all this again."
 )
 

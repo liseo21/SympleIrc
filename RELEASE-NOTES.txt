@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.0: RELEASE NOTES
+SIMPLE IRC CLIENT 1.1: RELEASE NOTES
 
 5 December 2026
 
@@ -26,6 +26,14 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.1
+
+- Asking people things (CTCP): /version name, /ping name and /time name, or
+  /ctcp name and any request. Control+Shift+V asks which client someone uses,
+  Control+Shift+H pings them, and the people list's menu has both. Their
+  answers are spoken in plain words, such as "bob answered your ping in 0.42
+  seconds".
 
 NEW IN 1.0, SINCE VERSION 44
 

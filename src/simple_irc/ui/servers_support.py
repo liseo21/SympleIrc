@@ -77,6 +77,8 @@ class ServerList:
 
     def set_active(self, conn: ServerConnection) -> None:
         self.active = conn
+        if conn.channel:
+            conn.switch_to(conn.channel)  # you are looking there now, so its messages are read
         self.announce_active()
 
     def switch(self, step: int) -> None:

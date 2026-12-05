@@ -6,7 +6,9 @@ each in its own file:
   review_buffer.py    reviewing and repeating messages
   shortcuts.py        the keyboard shortcuts
   links_support.py    links people have posted
-  scripts_support.py  extension scripts"""
+  scripts_support.py  extension scripts
+  places_support.py   the names list, and unread messages in other channels
+  typing_helpers.py   Up and Down for what you typed before, Tab to finish names"""
 
 from __future__ import annotations
 
@@ -19,12 +21,14 @@ from simple_irc.app_info import TITLE
 from simple_irc.settings.settings_store import read_settings, save_settings
 from simple_irc.ui import sounds, speech
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
 from simple_irc.ui.scripts_support import Scripting
 from simple_irc.ui.servers_support import ServerList
 from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
 from simple_irc.ui.typed_commands import TypedCommands
+from simple_irc.ui.typing_helpers import TypingHelpers
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -47,6 +51,8 @@ class MainFrame(wx.Frame):
         self.links = LinkList(self)
         self.scripting = Scripting(self)
         self.commands = TypedCommands(self)
+        self.places = Places(self)
+        self.typing = TypingHelpers(self)
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -57,7 +63,10 @@ class MainFrame(wx.Frame):
 
         # Alt+T jumps to the typing box.
         input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
-        self.input_box = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER, name="Type a message")
+        # The box sees Tab itself, to finish names (typing_helpers.py), and moves on when there is none.
+        self.input_box = wx.TextCtrl(
+            panel, style=wx.TE_PROCESS_ENTER | wx.TE_PROCESS_TAB, name="Type a message"
+        )
 
         sizer.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
         sizer.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
@@ -78,6 +87,7 @@ class MainFrame(wx.Frame):
 
         self.build_menu()
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
+        self.input_box.Bind(wx.EVT_KEY_DOWN, self.typing.on_key)
         self.shortcuts = Shortcuts(self)
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)

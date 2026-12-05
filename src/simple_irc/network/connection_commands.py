@@ -23,6 +23,17 @@ CONNECTION_COMMANDS = (
     "msg",
     "me",
     "reconnect",
+    "names",
+    "topic",
+    "whois",
+    "away",
+    "notice",
+    "query",
+    "close",
+    "invite",
+    "mode",
+    "raw",
+    "quote",
 )
 
 
@@ -76,23 +87,29 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /channel name")
             return
-        wanted = parse_channels(argument)[0]
-        match = [c for c in conn.joined if c.lower() == wanted.lower()]
-        if not match:
-            self.usage("You are not in " + wanted + ".")
-            return
-        conn.channel = match[0]
-        conn.add_message("Now talking in " + match[0] + ".", speak=True)
+        word = argument.split()[0]
+        found = conn.find_place(word)  # a conversation's name, as typed
+        if found is None:
+            wanted = parse_channels(argument)[0]
+            found = conn.find_place(wanted)
+            if found is None:
+                self.usage("You are not in " + wanted + ".")
+                return
+        conn.switch_to(found)
+        conn.add_message("Now talking in " + found + ".", speak=True)
 
     def channels(self, argument: str) -> None:
         conn = self.conn
-        if not conn.joined:
+        if not conn.joined and not conn.queries:
             self.usage("You are not in any channel.")
             return
-        conn.add_message(
-            "You are in " + ", ".join(conn.joined) + ". Talking in " + (conn.channel or "none") + ".",
-            speak=True,
-        )
+        parts = []
+        if conn.joined:
+            parts.append("You are in " + ", ".join(conn.joined) + ".")
+        if conn.queries:
+            parts.append("Private conversations with " + ", ".join(conn.queries) + ".")
+        parts.append("Talking in " + (conn.channel or "none") + ".")
+        conn.add_message(" ".join(parts), speak=True)
 
     def part(self, argument: str) -> None:
         channel = argument or self.conn.channel
@@ -131,3 +148,121 @@ class ConnectionCommands:
             self.usage("This server is not connected. Type /connect to connect it.")
         else:
             self.conn.request_reconnect("manual")
+
+    def in_a_channel(self, argument: str) -> tuple[str, str] | None:
+        """For commands that work on a channel: (channel, the rest). The channel is
+        the one typed first, or else the one you are talking in."""
+        first, _, rest = argument.partition(" ")
+        if first[:1] in ("#", "&"):
+            return first, rest.strip()
+        channel = self.conn.channel
+        if not channel or channel[:1] not in ("#", "&"):
+            self.usage("You are not talking in a channel. Type the channel name too.")
+            return None
+        return channel, argument
+
+    def names(self, argument: str) -> None:
+        """/names [channel]: who is in the channel. Control+N lists them too."""
+        found = self.in_a_channel(argument)
+        if found is None:
+            return
+        channel = found[0]
+        members = self.conn.members
+        if not members.known(channel):
+            self.usage("You are not in " + channel + ", so its names list is not known.")
+            return
+        people = members.names(channel)
+        count = f"{len(people)} {'person' if len(people) == 1 else 'people'}"
+        self.usage(f"{channel}, {count}: " + ", ".join(people) + ".")
+
+    def topic(self, argument: str) -> None:
+        """/topic asks for the topic. /topic text changes it, if you are allowed."""
+        found = self.in_a_channel(argument)
+        if found is None:
+            return
+        channel, text = found
+        self.conn.send_raw("TOPIC " + channel + (" :" + text if text else ""))
+
+    def whois(self, argument: str) -> None:
+        if not argument:
+            self.usage("Usage: /whois name")
+            return
+        self.conn.send_raw("WHOIS " + argument.split()[0])
+
+    def away(self, argument: str) -> None:
+        """/away reason marks you away. /away on its own marks you back."""
+        self.conn.send_raw("AWAY :" + argument if argument else "AWAY")
+
+    def notice(self, argument: str) -> None:
+        target, _, text = argument.partition(" ")
+        if not target or not text.strip():
+            self.usage("Usage: /notice name message")
+            return
+        self.conn.send_chat(target, text.strip(), kind="NOTICE")
+        self.conn.show_own("Notice to " + target + ": " + text.strip())
+
+    def query(self, argument: str) -> None:
+        """/query name [message]: talk privately with someone. Your typing goes to them."""
+        conn = self.conn
+        nick, _, text = argument.partition(" ")
+        if not nick or nick[:1] in ("#", "&"):
+            self.usage("Usage: /query name, or /query name message")
+            return
+        name = conn.open_query(nick.lstrip("@+%&~"))
+        conn.switch_to(name)
+        conn.add_message(
+            f"Now talking privately with {name}. Type /close to end it, or /channel to go back.", speak=True
+        )
+        if text.strip():
+            conn.send_chat(name, text.strip())
+            conn.show_own("You to " + name + ": " + text.strip())
+
+    def close(self, argument: str) -> None:
+        """/close [name]: end a private conversation."""
+        conn = self.conn
+        name = argument.split()[0] if argument else conn.channel
+        if not name:
+            self.usage("Usage: /close name")
+            return
+        if name[:1] in ("#", "&"):
+            self.usage("That is a channel. Use /part to leave it.")
+            return
+        found = conn.find_place(name)
+        if found is None:
+            self.usage("You have no private conversation with " + name + ".")
+            return
+        conn.close_query(found)
+        now = f" Now talking in {conn.channel}." if conn.channel else ""
+        conn.add_message(f"Closed the conversation with {found}.{now}", speak=True)
+
+    def invite(self, argument: str) -> None:
+        nick, _, rest = argument.partition(" ")
+        if not nick:
+            self.usage("Usage: /invite name, or /invite name channel")
+            return
+        found = self.in_a_channel(rest.strip())
+        if found is not None:
+            self.conn.send_raw(f"INVITE {nick} {found[0]}")
+
+    def mode(self, argument: str) -> None:
+        """/mode shows the channel's modes. /mode +o bob (or /mode #channel +o bob)
+        changes them. /mode with your own name changes yours."""
+        first = argument.split()[0] if argument else ""
+        if first and first[:1] not in ("#", "&", "+", "-"):
+            self.conn.send_raw("MODE " + argument)  # a nickname, such as your own
+            return
+        found = self.in_a_channel(argument)
+        if found is not None:
+            channel, changes = found
+            self.conn.send_raw("MODE " + channel + (" " + changes if changes else ""))
+
+    def raw(self, argument: str) -> None:
+        """/raw line (or /quote line) sends a line to the server exactly as typed."""
+        if not argument:
+            self.usage("Usage: /raw line, which sends the line to the server as it is.")
+            return
+        self.conn.send_raw(argument)
+        self.conn.add_message("Sent to the server: " + argument)
+
+    def quote(self, argument: str) -> None:
+        self.raw(argument)

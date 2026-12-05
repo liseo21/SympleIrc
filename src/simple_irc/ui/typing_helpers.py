@@ -1,0 +1,146 @@
+"""Help with typing in the typing box: Up and Down bring back what you typed
+before, and Tab finishes a name of someone in the channel.
+
+Tab still moves to the next control as usual when there is nothing to finish
+(the box is empty, or you have just typed a space), so you can always Tab
+out of the box. Shift+Tab always moves back."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import wx
+
+from simple_irc.protocol.irc_protocol import irc_lower
+
+if TYPE_CHECKING:
+    from simple_irc.ui.main_window import MainFrame
+
+MAX_TYPED = 100  # lines remembered for Up and Down. Kept only while the program runs.
+
+
+class TypedHistory:
+    """The lines you typed, newest last, and where Up and Down have got to."""
+
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+        self.position: int | None = None  # None: not stepping, at the box's own text
+        self.draft = ""  # what was in the box before you pressed Up
+
+    def add(self, line: str) -> None:
+        if line and (not self.lines or self.lines[-1] != line):
+            self.lines.append(line)
+            del self.lines[:-MAX_TYPED]
+        self.position = None
+
+    def older(self, current: str) -> str | None:
+        """Up: the line before. None if there is nothing older."""
+        if not self.lines:
+            return None
+        if self.position is None:
+            self.draft = current
+            self.position = len(self.lines)
+        if self.position == 0:
+            return None
+        self.position -= 1
+        return self.lines[self.position]
+
+    def newer(self) -> str | None:
+        """Down: the line after, or what you had typed before pressing Up. None if
+        you were not stepping through."""
+        if self.position is None:
+            return None
+        self.position += 1
+        if self.position >= len(self.lines):
+            self.position = None
+            return self.draft
+        return self.lines[self.position]
+
+
+def complete(text: str, cursor: int, names: list[str]) -> list[str]:
+    """Every way to finish the word before cursor with one of names, as the whole
+    new text up to the cursor. A name at the start of the line gets ": " after it,
+    elsewhere a space. Matching ignores capitals, the IRC way."""
+    before = text[:cursor]
+    start = before.rfind(" ") + 1
+    word = before[start:]
+    if not word:
+        return []
+    key = irc_lower(word.lstrip("@"))
+    ending = ": " if start == 0 else " "
+    return [before[:start] + name + ending for name in names if irc_lower(name).startswith(key)]
+
+
+class TypingHelpers:
+    """Up, Down and Tab in the typing box."""
+
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        self.history = TypedHistory()
+        # Pressing Tab again goes on to the next name: (the choices, which one, the text after).
+        self.choices: list[str] = []
+        self.choice = 0
+        self.after = ""
+        self.filled = ""  # what Tab last put in the box
+
+    def on_key(self, event: wx.KeyEvent) -> None:
+        code = event.GetKeyCode()
+        plain = not (event.ControlDown() or event.AltDown())
+        if code == wx.WXK_TAB and plain and not event.ShiftDown():
+            if self.tab():
+                return
+            self.choices = []
+            self.frame.input_box.Navigate(wx.NavigationKeyEvent.IsForward)
+            return
+        if code == wx.WXK_TAB and plain:  # Shift+Tab
+            self.choices = []
+            self.frame.input_box.Navigate(wx.NavigationKeyEvent.IsBackward)
+            return
+        self.choices = []
+        if plain and not event.ShiftDown() and code in (wx.WXK_UP, wx.WXK_DOWN):
+            box = self.frame.input_box
+            line = self.history.older(box.GetValue()) if code == wx.WXK_UP else self.history.newer()
+            if line is None:
+                if code == wx.WXK_UP:
+                    self.frame.review.speak_now("No older lines.")
+                return
+            box.SetValue(line)
+            box.SetInsertionPointEnd()
+            self.frame.review.speak_now(line or "Blank")
+            return
+        event.Skip()
+
+    def tab(self) -> bool:
+        """Finish a name. Returns False if there was no word to finish, so Tab moves on."""
+        box = self.frame.input_box
+        # Tab again, with nothing changed since: the next name. If the box was
+        # changed some other way (cleared, or a name put in from the names list),
+        # start again from what is there now.
+        if self.choices and box.GetValue() == self.filled:
+            self.choice = (self.choice + 1) % len(self.choices)
+        else:
+            text, cursor = box.GetValue(), box.GetInsertionPoint()
+            if not text[:cursor] or text[:cursor].endswith(" "):
+                return False
+            conn = self.frame.active
+            names: list[str] = []
+            if conn is not None:
+                if conn.channel and conn.channel[:1] in ("#", "&"):
+                    names = conn.members.nicks(conn.channel)
+                    names = [n for n in names if irc_lower(n) != irc_lower(conn.nick)]
+                names += [q for q in conn.queries if q not in names]
+            self.choices = complete(text, cursor, names)
+            self.choice = 0
+            self.after = text[cursor:]
+            if not self.choices:
+                word = text[:cursor].split(" ")[-1]
+                self.frame.review.speak_now(f"No name starts with {word}.")
+                return True
+        finished = self.choices[self.choice]
+        self.filled = finished + self.after
+        box.SetValue(self.filled)
+        box.SetInsertionPoint(len(finished))
+        name = finished.rstrip(": ").split(" ")[-1]
+        many = f", {self.choice + 1} of {len(self.choices)}" if len(self.choices) > 1 else ""
+        self.frame.review.speak_now(name + many)
+        return True

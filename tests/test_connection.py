@@ -201,6 +201,7 @@ class ConnectTests(ConnectionTestCase):
         # written as UTF-8. It becomes ? instead of the line being lost.
         conn, client = self.connect()
         client.welcome()
+        self.wait_for_text("Connected as Apple.")  # so connected below means it stayed connected
         conn.send_raw("PRIVMSG #x :raw \ud800 line")
         self.assertEqual(client.expect("PRIVMSG"), "PRIVMSG #x :raw ? line")
         conn.send_chat("#x", "chat \udfff line")

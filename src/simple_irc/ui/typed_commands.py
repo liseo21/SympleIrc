@@ -40,6 +40,17 @@ HELP = (
     "Slash speakown, or Alt W, switches speaking your own messages on or off. "
     "Slash ignore name hides everything that person sends you, slash unignore name lets them back, "
     "and slash ignore on its own lists who you ignore. "
+    "Control N lists who is in the channel. Slash names says it instead. "
+    "Slash query name talks privately with someone, and slash close ends it. "
+    "Control U, or slash unread, says which channels and conversations have new messages, "
+    "and Control J goes to the first. "
+    "In the typing box, Up and Down bring back what you typed, and Tab finishes a name. "
+    "Slash topic says the topic, and slash topic text changes it. "
+    "Slash whois name says who someone is. Slash away reason marks you away, "
+    "and slash away on its own marks you back. "
+    "Slash notice name message sends a notice. Slash invite name invites someone to the channel. "
+    "Slash mode says the channel modes, and slash mode plus o name makes someone an operator. "
+    "Slash raw, or slash quote, sends a line to the server as it is. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
@@ -59,6 +70,7 @@ class TypedCommands:
         if not text:
             return
         frame.input_box.Clear()
+        frame.typing.history.add(text)
         if text.startswith("/"):
             self.handle(text)
             return
@@ -66,10 +78,11 @@ class TypedCommands:
         if conn is None:
             self.say(NO_SERVER)
             return
+        private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
         if frame.scripting.engine is not None:
             ctx = {
                 "nick": conn.nick,
-                "chan": conn.channel or "",
+                "chan": "" if private else conn.channel or "",
                 "target": conn.channel or "",
                 "text": text,
                 "server": conn.name,
@@ -80,7 +93,10 @@ class TypedCommands:
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
             conn.send_chat(conn.channel, text)
-            conn.show_own(conn.channel_label(conn.channel, "You: " + text))
+            if private:
+                conn.show_own("You to " + conn.channel + ": " + text)
+            else:
+                conn.show_own(conn.channel_label(conn.channel, "You: " + text))
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
@@ -167,6 +183,8 @@ class TypedCommands:
             self.ignore(argument)
         elif command == "unignore":
             self.unignore(argument)
+        elif command == "unread":
+            frame.places.summary()
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

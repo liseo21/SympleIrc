@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 27 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 28 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -382,15 +382,39 @@ A second audit threw tens of thousands of random and hostile inputs at everythin
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 28: everyday basics
+
+The things most IRC users expect, which were missing.
+
+- **Who is in a channel.** **Control+N** opens the names list for the channel you are talking in, operators first. Each name is read first, then its rank as a word ("carol, voice"), so typing a letter jumps to a name. Enter puts the name in the typing box; there are also buttons to talk privately and to ask who they are. **`/names`** says the list instead. The list follows joins, leaves, kicks, quits, nickname changes and operator changes.
+- **Private conversations.** **`/query name`** (or `/query name message`) talks privately with someone: what you type goes to them. When someone sends you a private message, a conversation with them opens by itself. `/channel` switches between channels and conversations, `/channels` lists both, and **`/close`** ends a conversation. If you reconnect, you carry on in the same conversation.
+- **Unread messages.** **Control+U** (or **`/unread`**) says which channels and conversations have new messages and how many mention you. **Control+J** goes to the first, mentions first, switching server if needed.
+- **Typing help.** In the typing box, **Up** and **Down** bring back what you typed before (the last 100 lines, forgotten when you close the program). **Tab** finishes the name of someone in the channel, and pressing it again goes on to the next match; NVDA says the name. Tab still moves to the next control when there is nothing to finish, and Shift+Tab always moves back.
+- **New commands:** `/topic` (and `/topic text` to change it), `/whois name` (the reply is read as one message), `/away reason` and `/away` on its own to come back, `/notice name message`, `/invite name`, `/mode` (and `/mode +o name`), and `/raw` or `/quote` to send a line to the server as it is.
+- **Now shown:** topic changes, mode changes, someone being away when you message them (spoken only when their away message is new), and the replies to the commands above.
+- Tested with 28 new automatic tests, and in the real window against a test server: every new command, the names list, Control+U and Control+J with a real unread message, and Up, Down and Tab in the typing box. That found two bugs, both fixed before release: on servers that use ! as a rank, names with it were dropped from the list; and Tab could bring back an old name after the box had been changed another way.
+
+**Your checklist**
+
+- [ ] Control+N in a channel: the list reads well with NVDA, and Enter puts the name in the typing box.
+- [ ] Type the start of someone's name and press Tab: NVDA says the name. Tab again goes on to the next one. Tab in an empty box still moves to the next control.
+- [ ] Up and Down in the typing box bring back what you typed.
+- [ ] `/query name hello`, then type a reply: it goes to them. `/close` brings you back to the channel.
+- [ ] Have someone message you in another channel: Control+U says so, and Control+J takes you there.
+- [ ] `/whois`, `/topic` and `/away` each give a clear spoken reply.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 27. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 28** (everyday basics) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 27 you have.
 
-## Quick reference for version 27
+## Quick reference for version 28
 
 ### Keys
 
@@ -402,6 +426,8 @@ A second audit threw tens of thousands of random and hostile inputs at everythin
 - Control+comma: settings. In there, Alt+A: quiet mode also silences your own messages.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
+- Control+N: who is in the channel. Control+U: what is unread. Control+J: go there.
+- In the typing box: Up and Down for what you typed before, Tab to finish a name.
 
 ### Commands
 
@@ -409,6 +435,9 @@ A second audit threw tens of thousands of random and hostile inputs at everythin
 - /nick name, /msg name text, /me action, /kick name reason
 - /reconnect, /quit, /settings, /help, /speakown [on or off]
 - /ignore name, /unignore name, and /ignore on its own to list them
+- /names, /query name [message], /close, /unread
+- /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
+- /raw line, or /quote line
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

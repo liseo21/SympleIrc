@@ -54,6 +54,7 @@ class FakeFrame:
     def __init__(self, **settings):
         self.settings = replace(DEFAULT_SETTINGS, **settings)
         self.connections: list[ServerConnection] = []
+        self.active: ServerConnection | None = None  # the server you are typing to
         self.messages: list[Message] = []
         self.links = []
         self.script_events = []

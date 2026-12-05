@@ -27,6 +27,7 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
+from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.event_loop import network
@@ -102,6 +103,9 @@ class Window(Protocol):
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
 
+    @property
+    def active(self) -> ServerConnection | None: ...
+
     def fire_script_event(self, event: str, **ctx: str) -> None: ...
 
 
@@ -140,6 +144,13 @@ class ServerConnection:
         self.drain_handle: asyncio.TimerHandle | None = None  # when the next held-back line goes
         self.connecting: asyncio.Task[tuple[asyncio.StreamReader, asyncio.StreamWriter]] | None = None
         self.wake: asyncio.Event | None = None  # ends the wait between attempts early
+        # Private conversations you have open (/query, or someone messaged you).
+        # Your typing can go to one of these instead of a channel.
+        self.queries: list[str] = []
+        # Messages that arrived where you were not looking: where (irc_lower) ->
+        # (how many, how many mention you, the name as written).
+        self.unread: dict[str, tuple[int, int, str]] = {}
+        self.members = ChannelMembers()  # who is in each channel
         # The helpers.
         self.events = EventHandler(self)
         self.sign_in = SignIn(self)
@@ -198,6 +209,53 @@ class ServerConnection:
 
     def fire_script_event(self, event: str, **ctx: str) -> None:
         self.frame.fire_script_event(event, server=self.name, **ctx)
+
+    # ---- where your typing goes: channels and private conversations ---------------
+
+    def find_place(self, wanted: str) -> str | None:
+        """A channel you are in, or a conversation you have open, as written."""
+        key = irc_lower(wanted)
+        for name in [*self.joined, *self.queries]:
+            if irc_lower(name) == key:
+                return name
+        return None
+
+    def switch_to(self, name: str) -> None:
+        """Type to this channel or conversation from now on. Its messages are read."""
+        self.channel = name
+        self.unread.pop(irc_lower(name), None)
+
+    def open_query(self, nick: str) -> str:
+        """Open a private conversation with nick, if it is not open. Returns its name as written."""
+        found = self.find_place(nick)
+        if found is None:
+            self.queries = [*self.queries, nick]
+            found = nick
+        return found
+
+    def close_query(self, nick: str) -> None:
+        key = irc_lower(nick)
+        self.queries = [q for q in self.queries if irc_lower(q) != key]
+        self.unread.pop(key, None)
+        if self.channel and irc_lower(self.channel) == key:
+            self.channel = self.joined[-1] if self.joined else None
+
+    def rename_place(self, old: str, new: str) -> None:
+        """Someone you have a conversation with changed their nickname."""
+        key = irc_lower(old)
+        self.queries = [new if irc_lower(q) == key else q for q in self.queries]
+        if key in self.unread:
+            count, mentioned, _ = self.unread.pop(key)
+            self.unread[irc_lower(new)] = (count, mentioned, new)
+        if self.channel and irc_lower(self.channel) == key:
+            self.channel = new
+
+    def note_unread(self, where: str, mention: bool) -> None:
+        """A message arrived in where. Counted unless you are typing there now."""
+        if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
+            return
+        count, mentioned, _ = self.unread.get(irc_lower(where), (0, 0, where))
+        self.unread[irc_lower(where)] = (count + 1, mentioned + mention, where)
 
     def status_text(self) -> str:
         """A short description, for /servers."""
@@ -512,6 +570,7 @@ class ServerConnection:
         self.fresh_start = False
         self.rejoin = channels
         self.joined = []
+        self.members.clear()
         self.channel = None
         self.pending_switch = wanted.lower() if wanted else None
         self.connected = False

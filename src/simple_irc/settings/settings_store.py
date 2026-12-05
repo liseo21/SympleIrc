@@ -61,6 +61,8 @@ class Settings:
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
+    # File transfers and direct chats with people (dcc.py). Off, as they show people your address.
+    dcc: bool = False
     show_times: bool = False  # the time in front of each line in the message list
     chat_logs: bool = False  # a file for each channel and conversation each day (chat_logs.py)
     scripts_ask_raw: bool = True  # a script must ask you before its first /raw line

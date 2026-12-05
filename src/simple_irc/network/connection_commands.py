@@ -4,6 +4,7 @@ nicknames, messages and kicks. The main window handles everything else."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from simple_irc.protocol.irc_protocol import parse_channels
@@ -40,6 +41,7 @@ CONNECTION_COMMANDS = (
     "version",
     "ping",
     "time",
+    "dcc",
 )
 
 
@@ -227,6 +229,54 @@ class ConnectionCommands:
     def time(self, argument: str) -> None:
         """/time name: the time where they are."""
         self.ask_someone("TIME", argument)
+
+    def dcc(self, argument: str) -> None:
+        """/dcc: file transfers and direct chats (dcc.py).
+        /dcc on its own lists them. /dcc send name [file], /dcc chat name,
+        /dcc accept [number or name], /dcc close [number or name]."""
+        conn = self.conn
+        action, _, rest = argument.partition(" ")
+        action, rest = action.lower(), rest.strip()
+        if action in ("", "list"):
+            lines = conn.dcc.listing()
+            if not lines:
+                note = (
+                    "" if conn.frame.settings.dcc else " They are off in settings, Scripts and privacy tab."
+                )
+                self.usage("No file transfers or direct chats." + note)
+                return
+            for line in lines[:-1]:
+                conn.add_message(line)
+            conn.add_message(lines[-1], speak=True)
+        elif action == "send":
+            name, _, file = rest.partition(" ")
+            name = name or self.partner()
+            if not name or name.startswith(("#", "&")):
+                self.usage("Usage: /dcc send name, then choose the file, or /dcc send name file")
+                return
+            file = file.strip().strip('"') or conn.frame.choose_file(f"Choose a file to send to {name}")
+            if file:
+                conn.dcc.offer_file(name, Path(file))
+        elif action == "chat":
+            name = rest.split()[0] if rest else self.partner()
+            if not name or name.startswith(("#", "&")):
+                self.usage("Usage: /dcc chat name")
+                return
+            conn.dcc.offer_chat(name)
+        elif action in ("accept", "get"):
+            conn.dcc.accept(rest)
+        elif action in ("close", "decline", "cancel"):
+            conn.dcc.close_command(rest)
+        else:
+            self.usage(
+                "Usage: /dcc to list, /dcc send name, /dcc chat name, /dcc accept or /dcc close, "
+                "with a number or name to choose which."
+            )
+
+    def partner(self) -> str:
+        """The person you are talking to privately, if you are."""
+        place = self.conn.channel or ""
+        return place.lstrip("=") if place and not place.startswith(("#", "&")) else ""
 
     def away(self, argument: str) -> None:
         """/away reason marks you away. /away on its own marks you back."""

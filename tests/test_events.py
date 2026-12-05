@@ -359,9 +359,9 @@ class CtcpTests(unittest.TestCase):
 
     def test_unknown_request_is_noted_not_answered(self):
         conn = registered(make_connection())
-        conn.handle_line(":bob!u@h PRIVMSG Apple :\x01DCC SEND file.exe 1 2 3\x01")
+        conn.handle_line(":bob!u@h PRIVMSG Apple :\x01FINGER\x01")
         self.assertEqual(conn.sent, [])
-        self.assertEqual(conn.frame.last().text, "bob sent a request we do not answer: DCC.")
+        self.assertEqual(conn.frame.last().text, "bob sent a request we do not answer: FINGER.")
 
     def test_at_most_three_replies_in_ten_seconds(self):
         conn = registered(make_connection())

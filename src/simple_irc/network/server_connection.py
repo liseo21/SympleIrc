@@ -12,6 +12,7 @@ sends lines. The rest is done by helpers that each look after one job:
   sasl_login.py           signing in while connecting
   send_pacer.py           the flood guard, which paces the lines sent
   ctcp.py                 answering CTCP requests
+  dcc.py                  file transfers and direct chats
   connection_commands.py  the slash commands for one server
 
 Which thread runs what: start, stop, request_reconnect, wake_up and send_raw
@@ -34,6 +35,7 @@ from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabiliti
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
+from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
@@ -111,6 +113,11 @@ async def open_stream(
         writer.close()
         raise
     return reader, writer
+
+
+def is_direct(place: str | None) -> bool:
+    """Whether place is a direct chat (DCC), which is called =name."""
+    return bool(place) and place.startswith("=")  # pyright: ignore[reportOptionalMemberAccess]
 
 
 def describe(error: BaseException) -> str:
@@ -204,6 +211,10 @@ class Window(Protocol):
 
     def fire_script_event(self, event: str, **ctx: str) -> None: ...
 
+    def choose_file(self, prompt: str) -> str:
+        """Ask which file, for /dcc send. "" if you changed your mind."""
+        ...
+
 
 class ServerConnection:
     """One server. The main window keeps a list of these."""
@@ -232,6 +243,7 @@ class ServerConnection:
         self.reached = False  # whether the last attempt got through to the server
         self.nick_tries = 0  # how many other nicknames were tried while connecting
         self.nick_limit: int | None = None  # the server's longest nickname, once known
+        self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
         # Used only on the network thread:
@@ -264,6 +276,7 @@ class ServerConnection:
         self.caps = Capabilities(self)
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
+        self.dcc = Dcc(self)
         self.commands = ConnectionCommands(self)
 
     @property
@@ -347,8 +360,9 @@ class ServerConnection:
         place's chat log, if you keep logs.
 
         When the server echoes your messages back (echo-message, if you switched
-        it on), nothing is shown now: it is shown when it comes back, by show_echo."""
-        if self.echoing():
+        it on), nothing is shown now: it is shown when it comes back, by show_echo.
+        Direct chats (=name) never come back from the server, so they are shown now."""
+        if self.echoing() and not is_direct(place):
             return
         settings = self.frame.settings
         self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own, where=place)
@@ -444,6 +458,8 @@ class ServerConnection:
         most once every MARK_READ_GAP seconds. Safe to call from the window."""
         if not (self.frame.settings.read_markers and self.caps.has(*READ_MARKER) and self.registered):
             return
+        if is_direct(place):
+            return  # a direct chat: the server knows nothing of it
         key = irc_lower(place)
         newest = self.latest.get(key, "")
         if not newest or newest <= self.read_up_to.get(key, ""):
@@ -466,7 +482,7 @@ class ServerConnection:
     def ask_history(self, place: str, count: int | None = None, quiet: bool = True) -> bool:
         """Ask the server for place's latest messages. Only those since the newest
         already seen, if any were. Returns False if the server keeps no history."""
-        if not self.caps.has(*CHATHISTORY):
+        if not self.caps.has(*CHATHISTORY) or is_direct(place):
             if not quiet:
                 self.add_message("This server does not keep history for the program to ask for.", speak=True)
             return False
@@ -479,6 +495,8 @@ class ServerConnection:
         """Tell place you are typing ("active") or stopped ("done"), if you switched
         that on and the server allows it. Called from the window."""
         if not (self.frame.settings.share_typing and self.caps.has("message-tags") and self.registered):
+            return
+        if is_direct(place):
             return
         key = irc_lower(place)
         if state == "active":
@@ -498,6 +516,10 @@ class ServerConnection:
         return found
 
     def close_query(self, nick: str) -> None:
+        if is_direct(nick):
+            chat = self.dcc.chat_with(nick)
+            if chat is not None:
+                self.dcc.close(chat)
         key = irc_lower(nick)
         self.queries = [q for q in self.queries if irc_lower(q) != key]
         self.unread.pop(key, None)
@@ -647,16 +669,20 @@ class ServerConnection:
 
     # ---- sending -------------------------------------------------------------------
 
-    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> None:
+    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> bool:
         """Send a message, split into as many lines as it takes. A line to the
         server can only be 512 bytes, and the server adds your full address
-        when passing it on, so each piece leaves room for that."""
+        when passing it on, so each piece leaves room for that. A direct chat
+        (=name) goes straight to that person instead."""
+        if is_direct(target):
+            return self.dcc.send_chat(target, text, action)  # False if it is not open
         target, text = sendable(target), sendable(text)
         room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
         if action:
             room -= len("\x01ACTION \x01")
         for piece in split_text(text, max(room, 100)):
             self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
+        return True
 
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are

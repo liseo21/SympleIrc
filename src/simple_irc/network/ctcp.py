@@ -25,7 +25,7 @@ CTCP_WINDOW = 10  # ...in this many seconds, so nobody can use you to flood a se
 
 ANSWER_WAIT = 120  # seconds: an answer later than this was not asked for, as far as we know
 MAX_REQUEST = 20  # the longest request name, such as CLIENTINFO
-NOT_SUPPORTED = ("DCC",)  # file transfers and direct chats: not supported, so never asked for
+NOT_ASKED = ("DCC",)  # file transfers and direct chats have /dcc, which checks what is offered
 
 ASKED_FOR = {
     "VERSION": "your client version",
@@ -61,6 +61,9 @@ class CtcpResponder:
             "TIME": time.strftime("%a %b %d %H:%M:%S %Y"),
             "CLIENTINFO": "VERSION PING TIME CLIENTINFO",
         }
+        if verb == "DCC":
+            self.conn.dcc.on_request(nick, argument)
+            return
         if verb not in replies:
             self.conn.add_message(f"{nick} sent a request we do not answer: {verb[:20]}.")
             return
@@ -81,8 +84,8 @@ class CtcpResponder:
         if not verb.isalpha() or len(verb) > MAX_REQUEST:
             conn.add_message("A request is one word of letters, such as VERSION, PING or TIME.", speak=True)
             return False
-        if verb in NOT_SUPPORTED:
-            conn.add_message("File transfers and direct chats (DCC) are not supported.", speak=True)
+        if verb in NOT_ASKED:
+            conn.add_message("For file transfers and direct chats, use /dcc send or /dcc chat.", speak=True)
             return False
         if verb == "ACTION":
             conn.add_message("To do an action, type /me and the action.", speak=True)

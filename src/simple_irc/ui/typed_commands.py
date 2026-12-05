@@ -4,11 +4,12 @@ nick ...) are in connection_commands.py."""
 
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.network import client_certificate
+from simple_irc.network import client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
@@ -108,6 +109,13 @@ HELP = (
     "In a private conversation, these ask the person you are talking to if you leave out the name. "
     "Slash ctcp name request asks anything else, such as slash ctcp bob clientinfo. "
     "Their answers are spoken. "
+    "File transfers and direct chats (DCC) can be switched on in settings, Scripts and privacy tab. "
+    "Then slash dcc send name, or Control Shift F, offers someone a file, and asks which. "
+    "Slash dcc chat name offers to talk directly, in a conversation called equals and their name. "
+    "When someone offers you something, Control Shift Y, or slash dcc accept, takes it, "
+    "and slash dcc close turns it down or stops it. "
+    "F12, or slash dcc, lists what is going on, with a number to choose each by. "
+    "Slash downloads opens the folder received files go in. "
     "Slash help says all this again."
 )
 
@@ -157,6 +165,7 @@ COMMANDS = (
     "sound",
     "soundpack",
     "soundsfolder",
+    "downloads",
 )
 
 
@@ -204,17 +213,28 @@ class TypedCommands:
             }
             if frame.scripting.run_event("INPUT", ctx):
                 return  # a script used halt, so this is not sent
-        if not conn.connected:
+        if not conn.connected and not (conn.channel or "").startswith("="):  # a direct chat needs no server
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
-            conn.send_chat(conn.channel, text)
+            if not conn.send_chat(conn.channel, text):
+                return  # a direct chat that has ended, which it said
             logged = f"{conn.nick}: {text}"
             if private:
-                conn.show_own("You to " + conn.channel + ": " + text, conn.channel, logged)
+                who = conn.channel[1:] + ", directly" if conn.channel.startswith("=") else conn.channel
+                conn.show_own("You to " + who + ": " + text, conn.channel, logged)
             else:
                 conn.show_own(conn.channel_label(conn.channel, "You: " + text), conn.channel, logged)
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
+
+    def open_downloads(self) -> None:
+        """/downloads: the folder files from file transfers go in."""
+        folder = dcc.downloads_folder()
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            os.startfile(folder)
+        except Exception:
+            self.say(f"The downloads folder is {folder}")
 
     def speak_own(self, argument: str) -> None:
         """/speakown switches speaking your own messages on or off.
@@ -511,6 +531,8 @@ class TypedCommands:
             self.speech(argument)
         elif command == "scriptsfolder":
             frame.scripting.open_folder()
+        elif command == "downloads":
+            self.open_downloads()
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

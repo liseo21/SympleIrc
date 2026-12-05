@@ -22,6 +22,7 @@ if SRC not in sys.path:
 
 TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
 os.environ["APPDATA"] = TEST_APPDATA
+os.environ["USERPROFILE"] = TEST_APPDATA  # so received files (DCC) never go in your real Downloads
 
 # Imported after the path is set up.
 from simple_irc.network.server_connection import ServerConnection  # noqa: E402
@@ -85,6 +86,12 @@ class FakeFrame:
 
     def fire_script_event(self, event, **ctx):
         self.script_events.append((event, ctx))
+
+    chosen_file = ""  # what choose_file answers
+
+    def choose_file(self, prompt):
+        self.file_prompt = prompt
+        return self.chosen_file
 
     def texts(self):
         return [m.text for m in self.messages]

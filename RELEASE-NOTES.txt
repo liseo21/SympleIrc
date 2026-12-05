@@ -1,6 +1,6 @@
-SIMPLE IRC CLIENT 1.1: RELEASE NOTES
+SIMPLE IRC CLIENT 1.2: RELEASE NOTES
 
-5 December 2026
+6 December 2026
 
 This is the first release of Simple IRC Client, an IRC chat program for
 Windows made for people who use the NVDA screen reader. It was built and
@@ -26,6 +26,16 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.2
+
+- File transfers and direct chats (DCC), off until you switch them on in
+  settings, as the other person learns your computer's address. /dcc send
+  name, or Control+Shift+F, offers someone a file; /dcc chat name offers to
+  talk directly. Offers to you are spoken, and nothing is taken until you
+  press Control+Shift+Y. F12 lists what is going on. Received files go in
+  Downloads\SimpleIRC, under a safe name, never replacing a file. Never used
+  through a proxy such as Tor.
 
 NEW IN 1.1
 
@@ -56,3 +66,7 @@ KNOWN LIMITS
 
 - Windows only.
 - Sound packs are a first version and may change.
+- Sending a file or offering a chat needs the other person to be able to
+  connect to you. Behind a home router, that only works if the router lets
+  them in. Receiving usually works either way. Resuming a broken transfer
+  is not supported yet.

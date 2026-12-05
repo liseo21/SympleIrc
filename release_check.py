@@ -25,6 +25,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent
 appdata = Path(tempfile.mkdtemp(prefix="simpleirc-release-"))
+os.environ["USERPROFILE"] = str(appdata)  # received files (DCC) go under here, not your Downloads
 scripts = appdata / "SimpleIRC" / "scripts"
 scripts.mkdir(parents=True)
 (scripts / "hi.mrc").write_text(
@@ -210,6 +211,8 @@ TYPED = [
     "/soundsfolder",
     "/caps",
     "/history 10",
+    "/dcc",
+    "/downloads",
     "/nosuchcommand",
 ]
 covered = {command.split()[0][1:] for command in TYPED} | {w[1:] for w in WAITS}

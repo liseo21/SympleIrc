@@ -230,6 +230,7 @@ class EventHandler:
         where = message.param(0)
         conn.members.joined(where, who)
         if self.is_me(who):
+            conn.own_host = message.prefix.rpartition("@")[2] if "@" in message.prefix else conn.own_host
             if where.lower() not in [c.lower() for c in conn.joined]:
                 conn.joined.append(where)
             if where.lower() == conn.pending_switch:
@@ -553,6 +554,9 @@ class EventHandler:
             if not text.startswith("\x01"):
                 conn.show_echo("NOTICE", target, text)
             return  # your own notice, or your answer to a CTCP request, back from the server
+        if text.startswith("\x01DCC "):
+            conn.dcc.on_notice(nick, text.strip("\x01")[4:])
+            return
         if text.startswith("\x01"):
             conn.ctcp.on_reply(nick, text)
             return

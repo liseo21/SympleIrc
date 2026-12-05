@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.1
+SIMPLE IRC CLIENT, version 1.2
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -134,6 +134,7 @@ network: one server
     capabilities.py      Asking the server what it can do (IRCv3) as you connect.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
+    dcc.py               File transfers and direct chats (DCC), off until switched on.
     irc_events.py        What happens for each message, join, part, kick, invite ...
     connection_commands.py  The commands for one server (/join, /part, /nick, /msg ...).
 
@@ -183,6 +184,7 @@ IF YOU WANT TO CHANGE SOMETHING
     A script $function ....... scripting\mirc_functions.py (each one is fn_NAME, listed in FUNCTIONS)
     What is spoken for an event ... network\irc_events.py
     A CTCP reply ............. network\ctcp.py
+    What a DCC offer may be .. network\dcc.py (safe_name, address_problem, RISKY)
     What counts as a link .... protocol\links.py
     How sign in works ........ network\sasl_login.py
     A command for one server . network\connection_commands.py
@@ -222,7 +224,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.1 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.2 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

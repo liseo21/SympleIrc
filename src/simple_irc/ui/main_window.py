@@ -396,7 +396,14 @@ class MainFrame(wx.Frame):
         dialog.Destroy()
         self.input_box.SetFocus()
 
+    def choose_file(self, prompt: str) -> str:
+        """Ask which file to send (/dcc send). "" if you changed your mind."""
+        with wx.FileDialog(self, prompt, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as dialog:
+            return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else ""
+
     def on_close(self, event: wx.CloseEvent) -> None:
+        for conn in self.servers.connections:
+            conn.dcc.close_all()
         self.people.stop()
         self.scripting.stop()
         self.servers.shutdown()

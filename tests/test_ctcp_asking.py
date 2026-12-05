@@ -85,7 +85,7 @@ class AskingTests(unittest.TestCase):
     def test_refused_requests(self):
         conn = connected()
         for argument, said in (
-            ("bob dcc send x", "not supported"),
+            ("bob dcc send x", "/dcc send"),
             ("bob action waves", "/me"),
             ("bob ver-sion", "one word of letters"),
             ("bob", "Usage: /ctcp"),

@@ -46,6 +46,8 @@ class PeopleList:
             ("&Who is this?", "/whois {nick}"),
             ("Ask which &client they use", "/version {nick}"),
             ("&Ping them", "/ping {nick}"),
+            ("Send them a &file", "/dcc send {nick}"),
+            ("Chat &directly (DCC)", "/dcc chat {nick}"),
             ("&Insert name in the typing box", ""),
             ("Make an &operator (+o)", "/mode {channel} +o {nick}"),
             ("&Remove operator (-o)", "/mode {channel} -o {nick}"),

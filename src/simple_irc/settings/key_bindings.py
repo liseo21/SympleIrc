@@ -62,6 +62,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+D", "/disconnect ...", ""),
     ("Ctrl+Shift+V", "/version ...", ""),
     ("Ctrl+Shift+H", "/ping ...", ""),
+    # Release 1.2: file transfers and direct chats.
+    ("Ctrl+Shift+F", "/dcc send ...", ""),
+    ("Ctrl+Shift+Y", "/dcc accept", ""),
+    ("F12", "/dcc", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),

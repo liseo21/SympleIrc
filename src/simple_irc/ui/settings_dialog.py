@@ -5,7 +5,7 @@ or Control+Page Down and Page Up, go from one tab to the next:
   Speech               the words that count as mentions, quiet mode, your own messages
   Window               separate windows, the people list, times, the review keys
   Sounds               sounds on or off, the sound pack, the join and leave sounds
-  Scripts and privacy  scripts, CTCP replies, chat logs
+  Scripts and privacy  scripts, CTCP replies, file transfers, chat logs
   IRCv3                the IRCv3 choices (capabilities.py)
 
 Alt keys only reach the tab you are on, so each tab has its own."""
@@ -188,10 +188,15 @@ class SettingsDialog(wx.Dialog):
             "&Tell people who ask which client you use, and your time (CTCP replies)",
             settings.ctcp_replies,
         )
+        self.dcc_box = self.check(
+            page,
+            "Allow file transfers and &direct chats with people (DCC). They see your computer's address",
+            settings.dcc,
+        )
         self.logs_box = self.check(
             page, "&Keep chat logs: a file for each channel and conversation each day", settings.chat_logs
         )
-        self.lay_out(page, [self.scripts_box, self.raw_box, self.ctcp_box, self.logs_box])
+        self.lay_out(page, [self.scripts_box, self.raw_box, self.ctcp_box, self.dcc_box, self.logs_box])
 
         # ---- IRCv3, each only on servers that offer it ----
         page = pages["IRCv3"]
@@ -309,6 +314,7 @@ class SettingsDialog(wx.Dialog):
             short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
+            dcc=self.dcc_box.GetValue(),
             mention_words=clean_mention_words(self.words_box.GetValue()),
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),

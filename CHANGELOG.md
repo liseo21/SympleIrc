@@ -838,25 +838,56 @@ Since version 18 the program has answered when other people's programs ask it th
 
 **Your checklist**
 
-- [ ] /version and the nickname of someone in a channel: NVDA says which client they use.
-- [ ] /ping and their nickname: NVDA says how many seconds it took.
-- [ ] Control+Shift+V and Control+Shift+H put /version and /ping in the typing box.
-- [ ] In the people list, the Applications key menu has "Ask which client they use" and "Ping them", and both work.
-- [ ] In a private conversation, /version on its own asks the person you are talking to.
-- [ ] A script with `alias whatclient ctcp $1 version` and `on *:CTCPREPLY:VERSION*:{ echo $nick uses $2- }`: /whatclient and a nickname shows which client they use.
+- [x] /version and the nickname of someone in a channel: NVDA says which client they use.
+- [x] /ping and their nickname: NVDA says how many seconds it took.
+- [x] Control+Shift+V and Control+Shift+H put /version and /ping in the typing box.
+- [x] In the people list, the Applications key menu has "Ask which client they use" and "Ping them", and both work.
+- [x] In a private conversation, /version on its own asks the person you are talking to.
+- [x] A script with `alias whatclient ctcp $1 version` and `on *:CTCPREPLY:VERSION*:{ echo $nick uses $2- }`: /whatclient and a nickname shows which client they use.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
+
+### Version 1.2: file transfers and direct chats (DCC)
+
+You can now send people files, receive files from them, and talk to them directly, without the server in between. It is off until you switch it on, because the other person learns your computer's address.
+
+- **Switching it on:** settings, Scripts and privacy tab, "Allow file transfers and direct chats with people (DCC)", Alt+D there. It is never used on a server you reach through a proxy such as Tor, as that would give your real address away. While it is off, offers are noted quietly in the list and nobody is told you are there.
+- **/dcc send name** offers someone a file, and a window asks which one. Control+Shift+F puts /dcc send in the typing box for you to finish. /dcc send name and a file's full path skips the window.
+- **/dcc chat name** offers to talk directly. The conversation is called =bob, and goes in the list of conversations like a private one; type there to talk, and /close ends it. It keeps going if the server connection drops.
+- **When someone offers you something**, NVDA says what and how big, such as "bob offers you a file: report.pdf, 2.1 megabytes", with the private message sound. Nothing is ever taken without you: Control+Shift+Y, or /dcc accept, takes it, and /dcc close turns it down. An offer not taken in 5 minutes is forgotten. Files that can run programs, such as .exe, are named as such.
+- **F12, or /dcc,** lists what is going on, with a number for each, and how far each file has got. /dcc accept, /dcc close and the rest take a number or a name to choose which.
+- **In a private conversation**, /dcc send and /dcc chat on their own mean the person you are talking to. The people list's menu (the Applications key) has "Send them a file" (Alt+F there) and "Chat directly" (Alt+D).
+- **Received files** go in Downloads\SimpleIRC, and /downloads opens it. The name is cleaned up: no folders, nothing Windows refuses, no hidden characters that disguise what kind of file it is. A file already there is never replaced; the new one is called report (2).pdf. A file is only kept once all of it has arrived, and is marked as coming from the internet, as a browser would, so Windows warns before running it.
+- **Safety:** an offer that points at your own computer or another special address, or at a port below 1024, is turned down. Scripts cannot send, accept or offer anything: /ctcp still refuses DCC. At most 3 offers are spoken in 10 seconds, so nobody can flood you with them.
+- **Passive offers**, from people whose programs cannot be connected to, work too: the program waits for them to connect instead.
+- Version 1.2 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.2).
+- 686 automatic tests, 34 of them new, including real files sent and received between two ends on this computer.
+
+**Your checklist**
+
+You need someone else on IRC with a program that does DCC, such as mIRC or HexChat, or a second copy of Simple IRC Client on another computer.
+
+- [ ] Settings, Scripts and privacy tab: Alt+D switches on "Allow file transfers and direct chats with people (DCC)".
+- [ ] Someone sends you a file: NVDA says who, the file's name and its size.
+- [ ] Control+Shift+Y takes it. NVDA says when it has arrived, and /downloads opens the folder with the file in it.
+- [ ] F12 while a big file is arriving says how far it has got.
+- [ ] Control+Shift+F, then a nickname and Enter, opens a window to choose a file, and they receive it.
+- [ ] /dcc chat and a nickname: once they accept, typing in =their name reaches them, and what they type is spoken.
+- [ ] In the people list, the Applications key menu has "Send them a file" and "Chat directly", and both work.
+- [ ] With the setting off again, an offer is only noted quietly in the list.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and release 1.0. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 and 1.1. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
-- **Version 1.1** (asking people things with CTCP) passed my own tests; its checklist is for you.
+- **Version 1.2** (file transfers and direct chats with DCC) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and release 1.0 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 and 1.1 you have.
 
-## Quick reference for version 1.1
+## Quick reference for version 1.2
 
 ### Keys
 
@@ -868,6 +899,7 @@ Since version 18 the program has answered when other people's programs ask it th
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+A: quiet mode also silences your own messages. Alt+L: say links as just their site.
   Scripts and privacy tab, Alt+T: tell people who ask which client you use (CTCP replies).
+  Alt+D: allow file transfers and direct chats (DCC).
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
@@ -878,7 +910,8 @@ Since version 18 the program has answered when other people's programs ask it th
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
-- Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping.
+- F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
+- Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
 
@@ -893,6 +926,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /speak next
 - /soundpack next, /sound join next, /sound leave next
 - /history
+- /dcc, /dcc accept, /dcc send name
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
@@ -901,6 +935,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /names, /query name [message], /close, /unread
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
+- /dcc send name [file], /dcc chat name, /dcc accept [number or name], /dcc close [number or name]
+- /downloads: open the folder received files go in
 - /raw line, or /quote line
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which
@@ -923,3 +959,4 @@ Every key above has a command that does the same; these are the ones for keys:
 - scripts: your .mrc scripts, plus example.txt
 - logs: your chat logs, if you switched them on in settings
 - script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)
+- Files you receive go in Downloads\SimpleIRC instead, so they are easy to find.

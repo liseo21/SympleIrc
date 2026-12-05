@@ -187,7 +187,7 @@ class ScriptCommands:
     def cmd_raw(self, frame: _Frame, rest: str) -> None:
         if not rest.strip():
             raise ScriptError("raw needs a line to send")
-        self.engine.host.raw(rest.strip())
+        self.engine.host.raw_line(rest.strip(), frame.script)  # it may ask you first
 
     cmd_quote = cmd_raw
 

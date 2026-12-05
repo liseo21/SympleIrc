@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
-from simple_irc.network import client_certificate
+from simple_irc.network import client_certificate, proxy
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 from simple_irc.settings import secret
 from simple_irc.settings.paths import data_folder, write_safely
@@ -37,6 +37,7 @@ class ServerProfile:
     password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
     # Your certificate file, for signing in without a password (client_certificate.py).
     certificate: str = ""
+    proxy: str = ""  # blank for none, "tor", or socks5://host:port or http://host:port (proxy.py)
     id: str = ""  # stays the same when the server is renamed, so changes can be matched up
 
 
@@ -59,6 +60,8 @@ class Settings:
     ctcp_replies: bool = True
     show_times: bool = False  # the time in front of each line in the message list
     chat_logs: bool = False  # a file for each channel and conversation each day (chat_logs.py)
+    scripts_ask_raw: bool = True  # a script must ask you before its first /raw line
+    scripts_raw_allowed: tuple[str, ...] = ()  # scripts you said may send raw lines (file names, lower case)
     # Other words that count as mentioning you, besides your nickname, such as your real name.
     mention_words: tuple[str, ...] = ()
     # How much is spoken in each channel or conversation that is not "all" (/speak):
@@ -70,6 +73,7 @@ DEFAULT_PROFILE = ServerProfile()
 DEFAULT_SETTINGS = Settings()
 
 MAX_IGNORED = 500  # most nicknames on the ignore list
+MAX_RAW_ALLOWED = 200  # most scripts remembered as allowed to send raw lines
 MAX_MENTION_WORDS = 50  # most words that count as mentions
 MAX_PLACE_SPEECH = 500  # most channels and conversations with their own speech setting
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
@@ -126,6 +130,10 @@ def validate_profile(
         problem = client_certificate.check(certificate)
         if problem:
             return None, problem, "certificate"
+    proxy_text = str(boxes.get("proxy", "")).strip()
+    problem = proxy.check(proxy_text)
+    if problem:
+        return None, problem, "proxy"
     profile = ServerProfile(
         name=name,
         server=server,
@@ -136,6 +144,7 @@ def validate_profile(
         account=account,
         password=password,
         certificate=certificate,
+        proxy=proxy_text,
     )
     return profile, None, None
 
@@ -186,6 +195,7 @@ def clean_profile(
         account=pick("account").strip(),
         password=read_password(raw, name, locked_out),
         certificate=pick("certificate").strip(),  # not checked here: a missing file is said when connecting
+        proxy=pick("proxy").strip(),  # checked when connecting, which says what is wrong
     )
 
 
@@ -275,13 +285,14 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)
-        if item.name in ("servers", "ignored", "mention_words", "place_speech"):
+        if item.name in ("servers", "ignored", "mention_words", "place_speech", "scripts_raw_allowed"):
             continue
         if type(data.get(item.name)) is type(default):
             switches[item.name] = data[item.name]
     switches["ignored"] = clean_ignored(data.get("ignored"))
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
+    switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -300,6 +311,21 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             names.add(profile.name.lower())
             ids.add(profile.id)
     return Settings(servers=tuple(servers), **switches)
+
+
+def clean_raw_allowed(raw: object) -> tuple[str, ...]:
+    """The scripts allowed to send raw lines, from the settings file: plain file names,
+    in lower case, no repeats."""
+    if not isinstance(raw, list):
+        return ()
+    names: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        name = item.strip().lower()
+        if name and not any(c in name for c in "\\/:") and name not in names:
+            names.append(name)
+    return tuple(names[-MAX_RAW_ALLOWED:])
 
 
 def clean_ignored(raw: object) -> tuple[str, ...]:

@@ -23,7 +23,7 @@ WAIT = 5.0  # longest any test waits for something to happen
 MODULE = "simple_irc.network.server_connection"
 
 
-async def open_plain(host, port, certificate=""):
+async def open_plain(host, port, certificate="", through=""):
     """Stands in for open_stream: the same, without the secure layer."""
     return await asyncio.open_connection(host, port, limit=LINE_LIMIT)
 
@@ -382,7 +382,7 @@ class GoodbyeTests(ConnectionTestCase):
     def test_stop_while_connecting(self):
         started = threading.Event()
 
-        async def never_gets_through(host, port, certificate=""):
+        async def never_gets_through(host, port, certificate="", through=""):
             started.set()
             await asyncio.sleep(60)
 
@@ -454,7 +454,7 @@ class ReconnectTests(ConnectionTestCase):
         # until that connection later dropped, so the old settings stayed in use.
         attempts = []
 
-        async def first_attempt_hangs(host, port, certificate=""):
+        async def first_attempt_hangs(host, port, certificate="", through=""):
             attempts.append(port)
             if len(attempts) == 1:
                 await asyncio.sleep(60)  # a server that never answers

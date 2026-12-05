@@ -41,6 +41,8 @@ HELP = (
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
     "Slash timers off stops every script timer. "
+    "A script asks you before it first sends a line straight to the server. "
+    "Slash scriptraw lists the scripts you allowed, and slash scriptraw forget name takes it back. "
     "Slash speakown, or Alt W, switches speaking your own messages on or off. "
     "Slash ignore name hides everything that person sends you, slash unignore name lets them back, "
     "and slash ignore on its own lists who you ignore. "
@@ -260,7 +262,7 @@ class TypedCommands:
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):
             frame.links.command(command, argument)
-        elif command in ("load", "unload", "reload", "scripts", "timers"):
+        elif command in ("load", "unload", "reload", "scripts", "timers", "scriptraw"):
             frame.scripting.command(command, argument)
         else:
             conn = connection or frame.servers.active

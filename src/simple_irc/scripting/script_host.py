@@ -89,6 +89,8 @@ class ScriptHost:
         self.current: ServerConnection | None = None  # the server for what is running now, set by the window
         self.sends: list[float] = []
         self.warned = False
+        self.refused: set[str] = set()  # scripts you said no to, until the program restarts
+        self.asking: set[str] = set()  # scripts being asked about right now
 
     def conn(self) -> ServerConnection | None:
         """The server a script is working with right now."""
@@ -149,6 +151,46 @@ class ScriptHost:
         conn = self.ready()
         if conn is not None:
             conn.send_raw(line)
+
+    def raw_line(self, line: str, script: str) -> None:
+        """A line a script sends to the server as it is, with /raw or /quote. Such a
+        line can do anything your connection can, so unless you switched it off in
+        settings, a script asks you before its first one. Yes is remembered; No
+        blocks that script's raw lines until the program restarts."""
+        settings = self.f.settings
+        key = script.lower()
+        if settings.scripts_ask_raw and key not in settings.scripts_raw_allowed:
+            if key in self.refused or key in self.asking:
+                return  # already said no, or the question is still open
+            self.asking.add(key)
+            try:
+                allowed = self.ask_raw(script, line)
+            finally:
+                self.asking.discard(key)
+            if not allowed:
+                self.refused.add(key)
+                self.report(
+                    f"Blocked {script} from sending lines straight to the server. "
+                    "It can ask again after the program restarts."
+                )
+                return
+            if not self.f.set_scripts_raw_allowed((*settings.scripts_raw_allowed, key)):
+                self.report("That choice could not be saved, so it lasts until the program closes.")
+        self.raw(line)
+
+    def ask_raw(self, script: str, line: str) -> bool:
+        """Ask you whether script may send lines straight to the server. True for yes."""
+        shown = line if len(line) <= 200 else line[:200] + "..."
+        answer = wx.MessageBox(
+            f"The script {script} wants to send this line straight to the server:\n\n{shown}\n\n"
+            "A line like this can do anything your connection can. "
+            f"Allow {script} to send lines like this from now on?\n\n"
+            f"Type /scriptraw forget {script} to take this back later.",
+            "A script wants to send a raw line",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.f,
+        )
+        return answer == wx.YES
 
     def client_command(self, line: str) -> None:
         if self.ready() is None:  # the same speed limit as everything else a script sends

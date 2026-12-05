@@ -70,7 +70,7 @@ class ExplainTests(unittest.TestCase):
 
 class RefusedCertificateTests(ConnectionTestCase):
     def test_spoken_in_plain_words_and_retried(self):
-        async def refuse(host, port, certificate=""):
+        async def refuse(host, port, certificate="", through=""):
             raise certificate_error(10, "certificate has expired")
 
         with mock.patch(f"{MODULE}.open_stream", refuse):

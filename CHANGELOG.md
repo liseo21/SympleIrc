@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 32 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 33 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -475,26 +475,45 @@ The things most IRC users expect, which were missing.
 - **`/logs`**, or **Open chat logs folder** in the File menu, opens the logs folder.
 - Tested with 20 new automatic tests, and in the real window: the times on each line, `/find` with F3 and Shift+F3 landing on the right line with the message list focused, Control+T, `/logs`, and the log files each channel and conversation produced.
 
+**Your checklist** (all passed)
+
+- [x] Control+F, then type a word someone said: you land on that line in the message list and NVDA reads it. F3 and Shift+F3 move to the other matches.
+- [x] Control+T in the typing box says when the newest line arrived; in the message list it says when the chosen line did.
+- [x] With "Show the time on each message" ticked, new lines show the time in the list, but NVDA does not speak it when they arrive.
+- [x] With "Keep chat logs" ticked, chat in a channel, then type `/logs`: the folder opens, and the channel's file for today has the messages.
+- [x] `/msg NickServ` something, then check that the logs folder has no NickServ file.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 33: privacy extras
+
+- **Connect through Tor or another proxy.** Each server's settings have a new box, "Proxy, blank for none" (Alt+X). Type `tor` for Tor running on this computer (port 9050), or `socks5://127.0.0.1:9150` for Tor Browser's own, or a SOCKS5 or web proxy such as `socks5://host:port` or `http://host:port`. The connecting message says which, for example "Connecting to irc.libera.chat, through Tor...".
+- **Nothing leaks around the proxy.** The server's name is handed to the proxy to look up, never looked up on this computer. The connection is still made secure all the way to the server and its certificate is still checked, so the proxy cannot read your messages or password.
+- **Problems are said plainly:** a proxy written wrongly is refused when you press OK, with the box focused; if Tor is not running you hear "Tor did not answer... Check that Tor is running."; and a proxy that refuses says why. Proxies that need a login are not supported, so no proxy password is ever saved.
+- **Scripts ask before sending raw lines.** A line a script sends with `raw` or `quote` goes to the server as it is, and can do anything your connection can. Now the first time each script tries, you are asked, and shown the line. Yes is remembered for that script; No blocks its raw lines until the program restarts. Ordinary script commands, such as msg, mode or kick, do not ask.
+- **`/scriptraw`** lists the scripts you allowed, and **`/scriptraw forget name`** takes it back. Settings has "Scripts must ask before sending lines straight to the server" (Alt+H), on by default.
+- Tested with 31 new automatic tests, and for real: the program's own connecting code went through a working SOCKS proxy and a web proxy on this computer to a secure test server, with the certificate checked, and the proxies were handed the server's name, not a looked-up address; with `tor` set and no Tor running, the message above was heard. In the real window, a script's raw line asked once, then was sent, and `/scriptraw` listed and forgot it.
+
 **Your checklist**
 
-- [ ] Control+F, then type a word someone said: you land on that line in the message list and NVDA reads it. F3 and Shift+F3 move to the other matches.
-- [ ] Control+T in the typing box says when the newest line arrived; in the message list it says when the chosen line did.
-- [ ] With "Show the time on each message" ticked, new lines show the time in the list, but NVDA does not speak it when they arrive.
-- [ ] With "Keep chat logs" ticked, chat in a channel, then type `/logs`: the folder opens, and the channel's file for today has the messages.
-- [ ] `/msg NickServ` something, then check that the logs folder has no NickServ file.
+- [ ] The server window reads the new proxy box with NVDA, and Alt+X goes to it.
+- [ ] Typing `socks5://127.0.0.1` (no port) and pressing OK says to put the port at the end, and leaves you in the proxy box.
+- [ ] With the proxy set to `tor` and Tor not running, connecting says "Tor did not answer" and to check that Tor is running. (If you have Tor, or Tor Browser with `socks5://127.0.0.1:9150`, connecting works through it.)
+- [ ] A script with `alias rawtest raw PING :hello` asks you when you type `/rawtest`, and NVDA reads the question.
+- [ ] `/scriptraw` lists the script after you say Yes, and `/scriptraw forget` and its name makes it ask again.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 31. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 32. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 32** (finding things again) passed my own tests; its checklist is for you.
+- **Version 33** (privacy extras) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 31 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 32 you have.
 
-## Quick reference for version 32
+## Quick reference for version 33
 
 ### Keys
 
@@ -505,6 +524,7 @@ The things most IRC users expect, which were missing.
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings. In there, Alt+A: quiet mode also silences your own messages.
   Alt+T: tell people who ask which client you use (CTCP replies).
+  In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there and hear what you missed.
@@ -526,6 +546,7 @@ The things most IRC users expect, which were missing.
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off
+- /scriptraw: scripts allowed to send raw lines. /scriptraw forget name: make one ask again
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)
 
@@ -534,4 +555,5 @@ The things most IRC users expect, which were missing.
 - connection.log: what happened on the network (the older part is in connection.log.1)
 - sounds: the sound files, which you can replace
 - scripts: your .mrc scripts, plus example.txt
+- logs: your chat logs, if you switched them on in settings
 - script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)

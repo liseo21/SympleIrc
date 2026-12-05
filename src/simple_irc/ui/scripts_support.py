@@ -119,8 +119,44 @@ class Scripting:
         except Exception:
             self.say(f"The scripts folder is {folder}")
 
+    def raw_permission(self, argument: str) -> None:
+        """/scriptraw lists the scripts you allowed to send raw lines.
+        /scriptraw forget name takes that back, so it asks again."""
+        allowed = self.frame.settings.scripts_raw_allowed
+        word, _, name = argument.strip().partition(" ")
+        if not word:
+            ask = (
+                ""
+                if self.frame.settings.scripts_ask_raw
+                else " Scripts do not ask at the moment: see settings."
+            )
+            if allowed:
+                self.say(
+                    "Scripts allowed to send raw lines: " + ", ".join(allowed) + ". "
+                    "Type /scriptraw forget and a name to take it back." + ask
+                )
+            else:
+                self.say("No script has been allowed to send raw lines." + ask)
+            return
+        name = name.strip().lower()
+        if word.lower() != "forget" or not name:
+            self.say("Usage: /scriptraw, or /scriptraw forget name")
+            return
+        key = name if name.endswith(".mrc") else name + ".mrc"
+        if self.host is not None:
+            self.host.refused.discard(key)  # a no is forgotten too, so it can ask again
+        if key not in allowed:
+            self.say(f"{key} was not allowed to send raw lines. It will ask if it tries.")
+            return
+        saved = self.frame.set_scripts_raw_allowed(tuple(n for n in allowed if n != key))
+        note = "" if saved else " This could not be saved."
+        self.say(f"{key} must ask again before sending raw lines.{note}")
+
     def command(self, command: str, argument: str) -> None:
-        """/scripts, /reload, /load name, /unload name and /timers (off)."""
+        """/scripts, /reload, /load name, /unload name, /timers (off) and /scriptraw."""
+        if command == "scriptraw":
+            self.raw_permission(argument)
+            return
         engine = self.engine
         if engine is None:
             self.say("Scripts are switched off. Turn them on in settings.")

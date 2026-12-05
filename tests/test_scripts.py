@@ -53,6 +53,9 @@ class FakeHost:
     def raw(self, line):
         self.raws.append(line)
 
+    def raw_line(self, line, script):
+        self.raws.append(line)
+
     def client_command(self, line):
         self.commands.append(line)
 

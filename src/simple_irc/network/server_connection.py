@@ -27,7 +27,7 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
-from simple_irc.network import client_certificate
+from simple_irc.network import client_certificate, proxy
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.connection_commands import ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
@@ -73,14 +73,25 @@ UNREAD_KEPT = 5  # missed messages kept for each place, which Control+J reads
 
 
 async def open_stream(
-    host: str, port: int, certificate: str = ""
+    host: str, port: int, certificate: str = "", through: str = ""
 ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
     """Open a secure connection to a server, showing it your certificate if you
-    have one (for signing in without a password). The tests swap this for a plain one."""
+    have one (for signing in without a password). through is the server's proxy,
+    if it has one (proxy.py): the connection is made secure end to end, through it.
+    The tests swap this for a plain one."""
     context = ssl.create_default_context()
     if certificate:
         client_certificate.load_into(context, certificate)
-    return await asyncio.open_connection(host, port, ssl=context, server_hostname=host, limit=LINE_LIMIT)
+    chosen = proxy.parse_proxy(through)
+    if chosen is None:
+        return await asyncio.open_connection(host, port, ssl=context, server_hostname=host, limit=LINE_LIMIT)
+    reader, writer = await proxy.open_through(chosen, host, port, LINE_LIMIT)
+    try:
+        await writer.start_tls(context, server_hostname=host)
+    except BaseException:
+        writer.close()
+        raise
+    return reader, writer
 
 
 def describe(error: BaseException) -> str:
@@ -118,6 +129,9 @@ def explain_connect_error(error: BaseException, server: str, port: int) -> str |
     """A failure to connect securely, in plain words, or None if it is some other kind.
     Without this you would hear OpenSSL's own text, such as
     "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"."""
+    if isinstance(error, proxy.ProxyError):
+        check = "" if "Check" in str(error) else " Check the proxy in this server's settings."
+        return f"Could not connect to {server}: {error}{check}"
     if isinstance(error, client_certificate.CertificateFileError):
         return (
             f"Could not connect to {server}: {error}. Check the certificate file in this server's settings."
@@ -250,6 +264,14 @@ class ServerConnection:
             if mode == "off" or (mode == "mentions" and not mention):
                 speak, sound = False, None
         self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
+
+    def through(self) -> str:
+        """ ", through Tor" and the like, when this server has a proxy that can be used."""
+        try:
+            chosen = proxy.parse_proxy(self.profile.proxy)
+        except proxy.ProxyError:
+            return ""  # what is wrong is said when connecting fails
+        return f", through {chosen}" if chosen else ""
 
     def speech_mode(self, place: str) -> str:
         """What you chose with /speak for a channel or conversation: "all", "mentions" or "off"."""
@@ -408,7 +430,7 @@ class ServerConnection:
         self.restart_requested = False
         self.attempts = 0
         self.failures = 0
-        self.add_message("Connecting to " + self.profile.server + "...", speak=True)
+        self.add_message("Connecting to " + self.profile.server + self.through() + "...", speak=True)
         self.task = network.submit(self.run())
         self.task.add_done_callback(self.report_crash)
 
@@ -439,7 +461,7 @@ class ServerConnection:
             new.password,
             new.certificate,
         )
-        if old.server != new.server or old.port != new.port:
+        if old.server != new.server or old.port != new.port or old.proxy != new.proxy:
             self.request_reconnect("settings")  # connects again, using the new sign-in details
             return
         if not self.connected:
@@ -700,7 +722,7 @@ class ServerConnection:
         self.nick_tries = 0
 
         if self.attempts > 0:
-            self.add_message("Connecting to " + self.profile.server + "...")
+            self.add_message("Connecting to " + self.profile.server + self.through() + "...")
         self.attempts += 1
         self.log(f"Connecting to {self.profile.server} port {self.profile.port} as {self.nick}")
 
@@ -735,7 +757,7 @@ class ServerConnection:
         stop or request_reconnect while it was still going on."""
         profile = self.profile
         self.connecting = asyncio.ensure_future(
-            open_stream(profile.server, profile.port, profile.certificate)
+            open_stream(profile.server, profile.port, profile.certificate, profile.proxy)
         )
         try:
             reader, writer = await asyncio.wait_for(self.connecting, CONNECT_TIMEOUT)

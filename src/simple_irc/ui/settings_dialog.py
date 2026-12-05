@@ -72,6 +72,10 @@ class SettingsDialog(wx.Dialog):
         self.logs_box = wx.CheckBox(
             self, label="&Keep chat logs: a file for each channel and conversation each day"
         )
+        self.raw_box = wx.CheckBox(
+            self, label="Scripts must ask before sending lines straight to t&he server (/raw)"
+        )
+        self.raw_box.SetValue(settings.scripts_ask_raw)
         self.times_box.SetValue(settings.show_times)
         self.logs_box.SetValue(settings.chat_logs)
         self.ctcp_box.SetValue(settings.ctcp_replies)
@@ -101,6 +105,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.quiet_own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.scripts_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.raw_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.ctcp_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.times_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.logs_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -181,4 +186,5 @@ class SettingsDialog(wx.Dialog):
             mention_words=clean_mention_words(self.words_box.GetValue()),
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),
+            scripts_ask_raw=self.raw_box.GetValue(),
         )

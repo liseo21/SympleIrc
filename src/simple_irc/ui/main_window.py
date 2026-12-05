@@ -20,7 +20,12 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.app_info import TITLE
-from simple_irc.settings.settings_store import read_settings, save_settings, with_place_speech
+from simple_irc.settings.settings_store import (
+    clean_raw_allowed,
+    read_settings,
+    save_settings,
+    with_place_speech,
+)
 from simple_irc.ui import sounds, speech
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
@@ -242,6 +247,11 @@ class MainFrame(wx.Frame):
     def set_ignored(self, nicks: tuple[str, ...]) -> bool:
         """Change the ignore list and save it. Returns True if it was saved."""
         self.settings = replace(self.settings, ignored=nicks)
+        return save_settings(self.settings)
+
+    def set_scripts_raw_allowed(self, names: tuple[str, ...]) -> bool:
+        """Change which scripts may send raw lines, and save it. Returns True if it was saved."""
+        self.settings = replace(self.settings, scripts_raw_allowed=clean_raw_allowed(list(names)))
         return save_settings(self.settings)
 
     def set_place_speech(self, server: str, place: str, mode: str) -> bool:

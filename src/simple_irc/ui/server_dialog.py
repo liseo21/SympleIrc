@@ -42,6 +42,10 @@ class ServerDialog(wx.Dialog):
         self.certificate_box = wx.TextCtrl(self, value=profile.certificate, name="Certificate file")
         self.browse_button = wx.Button(self, label="&Browse for a certificate file...")
         self.browse_button.Bind(wx.EVT_BUTTON, self.on_browse)
+        proxy_label = wx.StaticText(
+            self, label="Pro&xy, blank for none (tor, or socks5://host:port, or http://host:port)"
+        )
+        self.proxy_box = wx.TextCtrl(self, value=profile.proxy, name="Proxy")
         self.auto_box = wx.CheckBox(self, label="Connect &when the program starts")
         self.auto_box.SetValue(profile.autoconnect)
 
@@ -56,6 +60,7 @@ class ServerDialog(wx.Dialog):
             (account_label, self.account_box),
             (password_label, self.password_box),
             (certificate_label, self.certificate_box),
+            (proxy_label, self.proxy_box),
         ]:
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(box, 1, wx.EXPAND)
@@ -69,6 +74,7 @@ class ServerDialog(wx.Dialog):
             "account": self.account_box,
             "password": self.password_box,
             "certificate": self.certificate_box,
+            "proxy": self.proxy_box,
         }
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
 
@@ -105,6 +111,7 @@ class ServerDialog(wx.Dialog):
                 "account": self.account_box.GetValue(),
                 "password": self.password_box.GetValue(),
                 "certificate": self.certificate_box.GetValue(),
+                "proxy": self.proxy_box.GetValue(),
             },
             self.other_names,
         )

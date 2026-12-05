@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 34 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 35 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -518,23 +518,46 @@ The checks that audits used to do by hand now run every time the code is checked
   - The NUL character, which a script's `$chr(0)` can produce, was sent to the server. IRC does not allow it, and some servers cut the line short there. Now it is left out.
 - The tests take about 3 seconds more. Nothing else about the program changed.
 
+**Your checklist** (all passed)
+
+- [x] The program starts, connects and chats as in version 33.
+- [x] A script with `alias big echo -a $int(1e999)` says "Script error in big.mrc line 1: $int needs a number" when you type `/big`, and NVDA reads it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 35: separate windows, if you want them
+
+Until now every message went into one list. Now you can choose, in settings, to have separate windows (buffers), as other IRC programs do. It is off unless you switch it on, so nothing changes for anyone who likes the single list.
+
+- **Separate windows.** Switch on "Separate windows (buffers) for each server, channel and conversation" in settings (Alt+B). Each server then has a status window, for connecting, server notices and the like, and each channel and private conversation has its own window. All messages, the single list as it has always been, stays first, so you can still read everything together.
+- **The Windows list** (Alt+N) appears above the messages, naming each window and how many new messages and mentions it has, such as "#python, 3 new, 1 mention". Arrowing to a window shows it at once; Enter takes you to the typing box.
+- **Moving between windows:** Control+Tab and Control+Shift+Tab go to the next and previous window, Alt+1 to Alt+9 go straight to one, and `/window` with a name or number goes to one. Each says the window's name and how many lines it has. `/windows` lists them all.
+- **The window you are in is where you type.** Going to a channel or conversation any other way, such as `/channel`, `/query`, Control+J or Control+Page Down, takes you to its window, unless you are reading All messages. A reply that belongs to no channel, such as `/whois`, appears in the window you are in. Text typed in a status window is not sent anywhere: you are told, and it stays in the typing box.
+- **Closing:** `/close` closes the window you are in. For a private conversation, that ends it too. A channel you are still in asks you to `/part` first, and a status window stays open.
+- **Hearing only where you are, if you choose:** "With separate windows, speak only the one you are in, and mentions" (Alt+Y) keeps other windows quiet, except for messages that mention you and private messages. Off unless you switch it on; until then speech is exactly as before.
+- Finding (Control+F, F3) and Control+T work in the window you are in. The review keys and repeat keys still cover everything, as before. Switching separate windows on shows what came before, because every line is kept in its window from the start.
+- Tested with 26 new automatic tests in the real window, built hidden: every command with separate windows on, the Windows list, the keys, speech, closing, and labels and Alt keys. And for real: the program connected to a test server, and the windows filled from the network as messages arrived.
+
 **Your checklist**
 
-- [ ] The program starts, connects and chats as in version 33.
-- [ ] A script with `alias big echo -a $int(1e999)` says "Script error in big.mrc line 1: $int needs a number" when you type `/big`, and NVDA reads it.
+- [ ] With separate windows off, the program works exactly as in version 34.
+- [ ] Switch on separate windows in settings. Alt+N goes to the Windows list, and NVDA reads each window as you arrow through it.
+- [ ] Choosing a channel's window shows only that channel, and what you type goes there.
+- [ ] Control+Tab and Alt+1 to 9 move between windows and say where you are.
+- [ ] A message in another channel shows as new in the Windows list, and `/close` in a private conversation closes it.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 33. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 34. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 34** (tests that do the audits) passed my own tests; its checklist is for you.
+- **Version 35** (separate windows) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 33 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 34 you have.
 
-## Quick reference for version 34
+## Quick reference for version 35
 
 ### Keys
 
@@ -551,6 +574,7 @@ The checks that audits used to do by hand now run every time the code is checked
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there and hear what you missed.
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
+- With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 
 ### Commands
 
@@ -564,6 +588,7 @@ The checks that audits used to do by hand now run every time the code is checked
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which
 - /find text: search the messages. /logs: open the chat logs folder
+- /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off

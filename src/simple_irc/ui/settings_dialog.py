@@ -75,6 +75,15 @@ class SettingsDialog(wx.Dialog):
         self.raw_box = wx.CheckBox(
             self, label="Scripts must ask before sending lines straight to t&he server (/raw)"
         )
+        self.buffers_box = wx.CheckBox(
+            self, label="Separate windows (&buffers) for each server, channel and conversation"
+        )
+        self.shown_only_box = wx.CheckBox(
+            self, label="With separate windows, speak onl&y the one you are in, and mentions"
+        )
+        self.buffers_box.SetValue(settings.buffers)
+        self.shown_only_box.SetValue(settings.speak_shown_only)
+        self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
         self.raw_box.SetValue(settings.scripts_ask_raw)
         self.times_box.SetValue(settings.show_times)
         self.logs_box.SetValue(settings.chat_logs)
@@ -96,6 +105,8 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(words_label, 0, wx.LEFT | wx.RIGHT, 10)
         sizer.Add(self.words_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.buffers_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.shown_only_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.label_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.review_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.chat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -113,8 +124,13 @@ class SettingsDialog(wx.Dialog):
         self.SetSizerAndFit(sizer)
 
         self.on_review_toggle(None)
+        self.on_buffers_toggle(None)
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
+
+    def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
+        # Hearing only the window you are in needs separate windows.
+        self.shown_only_box.Enable(self.buffers_box.GetValue())
 
     def on_review_toggle(self, event: wx.CommandEvent | None) -> None:
         # The chat-only arrows are part of the review buffer, so they follow it.
@@ -187,4 +203,6 @@ class SettingsDialog(wx.Dialog):
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),
             scripts_ask_raw=self.raw_box.GetValue(),
+            buffers=self.buffers_box.GetValue(),
+            speak_shown_only=self.shown_only_box.GetValue(),
         )

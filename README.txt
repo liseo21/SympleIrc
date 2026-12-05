@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 34
+SIMPLE IRC CLIENT, version 35
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -47,6 +47,20 @@ SEVERAL SERVERS
 Typing and commands like /join go to the server you are on. With more than one
 server, every message starts with its server's name, such as "Libera, bob: hi".
 
+SEPARATE WINDOWS (optional)
+Normally every message is in the one Messages list. If you prefer, switch on
+"Separate windows" in settings (Alt+B there). Then each server has a status
+window, and each channel and private conversation has its own, as in other
+IRC programs. All messages, the single list, is still first.
+    Alt+N                  the Windows list, with how many new messages each has
+    Control+Tab            next window (Control+Shift+Tab: the one before)
+    Alt+1 to Alt+9         straight to a window
+    /windows               lists them; /window name or number goes to one
+    /close                 closes the window you are in
+The window you are in is where you type. Going to a channel any other way,
+such as /channel or Control+J, takes you to its window. Another setting
+(Alt+Y) speaks only the window you are in, plus mentions and private messages.
+
 WHICH FILE DOES WHAT
 The program lives in src\simple_irc, in five folders. Paths below start there.
 
@@ -78,6 +92,7 @@ ui: the window, and what you hear
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
+    buffers_support.py   Separate windows for each server, channel and conversation.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program.

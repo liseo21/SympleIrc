@@ -91,6 +91,8 @@ def all_children(window: wx.Window) -> list[wx.Window]:
 class WindowTestCase(unittest.TestCase):
     """Builds a fresh hidden window for each test, with two servers set up."""
 
+    settings_changes: dict[str, object] = {}  # settings a test class wants different
+
     def setUp(self):
         folder = tempfile.mkdtemp(prefix="window-", dir=support.TEST_APPDATA)
         scripts = os.path.join(folder, "SimpleIRC", "scripts")
@@ -112,7 +114,9 @@ class WindowTestCase(unittest.TestCase):
             make_profile(name="Local", server="127.0.0.1", autoconnect=False, channels="#test", id="loc1"),
             make_profile(name="Other", server="irc.other.net", autoconnect=False, id="oth1"),
         )
-        settings = replace(DEFAULT_SETTINGS, servers=servers, sounds=False, show_times=True)
+        settings = replace(
+            DEFAULT_SETTINGS, servers=servers, sounds=False, show_times=True, **self.settings_changes
+        )
 
         def copy(text):
             self.copied.append(text)

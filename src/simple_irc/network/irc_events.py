@@ -218,7 +218,7 @@ class EventHandler:
             elif conn.channel is None:
                 # Nothing chosen yet, so use this one for now.
                 conn.channel = where
-            conn.add_message("You joined " + where + ".", speak=True)
+            conn.add_message("You joined " + where + ".", speak=True, where=where)
         else:
             conn.add_message(
                 who + " joined " + where + ".", speak=True, sound="join", skippable=True, place=where
@@ -230,7 +230,7 @@ class EventHandler:
         nick = message.nick
         where = message.param(0)
         if self.is_me(nick):
-            conn.add_message("You left " + where + ".", speak=True)
+            conn.add_message("You left " + where + ".", speak=True, where=where)
             self.drop_channel(where)
             conn.members.forget(where)
         else:
@@ -305,12 +305,14 @@ class EventHandler:
         if len(message.params) < 3:
             return
         channel, topic = message.params[1], message.params[2]
-        self.conn.add_message("Topic for " + channel + ": " + topic, speak=True)
+        self.conn.add_message("Topic for " + channel + ": " + topic, speak=True, where=channel)
         self.conn.note_links(topic, "the topic", channel)
 
     def on_no_topic(self, message: Message) -> None:
         if len(message.params) >= 2:
-            self.conn.add_message("No topic is set for " + message.params[1] + ".", speak=True)
+            self.conn.add_message(
+                "No topic is set for " + message.params[1] + ".", speak=True, where=message.params[1]
+            )
 
     def on_topic_change(self, message: Message) -> None:
         if not message.params:

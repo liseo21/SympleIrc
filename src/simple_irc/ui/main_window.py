@@ -9,7 +9,8 @@ each in its own file:
   scripts_support.py  extension scripts
   places_support.py   the names list, and unread messages in other channels
   typing_helpers.py   Up and Down for what you typed before, Tab to finish names
-  finding_support.py  searching the messages, when a line arrived, the logs folder"""
+  finding_support.py  searching the messages, when a line arrived, the logs folder
+  buffers_support.py  separate windows for each server, channel and conversation"""
 
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ from simple_irc.settings.settings_store import (
     with_place_speech,
 )
 from simple_irc.ui import sounds, speech
+from simple_irc.ui.buffers_support import MAX_LINES, Buffers
+from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.places_support import Places
@@ -42,8 +45,8 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
 
-MAX_MESSAGES = 5000  # lines kept in the Messages list
-TRIM_BY = 1000  # how many of the oldest go once it is full
+MAX_MESSAGES = MAX_LINES  # lines kept in the Messages list, and in each window
+TRIM_BY = BUFFER_TRIM  # how many of the oldest go once it is full
 
 
 class MainFrame(wx.Frame):
@@ -62,10 +65,19 @@ class MainFrame(wx.Frame):
         self.places = Places(self)
         self.typing = TypingHelpers(self)
         self.finding = Finding(self)
+        self.buffers = Buffers(self)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
+        self.sizer = sizer
+
+        # Alt+N jumps to the list of windows, shown only if separate windows are on.
+        self.windows_label = wx.StaticText(panel, label="Wi&ndows")
+        self.windows_list = wx.ListBox(panel, name="Windows", size=(-1, 90))
+        self.windows_list.Bind(wx.EVT_LISTBOX, self.on_window_chosen)
+        self.windows_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.input_box.SetFocus())
+        self.windows_list.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
 
         # Alt+M jumps to the message list.
         messages_label = wx.StaticText(panel, label="&Messages")
@@ -78,6 +90,8 @@ class MainFrame(wx.Frame):
             panel, style=wx.TE_PROCESS_ENTER | wx.TE_PROCESS_TAB, name="Type a message"
         )
 
+        sizer.Add(self.windows_label, 0, wx.LEFT | wx.TOP, 8)
+        sizer.Add(self.windows_list, 0, wx.EXPAND | wx.ALL, 8)
         sizer.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
         sizer.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Add(input_label, 0, wx.LEFT, 8)
@@ -112,6 +126,7 @@ class MainFrame(wx.Frame):
 
         self.scripting.start()
         self.servers.setup()
+        self.buffers.apply_setting()
 
     # ---- what connections and scripts use (see Window in server_connection.py) ----
 
@@ -139,6 +154,7 @@ class MainFrame(wx.Frame):
         sound: str | None = None,
         skippable: bool = False,
         source: ServerConnection | None = None,
+        place: str | None = None,
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -147,11 +163,14 @@ class MainFrame(wx.Frame):
         chat: it is a message from another person, so remember it for repeating.
         mention: it mentions you, or is a private message.
         sound: the name of a sound to play, such as "message" or "join".
-        skippable: quiet mode does not speak it (ordinary chat, other people joining)."""
+        skippable: quiet mode does not speak it (ordinary chat, other people joining).
+        place: the channel or conversation it belongs to, for its window (buffers_support.py)."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         # The time is taken now, as it arrives, not when the window gets round to it.
-        wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable, datetime.now())
+        wx.CallAfter(
+            self.show_message, text, speak, chat, mention, sound, skippable, datetime.now(), source, place
+        )
 
     # ---- showing messages ---------------------------------------------------------
 
@@ -171,12 +190,17 @@ class MainFrame(wx.Frame):
         sound: str | None = None,
         skippable: bool = False,
         when: datetime | None = None,
+        source: ServerConnection | None = None,
+        place: str | None = None,
     ) -> None:
         when = when or datetime.now()
-        self.append_line(text, when)
+        self.buffers.follow()  # first, so a line about where you just went is shown there
+        key = self.buffers.key_for(source, place)
+        self.append_line(text, when, key, place, chat, mention)
         self.review.record(text, chat, mention, when)
         if sound:
             self.play_sound(sound)
+        speak = speak and self.buffers.heard(key, mention)
         quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.speak_box.GetValue():
             try:
@@ -184,14 +208,44 @@ class MainFrame(wx.Frame):
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
 
-    def append_line(self, text: str, when: datetime | None = None) -> None:
+    def append_line(
+        self,
+        text: str,
+        when: datetime | None = None,
+        key: tuple[str, str] | None = None,
+        place: str | None = None,
+        chat: bool = False,
+        mention: bool = False,
+    ) -> None:
         """Add a line to the message list, with its time in front if you chose that
         in settings. Only the list shows the time: it is not spoken. The list is
-        only added to, so your reading position never moves."""
+        only added to, so your reading position never moves. key is the window it
+        belongs to (buffers_support.py), or the one you are in if None; it goes in
+        the list only if that window is showing."""
         when = when or datetime.now()
-        self.messages.Append(f"{when:%H:%M} {text}" if self.settings.show_times else text)
-        self.line_times.append(when)
-        self.trim_messages()
+        shown = f"{when:%H:%M} {text}" if self.settings.show_times else text
+        if self.buffers.add(key or self.buffers.shown, place, shown, when, chat, mention):
+            self.messages.Append(shown)
+            self.line_times.append(when)
+            self.trim_messages()
+
+    def show_windows_list(self, on: bool) -> None:
+        self.sizer.Show(self.windows_label, on)
+        self.sizer.Show(self.windows_list, on)
+        self.sizer.Layout()
+
+    def on_windows_key(self, event: wx.KeyEvent) -> None:
+        """Enter in the Windows list goes to the typing box, to talk there."""
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            self.input_box.SetFocus()
+        else:
+            event.Skip()
+
+    def on_window_chosen(self, event: wx.CommandEvent) -> None:
+        index = self.windows_list.GetSelection()
+        windows = self.buffers.ordered()
+        if 0 <= index < len(windows) and windows[index].key != self.buffers.shown:
+            self.buffers.show(windows[index].key)
 
     def trim_messages(self) -> None:
         """Keep the list from growing for ever. Once it has MAX_MESSAGES lines,
@@ -268,6 +322,7 @@ class MainFrame(wx.Frame):
             self.settings = dialog.get_settings()
             saved = save_settings(self.settings)
             self.shortcuts.apply()
+            self.buffers.apply_setting()
             self.own_box.SetValue(self.settings.speak_own)
             if saved:
                 self.add_message("Settings saved.", speak=True)

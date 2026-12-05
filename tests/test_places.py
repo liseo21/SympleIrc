@@ -439,6 +439,7 @@ class TypedLineTests(unittest.TestCase):
         frame.input_box.GetValue.return_value = text
         frame.servers.active = conn
         frame.scripting.engine = None
+        frame.buffers.in_status_window.return_value = False
         TypedCommands(frame).on_enter(mock.Mock())
         frame.typing.history.add.assert_called_once_with(text)
         return frame

@@ -174,6 +174,7 @@ class Window(Protocol):
         sound: str | None = None,
         skippable: bool = False,
         source: ServerConnection | None = None,
+        place: str | None = None,
     ) -> None: ...
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
@@ -253,17 +254,23 @@ class ServerConnection:
         sound: str | None = None,
         skippable: bool = False,
         place: str | None = None,
+        where: str | None = None,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
         they are not read aloud. place is the channel or conversation it belongs
         to, if any: what you chose with /speak there decides whether it is spoken
-        and plays a sound."""
+        and plays a sound. where is the channel or conversation whose window it
+        goes in, if that is not place; your own messages are shown there, but
+        /speak does not silence them."""
         if place:
             mode = self.speech_mode(place)
             if mode == "off" or (mode == "mentions" and not mention):
                 speak, sound = False, None
-        self.frame.add_message(strip_codes(text), speak, chat, mention, sound, skippable, source=self)
+        window = where if where is not None else place
+        self.frame.add_message(
+            strip_codes(text), speak, chat, mention, sound, skippable, source=self, place=window
+        )
 
     def through(self) -> str:
         """ ", through Tor" and the like, when this server has a proxy that can be used."""
@@ -296,7 +303,7 @@ class ServerConnection:
         "Quiet mode also silences your own messages". logged is how it goes in
         place's chat log, if you keep logs."""
         settings = self.frame.settings
-        self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own)
+        self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own, where=place)
         if place and logged:
             self.log_chat(place, logged)
 

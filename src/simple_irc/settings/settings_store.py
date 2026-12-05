@@ -67,6 +67,9 @@ class Settings:
     # How much is spoken in each channel or conversation that is not "all" (/speak):
     # (the server's id, the place in small letters, "mentions" or "off").
     place_speech: tuple[tuple[str, str, str], ...] = ()
+    # Separate windows for each server's status, channel and conversation (buffers_support.py).
+    buffers: bool = False
+    speak_shown_only: bool = False  # with separate windows: speak only the one you are in, and mentions
 
 
 DEFAULT_PROFILE = ServerProfile()

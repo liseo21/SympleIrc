@@ -66,6 +66,10 @@ HELP = (
     "Control T says when the line you are on arrived. "
     "Showing the time on each line, and keeping chat logs, are in settings. "
     "Slash logs opens the chat logs folder. "
+    "Separate windows for each server, channel and conversation can be switched on in settings. "
+    "Then the Windows list, Alt N, shows them, with All messages first. "
+    "Control Tab and Control Shift Tab go to the next and previous window, and Alt 1 to 9 go to one. "
+    "Slash windows lists them, slash window name goes to one, and slash close closes the one you are in. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 
@@ -92,6 +96,13 @@ class TypedCommands:
         conn = frame.servers.active
         if conn is None:
             self.say(NO_SERVER)
+            return
+        if frame.buffers.in_status_window():
+            frame.input_box.SetValue(text)  # kept, so it can be sent from the right window
+            self.say(
+                "This is the server's status window, so that was not sent. "
+                "Go to a channel or conversation first."
+            )
             return
         private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
         if frame.scripting.engine is not None:
@@ -256,6 +267,10 @@ class TypedCommands:
             frame.finding.find(argument)
         elif command == "logs":
             frame.finding.open_logs()
+        elif command in ("windows", "window"):
+            frame.buffers.command(command, argument)
+        elif command == "close" and connection is None and frame.buffers.close_shown():
+            pass  # closed the window you are in
         elif command == "fingerprint":
             self.fingerprint()
         elif command in ("servers", "server", "connect", "disconnect"):

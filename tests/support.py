@@ -43,6 +43,7 @@ class Message:
         self.sound = sound
         self.skippable = skippable
         self.source = source
+        self.place: str | None = None
 
     def __repr__(self):
         return f"Message({self.text!r})"
@@ -60,11 +61,21 @@ class FakeFrame:
         self.script_events = []
 
     def add_message(
-        self, text, speak=False, chat=False, mention=False, sound=None, skippable=False, source=None
+        self,
+        text,
+        speak=False,
+        chat=False,
+        mention=False,
+        sound=None,
+        skippable=False,
+        source=None,
+        place=None,
     ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
-        self.messages.append(Message(text, speak, chat, mention, sound, skippable, source))
+        message = Message(text, speak, chat, mention, sound, skippable, source)
+        message.place = place  # the channel or conversation whose window it goes in
+        self.messages.append(message)
 
     def add_links(self, urls, nick, where, server):
         self.links.append((urls, nick, where, server))

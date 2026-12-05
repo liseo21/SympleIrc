@@ -16,7 +16,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.4: a searchable channel list (/list)
 
-**Done**, 6 December 2026, and waiting for your checklist in CHANGELOG.md. Two changes from this plan: searching is always done on your computer, as asking the server to filter (ELIST) only matches names, not topics; and the busiest 1,000 matches are shown, not every one, as filling the list with more made it slow.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Two changes from this plan: searching is always done on your computer, as asking the server to filter (ELIST) only matches names, not topics; and the busiest 1,000 matches are shown, not every one, as filling the list with more made it slow.
 
 **What you get:** F11, or /list, asks the server for its channels and opens a window: a search box first (Alt+S), then the list, each line read as "#python, 1,204 people: The Python programming language". Typing in the search box narrows the list by name and topic as you type. Enter, or Alt+J, joins the channel you are on, and the window closes. /list python opens it already searched.
 

@@ -895,11 +895,11 @@ You need someone else on IRC with a program that does DCC, such as mIRC or HexCh
 
 **Your checklist**
 
-- [ ] With the people list on, double-clicking someone's name opens a private conversation with them, and NVDA says so.
-- [ ] Settings, Window tab: Alt+E switches on the Enter choice. Then Enter on a name opens a private conversation instead of typing the name.
-- [ ] With the choice off again, Enter puts the name in the typing box, as before.
+- [x] With the people list on, double-clicking someone's name opens a private conversation with them, and NVDA says so.
+- [x] Settings, Window tab: Alt+E switches on the Enter choice. Then Enter on a name opens a private conversation instead of typing the name.
+- [x] With the choice off again, Enter puts the name in the typing box, as before.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
 ### Version 1.4: the channel list
 
@@ -919,23 +919,21 @@ You no longer need to know a channel's name to find it.
 
 **Your checklist**
 
-- [ ] On Libera, F11 opens the Channels window, and its label says how many have arrived; NVDA says when they all have.
-- [ ] Typing "python" in the search box narrows the list; Down goes to it, and each line says the channel, how many people and the topic.
-- [ ] Enter on a channel joins it, and the window closes.
-- [ ] /list rust opens it already searched for rust.
-- [ ] Escape closes it without joining.
+- [x] On Libera, F11 opens the Channels window, and its label says how many have arrived; NVDA says when they all have.
+- [x] Typing "python" in the search box narrows the list; Down goes to it, and each line says the channel, how many people and the topic.
+- [x] Enter on a channel joins it, and the window closes.
+- [x] /list rust opens it already searched for rust.
+- [x] Escape closes it without joining.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0, 1.1 and 1.2. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.4. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
-- **Version 1.3** (a double-click, or Enter if you choose, on a name in the people list talks privately) passed my own tests; its checklist is for you.
-- **Version 1.4** (the channel list, F11) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0, 1.1 and 1.2 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.4 you have.
 
 ## Quick reference for version 1.4
 

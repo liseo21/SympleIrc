@@ -35,7 +35,8 @@ NEW IN 1.2
   talk directly. Offers to you are spoken, and nothing is taken until you
   press Control+Shift+Y. F12 lists what is going on. Received files go in
   Downloads\SimpleIRC, under a safe name, never replacing a file. Never used
-  through a proxy such as Tor.
+  through a proxy such as Tor. Settings has a DCC tab for it, with the
+  folder for received files, the ports to use, and your address.
 
 NEW IN 1.1
 
@@ -68,5 +69,6 @@ KNOWN LIMITS
 - Sound packs are a first version and may change.
 - Sending a file or offering a chat needs the other person to be able to
   connect to you. Behind a home router, that only works if the router lets
-  them in. Receiving usually works either way. Resuming a broken transfer
+  them in: choose ports on the DCC tab of settings and open them on the
+  router. Receiving usually works either way. Resuming a broken transfer
   is not supported yet.

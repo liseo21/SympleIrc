@@ -5,7 +5,8 @@ or Control+Page Down and Page Up, go from one tab to the next:
   Speech               the words that count as mentions, quiet mode, your own messages
   Window               separate windows, the people list, times, the review keys
   Sounds               sounds on or off, the sound pack, the join and leave sounds
-  Scripts and privacy  scripts, CTCP replies, file transfers, chat logs
+  Scripts and privacy  scripts, CTCP replies, chat logs
+  DCC                  file transfers and direct chats: on or off, the folder, ports and address
   IRCv3                the IRCv3 choices (capabilities.py)
 
 Alt keys only reach the tab you are on, so each tab has its own."""
@@ -14,6 +15,7 @@ from dataclasses import replace
 
 import wx
 
+from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import ServerProfile, Settings, clean_mention_words, new_profile_id
 from simple_irc.settings.sound_choices import OFF, STANDARD, shown, with_event_sound
 from simple_irc.ui import sounds
@@ -37,7 +39,7 @@ FEATURES = (
 )
 
 
-TABS = ("Servers", "Speech", "Window", "Sounds", "Scripts and privacy", "IRCv3")
+TABS = ("Servers", "Speech", "Window", "Sounds", "Scripts and privacy", "DCC", "IRCv3")
 
 
 class SettingsDialog(wx.Dialog):
@@ -188,15 +190,47 @@ class SettingsDialog(wx.Dialog):
             "&Tell people who ask which client you use, and your time (CTCP replies)",
             settings.ctcp_replies,
         )
-        self.dcc_box = self.check(
-            page,
-            "Allow file transfers and &direct chats with people (DCC). They see your computer's address",
-            settings.dcc,
-        )
         self.logs_box = self.check(
             page, "&Keep chat logs: a file for each channel and conversation each day", settings.chat_logs
         )
-        self.lay_out(page, [self.scripts_box, self.raw_box, self.ctcp_box, self.dcc_box, self.logs_box])
+        self.lay_out(page, [self.scripts_box, self.raw_box, self.ctcp_box, self.logs_box])
+
+        # ---- DCC: file transfers and direct chats (dcc.py, dcc_choices.py) ----
+        page = pages["DCC"]
+        self.dcc_box = self.check(
+            page,
+            "&Allow file transfers and direct chats with people (DCC). They see your computer's address",
+            settings.dcc,
+        )
+        folder_label = wx.StaticText(
+            page, label="&Folder for files you receive (blank for Downloads\\SimpleIRC)"
+        )
+        self.folder_box = wx.TextCtrl(page, value=settings.dcc_folder, name="Folder for files you receive")
+        self.folder_button = wx.Button(page, label="&Browse for a folder...")
+        self.folder_button.Bind(wx.EVT_BUTTON, self.on_browse_folder)
+        ports_label = wx.StaticText(
+            page,
+            label="&Ports people connect to when you send, such as 5000-5010 (blank for any)",
+        )
+        self.ports_box = wx.TextCtrl(page, value=settings.dcc_ports, name="Ports people connect to")
+        address_label = wx.StaticText(
+            page, label="Your &internet address to give people (blank to work it out)"
+        )
+        self.address_box = wx.TextCtrl(page, value=settings.dcc_address, name="Your internet address")
+        self.dcc_box.Bind(wx.EVT_CHECKBOX, self.on_dcc_toggle)
+        self.lay_out(
+            page,
+            [
+                self.dcc_box,
+                folder_label,
+                self.folder_box,
+                self.folder_button,
+                ports_label,
+                self.ports_box,
+                address_label,
+                self.address_box,
+            ],
+        )
 
         # ---- IRCv3, each only on servers that offer it ----
         page = pages["IRCv3"]
@@ -214,6 +248,8 @@ class SettingsDialog(wx.Dialog):
 
         self.on_review_toggle(None)
         self.on_buffers_toggle(None)
+        self.on_dcc_toggle(None)
+        self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
 
@@ -238,6 +274,42 @@ class SettingsDialog(wx.Dialog):
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
         # Hearing only the window you are in needs separate windows.
         self.shown_only_box.Enable(self.buffers_box.GetValue())
+
+    def on_dcc_toggle(self, event: wx.CommandEvent | None) -> None:
+        # The folder, ports and address only matter with DCC on.
+        on = self.dcc_box.GetValue()
+        for control in (self.folder_box, self.folder_button, self.ports_box, self.address_box):
+            control.Enable(on)
+
+    def on_browse_folder(self, event: wx.CommandEvent) -> None:
+        with wx.DirDialog(
+            self, "Choose the folder for files you receive", self.folder_box.GetValue()
+        ) as dialog:
+            if dialog.ShowModal() == wx.ID_OK:
+                self.folder_box.SetValue(dialog.GetPath())
+        self.folder_box.SetFocus()
+
+    def problem(self) -> tuple[str, wx.TextCtrl | None]:
+        """What is wrong with what was typed, and the box it is in; ("", None) if nothing."""
+        for text, check in (
+            (self.folder_box, folder_problem),
+            (self.ports_box, ports_problem),
+            (self.address_box, address_problem),
+        ):
+            problem = check(text.GetValue())
+            if problem:
+                return problem, text
+        return "", None
+
+    def on_ok(self, event: wx.CommandEvent) -> None:
+        """Check the boxes before closing. If something is wrong, say so and stay open there."""
+        problem, box = self.problem()
+        if box is not None:
+            self.notebook.SetSelection(TABS.index("DCC"))
+            wx.MessageBox(problem, "Check your settings", wx.OK | wx.ICON_WARNING, self)
+            box.SetFocus()
+            return
+        event.Skip()  # everything is fine, so let the dialog close
 
     def on_review_toggle(self, event: wx.CommandEvent | None) -> None:
         # The chat-only arrows are part of the review buffer, so they follow it.
@@ -315,6 +387,9 @@ class SettingsDialog(wx.Dialog):
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
             dcc=self.dcc_box.GetValue(),
+            dcc_folder=self.folder_box.GetValue().strip(),
+            dcc_ports=clean_ports(self.ports_box.GetValue()) or self.ports_box.GetValue().strip(),
+            dcc_address=self.address_box.GetValue().strip(),
             mention_words=clean_mention_words(self.words_box.GetValue()),
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),

@@ -1,7 +1,7 @@
 """DCC (release 1.2): sending files to people, receiving files from them, and
 talking to them directly, without the server in between.
 
-It is off until you switch it on (settings, Scripts and privacy tab), because
+It is off until you switch it on (settings, DCC tab), because
 the other person learns your computer's address, and it is never used on a
 server you reach through a proxy such as Tor, as that would give your real
 address away.
@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any
 from simple_irc.network import proxy
 from simple_irc.network.event_loop import network
 from simple_irc.protocol.irc_protocol import decode_line, irc_lower
+from simple_irc.settings.dcc_choices import parse_ports
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -116,17 +117,17 @@ OFFERED, WAITING, CONNECTING, GOING, DONE, FAILED, CLOSED = (
 )
 LIVE = (OFFERED, WAITING, CONNECTING, GOING)
 
-TURN_ON = (
-    "File transfers and direct chats (DCC) are off. Switch them on in settings, Scripts and privacy tab."
-)
+TURN_ON = "File transfers and direct chats (DCC) are off. Switch them on in settings, on the DCC tab."
 PROXY_NOTE = (
     "File transfers and direct chats (DCC) are not used on servers you reach through a proxy, "
     "as they would show people your real address."
 )
 
 
-def downloads_folder() -> Path:
-    """Where received files go: Downloads\\SimpleIRC."""
+def downloads_folder(chosen: str = "") -> Path:
+    """Where received files go: the folder chosen on the DCC tab of settings, or Downloads\\SimpleIRC."""
+    if chosen:
+        return Path(chosen)
     home = os.environ.get("USERPROFILE")
     return (Path(home) if home else Path.home()) / "Downloads" / "SimpleIRC"
 
@@ -368,13 +369,18 @@ class Dcc:
 
     def listen_address(self) -> tuple[str, str] | None:
         """(where to listen, the address to put in an offer), or None when not connected.
-        The address the server sees, if it showed it and it is a public one;
-        otherwise this computer's own address on the network."""
+        The address you chose on the DCC tab of settings, if you did; otherwise the
+        address the server sees, if it showed it and it is a public one; otherwise
+        this computer's own address on the network."""
         writer = self.conn.writer
         name = writer.get_extra_info("sockname") if writer is not None else None
         if not name:
             return None
         local = str(name[0])
+        chosen = self.conn.frame.settings.dcc_address
+        with contextlib.suppress(ValueError):
+            if chosen and ipaddress.ip_address(chosen).version == ipaddress.ip_address(local).version:
+                return local, chosen  # yours, whatever it is
         shown = self.conn.own_host
         with contextlib.suppress(ValueError):
             public = ipaddress.ip_address(shown)
@@ -504,7 +510,7 @@ class Dcc:
             self.say(f"Starting the direct chat with {transfer.nick}.")
             self.run(transfer, self.join_chat)
             return
-        folder = downloads_folder()
+        folder = downloads_folder(self.conn.frame.settings.dcc_folder)
         try:
             folder.mkdir(parents=True, exist_ok=True)
             free = shutil.disk_usage(folder).free
@@ -640,7 +646,7 @@ class Dcc:
             else:
                 arrived.set_result((reader, writer))
 
-        server = await asyncio.start_server(on_connect, host=here, port=0, limit=CHAT_LINE_LIMIT)
+        server = await self.open_port(on_connect, here)
         try:
             port = server.sockets[0].getsockname()[1]
             self.conn.send_raw(f"PRIVMSG {transfer.nick} :\x01{offer(offer_address(shown), port)}\x01")
@@ -654,6 +660,21 @@ class Dcc:
                 ) from None
         finally:
             server.close()
+
+    async def open_port(
+        self, on_connect: Callable[[asyncio.StreamReader, asyncio.StreamWriter], None], here: str
+    ) -> asyncio.Server:
+        """Listen on one of the ports chosen on the DCC tab of settings, the first that
+        is free, or else on any port the computer chooses."""
+        ports = parse_ports(self.conn.frame.settings.dcc_ports)
+        if ports is None:
+            return await asyncio.start_server(on_connect, host=here, port=0, limit=CHAT_LINE_LIMIT)
+        low, high = ports
+        for port in range(low, high + 1):
+            with contextlib.suppress(OSError):
+                return await asyncio.start_server(on_connect, host=here, port=port, limit=CHAT_LINE_LIMIT)
+        which = f"port {low}" if low == high else f"every port from {low} to {high}"
+        raise OSError(f"{which} is in use. Choose other ports on the DCC tab of settings")
 
     async def reach(self, transfer: Transfer) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         """Connect to the other person, or for a passive offer, have them connect to you."""

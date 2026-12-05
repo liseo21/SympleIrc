@@ -240,9 +240,7 @@ class ConnectionCommands:
         if action in ("", "list"):
             lines = conn.dcc.listing()
             if not lines:
-                note = (
-                    "" if conn.frame.settings.dcc else " They are off in settings, Scripts and privacy tab."
-                )
+                note = "" if conn.frame.settings.dcc else " They are off in settings, on the DCC tab."
                 self.usage("No file transfers or direct chats." + note)
                 return
             for line in lines[:-1]:

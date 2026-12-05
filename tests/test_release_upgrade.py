@@ -150,6 +150,9 @@ class UpgradeTests(FolderTestCase):
             place_speech=(("lib1", "#a", "off"),),
             key_bindings=(("Ctrl+Shift+H", "/whois ..."), ("F1", "")),
             sound_pack="Birds",
+            dcc_folder=r"C:\Files",
+            dcc_ports="5000-5010",
+            dcc_address="203.0.113.7",
             event_sounds=(("join", "off"), ("leave", "standard")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)

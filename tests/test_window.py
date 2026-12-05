@@ -582,6 +582,9 @@ class DialogTests(unittest.TestCase):
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),
             # Packs that are not in the sounds folder: kept, not lost.
             sound_pack="Birds",
+            dcc_folder=r"C:\Files",
+            dcc_ports="5000-5010",
+            dcc_address="203.0.113.7",
             event_sounds=(("mention", "off"), ("join", "Retro"), ("leave", "standard")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
@@ -633,12 +636,42 @@ class DialogTests(unittest.TestCase):
             (dialog.chat_box, "Window"),
             (dialog.pack_choice, "Sounds"),
             (dialog.logs_box, "Scripts and privacy"),
+            (dialog.dcc_box, "DCC"),
+            (dialog.ports_box, "DCC"),
             (dialog.feature_boxes["chat_history"], "IRCv3"),
         ):
             with self.subTest(tab):
                 self.assertEqual(tab_of(control), tab)
         for i in range(notebook.GetPageCount()):
             self.assertTrue(all_children(notebook.GetPage(i)), "an empty tab")
+
+    def test_dcc_tab(self):
+        settings = replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))
+        dialog = self.build(SettingsDialog(None, settings))  # pyright: ignore[reportArgumentType]
+        boxes = (dialog.folder_box, dialog.folder_button, dialog.ports_box, dialog.address_box)
+        self.assertFalse(any(box.IsEnabled() for box in boxes), "they only matter with DCC on")
+        dialog.dcc_box.SetValue(True)
+        dialog.on_dcc_toggle(None)
+        self.assertTrue(all(box.IsEnabled() for box in boxes))
+        self.assertEqual(dialog.problem(), ("", None))
+        dialog.ports_box.SetValue(" 5000 - 5010 ")
+        dialog.address_box.SetValue("203.0.113.7")
+        chosen = dialog.get_settings()
+        self.assertEqual(
+            (chosen.dcc, chosen.dcc_ports, chosen.dcc_address), (True, "5000-5010", "203.0.113.7")
+        )
+        for box, typed, said in (
+            (dialog.folder_box, "\\\\pc\\share", "on this computer"),
+            (dialog.folder_box, "Documents", "full path"),
+            (dialog.ports_box, "80", "1024"),
+            (dialog.address_box, "127.0.0.1", "not one other people can reach"),
+        ):
+            with self.subTest(typed):
+                box.SetValue(typed)
+                problem, where = dialog.problem()
+                self.assertIn(said, problem)
+                self.assertIs(where, box)
+                box.SetValue("")
 
     def test_mention_words_box(self):
         dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]

@@ -90,19 +90,24 @@ Applications key on a name gives a menu of what you can do.
 
 FILES AND DIRECT CHATS (DCC)
 
-Off until you switch it on, in settings on the Scripts and privacy tab (Alt+D
-there), because the other person learns your computer's address. It is never
-used on a server you reach through a proxy such as Tor.
+Off until you switch it on, in settings on the DCC tab (Alt+A there), because
+the other person learns your computer's address. It is never used on a server
+you reach through a proxy such as Tor.
     /dcc send name          offer someone a file; a window asks which (Control+Shift+F)
     /dcc chat name          offer to talk directly, in a conversation called =name
     Control+Shift+Y         take what you were offered (/dcc accept)
     /dcc close              turn an offer down, or stop a transfer or chat
     F12                     what is going on, and how far each file has got (/dcc)
-    /downloads              open Downloads\SimpleIRC, where received files go
+    /downloads              open the folder received files go in (Downloads\SimpleIRC)
 Nothing is taken without you. Files that can run programs, such as .exe, are
 named as such when offered, and Windows warns before running one. A file is
-never replaced: a second report.pdf is saved as report (2).pdf. Sending needs
-the other person to be able to connect to you, which a home router may block.
+never replaced: a second report.pdf is saved as report (2).pdf.
+
+Sending needs the other person to be able to connect to you, which a home
+router may block. On the DCC tab, choose ports such as 5000-5010 (Alt+P) and
+set your router to let people in on them. The tab also has the folder for
+received files (Alt+F) and your internet address (Alt+I), for when the program
+cannot work it out. Leave them blank and the program chooses.
 
 
 WHAT YOU HEAR
@@ -172,14 +177,15 @@ own window instead.
 
 SETTINGS
 
-Control+comma opens settings, in six tabs. Control+Tab and Control+Shift+Tab
+Control+comma opens settings, in seven tabs. Control+Tab and Control+Shift+Tab
 move between them. Alt keys only reach the tab you are on.
     Servers                 your servers
     Speech                  mentions, quiet mode, your own messages, short links
     Window                  separate windows, the people list, times, the review keys
     Sounds                  sounds, the sound pack, join and leave sounds
-    Scripts and privacy     scripts, telling people which client you use, file
-                            transfers and direct chats, chat logs
+    Scripts and privacy     scripts, telling people which client you use, chat logs
+    DCC                     file transfers and direct chats: on or off, the folder
+                            for received files, ports, and your address
     IRCv3                   newer server abilities, each off until you choose it:
                             history when you join, your messages echoed back,
                             hearing and sharing typing, and read markers

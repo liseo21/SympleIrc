@@ -851,7 +851,7 @@ Since version 18 the program has answered when other people's programs ask it th
 
 You can now send people files, receive files from them, and talk to them directly, without the server in between. It is off until you switch it on, because the other person learns your computer's address.
 
-- **Switching it on:** settings, Scripts and privacy tab, "Allow file transfers and direct chats with people (DCC)", Alt+D there. It is never used on a server you reach through a proxy such as Tor, as that would give your real address away. While it is off, offers are noted quietly in the list and nobody is told you are there.
+- **Switching it on:** settings has a new DCC tab, between Scripts and privacy and IRCv3. "Allow file transfers and direct chats with people (DCC)" is Alt+A there. It is never used on a server you reach through a proxy such as Tor, as that would give your real address away. While it is off, offers are noted quietly in the list and nobody is told you are there.
 - **/dcc send name** offers someone a file, and a window asks which one. Control+Shift+F puts /dcc send in the typing box for you to finish. /dcc send name and a file's full path skips the window.
 - **/dcc chat name** offers to talk directly. The conversation is called =bob, and goes in the list of conversations like a private one; type there to talk, and /close ends it. It keeps going if the server connection drops.
 - **When someone offers you something**, NVDA says what and how big, such as "bob offers you a file: report.pdf, 2.1 megabytes", with the private message sound. Nothing is ever taken without you: Control+Shift+Y, or /dcc accept, takes it, and /dcc close turns it down. An offer not taken in 5 minutes is forgotten. Files that can run programs, such as .exe, are named as such.
@@ -859,15 +859,22 @@ You can now send people files, receive files from them, and talk to them directl
 - **In a private conversation**, /dcc send and /dcc chat on their own mean the person you are talking to. The people list's menu (the Applications key) has "Send them a file" (Alt+F there) and "Chat directly" (Alt+D).
 - **Received files** go in Downloads\SimpleIRC, and /downloads opens it. The name is cleaned up: no folders, nothing Windows refuses, no hidden characters that disguise what kind of file it is. A file already there is never replaced; the new one is called report (2).pdf. A file is only kept once all of it has arrived, and is marked as coming from the internet, as a browser would, so Windows warns before running it.
 - **Safety:** an offer that points at your own computer or another special address, or at a port below 1024, is turned down. Scripts cannot send, accept or offer anything: /ctcp still refuses DCC. At most 3 offers are spoken in 10 seconds, so nobody can flood you with them.
+- **The DCC tab** also has three boxes, each blank for the program to work it out, and each only usable with DCC on:
+  - **Folder for files you receive** (Alt+F), with Browse for a folder (Alt+B). Blank is Downloads\SimpleIRC, and /downloads opens whichever it is. It must be on this computer: a folder on another computer is refused, as even looking at one makes Windows offer it your sign-in.
+  - **Ports people connect to when you send** (Alt+P), such as 5000-5010. Set your router to let people in on those ports, and sending works from behind it. The first free one is used; if every one is in use, you hear so.
+  - **Your internet address to give people** (Alt+I). Normally the program uses the address the server shows, or your computer's own. If you know better, type it here.
+  - Anything wrong is said when you press OK, and the window stays open on the DCC tab, in the box to fix.
 - **Passive offers**, from people whose programs cannot be connected to, work too: the program waits for them to connect instead.
 - Version 1.2 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.2).
-- 686 automatic tests, 34 of them new, including real files sent and received between two ends on this computer.
+- 694 automatic tests, 42 of them new, including real files sent and received between two ends on this computer.
 
 **Your checklist**
 
 You need someone else on IRC with a program that does DCC, such as mIRC or HexChat, or a second copy of Simple IRC Client on another computer.
 
-- [ ] Settings, Scripts and privacy tab: Alt+D switches on "Allow file transfers and direct chats with people (DCC)".
+- [ ] Settings has a DCC tab after Scripts and privacy. Alt+A there switches on "Allow file transfers and direct chats with people (DCC)", and the folder, ports and address boxes can only be used once it is on.
+- [ ] Browse for a folder (Alt+B) chooses a folder, and the next file you receive goes there. /downloads opens it.
+- [ ] Typing 80 in the ports box and pressing OK says what ports can be, and leaves you in that box.
 - [ ] Someone sends you a file: NVDA says who, the file's name and its size.
 - [ ] Control+Shift+Y takes it. NVDA says when it has arrived, and /downloads opens the folder with the file in it.
 - [ ] F12 while a big file is arriving says how far it has got.
@@ -899,7 +906,8 @@ You need someone else on IRC with a program that does DCC, such as mIRC or HexCh
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+A: quiet mode also silences your own messages. Alt+L: say links as just their site.
   Scripts and privacy tab, Alt+T: tell people who ask which client you use (CTCP replies).
-  Alt+D: allow file transfers and direct chats (DCC).
+  DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
+  Alt+P the ports people connect to, Alt+I your internet address.
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Page Down and Control+Page Up: next and previous server.

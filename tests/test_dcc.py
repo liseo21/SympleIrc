@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -15,7 +16,9 @@ import support
 from support import FakeFrame, make_connection, registered
 
 from simple_irc.network import dcc
+from simple_irc.settings import dcc_choices
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
+from simple_irc.settings.settings_store import settings_from_data
 
 LOOPBACK = str(int.from_bytes(socket.inet_aton("127.0.0.1"), "big"))
 LAN = "3232235777"  # 192.168.1.1
@@ -96,6 +99,49 @@ class NameTests(unittest.TestCase):
         for bad in (LOOPBACK, "0", "3758096385", "::1", "fe80::1"):  # this computer, nowhere, multicast
             with self.subTest(bad):
                 self.assertNotEqual(dcc.address_problem(dcc.parse_address(bad), 5000), "")
+
+
+class ChoiceTests(unittest.TestCase):
+    """The DCC tab of settings: the folder, the ports and your address."""
+
+    def test_ports(self):
+        self.assertEqual(dcc_choices.parse_ports("5000"), (5000, 5000))
+        self.assertEqual(dcc_choices.parse_ports(" 5000 - 5010 "), (5000, 5010))
+        for wrong in ("", "80", "5010-5000", "5000-9000", "a-b", "5000-", "70000"):
+            with self.subTest(wrong):
+                self.assertIsNone(dcc_choices.parse_ports(wrong))
+        self.assertEqual(dcc_choices.ports_problem(""), "")
+        self.assertIn("such as 5000-5010", dcc_choices.ports_problem("lots"))
+
+    def test_folder_and_address(self):
+        self.assertEqual(dcc_choices.folder_problem("C:\\Files"), "")
+        self.assertIn("this computer", dcc_choices.folder_problem("\\\\pc\\share"))
+        self.assertIn("full path", dcc_choices.folder_problem("Files"))
+        self.assertEqual(dcc_choices.address_problem("203.0.113.7"), "")
+        self.assertEqual(dcc_choices.address_problem("2001:db8::7"), "")
+        self.assertIn("four numbers", dcc_choices.address_problem("my house"))
+        self.assertIn("not one", dcc_choices.address_problem("::1"))
+
+    def test_the_settings_file_is_checked(self):
+        good = settings_from_data(
+            {"dcc_folder": "C:\\Files", "dcc_ports": "5000 - 5010", "dcc_address": "8.8.8.8"}
+        )
+        self.assertEqual(
+            (good.dcc_folder, good.dcc_ports, good.dcc_address), ("C:\\Files", "5000-5010", "8.8.8.8")
+        )
+        bad = settings_from_data({"dcc_folder": "\\\\pc\\x", "dcc_ports": "21", "dcc_address": 7})
+        self.assertEqual((bad.dcc_folder, bad.dcc_ports, bad.dcc_address), ("", "", ""))
+
+    def test_your_chosen_address(self):
+        conn = connected(dcc_address="198.51.100.4")
+        writer = mock.Mock()
+        writer.get_extra_info.return_value = ("192.168.1.5", 50000)
+        conn.writer = writer
+        self.assertEqual(conn.dcc.listen_address(), ("192.168.1.5", "198.51.100.4"))
+
+    def test_your_chosen_folder(self):
+        self.assertEqual(dcc.downloads_folder("D:\\Mine"), Path("D:\\Mine"))
+        self.assertEqual(dcc.downloads_folder().parts[-2:], ("Downloads", "SimpleIRC"))
 
 
 class OfferTests(unittest.TestCase):
@@ -402,6 +448,34 @@ class SendingTests(TransferTestCase):
         self.conn.commands.handle("dcc", "close")
         job = self.conn.dcc.transfers[-1].job
         self.assertTrue(job is not None and wait_for(job.done))
+
+    def test_the_ports_you_chose(self):
+        taken = socket.create_server(("127.0.0.1", 0))  # the first port is in use
+        self.addCleanup(taken.close)
+        first = taken.getsockname()[1]
+        path = self.folder / "a.txt"
+        path.write_bytes(b"abc")
+        self.conn.frame.settings = replace(self.conn.frame.settings, dcc_ports=f"{first}-{first + 1}")
+        self.conn.commands.handle("dcc", f"send bob {path}")
+        _, _, port, _ = self.sent_offer()
+        self.assertEqual(int(port), first + 1)
+        received = []
+        take(int(port), 3, received).join(10)
+        self.finish(self.conn.dcc.transfers[-1])
+        self.assertEqual(received, [b"abc"])
+
+    def test_every_port_you_chose_is_in_use(self):
+        taken = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(taken.close)
+        port = taken.getsockname()[1]
+        path = self.folder / "a.txt"
+        path.write_bytes(b"abc")
+        self.conn.frame.settings = replace(self.conn.frame.settings, dcc_ports=str(port))
+        self.conn.commands.handle("dcc", f"send bob {path}")
+        self.finish(self.conn.dcc.transfers[-1])
+        self.assertIn(
+            f"port {port} is in use. Choose other ports on the DCC tab", self.conn.frame.last().text
+        )
 
     def test_nobody_comes(self):
         path = self.folder / "a.txt"

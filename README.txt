@@ -159,6 +159,7 @@ settings
     settings_store.py    Defaults, loading and saving, the list of servers.
     paths.py             Where your files are kept.
     sound_choices.py     Which sound each event plays, as kept in your settings.
+    dcc_choices.py       The DCC tab's folder, ports and address, checked.
     log.py               The connection log.
 
 scripting: the mIRC-style extensions

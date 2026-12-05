@@ -109,7 +109,7 @@ HELP = (
     "In a private conversation, these ask the person you are talking to if you leave out the name. "
     "Slash ctcp name request asks anything else, such as slash ctcp bob clientinfo. "
     "Their answers are spoken. "
-    "File transfers and direct chats (DCC) can be switched on in settings, Scripts and privacy tab. "
+    "File transfers and direct chats (DCC) can be switched on in settings, on the DCC tab. "
     "Then slash dcc send name, or Control Shift F, offers someone a file, and asks which. "
     "Slash dcc chat name offers to talk directly, in a conversation called equals and their name. "
     "When someone offers you something, Control Shift Y, or slash dcc accept, takes it, "
@@ -229,7 +229,7 @@ class TypedCommands:
 
     def open_downloads(self) -> None:
         """/downloads: the folder files from file transfers go in."""
-        folder = dcc.downloads_folder()
+        folder = dcc.downloads_folder(self.frame.settings.dcc_folder)
         try:
             folder.mkdir(parents=True, exist_ok=True)
             os.startfile(folder)

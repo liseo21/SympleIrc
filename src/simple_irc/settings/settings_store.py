@@ -18,6 +18,7 @@ from typing import Any
 from simple_irc.network import client_certificate, proxy
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem, parse_channels
 from simple_irc.settings import secret
+from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
 from simple_irc.settings.sound_choices import clean_event_sounds, clean_pack
@@ -63,6 +64,10 @@ class Settings:
     ctcp_replies: bool = True
     # File transfers and direct chats with people (dcc.py). Off, as they show people your address.
     dcc: bool = False
+    # The DCC tab (dcc_choices.py), each blank for the program to work it out:
+    dcc_folder: str = ""  # where received files go; blank is Downloads\SimpleIRC
+    dcc_ports: str = ""  # the ports people connect to when you send, such as 5000-5010
+    dcc_address: str = ""  # your internet address, to give people
     show_times: bool = False  # the time in front of each line in the message list
     chat_logs: bool = False  # a file for each channel and conversation each day (chat_logs.py)
     scripts_ask_raw: bool = True  # a script must ask you before its first /raw line
@@ -320,6 +325,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "scripts_raw_allowed",
             "key_bindings",
             "event_sounds",
+            "dcc_folder",
+            "dcc_ports",
+            "dcc_address",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -331,6 +339,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
     switches["sound_pack"] = clean_pack(data.get("sound_pack"))
     switches["event_sounds"] = clean_event_sounds(data.get("event_sounds"))
+    switches["dcc_folder"] = clean_folder(data.get("dcc_folder"))
+    switches["dcc_ports"] = clean_ports(data.get("dcc_ports"))
+    switches["dcc_address"] = clean_address(data.get("dcc_address"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]

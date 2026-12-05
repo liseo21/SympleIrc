@@ -40,6 +40,7 @@ from simple_irc.ui.scripts_support import Scripting
 from simple_irc.ui.servers_support import ServerList
 from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
+from simple_irc.ui.sound_support import SoundChoices
 from simple_irc.ui.typed_commands import TypedCommands
 from simple_irc.ui.typing_helpers import TypingHelpers
 
@@ -63,6 +64,7 @@ class MainFrame(wx.Frame):
         self.review = ReviewBuffer(self)
         self.links = LinkList(self)
         self.scripting = Scripting(self)
+        self.sound_choices = SoundChoices(self)
         self.commands = TypedCommands(self)
         self.places = Places(self)
         self.typing = TypingHelpers(self)
@@ -196,7 +198,8 @@ class MainFrame(wx.Frame):
     def play_sound(self, name: str) -> None:
         if not self.settings.sounds:
             return
-        path = self.sound_files.get(name)
+        settings = self.settings
+        path = sounds.choose(name, settings.sound_pack, settings.event_sounds, self.sound_files)
         if path:
             sounds.play_file(path)
 
@@ -341,6 +344,16 @@ class MainFrame(wx.Frame):
         """Change your own shortcut keys, make them, and save them. Returns True if saved."""
         self.settings = replace(self.settings, key_bindings=bindings)
         self.shortcuts.build()
+        return save_settings(self.settings)
+
+    def set_sound_choices(
+        self, sound_pack: str | None = None, event_sounds: tuple[tuple[str, str], ...] | None = None
+    ) -> bool:
+        """Change the sound pack, or the sound for each event, and save it. Returns True if saved."""
+        if sound_pack is not None:
+            self.settings = replace(self.settings, sound_pack=sound_pack)
+        if event_sounds is not None:
+            self.settings = replace(self.settings, event_sounds=event_sounds)
         return save_settings(self.settings)
 
     def set_place_speech(self, server: str, place: str, mode: str) -> bool:

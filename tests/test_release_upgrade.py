@@ -149,6 +149,8 @@ class UpgradeTests(FolderTestCase):
             mention_words=("lisa",),
             place_speech=(("lib1", "#a", "off"),),
             key_bindings=(("Ctrl+Shift+H", "/whois ..."), ("F1", "")),
+            sound_pack="Birds",
+            event_sounds=(("join", "off"), ("leave", "standard")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         self.assertTrue(save_settings(settings))

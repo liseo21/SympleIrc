@@ -1,11 +1,14 @@
 """The settings window. The servers are a list with Add, Edit and Remove
-buttons. Then a box for the words that count as mentions, and checkboxes."""
+buttons. Then a box for the words that count as mentions, checkboxes, and the
+sound pack with the join and leave sounds."""
 
 from dataclasses import replace
 
 import wx
 
 from simple_irc.settings.settings_store import ServerProfile, Settings, clean_mention_words, new_profile_id
+from simple_irc.settings.sound_choices import OFF, STANDARD, shown, with_event_sound
+from simple_irc.ui import sounds
 from simple_irc.ui.server_dialog import ServerDialog
 
 
@@ -59,6 +62,27 @@ class SettingsDialog(wx.Dialog):
         self.sounds_box = wx.CheckBox(
             self, label="Play s&ounds for messages, mentions, private messages and joins"
         )
+        # The sound pack, and the sounds for people joining and leaving (sound_choices.py).
+        packs = sounds.pack_names()
+        self.pack_values = with_missing(["", *packs], settings.sound_pack)
+        pack_label = wx.StaticText(self, label="Sound pa&ck")
+        self.pack_choice = wx.Choice(self, choices=[shown(v) for v in self.pack_values], name="Sound pack")
+        self.pack_choice.SetSelection(index_of(self.pack_values, settings.sound_pack))
+        chosen = dict(settings.event_sounds)
+        self.event_choices: dict[str, tuple[wx.Choice, list[str]]] = {}
+        event_labels = []
+        for event, label in (
+            ("join", "Sound when someone &joins"),
+            ("leave", "Sound when someone leaves or q&uits"),
+        ):
+            values = with_missing(["", STANDARD, *packs, OFF], chosen.get(event, ""))
+            names = ["Same as the sound pack" if v == "" else shown(v) for v in values]
+            event_labels.append(wx.StaticText(self, label=label))
+            box = wx.Choice(self, choices=names, name=label.replace("&", ""))
+            box.SetSelection(index_of(values, chosen.get(event, "")))
+            self.event_choices[event] = (box, values)
+            event_labels.append(box)
+
         self.quiet_box = wx.CheckBox(
             self, label="&Quiet mode: speak only mentions, private messages and important notices"
         )
@@ -117,6 +141,11 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.chat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.repeat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.sounds_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(pack_label, 0, wx.LEFT | wx.RIGHT, 10)
+        sizer.Add(self.pack_choice, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        for item in event_labels:
+            flags = wx.LEFT | wx.RIGHT | (wx.BOTTOM if isinstance(item, wx.Choice) else 0)
+            sizer.Add(item, 0, flags, 10)
         sizer.Add(self.quiet_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.quiet_own_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -188,6 +217,13 @@ class SettingsDialog(wx.Dialog):
             self.refresh_servers(index)
         self.server_list.SetFocus()
 
+    def event_sounds(self) -> tuple[tuple[str, str], ...]:
+        """The join and leave choices, with what the window does not show kept."""
+        choices = self.original.event_sounds
+        for event, (box, values) in self.event_choices.items():
+            choices = with_event_sound(choices, event, values[max(box.GetSelection(), 0)])
+        return choices
+
     def get_settings(self) -> Settings:
         # Start from the settings as they were, so a switch this window does
         # not show is kept, never reset.
@@ -211,4 +247,15 @@ class SettingsDialog(wx.Dialog):
             buffers=self.buffers_box.GetValue(),
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
+            sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
+            event_sounds=self.event_sounds(),
         )
+
+
+def with_missing(values: list[str], kept: str) -> list[str]:
+    """values, with kept added if it is a pack no longer in the sounds folder, so it is not lost."""
+    return values if any(v.casefold() == kept.casefold() for v in values) else [*values, kept]
+
+
+def index_of(values: list[str], kept: str) -> int:
+    return next(i for i, v in enumerate(values) if v.casefold() == kept.casefold())

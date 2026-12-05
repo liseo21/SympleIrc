@@ -571,6 +571,9 @@ class DialogTests(unittest.TestCase):
             mention_words=("lisa", "pear"),
             place_speech=(("m1", "#a", "off"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),
+            # Packs that are not in the sounds folder: kept, not lost.
+            sound_pack="Birds",
+            event_sounds=(("mention", "off"), ("join", "Retro"), ("leave", "standard")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         for f in fields(DEFAULT_SETTINGS):

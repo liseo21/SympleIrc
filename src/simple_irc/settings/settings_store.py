@@ -20,6 +20,7 @@ from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 from simple_irc.settings import secret
 from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.sound_choices import clean_event_sounds, clean_pack
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,10 @@ class Settings:
     # Your own shortcut keys, on top of the ones the program comes with (/bind, key_bindings.py):
     # (key, command), and an empty command means the key does nothing.
     key_bindings: tuple[tuple[str, str], ...] = ()
+    # Sound packs (sound_choices.py): the pack in use, "" for the program's own sounds,
+    # and (event, choice) for an event that plays something else, or "off".
+    sound_pack: str = ""
+    event_sounds: tuple[tuple[str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -300,6 +305,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "place_speech",
             "scripts_raw_allowed",
             "key_bindings",
+            "event_sounds",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -309,6 +315,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
     switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
+    switches["sound_pack"] = clean_pack(data.get("sound_pack"))
+    switches["event_sounds"] = clean_event_sounds(data.get("event_sounds"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]

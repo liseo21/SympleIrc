@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 40 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 41 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -686,15 +686,41 @@ A check of the whole program before a release: is it safe, is anything broken, a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
+### Version 41: sound packs
+
+Choose your own sounds, and swap them whenever you like. Nothing changes until you do: the sounds are the same as before, and the Standard pack is the files already in your sounds folder.
+
+- **A sound pack is a folder** inside the sounds folder, holding WAV files named after the sounds: message, mention, private, join, leave, connect and disconnect, each ending in .wav. A pack needs only the sounds you want to change; the rest play the standard ones. The folder's name is the pack's name.
+- **Swapping is easy:** put a new file in, or take one out, and it plays the next time. No restart or reload.
+- **F6, or `/soundpack next`,** goes to the next pack, says its name and plays one of its sounds. `/soundpack` on its own lists the packs, and `/soundpack name` or `/soundpack standard` chooses one.
+- **F7, or `/sound join next`,** goes through the sounds for someone joining: the sound pack's, each other pack, then off. **F8, or `/sound leave next`,** does the same for someone leaving, quitting or being kicked. Each change is said and the new sound plays.
+- **`/sound`** on its own says what every sound plays. `/sound join` says one and plays it. `/sound join off`, `/sound join standard`, `/sound join` and a pack's name, or `/sound join pack` to follow the sound pack again. Part and quit mean the leave sound. The other sounds, such as `/sound message off`, work the same way.
+- **The settings window** has the sound pack, and the sounds for joining and leaving, under the sounds checkbox: Alt+C, Alt+J and Alt+U.
+- **`/soundsfolder`** opens the sounds folder.
+- If a pack is taken away, its sounds play the standard ones and `/sound` says why; your choice is kept in case it comes back. A pack's name can only be a folder in the sounds folder, never a path somewhere else.
+- 578 automatic tests, 23 of them new. Seven ways of breaking it on purpose were all caught, and release_check.py now runs the sound commands too (27 checks).
+
+**Your checklist**
+
+Windows has sounds you can borrow, in C:\Windows\Media.
+
+- [ ] `/soundsfolder` opens the sounds folder. Make a folder in it called Test, and copy a WAV file from C:\Windows\Media into it, renamed join.wav.
+- [ ] F6 says "Sound pack: Test." and plays that sound. When someone joins a channel, you hear it. F6 again goes back to Standard.
+- [ ] F8 goes through the leave sounds, ending at off; with it off, nobody leaving makes a sound.
+- [ ] In settings (Control+comma), the sound pack and the join and leave sounds read sensibly with NVDA, and what you choose there is kept.
+
+- Status: not yet confirmed on your machine.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 40. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
+- **Version 41** (sound packs) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 40 you have.
 
-## Quick reference for version 40
+## Quick reference for version 41
 
 ### Keys
 
@@ -713,6 +739,7 @@ A check of the whole program before a release: is it safe, is anything broken, a
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 - With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
+- F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
@@ -726,6 +753,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /window next, /window previous, /window number
 - /keys [key or reset], /bind key /command (end with ... to put it in the typing box), /unbind key
 - /speak next
+- /soundpack next, /sound join next, /sound leave next
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
@@ -742,13 +770,15 @@ Every key above has a command that does the same; these are the ones for keys:
 - /links, /copylink [n], /openlink [n]
 - /scripts, /load name, /unload name, /reload, /timers, /timers off
 - /scriptraw: scripts allowed to send raw lines. /scriptraw forget name: make one ask again
+- /soundpack [name, standard or next], /soundsfolder
+- /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)
 
 - settings.json: your settings, including your list of servers
 - settings.broken.json: a copy of a damaged settings file, if there ever was one
 - connection.log: what happened on the network (the older part is in connection.log.1)
-- sounds: the sound files, which you can replace
+- sounds: the sound files, which you can replace; each folder in it is a sound pack
 - scripts: your .mrc scripts, plus example.txt
 - logs: your chat logs, if you switched them on in settings
 - script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)

@@ -60,6 +60,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+U", "/unignore ...", ""),
     ("Ctrl+Shift+R", "/reconnect ...", ""),
     ("Ctrl+Shift+D", "/disconnect ...", ""),
+    # Version 41: sound packs, and the join and leave sounds.
+    ("F6", "/soundpack next", ""),
+    ("F7", "/sound join next", ""),
+    ("F8", "/sound leave next", ""),
     # Separate windows, when they are on (buffers_support.py).
     ("Ctrl+Tab", "/window next", "window"),
     ("Ctrl+Shift+Tab", "/window previous", "window"),

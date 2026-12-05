@@ -1,5 +1,10 @@
 """Sounds. The short tones are made by this program and saved as WAV files, so
-nothing needs downloading. winsound comes with Python on Windows."""
+nothing needs downloading. winsound comes with Python on Windows.
+
+Sound packs (version 41): any folder inside the sounds folder is a pack, and a
+WAV file in it named after an event (join.wav, leave.wav...) plays for that
+event. What a pack does not have plays the standard sound. sound_choices.py
+says which pack, or which sound, each event uses."""
 
 import contextlib
 import math
@@ -8,6 +13,7 @@ import wave
 from pathlib import Path
 
 from simple_irc.settings.paths import data_folder
+from simple_irc.settings.sound_choices import OFF, STANDARD
 
 # Sounds. winsound comes with Python on Windows. Elsewhere there are no sounds.
 try:
@@ -75,6 +81,55 @@ def make_sound_files() -> dict[str, Path]:
         except OSError:
             pass
     return files
+
+
+MAX_PACKS = 200  # most packs listed
+
+
+def pack_names() -> list[str]:
+    """The sound packs: the folders inside the sounds folder, in alphabetical order.
+    A folder called Standard or Off is left out, as those words mean something else."""
+    try:
+        folders = [p.name for p in sounds_folder().iterdir() if p.is_dir()]
+    except OSError:
+        return []
+    names = [n for n in folders if not n.startswith(".") and n.lower() not in (STANDARD, OFF)]
+    return sorted(names, key=str.casefold)[:MAX_PACKS]
+
+
+def find_pack(name: str) -> str | None:
+    """A pack's folder name, matched without minding capitals, or None if there is none."""
+    wanted = name.casefold()
+    return next((n for n in pack_names() if n.casefold() == wanted), None)
+
+
+def event_choice(event: str, pack: str, event_sounds: tuple[tuple[str, str], ...]) -> str:
+    """What event plays: a pack's name, "standard" or "off"."""
+    return dict(event_sounds).get(event) or pack or STANDARD
+
+
+def pack_file(pack: str, event: str) -> Path | None:
+    """The pack's own file for event, or None if the pack or the file is not there."""
+    folder = find_pack(pack)
+    if folder is None:
+        return None
+    path = sounds_folder() / folder / (event + ".wav")
+    return path if path.is_file() else None
+
+
+def choose(
+    event: str, pack: str, event_sounds: tuple[tuple[str, str], ...], standard: dict[str, Path]
+) -> Path | None:
+    """The file to play for event, or None for no sound. Looked up each time, so
+    a file you swap in or out plays straight away."""
+    choice = event_choice(event, pack, event_sounds)
+    if choice == OFF:
+        return None
+    if choice != STANDARD:
+        found = pack_file(choice, event)
+        if found is not None:
+            return found
+    return standard.get(event)
 
 
 def play_file(path: Path) -> None:

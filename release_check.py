@@ -29,6 +29,9 @@ scripts.mkdir(parents=True)
 (scripts / "hi.mrc").write_text(
     "alias hi echo script alias works\nalias rawtest raw PING :fromscript\n", encoding="utf-8"
 )
+pack = appdata / "SimpleIRC" / "sounds" / "Test"  # a sound pack with one sound of its own
+pack.mkdir(parents=True)
+(pack / "mention.wav").write_bytes(b"RIFF")
 
 # ---- the pretend IRC server ---------------------------------------------------
 
@@ -90,6 +93,7 @@ from simple_irc import __main__ as entry  # noqa: E402
 from simple_irc.network import server_connection  # noqa: E402
 from simple_irc.scripting.script_host import ScriptHost  # noqa: E402
 from simple_irc.settings.key_bindings import FINISH  # noqa: E402
+from simple_irc.ui import sounds  # noqa: E402
 from simple_irc.ui.main_window import MainFrame  # noqa: E402
 from simple_irc.ui.typed_commands import COMMANDS  # noqa: E402
 
@@ -174,6 +178,13 @@ TYPED = [
     "/keys F1",
     "/fingerprint",
     "/windows",
+    "/soundpack",
+    "/soundpack next",
+    "/sound",
+    "/sound join",
+    "/sound join next",
+    "/sound leave off",
+    "/soundsfolder",
     "/nosuchcommand",
 ]
 covered = {command.split()[0][1:] for command in TYPED} | {w[1:] for w in WAITS}
@@ -208,6 +219,20 @@ def drive(frame: MainFrame) -> None:
     start = frame.messages.GetCount()
     for command in TYPED:
         frame.commands.handle(command)
+    # Sound packs: what the typed commands chose, before F6 to F8 change it again.
+    s = frame.settings
+    check(
+        "/soundpack and /sound chose the pack and the join and leave sounds",
+        (s.sound_pack, s.event_sounds) == ("Test", (("join", "standard"), ("leave", "off"))),
+        (s.sound_pack, s.event_sounds),
+    )
+    mention = sounds.choose("mention", s.sound_pack, s.event_sounds, frame.sound_files)
+    leave = sounds.choose("leave", s.sound_pack, s.event_sounds, frame.sound_files)
+    check(
+        "the pack's own sound is used, and an event switched off plays nothing",
+        mention == pack / "mention.wav" and leave is None,
+        (mention, leave),
+    )
     frame.input_box.SetValue("plain chat line")
     frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
 

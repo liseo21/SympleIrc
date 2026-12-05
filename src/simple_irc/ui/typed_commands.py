@@ -90,7 +90,13 @@ HELP = (
     "Keys for commands that need a name or text put the command in the typing box for you to finish, "
     "such as Control Shift J for slash join. F1 is slash help. "
     "Slash speak next, or Control Shift B, goes on to the next of all, mentions and off. "
-    "Sounds and quiet mode are in settings. Slash help says all this again."
+    "Sounds and quiet mode are in settings. "
+    "Slash soundpack lists the sound packs and chooses one, and F6 goes to the next pack. "
+    "A pack is a folder of WAV files in the sounds folder, which slash soundsfolder opens. "
+    "F7, or slash sound join next, changes the sound for people joining, "
+    "and F8, or slash sound leave next, the sound for people leaving or quitting. "
+    "Slash sound on its own says every sound, and slash sound join off silences one. "
+    "Slash help says all this again."
 )
 
 
@@ -136,6 +142,9 @@ COMMANDS = (
     "scripts",
     "timers",
     "scriptraw",
+    "sound",
+    "soundpack",
+    "soundsfolder",
 )
 
 
@@ -491,6 +500,8 @@ class TypedCommands:
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):
             frame.links.command(command, argument)
+        elif command in ("sound", "soundpack", "soundsfolder"):
+            frame.sound_choices.command(command, argument)
         elif command in ("load", "unload", "reload", "scripts", "timers", "scriptraw"):
             frame.scripting.command(command, argument)
         else:

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 40
+SIMPLE IRC CLIENT, version 41
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -13,6 +13,17 @@ You need Python, plus two things installed once:
 Your settings, sounds and scripts are kept in the SimpleIRC folder inside
 AppData. They are not in this folder, so a new version keeps them. Settings
 from older versions, which had one server, are carried over automatically.
+
+SOUND PACKS
+    A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
+    holding WAV files named after the sounds: message.wav, mention.wav,
+    private.wav, join.wav, leave.wav, connect.wav and disconnect.wav. A pack
+    needs only the ones you want to change; the rest play the standard sound.
+    The folder's name is the pack's name. Swap a file and it plays next time.
+    F6, or /soundpack next, goes to the next pack. F7, or /sound join next,
+    and F8, or /sound leave next, choose the sounds for people joining and
+    leaving, including off. /sound on its own says every sound. The settings
+    window has the pack and the join and leave sounds too.
 
 LINKS
     Every web address people post (in channels, private messages, actions,
@@ -112,7 +123,8 @@ ui: the window, and what you hear
     people_support.py    The people list beside the messages, and its menu.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
-    sounds.py            The sounds, made by the program.
+    sounds.py            The sounds, made by the program, and finding sound packs.
+    sound_support.py     Choosing sounds: /soundpack /sound /soundsfolder.
     settings_dialog.py   The settings window, with the list of servers.
     server_dialog.py     The window for adding or changing one server.
     scripts_support.py   Loading scripts, running events, /load /unload /reload.
@@ -120,6 +132,7 @@ ui: the window, and what you hear
 settings
     settings_store.py    Defaults, loading and saving, the list of servers.
     paths.py             Where your files are kept.
+    sound_choices.py     Which sound each event plays, as kept in your settings.
     log.py               The connection log.
 
 scripting: the mIRC-style extensions

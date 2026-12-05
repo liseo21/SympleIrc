@@ -268,16 +268,16 @@ class TypedCommands:
             self.say("Usage: /repeat and a number from 1 to 9, or /repeat mention")
 
     def speech(self, argument: str) -> None:
-        """/speech switches speaking new messages on or off, as Alt+S does with its
-        checkbox. /speech on and /speech off set it either way."""
+        """/speech switches speaking new messages on or off, as Alt+S does, and saves
+        it (settings, Speech tab). /speech on and /speech off set it either way."""
         choice = argument.strip().lower()
         if choice not in ("", "on", "off"):
             self.say("Usage: /speech, or /speech on, or /speech off")
             return
-        box = self.frame.speak_box
-        on = not box.GetValue() if not choice else choice == "on"
-        box.SetValue(on)
+        on = not self.frame.settings.speak_new if not choice else choice == "on"
+        saved = self.frame.set_speak_new(on)
         what = "New messages will be spoken." if on else "New messages will not be spoken."
+        what += "" if saved else " This could not be saved."
         self.frame.add_message(what)
         self.frame.review.speak_now(what)  # heard even when speaking was just switched off
 

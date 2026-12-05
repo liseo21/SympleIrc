@@ -19,6 +19,8 @@ NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgd
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
 
 MAX_BINDINGS = 200  # most of your own key choices kept
+# Alt and a letter no box or menu in the window uses (the window had checkboxes on these).
+FREE_ALT_KEYS = ("Alt+S", "Alt+W")
 
 # (key, command, group). The "repeat" and "window" groups can be switched off in
 # settings; the rest are always on.
@@ -70,6 +72,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("F11", "/list", ""),
     # Release 1.5: the friends list.
     ("F4", "/notify", ""),
+    # Speaking new messages, and your own, were checkboxes in the window; the
+    # checkboxes are in settings now (Speech tab), and these keys still switch them.
+    ("Alt+S", "/speech", ""),
+    ("Alt+W", "/speakown", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),
@@ -129,7 +135,7 @@ def refused(key: str) -> str | None:
         return f"{spoken_key(key)} belongs to Windows."
     if not function_key and mods in ([], ["Shift"]):
         return f"{spoken_key(key)} is needed for typing."
-    if not function_key and mods == ["Alt"] and name.isalpha() and name != "Tab":
+    if not function_key and mods == ["Alt"] and name.isalpha() and key not in FREE_ALT_KEYS:
         return "Alt and a letter belong to the boxes and menus in the window."
     if mods in (["Alt"], ["Alt", "Shift"]) and name == "Tab":
         return f"{spoken_key(key)} belongs to Windows."

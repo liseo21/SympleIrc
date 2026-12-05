@@ -2,9 +2,11 @@
 or Control+Page Down and Page Up, go from one tab to the next:
 
   Servers              the list of servers, with Add, Edit and Remove
-  Speech               the words that count as mentions, quiet mode, your own messages
+  Speech               speaking new messages, the words that count as mentions, quiet mode,
+                       your own messages
   Window               separate windows, the people list, times, the review keys
   Sounds               sounds on or off, the sound pack, the join and leave sounds
+  Friends              the friends list for each server (/notify), and what is said
   Scripts and privacy  scripts, CTCP replies, chat logs
   DCC                  file transfers and direct chats: on or off, the folder, ports and address
   IRCv3                the IRCv3 choices (capabilities.py)
@@ -15,8 +17,15 @@ from dataclasses import replace
 
 import wx
 
+from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
-from simple_irc.settings.settings_store import ServerProfile, Settings, clean_mention_words, new_profile_id
+from simple_irc.settings.settings_store import (
+    MAX_NOTIFY,
+    ServerProfile,
+    Settings,
+    clean_mention_words,
+    new_profile_id,
+)
 from simple_irc.settings.sound_choices import OFF, STANDARD, shown, with_event_sound
 from simple_irc.ui import sounds
 from simple_irc.ui.server_dialog import ServerDialog
@@ -39,7 +48,7 @@ FEATURES = (
 )
 
 
-TABS = ("Servers", "Speech", "Window", "Sounds", "Scripts and privacy", "DCC", "IRCv3")
+TABS = ("Servers", "Speech", "Window", "Sounds", "Friends", "Scripts and privacy", "DCC", "IRCv3")
 
 
 class SettingsDialog(wx.Dialog):
@@ -49,6 +58,7 @@ class SettingsDialog(wx.Dialog):
         # A working copy. Nothing changes until you press OK.
         self.original = settings
         self.servers = list(settings.servers)
+        self.friends = list(settings.notify_list)  # (server id, nickname), changed on the Friends tab
         self.notebook = wx.Notebook(self, name="Settings tabs")
         pages = {name: wx.Panel(self.notebook) for name in TABS}
 
@@ -75,6 +85,7 @@ class SettingsDialog(wx.Dialog):
 
         # ---- Speech ----
         page = pages["Speech"]
+        self.speak_new_box = self.check(page, "&Speak new messages (Alt+S in the window)", settings.speak_new)
         words_label = wx.StaticText(
             page, label="Other words that count as me&ntions, separated by commas (your nickname always does)"
         )
@@ -86,7 +97,7 @@ class SettingsDialog(wx.Dialog):
             "&Quiet mode: speak only mentions, private messages and important notices",
             settings.quiet_mode,
         )
-        self.own_box = self.check(page, "Speak your o&wn messages", settings.speak_own)
+        self.own_box = self.check(page, "Speak your o&wn messages (Alt+W in the window)", settings.speak_own)
         self.short_links_box = self.check(
             page, "Say &links as just their site, such as: link to example.com", settings.short_links
         )
@@ -96,6 +107,7 @@ class SettingsDialog(wx.Dialog):
         self.lay_out(
             page,
             [
+                self.speak_new_box,
                 words_label,
                 self.words_box,
                 self.quiet_box,
@@ -181,6 +193,46 @@ class SettingsDialog(wx.Dialog):
             self.event_choices[event] = (box, values)
             sound_items.append(box)
         self.lay_out(page, sound_items)
+
+        # ---- Friends: who you hear come and go (/notify, notify.py) ----
+        page = pages["Friends"]
+        self.notify_speak_box = self.check(
+            page, "&Tell me when friends come online and go offline", settings.notify_speak
+        )
+        self.notify_first_box = self.check(
+            page, "Say who on the list is &online when I connect", settings.notify_first
+        )
+        friend_server_label = wx.StaticText(page, label="&Server")
+        self.friend_server = wx.Choice(page, name="Server")
+        friends_label = wx.StaticText(page, label="&Friends on this server")
+        self.friend_list = wx.ListBox(page, name="Friends on this server", size=(-1, 110))
+        friend_name_label = wx.StaticText(page, label="&Name to add, then Enter")
+        self.friend_name = wx.TextCtrl(page, style=wx.TE_PROCESS_ENTER, name="Name to add")
+        self.friend_add_button = wx.Button(page, label="&Add")
+        self.friend_remove_button = wx.Button(page, label="&Remove")
+        self.friend_server.Bind(wx.EVT_CHOICE, lambda event: self.refresh_friends())
+        self.friend_list.Bind(wx.EVT_LISTBOX, lambda event: self.on_friend_select())
+        self.friend_list.Bind(wx.EVT_KEY_DOWN, self.on_friend_key)
+        self.friend_name.Bind(wx.EVT_TEXT_ENTER, self.on_friend_add)
+        self.friend_add_button.Bind(wx.EVT_BUTTON, self.on_friend_add)
+        self.friend_remove_button.Bind(wx.EVT_BUTTON, self.on_friend_remove)
+        friend_buttons = wx.BoxSizer(wx.HORIZONTAL)
+        friend_buttons.Add(self.friend_add_button, 0, wx.RIGHT, 8)
+        friend_buttons.Add(self.friend_remove_button, 0)
+        self.lay_out(
+            page,
+            [
+                self.notify_speak_box,
+                self.notify_first_box,
+                friend_server_label,
+                self.friend_server,
+                friends_label,
+                self.friend_list,
+                friend_name_label,
+                self.friend_name,
+                friend_buttons,
+            ],
+        )
 
         # ---- Scripts and privacy ----
         page = pages["Scripts and privacy"]
@@ -334,6 +386,87 @@ class SettingsDialog(wx.Dialog):
         if select is not None and self.servers:
             self.server_list.SetSelection(min(select, len(self.servers) - 1))
         self.on_select(None)
+        self.refresh_friend_servers()
+
+    # ---- the friends list (Friends tab) -----------------------------------
+
+    def friend_server_id(self) -> str | None:
+        index = self.friend_server.GetSelection()
+        return self.servers[index].id if 0 <= index < len(self.servers) else None
+
+    def refresh_friend_servers(self) -> None:
+        """The servers to choose from follow the Servers tab, keeping the one chosen."""
+        chosen = self.friend_server_id()
+        self.friend_server.Set([p.name for p in self.servers])
+        ids = [p.id for p in self.servers]
+        if self.servers:
+            self.friend_server.SetSelection(ids.index(chosen) if chosen in ids else 0)
+        self.refresh_friends()
+
+    def friend_names(self) -> list[str]:
+        server = self.friend_server_id()
+        return [nick for where, nick in self.friends if where == server]
+
+    def refresh_friends(self, select: int | None = None) -> None:
+        names = self.friend_names()
+        self.friend_list.Set(names or ["Nobody yet"])
+        if names:
+            self.friend_list.SetSelection(min(select or 0, len(names) - 1))
+        has_server = self.friend_server_id() is not None
+        for control in (self.friend_server, self.friend_list, self.friend_name, self.friend_add_button):
+            control.Enable(has_server)
+        self.on_friend_select()
+
+    def on_friend_select(self) -> None:
+        self.friend_remove_button.Enable(bool(self.friend_names()) and self.friend_list.GetSelection() >= 0)
+
+    def on_friend_key(self, event: wx.KeyEvent) -> None:
+        if event.GetKeyCode() in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
+            self.on_friend_remove(None)
+        else:
+            event.Skip()
+
+    def friend_problem(self, nick: str) -> str:
+        if not nick:
+            return "Type the nickname to add first."
+        problem = nick_problem(nick)
+        if problem:
+            return problem
+        names = self.friend_names()
+        if any(irc_lower(name) == irc_lower(nick) for name in names):
+            return f"{nick} is already on the list."
+        if len(names) >= MAX_NOTIFY:
+            return f"The list for this server is full, at {MAX_NOTIFY} names."
+        return ""
+
+    def on_friend_add(self, event: wx.CommandEvent | None) -> None:
+        server = self.friend_server_id()
+        if server is None:
+            return
+        nick = self.friend_name.GetValue().strip().lstrip("@+%&~")
+        problem = self.friend_problem(nick)
+        if problem:
+            wx.MessageBox(problem, "Friends", wx.OK | wx.ICON_WARNING, self)
+        else:
+            self.friends.append((server, nick))
+            self.friend_name.SetValue("")
+            self.refresh_friends(len(self.friend_names()) - 1)
+        self.friend_name.SetFocus()
+
+    def on_friend_remove(self, event: wx.CommandEvent | None) -> None:
+        names = self.friend_names()
+        index = self.friend_list.GetSelection()
+        if not names or not 0 <= index < len(names):
+            return
+        server = self.friend_server_id()
+        self.friends.remove((server, names[index]))  # pyright: ignore[reportArgumentType]
+        self.refresh_friends(index)
+        self.friend_list.SetFocus()
+
+    def kept_friends(self) -> tuple[tuple[str, str], ...]:
+        """The friends list, without servers removed on the Servers tab."""
+        removed = {p.id for p in self.original.servers} - {p.id for p in self.servers}
+        return tuple(item for item in self.friends if item[0] not in removed)
 
     def on_select(self, event: wx.CommandEvent | None) -> None:
         has_choice = self.server_list.GetSelection() != wx.NOT_FOUND
@@ -417,6 +550,10 @@ class SettingsDialog(wx.Dialog):
             read_markers=self.feature_boxes["read_markers"].GetValue(),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.event_sounds(),
+            speak_new=self.speak_new_box.GetValue(),
+            notify_list=self.kept_friends(),
+            notify_speak=self.notify_speak_box.GetValue(),
+            notify_first=self.notify_first_box.GetValue(),
         )
 
 

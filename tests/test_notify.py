@@ -6,12 +6,15 @@ import unittest
 from dataclasses import replace
 from unittest import mock
 
-from support import FakeFrame, make_connection, registered
+import wx
+
+from support import FakeFrame, make_connection, make_profile, registered
 
 from simple_irc.network import notify
 from simple_irc.network.notify import in_lines, together
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
-from simple_irc.settings.settings_store import MAX_NOTIFY, clean_notify_list, with_notify
+from simple_irc.settings.settings_store import DEFAULT_SETTINGS, MAX_NOTIFY, clean_notify_list, with_notify
+from simple_irc.ui.settings_dialog import SettingsDialog
 from test_window import WindowTestCase, settle
 
 
@@ -194,6 +197,97 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(with_notify(current, "s1", "BOB", False), (("s2", "bob"),))
 
 
+class SwitchTests(unittest.TestCase):
+    def start(self, **settings):
+        frame = FakeFrame(notify_list=(("test0001", "bob"), ("test0001", "carol")), **settings)
+        conn = registered(make_connection(frame))
+        conn.handle_line(":srv 005 Apple MONITOR :are supported")
+        conn.handle_line(":srv 376 Apple :End")
+        return conn
+
+    def test_coming_and_going_only_shown(self):
+        conn = self.start(notify_speak=False)
+        conn.handle_line(":srv 730 Apple :bob!u@h")
+        self.assertTrue(conn.frame.messages[-1].speak, "the first line still follows its own switch")
+        conn.handle_line(":srv 731 Apple :bob")
+        message = conn.frame.messages[-1]
+        self.assertEqual(message.text, "bob went offline.")
+        self.assertFalse(message.speak)
+        self.assertIsNone(message.sound)
+        self.assertEqual(conn.frame.script_events[-1][0], "UNOTIFY", "scripts still hear it")
+
+    def test_who_is_on_at_connecting_not_said(self):
+        conn = self.start(notify_first=False)
+        conn.handle_line(":srv 730 Apple :bob!u@h")
+        self.assertEqual(said(conn), [])
+        self.assertEqual(conn.notify.summary(), "Online: bob. Not online: carol.")
+        conn.handle_line(":srv 730 Apple :carol!u@h")
+        self.assertEqual(said(conn), ["carol is online."])
+
+    def test_a_list_changed_in_settings(self):
+        conn = self.start()
+        conn.handle_line(":srv 730 Apple :bob!u@h")
+        conn.sent.clear()
+        before = conn.notify.names()
+        conn.frame.settings = replace(
+            conn.frame.settings, notify_list=(("test0001", "carol"), ("test0001", "dave"))
+        )
+        conn.notify.changed(before)
+        self.assertEqual(conn.sent, ["MONITOR - bob", "MONITOR + dave"])
+        self.assertEqual(conn.notify.online, {})
+
+
+class FriendsTabTests(unittest.TestCase):
+    def dialog(self, **settings):
+        servers = (make_profile(name="Libera", id="s1"), make_profile(name="OFTC", id="s2"))
+        dialog = SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=servers, **settings))  # pyright: ignore[reportArgumentType]
+        self.addCleanup(dialog.Destroy)
+        return dialog
+
+    def names(self, dialog):
+        return [dialog.friend_list.GetString(i) for i in range(dialog.friend_list.GetCount())]
+
+    def test_adding_and_removing(self):
+        dialog = self.dialog(notify_list=(("s1", "bob"), ("s2", "eve")))
+        self.assertEqual(self.names(dialog), ["bob"])
+        dialog.friend_name.SetValue("@Carol")
+        dialog.on_friend_add(None)
+        self.assertEqual(self.names(dialog), ["bob", "Carol"])
+        self.assertEqual(dialog.friend_name.GetValue(), "")
+        dialog.friend_server.SetSelection(1)
+        dialog.refresh_friends()
+        self.assertEqual(self.names(dialog), ["eve"])
+        dialog.on_friend_remove(None)
+        self.assertEqual(self.names(dialog), ["Nobody yet"])
+        self.assertFalse(dialog.friend_remove_button.IsEnabled())
+        self.assertEqual(dialog.get_settings().notify_list, (("s1", "bob"), ("s1", "Carol")))
+
+    def test_problems_are_said(self):
+        dialog = self.dialog(notify_list=(("s1", "bob"),))
+        with mock.patch("wx.MessageBox") as box:
+            for typed in ("", "BOB", "#chan"):
+                dialog.friend_name.SetValue(typed)
+                dialog.on_friend_add(None)
+        self.assertEqual(box.call_count, 3)
+        self.assertEqual(self.names(dialog), ["bob"])
+
+    def test_a_removed_server_takes_its_friends(self):
+        dialog = self.dialog(notify_list=(("s1", "bob"), ("s2", "eve")))
+        del dialog.servers[0]
+        dialog.refresh_servers(0)
+        self.assertEqual(self.names(dialog), ["eve"])
+        self.assertEqual(dialog.get_settings().notify_list, (("s2", "eve"),))
+
+    def test_the_switches(self):
+        dialog = self.dialog()
+        self.assertTrue(dialog.notify_speak_box.GetValue())
+        dialog.notify_speak_box.SetValue(False)
+        dialog.notify_first_box.SetValue(False)
+        dialog.speak_new_box.SetValue(False)
+        result = dialog.get_settings()
+        self.assertEqual((result.notify_speak, result.notify_first, result.speak_new), (False, False, False))
+
+
 class CommandTests(WindowTestCase):
     def last(self):
         return self.lines()[-1].split(" ", 1)[-1]
@@ -250,6 +344,24 @@ class CommandTests(WindowTestCase):
 
     def test_the_key(self):
         self.assertIn(("F4", "/notify", ""), DEFAULT_KEYS)
+
+    def show_modal(self, dialog):
+        if isinstance(dialog, SettingsDialog):
+            self.shown.append("SettingsDialog")
+            dialog.friend_name.SetValue("dave")
+            dialog.on_friend_add(None)
+            return wx.ID_OK
+        return super().show_modal(dialog)
+
+    def test_the_friends_tab_is_used_at_once(self):
+        conn = self.sign_in()
+        conn.handle_line(":srv 005 Apple MONITOR=100 :are supported")
+        conn.handle_line(":srv 376 Apple :End")
+        conn.sent.clear()
+        self.frame.commands.handle("/settings")
+        settle()
+        self.assertEqual(self.frame.settings.notify_list, (("loc1", "dave"),))
+        self.assertIn("MONITOR + dave", conn.sent)
 
 
 if __name__ == "__main__":

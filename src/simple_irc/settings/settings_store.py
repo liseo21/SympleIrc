@@ -56,6 +56,7 @@ class Settings:
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
     chat_arrows: bool = True  # Ctrl+Left and Ctrl+Right step through chat only
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
+    speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send
     short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
@@ -97,6 +98,8 @@ class Settings:
     event_sounds: tuple[tuple[str, str], ...] = ()
     # The friends list (/notify, notify.py): (the server's id, nickname).
     notify_list: tuple[tuple[str, str], ...] = ()
+    notify_speak: bool = True  # say when a friend comes online or goes offline
+    notify_first: bool = True  # say who on the list is online when you connect
 
 
 DEFAULT_PROFILE = ServerProfile()

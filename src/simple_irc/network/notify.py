@@ -158,11 +158,13 @@ class Notify:
         first, self.first = self.first, False
         if not new:
             return
+        settings = self.conn.frame.settings
         if first:
-            self.conn.add_message(f"Friends online now: {together(new)}.", speak=True, sound="notify")
+            if settings.notify_first:
+                self.conn.add_message(f"Friends online now: {together(new)}.", speak=True, sound="notify")
         else:
             are = "is" if len(new) == 1 else "are"
-            self.conn.add_message(f"{together(new)} {are} online.", speak=True, sound="notify")
+            self.tell(f"{together(new)} {are} online.")
         for nick in new:
             self.conn.fire_script_event("NOTIFY", nick=nick)
 
@@ -172,9 +174,35 @@ class Notify:
             self.first = False
             return
         if gone:
-            self.conn.add_message(f"{together(gone)} went offline.", speak=True, sound="notify")
+            self.tell(f"{together(gone)} went offline.")
         for nick in gone:
             self.conn.fire_script_event("UNOTIFY", nick=nick)
+
+    def tell(self, text: str) -> None:
+        """A friend came or went: said and heard, unless that is switched off in
+        settings (Friends tab), when it is only shown."""
+        if self.conn.frame.settings.notify_speak:
+            self.conn.add_message(text, speak=True, sound="notify")
+        else:
+            self.conn.add_message(text)
+
+    def changed(self, before: list[str]) -> None:
+        """The list was changed in the settings window: watch the new names, stop the old."""
+        now = self.names()
+        keys_now = {irc_lower(nick) for nick in now}
+        keys_before = {irc_lower(nick) for nick in before}
+        for nick in before:
+            if irc_lower(nick) not in keys_now:
+                self.removed(nick)
+        new = [nick for nick in now if irc_lower(nick) not in keys_before]
+        if not (new and self.started):
+            return
+        if self.monitor is not None:
+            for group in in_lines(new):
+                self.conn.send_raw("MONITOR + " + ",".join(group))
+        else:
+            self.asked_at = 0.0
+            self.ask()
 
     def summary(self) -> str:
         """What F4 says."""

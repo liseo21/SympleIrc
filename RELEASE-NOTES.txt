@@ -31,7 +31,11 @@ NEW IN 1.5
 
 - A friends list: /notify add bob, and you hear when bob comes online and
   goes offline on that server. F4 says who on your list is online. The
-  people list's menu has "Tell me when they come and go".
+  people list's menu has "Tell me when they come and go". A new Friends tab
+  in settings shows and changes the list for each server.
+- The two checkboxes under the typing box, Speak new messages and Speak your
+  own messages, are now in settings, on the Speech tab. Alt+S and Alt+W still
+  switch them, and Speak new messages is now remembered next time.
 
 NEW IN 1.4
 

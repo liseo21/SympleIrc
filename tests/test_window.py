@@ -22,6 +22,7 @@ from support import RecordingConnection, make_profile
 
 from simple_irc.protocol.links import LinkRecord
 from simple_irc.settings import settings_store
+from simple_irc.settings.key_bindings import DEFAULT_KEYS
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, ServerProfile, Settings, validate_profile
 from simple_irc.ui import links_support, main_window, servers_support, sounds, speech, typed_commands
 from simple_irc.ui.links_dialog import LinksDialog
@@ -357,15 +358,20 @@ class MenuAndBoxTests(WindowTestCase):
         keys = [alt_key(item.GetItemLabel()) for item in self.menu_items()]
         self.assertEqual(len(keys), len(set(keys)), "two menu items share an Alt key")
 
-    def test_speak_own_box_saves_the_setting(self):
-        box = self.frame.own_box
-        box.SetValue(not box.GetValue())
-        event = wx.CommandEvent(wx.wxEVT_CHECKBOX, box.GetId())
-        event.SetEventObject(box)
-        box.GetEventHandler().ProcessEvent(event)
+    def test_no_settings_in_the_window_itself(self):
+        # Speaking new messages and your own are in settings, on the Speech tab;
+        # Alt+S and Alt+W still switch them.
+        boxes = [c for c in all_children(self.frame) if isinstance(c, wx.CheckBox)]
+        self.assertEqual(boxes, [])
+        self.assertIn(("Alt+S", "/speech", ""), DEFAULT_KEYS)
+        self.assertIn(("Alt+W", "/speakown", ""), DEFAULT_KEYS)
+
+    def test_speak_own_saves_the_setting(self):
+        was = self.frame.settings.speak_own
+        self.frame.commands.handle("/speakown")
         settle()
-        self.assertEqual(self.frame.settings.speak_own, box.GetValue())
-        self.assertEqual(self.saved[-1].speak_own, box.GetValue())
+        self.assertEqual(self.frame.settings.speak_own, not was)
+        self.assertEqual(self.saved[-1].speak_own, not was)
 
     def test_window_labels(self):
         check_labels(self, self.frame, extra_keys=[alt_key(self.frame.GetMenuBar().GetMenuLabel(0))])
@@ -439,13 +445,19 @@ class EveryKeyHasACommandTests(WindowTestCase):
         self.assertIn("Usage: /repeat", self.lines()[-1])
 
     def test_speech(self):
-        box = self.frame.speak_box
         self.frame.commands.handle("/speech off")
         settle()
-        self.assertFalse(box.GetValue())
+        self.assertFalse(self.frame.settings.speak_new)
+        self.assertFalse(self.saved[-1].speak_new)
         self.assertEqual(self.speaker.spoken[-1], "New messages will not be spoken.")
+        self.frame.add_message("not heard", speak=True)
+        settle()
+        self.assertNotEqual(self.speaker.spoken[-1], "not heard")
         self.frame.commands.handle("/speech")
-        self.assertTrue(box.GetValue())
+        self.assertTrue(self.frame.settings.speak_new)
+        self.frame.add_message("heard", speak=True)
+        settle()
+        self.assertEqual(self.speaker.spoken[-1], "heard")
 
     def test_find_on_its_own_asks(self):
         self.sign_in()

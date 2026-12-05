@@ -36,7 +36,8 @@ There are two places to be:
 A line starting with / is a command, such as /join #python. Anything else is a
 message to the channel or person you are talking to.
 
-New messages are spoken as they arrive. Alt+S turns that on and off.
+New messages are spoken as they arrive. Alt+S turns that on and off, and it
+is remembered next time (it is also in settings, on the Speech tab).
 F1, or /help, says the most useful keys. /keys lists every key.
 
 
@@ -189,12 +190,15 @@ own window instead.
 
 SETTINGS
 
-Control+comma opens settings, in seven tabs. Control+Tab and Control+Shift+Tab
+Control+comma opens settings, in eight tabs. Control+Tab and Control+Shift+Tab
 move between them. Alt keys only reach the tab you are on.
     Servers                 your servers
-    Speech                  mentions, quiet mode, your own messages, short links
+    Speech                  speaking new messages, mentions, quiet mode, your own
+                            messages, short links
     Window                  separate windows, the people list, times, the review keys
     Sounds                  sounds, the sound pack, join and leave sounds
+    Friends                 your friends list for each server, and whether you hear
+                            friends come and go, and who is on when you connect
     Scripts and privacy     scripts, telling people which client you use, chat logs
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address

@@ -122,17 +122,8 @@ class MainFrame(wx.Frame):
         sizer.Add(row, 1, wx.EXPAND)
         sizer.Add(input_label, 0, wx.LEFT, 8)
         sizer.Add(self.input_box, 0, wx.EXPAND | wx.ALL, 8)
-
-        # Alt+S turns automatic speaking on or off.
-        self.speak_box = wx.CheckBox(panel, label="&Speak new messages")
-        self.speak_box.SetValue(True)
-        sizer.Add(self.speak_box, 0, wx.LEFT | wx.BOTTOM, 8)
-
-        # Alt+W turns speaking your own messages on or off. It is saved.
-        self.own_box = wx.CheckBox(panel, label="Speak your o&wn messages")
-        self.own_box.SetValue(self.settings.speak_own)
-        self.own_box.Bind(wx.EVT_CHECKBOX, lambda event: self.set_speak_own(self.own_box.GetValue()))
-        sizer.Add(self.own_box, 0, wx.LEFT | wx.BOTTOM, 8)
+        # Speaking new messages (Alt+S) and your own (Alt+W) are in settings, on the
+        # Speech tab, and the keys switch them (key_bindings.py).
         panel.SetSizer(sizer)
 
         self.build_menu()
@@ -147,6 +138,8 @@ class MainFrame(wx.Frame):
             self.add_message("Speech is not available: " + speech.SPEAK_ERROR)
         else:
             self.add_message("Speech is ready, using " + str(speech.SPEAKER.name) + ".", speak=True)
+            if not self.settings.speak_new:
+                self.review.speak_now("New messages are not spoken. Alt+S switches them on.")
         if settings_problem:
             self.add_message(settings_problem, speak=True)
         self.input_box.SetFocus()
@@ -237,7 +230,7 @@ class MainFrame(wx.Frame):
             self.play_sound(sound)
         speak = speak and self.buffers.heard(key, mention)
         quiet = self.settings.quiet_mode and skippable
-        if speak and not quiet and speech.SPEAKER is not None and self.speak_box.GetValue():
+        if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
                 speech.SPEAKER.speak(self.spoken(text), interrupt=False)
             except Exception as error:
@@ -330,11 +323,14 @@ class MainFrame(wx.Frame):
         for item_id, command in self.menu_commands.items():
             self.Bind(wx.EVT_MENU, lambda event, typed=command: self.commands.handle(typed), id=item_id)
 
+    def set_speak_new(self, on: bool) -> bool:
+        """Speak new messages, or not (Alt+S, /speech), and save it. Returns True if saved."""
+        self.settings = replace(self.settings, speak_new=on)
+        return save_settings(self.settings)
+
     def set_speak_own(self, on: bool, announce: bool = False) -> None:
-        """Speak your own messages, or not, and save the choice. announce says
-        so out loud; the checkbox does not need it, as NVDA reads its state."""
+        """Speak your own messages, or not, and save the choice. announce says so out loud."""
         self.settings = replace(self.settings, speak_own=on)
-        self.own_box.SetValue(on)
         saved = save_settings(self.settings)
         if announce:
             what = "Your own messages will be spoken." if on else "Your own messages will not be spoken."
@@ -386,12 +382,12 @@ class MainFrame(wx.Frame):
         dialog = SettingsDialog(self, self.settings)
         if dialog.ShowModal() == wx.ID_OK:
             old = self.settings
+            friends_before = [(conn, conn.notify.names()) for conn in self.connections]
             self.settings = dialog.get_settings()
             saved = save_settings(self.settings)
             self.shortcuts.apply()
             self.buffers.apply_setting()
             self.people.apply_setting()
-            self.own_box.SetValue(self.settings.speak_own)
             if saved:
                 self.add_message("Settings saved.", speak=True)
             else:
@@ -399,6 +395,9 @@ class MainFrame(wx.Frame):
             self.servers.apply_changes(old)
             for conn in self.connections:
                 conn.apply_settings()  # IRCv3 abilities that follow your settings
+            for conn, before in friends_before:
+                if conn in self.connections:
+                    conn.notify.changed(before)  # the Friends tab
             if old.scripts != self.settings.scripts:
                 if self.settings.scripts:
                     self.scripting.start()

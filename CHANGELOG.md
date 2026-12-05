@@ -494,24 +494,23 @@ The things most IRC users expect, which were missing.
 - **`/scriptraw`** lists the scripts you allowed, and **`/scriptraw forget name`** takes it back. Settings has "Scripts must ask before sending lines straight to the server" (Alt+H), on by default.
 - Tested with 31 new automatic tests, and for real: the program's own connecting code went through a working SOCKS proxy and a web proxy on this computer to a secure test server, with the certificate checked, and the proxies were handed the server's name, not a looked-up address; with `tor` set and no Tor running, the message above was heard. In the real window, a script's raw line asked once, then was sent, and `/scriptraw` listed and forgot it.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] The server window reads the new proxy box with NVDA, and Alt+X goes to it.
-- [ ] Typing `socks5://127.0.0.1` (no port) and pressing OK says to put the port at the end, and leaves you in the proxy box.
-- [ ] With the proxy set to `tor` and Tor not running, connecting says "Tor did not answer" and to check that Tor is running. (If you have Tor, or Tor Browser with `socks5://127.0.0.1:9150`, connecting works through it.)
-- [ ] A script with `alias rawtest raw PING :hello` asks you when you type `/rawtest`, and NVDA reads the question.
-- [ ] `/scriptraw` lists the script after you say Yes, and `/scriptraw forget` and its name makes it ask again.
+- [x] The server window reads the new proxy box with NVDA, and Alt+X goes to it.
+- [x] Typing `socks5://127.0.0.1` (no port) and pressing OK says to put the port at the end, and leaves you in the proxy box.
+- [x] With the proxy set to `tor` and Tor not running, connecting says "Tor did not answer" and to check that Tor is running. (If you have Tor, or Tor Browser with `socks5://127.0.0.1:9150`, connecting works through it.)
+- [x] A script with `alias rawtest raw PING :hello` asks you when you type `/rawtest`, and NVDA reads the question.
+- [x] `/scriptraw` lists the script after you say Yes, and `/scriptraw forget` and its name makes it ask again.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 32. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 33. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 33** (privacy extras) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 32 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 33 you have.
 
 ## Quick reference for version 33
 

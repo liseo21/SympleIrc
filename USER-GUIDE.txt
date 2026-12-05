@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.5: USER GUIDE
+SIMPLE IRC CLIENT 1.6: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -138,6 +138,22 @@ There are sounds for messages, mentions, private messages, people joining and
 leaving, connecting, and friends coming and going. Turn them on or off in
 settings, on the Sounds tab.
 
+NOTIFICATIONS AND THE SYSTEM TRAY
+
+On the Notifications tab of settings, each off until you switch it on:
+    Windows notification    while another program is in front, a mention or
+                            private message shows a notification NVDA reads.
+                            It says who and where, not what was said, unless
+                            you tick "Show the message in notifications".
+                            Choosing it brings this program forward, there.
+                            At most one every 5 seconds; more become one.
+    Flash the taskbar       the program's taskbar button flashes for the same
+    System tray             closing the window keeps the program running, and
+                            still talking. Windows+B goes to the tray: Enter on
+                            its icon brings the window back, and its menu
+                            (Applications key) has Show and Quit. /quit, or
+                            Exit on the File menu, really closes.
+
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
 connect.wav, disconnect.wav and notify.wav. A pack needs only the files you
@@ -191,7 +207,7 @@ own window instead.
 
 SETTINGS
 
-Control+comma opens settings, in nine tabs, each about one thing.
+Control+comma opens settings, in ten tabs, each about one thing.
 Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
 tab you are on.
     Servers                 your servers
@@ -202,6 +218,10 @@ tab you are on.
                             your messages echoed back
     Keys                    the review keys and the repeat keys
     Sounds                  sounds, the sound pack, join and leave sounds
+    Notifications           for mentions and private messages while another
+                            program is in front: a Windows notification, and
+                            flashing the taskbar button; and keeping the program
+                            in the system tray when its window is closed
     Friends                 your friends list for each server, and whether you hear
                             friends come and go, and who is on when you connect
     Scripts                 scripts, and asking before they send raw lines

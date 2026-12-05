@@ -100,6 +100,11 @@ class Settings:
     notify_list: tuple[tuple[str, str], ...] = ()
     notify_speak: bool = True  # say when a friend comes online or goes offline
     notify_first: bool = True  # say who on the list is online when you connect
+    # Notifications tab (alerts.py), for mentions and private messages when the program is not in front:
+    toasts: bool = False  # a Windows notification, saying who and where
+    toast_message: bool = False  # ...and what was said
+    flash_taskbar: bool = False  # flash the taskbar button
+    tray: bool = False  # closing the window keeps the program running in the system tray
 
 
 DEFAULT_PROFILE = ServerProfile()

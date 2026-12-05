@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.5
+SIMPLE IRC CLIENT, version 1.6
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -152,6 +152,7 @@ ui: the window, and what you hear
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
     people_support.py    The people list beside the messages, and its menu.
+    alerts.py            Windows notifications, the taskbar button and the system tray.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program, and finding sound packs.
@@ -230,7 +231,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.5 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.6 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

@@ -969,15 +969,41 @@ You can hear when people you know come and go.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.6: notifications and the system tray
+
+For when another program is in front. Each choice is off until you switch it on, on a new **Notifications** tab in settings (between Sounds and Friends).
+
+- **"Show a Windows notification for mentions and private messages when the program is not in front"** (Alt+W). NVDA reads it as it appears. It says who and where, such as "Private message from bob" or "bob mentioned you in #python", never what was said.
+- **"Show the message in notifications"** (Alt+M), only with the first on: then what was said is in it too. Off, nothing private shows, on the lock screen or anywhere else.
+- **Choosing a notification** brings the program forward, talking in that conversation, and NVDA says where.
+- **At most one notification every 5 seconds.** More in that time become one, "3 new messages", which goes to the newest when chosen.
+- **"Flash the taskbar button"** (Alt+F) for the same mentions and private messages.
+- **"Keep running in the system tray when the window is closed"** (Alt+K). Closing the window (Alt+F4) then hides it, and NVDA says it is still running. Messages are still spoken. Windows+B goes to the tray: Enter on the icon brings the window back, and its menu (the Applications key) has Show the window and Quit. /quit, Exit on the File menu, or Quit really closes.
+- Ordinary chat, history, invites and the like never make a notification, and nothing happens while the program is in front. Speech through NVDA is unchanged.
+- Version 1.6 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.6).
+- 761 automatic tests, 16 of them new.
+
+**Your checklist**
+
+- [ ] Settings, Notifications tab: four choices, all off. "Show the message" is greyed out until the first is ticked.
+- [ ] Tick the notification choice. With another program in front, have someone send you a private message: NVDA reads a notification saying who, not what.
+- [ ] Choose that notification (in the Windows notification list, Windows+N, if it has gone): the program comes forward, talking with them.
+- [ ] Tick "Show the message in notifications": the next one includes what was said.
+- [ ] Tick "Flash the taskbar button": with another program in front, a mention makes the button flash.
+- [ ] Tick the tray choice and press Alt+F4: NVDA says it is still running. Windows+B and the arrow keys find the icon; Enter brings the window back.
+- [ ] The Applications key on the tray icon gives Show the window and Quit; Quit closes the program. /quit closes it too.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.5. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.5. Release 1.6 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.5 you have.
 
-## Quick reference for version 1.5
+## Quick reference for version 1.6
 
 ### Keys
 
@@ -991,6 +1017,8 @@ You can hear when people you know come and go.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
+  Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
+  Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
   Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.

@@ -7,6 +7,7 @@ from one tab to the next:
   Window    what is shown: separate windows, the people list, labels, times, history, echo
   Keys      the review keys and the repeat keys
   Sounds    sounds on or off, the sound pack, the join and leave sounds
+  Notifications  Windows notifications, the taskbar button, the system tray (alerts.py)
   Friends   the friends list for each server (/notify), and what is said
   Scripts   mIRC-style scripts, and asking before they send raw lines
   Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs
@@ -41,7 +42,18 @@ def describe(profile: ServerProfile) -> str:
     return f"{profile.name}: {profile.server} port {profile.port}, nickname {profile.nick}, {start}{signs_in}"
 
 
-TABS = ("Servers", "Speech", "Window", "Keys", "Sounds", "Friends", "Scripts", "Privacy", "DCC")
+TABS = (
+    "Servers",
+    "Speech",
+    "Window",
+    "Keys",
+    "Sounds",
+    "Notifications",
+    "Friends",
+    "Scripts",
+    "Privacy",
+    "DCC",
+)
 
 
 class SettingsDialog(wx.Dialog):
@@ -202,6 +214,29 @@ class SettingsDialog(wx.Dialog):
             sound_items.append(box)
         self.lay_out(page, sound_items)
 
+        # ---- Notifications: when the program is not in front (alerts.py), each off at first ----
+        page = pages["Notifications"]
+        self.toasts_box = self.check(
+            page,
+            "Show a &Windows notification for mentions and private messages when the program is not in front",
+            settings.toasts,
+        )
+        self.toast_message_box = self.check(
+            page, "Show the &message in notifications, not just who and where", settings.toast_message
+        )
+        self.flash_box = self.check(
+            page,
+            "&Flash the taskbar button for mentions and private messages when the program is not in front",
+            settings.flash_taskbar,
+        )
+        self.tray_box = self.check(
+            page,
+            "&Keep running in the system tray when the window is closed (/quit really closes)",
+            settings.tray,
+        )
+        self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
+        self.lay_out(page, [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box])
+
         # ---- Friends: who you hear come and go (/notify, notify.py) ----
         page = pages["Friends"]
         self.notify_speak_box = self.check(
@@ -322,6 +357,7 @@ class SettingsDialog(wx.Dialog):
         self.on_buffers_toggle(None)
         self.on_people_toggle(None)
         self.on_dcc_toggle(None)
+        self.on_toasts_toggle(None)
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
@@ -351,6 +387,10 @@ class SettingsDialog(wx.Dialog):
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
         # What Enter does in the people list only matters with the list on.
         self.people_enter_box.Enable(self.people_box.GetValue())
+
+    def on_toasts_toggle(self, event: wx.CommandEvent | None) -> None:
+        # Showing the message only matters with notifications on.
+        self.toast_message_box.Enable(self.toasts_box.GetValue())
 
     def on_dcc_toggle(self, event: wx.CommandEvent | None) -> None:
         # The folder, ports and address only matter with DCC on.
@@ -567,6 +607,10 @@ class SettingsDialog(wx.Dialog):
             notify_list=self.kept_friends(),
             notify_speak=self.notify_speak_box.GetValue(),
             notify_first=self.notify_first_box.GetValue(),
+            toasts=self.toasts_box.GetValue(),
+            toast_message=self.toast_message_box.GetValue(),
+            flash_taskbar=self.flash_box.GetValue(),
+            tray=self.tray_box.GetValue(),
         )
 
 

@@ -12,7 +12,8 @@ each in its own file:
   finding_support.py  searching the messages, when a line arrived, the logs folder
   buffers_support.py  separate windows for each server, channel and conversation
   people_support.py   the people list beside the messages
-  notify_support.py   /notify, the friends list"""
+  notify_support.py   /notify, the friends list
+  alerts.py           Windows notifications, the taskbar button and the system tray"""
 
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ from simple_irc.settings.settings_store import (
     with_place_speech,
 )
 from simple_irc.ui import sounds, speech
+from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
@@ -76,6 +78,7 @@ class MainFrame(wx.Frame):
         self.buffers = Buffers(self)
         self.people = PeopleList(self)
         self.notify = NotifySupport(self)  # /notify, the friends list
+        self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
@@ -148,6 +151,7 @@ class MainFrame(wx.Frame):
         self.servers.setup()
         self.buffers.apply_setting()
         self.people.apply_setting()
+        self.alerts.apply_setting()
 
     # ---- what connections and scripts use (see Window in server_connection.py) ----
 
@@ -226,6 +230,8 @@ class MainFrame(wx.Frame):
         key = self.buffers.key_for(source, place)
         self.append_line(text, when, key, place, chat, mention)
         self.review.record(text, chat, mention, when)
+        if chat and mention:
+            self.alerts.message(text, source, place)
         if sound:
             self.play_sound(sound)
         speak = speak and self.buffers.heard(key, mention)
@@ -388,6 +394,7 @@ class MainFrame(wx.Frame):
             self.shortcuts.apply()
             self.buffers.apply_setting()
             self.people.apply_setting()
+            self.alerts.apply_setting()
             if saved:
                 self.add_message("Settings saved.", speak=True)
             else:
@@ -413,6 +420,9 @@ class MainFrame(wx.Frame):
             return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else ""
 
     def on_close(self, event: wx.CloseEvent) -> None:
+        if self.alerts.closing(event):
+            return  # only hidden, in the system tray
+        self.alerts.stop()
         for conn in self.servers.connections:
             conn.dcc.close_all()
         self.people.stop()

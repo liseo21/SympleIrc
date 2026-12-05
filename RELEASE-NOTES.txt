@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.5: RELEASE NOTES
+SIMPLE IRC CLIENT 1.6: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,14 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.6
+
+- A Notifications tab in settings, each choice off until you switch it on:
+  a Windows notification for mentions and private messages while another
+  program is in front (who and where, not what was said, unless you choose);
+  flashing the taskbar button; and keeping running in the system tray when
+  the window is closed.
 
 NEW IN 1.5
 

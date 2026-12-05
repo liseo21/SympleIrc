@@ -495,7 +495,7 @@ class TypedCommands:
         if command == "settings":
             frame.open_settings()
         elif command == "quit":
-            frame.Close()
+            frame.alerts.quit()
         elif command == "help":
             self.say(HELP)
         elif command == "speakown":

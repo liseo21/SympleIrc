@@ -1,6 +1,6 @@
 [project]
 name = "simple-irc"
-version = "35"
+version = "36"
 description = "An accessible IRC client for Windows, built for NVDA users."
 readme = "README.txt"
 requires-python = ">=3.12"

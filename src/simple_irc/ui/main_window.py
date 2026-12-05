@@ -10,7 +10,8 @@ each in its own file:
   places_support.py   the names list, and unread messages in other channels
   typing_helpers.py   Up and Down for what you typed before, Tab to finish names
   finding_support.py  searching the messages, when a line arrived, the logs folder
-  buffers_support.py  separate windows for each server, channel and conversation"""
+  buffers_support.py  separate windows for each server, channel and conversation
+  people_support.py   the people list beside the messages"""
 
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
 from simple_irc.ui.scripts_support import Scripting
@@ -66,6 +68,7 @@ class MainFrame(wx.Frame):
         self.typing = TypingHelpers(self)
         self.finding = Finding(self)
         self.buffers = Buffers(self)
+        self.people = PeopleList(self)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
@@ -83,6 +86,12 @@ class MainFrame(wx.Frame):
         messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
 
+        # Alt+P jumps to the people list, shown only if you switched it on.
+        self.people_label = wx.StaticText(panel, label="&People: not in a channel")
+        self.people_list = wx.ListBox(panel, name="People", size=(200, -1))
+        self.people_list.Bind(wx.EVT_KEY_DOWN, self.people.on_key)
+        self.people_list.Bind(wx.EVT_CONTEXT_MENU, self.people.on_menu)
+
         # Alt+T jumps to the typing box.
         input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
         # The box sees Tab itself, to finish names (typing_helpers.py), and moves on when there is none.
@@ -92,8 +101,17 @@ class MainFrame(wx.Frame):
 
         sizer.Add(self.windows_label, 0, wx.LEFT | wx.TOP, 8)
         sizer.Add(self.windows_list, 0, wx.EXPAND | wx.ALL, 8)
-        sizer.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
-        sizer.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
+        # The messages, with the people list to their right.
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        messages_column = wx.BoxSizer(wx.VERTICAL)
+        messages_column.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
+        messages_column.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
+        self.people_column = wx.BoxSizer(wx.VERTICAL)
+        self.people_column.Add(self.people_label, 0, wx.LEFT | wx.TOP, 8)
+        self.people_column.Add(self.people_list, 1, wx.EXPAND | wx.ALL, 8)
+        row.Add(messages_column, 1, wx.EXPAND)
+        row.Add(self.people_column, 0, wx.EXPAND)
+        sizer.Add(row, 1, wx.EXPAND)
         sizer.Add(input_label, 0, wx.LEFT, 8)
         sizer.Add(self.input_box, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -127,6 +145,7 @@ class MainFrame(wx.Frame):
         self.scripting.start()
         self.servers.setup()
         self.buffers.apply_setting()
+        self.people.apply_setting()
 
     # ---- what connections and scripts use (see Window in server_connection.py) ----
 
@@ -195,6 +214,7 @@ class MainFrame(wx.Frame):
     ) -> None:
         when = when or datetime.now()
         self.buffers.follow()  # first, so a line about where you just went is shown there
+        self.people.moved()
         key = self.buffers.key_for(source, place)
         self.append_line(text, when, key, place, chat, mention)
         self.review.record(text, chat, mention, when)
@@ -228,6 +248,10 @@ class MainFrame(wx.Frame):
             self.messages.Append(shown)
             self.line_times.append(when)
             self.trim_messages()
+
+    def show_people_list(self, on: bool) -> None:
+        self.people_column.ShowItems(on)
+        self.sizer.Layout()
 
     def show_windows_list(self, on: bool) -> None:
         self.sizer.Show(self.windows_label, on)
@@ -323,6 +347,7 @@ class MainFrame(wx.Frame):
             saved = save_settings(self.settings)
             self.shortcuts.apply()
             self.buffers.apply_setting()
+            self.people.apply_setting()
             self.own_box.SetValue(self.settings.speak_own)
             if saved:
                 self.add_message("Settings saved.", speak=True)
@@ -339,6 +364,7 @@ class MainFrame(wx.Frame):
         self.input_box.SetFocus()
 
     def on_close(self, event: wx.CloseEvent) -> None:
+        self.people.stop()
         self.scripting.stop()
         self.servers.shutdown()
         self.Destroy()

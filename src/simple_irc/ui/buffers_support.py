@@ -178,6 +178,7 @@ class Buffers:
                     conn.switch_to(found)
         self.synced = self.typing_key()
         self.refresh_list()
+        frame.people.moved()
 
     def typing_key(self) -> Key | None:
         """The window for where your typing goes now."""

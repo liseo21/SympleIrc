@@ -4,6 +4,15 @@ from __future__ import annotations
 
 import wx
 
+WORDS = {"~": "owner", "&": "admin", "@": "operator", "%": "half operator", "+": "voice"}
+
+
+def spoken_name(name: str, marks: str) -> str:
+    """How a name reads in a list: "alice, operator" rather than "@alice"."""
+    if name[:1] and name[:1] in marks and name[:1] in WORDS:
+        return f"{name[1:]}, {WORDS[name[0]]}"
+    return name
+
 
 class NamesDialog(wx.Dialog):
     """Pick a person, then talk to them privately, ask who they are, or put
@@ -48,10 +57,7 @@ class NamesDialog(wx.Dialog):
 
     def spoken(self, name: str) -> str:
         """How a name reads in the list: "alice, operator" rather than "@alice"."""
-        words = {"~": "owner", "&": "admin", "@": "operator", "%": "half operator", "+": "voice"}
-        if name[:1] in self.marks and name[:1] in words:
-            return f"{name[1:]}, {words[name[0]]}"
-        return name
+        return spoken_name(name, self.marks)
 
     def choose(self, action: str) -> None:
         index = self.name_list.GetSelection()

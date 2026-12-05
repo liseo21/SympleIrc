@@ -70,6 +70,7 @@ class Settings:
     # Separate windows for each server's status, channel and conversation (buffers_support.py).
     buffers: bool = False
     speak_shown_only: bool = False  # with separate windows: speak only the one you are in, and mentions
+    people_list: bool = False  # the people in the channel you are in, beside the messages (people_support.py)
 
 
 DEFAULT_PROFILE = ServerProfile()

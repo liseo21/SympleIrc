@@ -70,6 +70,9 @@ HELP = (
     "Then the Windows list, Alt N, shows them, with All messages first. "
     "Control Tab and Control Shift Tab go to the next and previous window, and Alt 1 to 9 go to one. "
     "Slash windows lists them, slash window name goes to one, and slash close closes the one you are in. "
+    "A list of the people in the channel you are in can be shown beside the messages, also in settings. "
+    "Alt P goes to it. Enter puts a name in the typing box, and the Applications key gives a menu "
+    "to talk privately, ask who they are, change their rank or kick them. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
 )
 

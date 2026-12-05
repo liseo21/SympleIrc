@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 35 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 36 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -538,26 +538,46 @@ Until now every message went into one list. Now you can choose, in settings, to 
 - Finding (Control+F, F3) and Control+T work in the window you are in. The review keys and repeat keys still cover everything, as before. Switching separate windows on shows what came before, because every line is kept in its window from the start.
 - Tested with 26 new automatic tests in the real window, built hidden: every command with separate windows on, the Windows list, the keys, speech, closing, and labels and Alt keys. And for real: the program connected to a test server, and the windows filled from the network as messages arrived.
 
+**Your checklist** (all passed)
+
+- [x] With separate windows off, the program works exactly as in version 34.
+- [x] Switch on separate windows in settings. Alt+N goes to the Windows list, and NVDA reads each window as you arrow through it.
+- [x] Choosing a channel's window shows only that channel, and what you type goes there.
+- [x] Control+Tab and Alt+1 to 9 move between windows and say where you are.
+- [x] A message in another channel shows as new in the Windows list, and `/close` in a private conversation closes it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 36: a people list beside the messages, if you want it
+
+Control+N has always shown who is in a channel, in a window you open and close. Now, if you choose, the list can stay beside the messages all the time, for the channel you are in. It is off unless you switch it on, like separate windows.
+
+- **The people list.** Switch on "Show the people in the channel you are in, beside the messages" in settings (Alt+I). Alt+P goes to it. Each person reads like the Control+N window, "alice, operator", with operators first, and its label says the channel and how many people, such as "People in #python, 12 people".
+- **It follows you.** It shows the channel you are typing to, or with separate windows on, the channel window you are in, and changes as soon as you go somewhere else. In a private conversation or a status window it says you are not in a channel.
+- **It keeps up, but does not move you.** People joining, leaving, changing nickname and changing rank are checked every second. While you are in the list it stays still, so you are not moved off the person you are on; it catches up once you leave it.
+- **What you can do with someone:** Enter puts their name in the typing box. The Applications key, or Shift+F10, gives a menu: talk privately, who is this, insert the name, make or remove an operator, give or take voice, and kick from the channel. The rank and kick choices only work if you are an operator, and the server says so if you are not.
+- Tested with 12 new automatic tests in the real window, built hidden: who is shown, keeping up, staying still while you read, Enter, every menu choice, a private conversation, separate windows, and labels and Alt keys. And for real: connected to a test server, the list showed the channel's people with their ranks, someone joining appeared within a second, and "Who is this?" asked the server about the person chosen.
+
 **Your checklist**
 
-- [ ] With separate windows off, the program works exactly as in version 34.
-- [ ] Switch on separate windows in settings. Alt+N goes to the Windows list, and NVDA reads each window as you arrow through it.
-- [ ] Choosing a channel's window shows only that channel, and what you type goes there.
-- [ ] Control+Tab and Alt+1 to 9 move between windows and say where you are.
-- [ ] A message in another channel shows as new in the Windows list, and `/close` in a private conversation closes it.
+- [ ] With the people list off, the program works as in version 35.
+- [ ] Switch on the people list in settings. Alt+P goes to it, and NVDA reads its label and each person with their rank.
+- [ ] Enter on a person puts their name in the typing box.
+- [ ] The Applications key opens the menu, and "Who is this?" says who they are.
+- [ ] With separate windows on as well, each channel's window shows its own people.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 34. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 35. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 35** (separate windows) passed my own tests; its checklist is for you.
+- **Version 36** (the people list) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 34 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 35 you have.
 
-## Quick reference for version 35
+## Quick reference for version 36
 
 ### Keys
 
@@ -575,6 +595,7 @@ Until now every message went into one list. Now you can choose, in settings, to 
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 - With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
+- With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box; the Applications key gives a menu of what you can do with them.
 
 ### Commands
 

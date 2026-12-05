@@ -81,6 +81,10 @@ class SettingsDialog(wx.Dialog):
         self.shown_only_box = wx.CheckBox(
             self, label="With separate windows, speak onl&y the one you are in, and mentions"
         )
+        self.people_box = wx.CheckBox(
+            self, label="Show the people &in the channel you are in, beside the messages"
+        )
+        self.people_box.SetValue(settings.people_list)
         self.buffers_box.SetValue(settings.buffers)
         self.shown_only_box.SetValue(settings.speak_shown_only)
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
@@ -107,6 +111,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.words_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.buffers_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.shown_only_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.people_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.label_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.review_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.chat_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -205,4 +210,5 @@ class SettingsDialog(wx.Dialog):
             scripts_ask_raw=self.raw_box.GetValue(),
             buffers=self.buffers_box.GetValue(),
             speak_shown_only=self.shown_only_box.GetValue(),
+            people_list=self.people_box.GetValue(),
         )

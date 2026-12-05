@@ -1,0 +1,162 @@
+"""The people list beside the messages (people_support.py), in the real
+window, built hidden."""
+
+import unittest
+from unittest import mock
+
+import wx
+
+from test_window import WindowTestCase, alt_key, check_labels, settle
+
+
+class OffTests(WindowTestCase):
+    def test_off_by_default(self):
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS
+
+        self.assertFalse(DEFAULT_SETTINGS.people_list)
+        self.sign_in()
+        self.assertFalse(self.frame.people_list.IsShown())
+
+
+class PeopleTestCase(WindowTestCase):
+    settings_changes = {"people_list": True}
+
+    def people(self):
+        listbox = self.frame.people_list
+        return [listbox.GetString(i) for i in range(listbox.GetCount())]
+
+    def choose(self, spoken):
+        self.frame.people_list.SetSelection(self.people().index(spoken))
+
+
+class PeopleTests(PeopleTestCase):
+    def test_who_is_in_the_channel(self):
+        self.sign_in()
+        self.assertTrue(self.frame.people_list.IsShown())
+        self.assertEqual(self.people(), ["bob, operator", "carol, voice", "Apple"])
+        self.assertEqual(self.frame.people_label.GetLabel(), "&People in #test, 3 people")
+
+    def test_it_keeps_up(self):
+        conn = self.sign_in()
+        conn.handle_line(":dave!u@h JOIN #test")
+        conn.handle_line(":carol!u@h PART #test")
+        conn.handle_line(":Apple!u@h MODE #test +v dave")
+        self.frame.people.refresh()
+        self.assertEqual(self.people(), ["bob, operator", "dave, voice", "Apple"])
+
+    def test_it_stays_still_while_you_read_it(self):
+        conn = self.sign_in()
+        self.choose("carol, voice")
+        conn.handle_line(":aaron!u@h JOIN #test")
+        with mock.patch.object(wx.Window, "FindFocus", return_value=self.frame.people_list):
+            self.frame.people.refresh()
+            self.assertNotIn("aaron", self.people())
+        self.frame.people.refresh()
+        self.assertIn("aaron", self.people())
+        self.assertEqual(self.frame.people.chosen(), "carol", "you were moved off the person you were on")
+
+    def test_enter_puts_the_name_in_the_typing_box(self):
+        self.sign_in()
+        self.choose("bob, operator")
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(wx.WXK_RETURN)
+        key.SetEventObject(self.frame.people_list)
+        self.frame.people_list.GetEventHandler().ProcessEvent(key)
+        self.assertEqual(self.frame.input_box.GetValue(), "bob: ")
+
+    def test_the_menu_does_what_it_says(self):
+        conn = self.sign_in()
+        self.choose("carol, voice")
+        people = self.frame.people
+        expected = {
+            "&Who is this?": "WHOIS carol",
+            "Make an &operator (+o)": "MODE #test +o carol",
+            "&Remove operator (-o)": "MODE #test -o carol",
+            "Give &voice (+v)": "MODE #test +v carol",
+            "Take voice &away (-v)": "MODE #test -v carol",
+            "&Kick from the channel": "KICK #test carol",
+        }
+        for item_id, (label, _) in zip(people.action_ids, people.actions, strict=True):
+            with self.subTest(label):
+                self.frame.commands.handle("/channel #test")  # Talk privately takes you to carol
+                settle()
+                self.choose("carol, voice")
+                conn.sent.clear()
+                self.assertTrue(self.frame.ProcessEvent(wx.CommandEvent(wx.wxEVT_MENU, item_id)))
+                settle()
+                if label in expected:
+                    self.assertEqual(conn.sent, [expected[label]])
+        self.assertIn("carol", conn.queries)  # Talk privately
+        self.assertIn("carol", self.frame.input_box.GetValue())  # Insert name
+
+    def test_the_menu_itself(self):
+        self.sign_in()
+        menu = self.frame.people.menu()
+        labels = [item.GetItemLabel() for item in menu.GetMenuItems() if not item.IsSeparator()]
+        menu.Destroy()
+        self.assertEqual(len(labels), 8)
+        keys = [alt_key(label) for label in labels]
+        self.assertNotIn(None, keys)
+        self.assertEqual(len(keys), len(set(keys)), "two menu items share a key")
+        with mock.patch.object(self.frame, "PopupMenu") as popup:
+            self.frame.people.on_menu(wx.ContextMenuEvent())
+            popup.assert_not_called()  # nobody chosen yet
+            self.choose("bob, operator")
+            self.frame.people.on_menu(wx.ContextMenuEvent())
+            popup.assert_called_once()
+
+    def test_nobody_chosen(self):
+        self.sign_in()
+        self.frame.people.act(self.frame.people.actions[1][1])
+        settle()
+        self.assertIn("Choose someone in the people list first.", self.lines()[-1])
+
+    def test_not_in_a_channel(self):
+        self.sign_in()
+        self.frame.commands.handle("/query carol")
+        settle()
+        self.assertEqual(self.people(), [])
+        self.assertEqual(self.frame.people_label.GetLabel(), "&People: not in a channel")
+        self.frame.commands.handle("/channel #test")
+        settle()
+        self.assertEqual(len(self.people()), 3)
+
+    def test_switching_it_off(self):
+        self.sign_in()
+        from dataclasses import replace
+
+        self.frame.settings = replace(self.frame.settings, people_list=False)
+        self.frame.people.apply_setting()
+        self.assertFalse(self.frame.people_list.IsShown())
+        self.assertFalse(self.frame.people.timer.IsRunning())
+
+    def test_labels_with_the_list_shown(self):
+        self.sign_in()
+        check_labels(self, self.frame, extra_keys=[alt_key(self.frame.GetMenuBar().GetMenuLabel(0))])
+
+
+class WithWindowsTests(PeopleTestCase):
+    settings_changes = {"people_list": True, "buffers": True}
+
+    def test_each_channel_window_shows_its_own_people(self):
+        conn = self.sign_in()
+        for line in (
+            ":Apple!u@h JOIN #two",
+            ":srv 353 Apple = #two :Apple zed",
+            ":srv 366 Apple #two :End",
+        ):
+            conn.handle_line(line)
+        settle()
+        self.frame.commands.handle("/window #two")
+        settle()
+        self.assertEqual(self.people(), ["Apple", "zed"])
+        self.frame.commands.handle("/window #test")
+        settle()
+        self.assertEqual(self.people(), ["bob, operator", "carol, voice", "Apple"])
+        self.frame.commands.handle("/window Local status")
+        settle()
+        self.assertEqual(self.people(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

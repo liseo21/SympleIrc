@@ -439,24 +439,23 @@ The things most IRC users expect, which were missing.
 3. Reconnect. You are signed in with your password, as the certificate is not known yet.
 4. Type `/msg NickServ CERT ADD`. From the next connection on, the certificate signs you in.
 
-**Your checklist**
+**Your checklist** (all passed)
 
-- [ ] The server window reads the new certificate box and Browse button well with NVDA, and the password label says it is locked to your Windows account.
-- [ ] Choosing a file that is not a certificate gives a clear message when you press OK.
-- [ ] With a certificate on Libera.Chat, steps 1 to 4 above end with "Signed in with your certificate." when you reconnect.
-- [ ] `/fingerprint` says the fingerprints are in the message list.
-- [ ] Connecting with just a password works as before.
+- [x] The server window reads the new certificate box and Browse button well with NVDA, and the password label says it is locked to your Windows account.
+- [x] Choosing a file that is not a certificate gives a clear message when you press OK.
+- [x] With a certificate on Libera.Chat, steps 1 to 4 above end with "Signed in with your certificate." when you reconnect.
+- [x] `/fingerprint` says the fingerprints are in the message list.
+- [x] Connecting with just a password works as before.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 29. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 30. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 30** (signing in with a certificate) passed my own tests; its checklist is for you, and needs a real network such as Libera.Chat.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 29 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 30 you have.
 
 ## Quick reference for version 30
 

@@ -196,6 +196,17 @@ class ConnectTests(ConnectionTestCase):
         self.wait_for_text("bob: after")
         self.assertTrue(conn.connected)
 
+    def test_text_that_cannot_be_sent_as_is_is_still_sent(self):
+        # Half of a character (from a broken paste or a script) cannot be
+        # written as UTF-8. It becomes ? instead of the line being lost.
+        conn, client = self.connect()
+        client.welcome()
+        conn.send_raw("PRIVMSG #x :raw \ud800 line")
+        self.assertEqual(client.expect("PRIVMSG"), "PRIVMSG #x :raw ? line")
+        conn.send_chat("#x", "chat \udfff line")
+        self.assertEqual(client.expect("PRIVMSG"), "PRIVMSG #x :chat ? line")
+        self.assertTrue(conn.connected)
+
     def test_sign_in_before_registration(self):
         conn, client = self.connect(password="pw")
         client.expect("CAP LS 302")

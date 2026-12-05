@@ -152,6 +152,8 @@ def fn_chr(a: list[str]) -> str:
     code = _int(a, 0)
     if not 0 < code < 0x110000:
         raise ScriptError("$chr needs a number from 1 up")
+    if 0xD800 <= code <= 0xDFFF:
+        raise ScriptError(f"$chr({code}) is not a character: 55296 to 57343 are only halves of one")
     return chr(code)
 
 

@@ -38,6 +38,13 @@ def irc_lower(nick: str) -> str:
     return nick.translate(_IRC_LOWER)
 
 
+def sendable(text: str) -> str:
+    """text with anything that cannot be written as UTF-8 turned into ?. That is
+    half of a character, which a broken paste or a script can produce: left in,
+    it would stop the whole line from being sent."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
 def split_text(text: str, limit: int) -> list[str]:
     """Cut text into pieces of at most limit bytes (in UTF-8), at spaces where
     possible, and never in the middle of a character."""

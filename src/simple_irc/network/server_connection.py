@@ -33,7 +33,14 @@ from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
-from simple_irc.protocol.irc_protocol import decode_line, irc_lower, parse_channels, split_text, strip_codes
+from simple_irc.protocol.irc_protocol import (
+    decode_line,
+    irc_lower,
+    parse_channels,
+    sendable,
+    split_text,
+    strip_codes,
+)
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 
@@ -292,6 +299,7 @@ class ServerConnection:
         """Send a message, split into as many lines as it takes. A line to the
         server can only be 512 bytes, and the server adds your full address
         when passing it on, so each piece leaves room for that."""
+        target, text = sendable(target), sendable(text)
         room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
         if action:
             room -= len("\x01ACTION \x01")
@@ -301,7 +309,7 @@ class ServerConnection:
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are
         sent in the order they were given."""
-        line = line.replace("\r", "").replace("\n", "")
+        line = sendable(line.replace("\r", "").replace("\n", ""))
         if self.writer is None:
             self.add_message("Not connected right now.", speak=True)
         elif network.in_loop():

@@ -392,6 +392,13 @@ class FunctionTests(EngineTestCase):
         self.alias("u")
         self.assertIn("unknown identifier $nosuchthing", self.host.reports[0])
 
+    def test_chr_refuses_numbers_that_are_not_characters(self):
+        # 55296 to 57343 are only halves of a character, and cannot be sent.
+        self.load("alias c echo $chr(55296)")
+        self.alias("c")
+        self.assertEqual(self.host.echoes, [])
+        self.assertIn("is not a character", self.host.reports[0])
+
     def test_calc_is_safe(self):
         self.assertEqual(safe_calc("1 + 2"), "3")
         for bad in ("__import__('os')", "9 ^ 1000", "1/0", "abc", "1e308*10"):

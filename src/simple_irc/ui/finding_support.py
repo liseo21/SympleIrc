@@ -73,12 +73,13 @@ class Finding:
             text = dialog.GetValue()
         finally:
             dialog.Destroy()
-        self.find(text)
+        if text.strip():
+            self.find(text)
 
     def find(self, text: str) -> None:
         """/find text: find it, going older from the line you are on, or from the newest."""
         if not text.strip():
-            self.say("Type what to find, like /find hello.")
+            self.ask()  # /find on its own does what Control+F does
             return
         self.query = text.strip()
         self.next(-1)

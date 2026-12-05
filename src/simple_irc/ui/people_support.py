@@ -2,16 +2,17 @@
 are in, kept beside the messages and up to date (Alt+P goes to it).
 
 Each person reads as "alice, operator", like the Control+N window. Enter puts
-their name in the typing box. The Applications key (or Shift+F10) gives a menu
-of what you can do with them: talk privately, ask who they are, or, if you are
-an operator, change their rank or kick them.
+their name in the typing box. Control+Q talks privately with them, and
+Control+P starts a private message to them in the typing box, without leaving
+where you are. The Applications key (or Shift+F10) gives a menu of what you
+can do with them: those, ask who they are, or, if you are an operator, change
+their rank or kick them.
 
 While you are in the list it stays still, so people joining and leaving do not
 move you; it catches up once you leave it, or go to another channel."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import wx
@@ -33,28 +34,20 @@ class PeopleList:
         self.where: tuple[str, str] | None = None  # (server id, channel) now shown
         self.timer = wx.Timer(frame)
         frame.Bind(wx.EVT_TIMER, lambda event: self.refresh(), self.timer)
-        # What the menu offers: (label, what it does with a nickname).
-        self.actions: list[tuple[str, Callable[[ServerConnection, str, str], object]]] = [
-            ("&Talk privately", lambda conn, channel, nick: conn.handle_command("query", nick)),
-            ("&Who is this?", lambda conn, channel, nick: conn.handle_command("whois", nick)),
-            ("&Insert name in the typing box", lambda conn, channel, nick: self.insert(nick)),
-            (
-                "Make an &operator (+o)",
-                lambda conn, channel, nick: conn.handle_command("mode", f"{channel} +o {nick}"),
-            ),
-            (
-                "&Remove operator (-o)",
-                lambda conn, channel, nick: conn.handle_command("mode", f"{channel} -o {nick}"),
-            ),
-            (
-                "Give &voice (+v)",
-                lambda conn, channel, nick: conn.handle_command("mode", f"{channel} +v {nick}"),
-            ),
-            (
-                "Take voice &away (-v)",
-                lambda conn, channel, nick: conn.handle_command("mode", f"{channel} -v {nick}"),
-            ),
-            ("&Kick from the channel", lambda conn, channel, nick: conn.handle_command("kick", nick)),
+        # What the menu offers: (label, the slash command it runs, with {nick} and
+        # {channel} filled in). Like every shortcut, each one is a command you could
+        # type (shortcuts.py). /msg is put in the typing box for you to finish, and
+        # inserting the name only changes the typing box, so it has no command.
+        self.actions: list[tuple[str, str]] = [
+            ("&Talk privately\tCtrl+Q", "/query {nick}"),
+            ("Send a private &message\tCtrl+P", "/msg {nick} "),
+            ("&Who is this?", "/whois {nick}"),
+            ("&Insert name in the typing box", ""),
+            ("Make an &operator (+o)", "/mode {channel} +o {nick}"),
+            ("&Remove operator (-o)", "/mode {channel} -o {nick}"),
+            ("Give &voice (+v)", "/mode {channel} +v {nick}"),
+            ("Take voice &away (-v)", "/mode {channel} -v {nick}"),
+            ("&Kick from the channel", "/kick {nick}"),
         ]
         self.action_ids = [wx.NewIdRef() for _ in self.actions]
         for item_id, (_, action) in zip(self.action_ids, self.actions, strict=True):
@@ -144,20 +137,41 @@ class PeopleList:
         box.SetInsertionPointEnd()
         box.SetFocus()
 
-    def act(self, action: Callable[[ServerConnection, str, str], object]) -> None:
+    def message(self, nick: str) -> None:
+        """Start a private message to nick in the typing box: Enter sends it, and
+        you stay where you are. What was already typed becomes the message."""
+        box = self.frame.input_box
+        text = box.GetValue().strip()
+        box.SetValue(f"/msg {nick} {text}")
+        box.SetInsertionPointEnd()
+        box.SetFocus()
+
+    def act(self, command: str) -> None:
+        """Run one of the menu's commands for the person you are on."""
         found, nick = self.place(), self.chosen()
         if found is None or nick is None:
             self.frame.add_message("Choose someone in the people list first.", speak=True)
             return
         conn, channel = found
-        action(conn, channel, nick)
+        if not command:
+            self.insert(nick)
+        elif command.startswith("/msg "):
+            self.message(nick)
+        else:
+            self.frame.commands.handle(command.format(nick=nick, channel=channel), connection=conn)
 
     def on_key(self, event: wx.KeyEvent) -> None:
-        """Enter puts the name in the typing box."""
-        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+        """Enter puts the name in the typing box. Control+Q talks privately with
+        them, and Control+P starts a private message to them."""
+        code = event.GetKeyCode()
+        if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             nick = self.chosen()
             if nick:
                 self.insert(nick)
+            return
+        plain_control = event.ControlDown() and not (event.AltDown() or event.ShiftDown())
+        if plain_control and code in (ord("Q"), ord("P")):
+            self.act(self.actions[0 if code == ord("Q") else 1][1])
             return
         event.Skip()
 

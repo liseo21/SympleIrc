@@ -18,6 +18,7 @@ from typing import Any
 from simple_irc.network import client_certificate, proxy
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 from simple_irc.settings import secret
+from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
 
 
@@ -71,6 +72,9 @@ class Settings:
     buffers: bool = False
     speak_shown_only: bool = False  # with separate windows: speak only the one you are in, and mentions
     people_list: bool = False  # the people in the channel you are in, beside the messages (people_support.py)
+    # Your own shortcut keys, on top of the ones the program comes with (/bind, key_bindings.py):
+    # (key, command), and an empty command means the key does nothing.
+    key_bindings: tuple[tuple[str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -289,7 +293,14 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches = {}
     for item in fields(Settings):
         default = getattr(DEFAULT_SETTINGS, item.name)
-        if item.name in ("servers", "ignored", "mention_words", "place_speech", "scripts_raw_allowed"):
+        if item.name in (
+            "servers",
+            "ignored",
+            "mention_words",
+            "place_speech",
+            "scripts_raw_allowed",
+            "key_bindings",
+        ):
             continue
         if type(data.get(item.name)) is type(default):
             switches[item.name] = data[item.name]
@@ -297,6 +308,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
+    switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]

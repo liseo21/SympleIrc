@@ -202,7 +202,7 @@ class WindowsTests(BuffersTestCase):
             self.lines()[-1],
         )
         self.go("9")
-        self.assertIn("No window called 9", self.lines()[-1])
+        self.assertEqual(self.speaker.spoken[-1], "There are only 4 windows.")  # as Alt+9 says
 
     def test_finding_searches_the_window_you_are_in(self):
         self.sign_in()

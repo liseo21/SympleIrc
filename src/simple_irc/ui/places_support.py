@@ -105,6 +105,8 @@ class Places:
             frame.input_box.SetFocus()
         if action == "query":
             conn.handle_command("query", nick)
+        elif action == "message":
+            frame.people.message(nick)
         elif action == "whois":
             conn.handle_command("whois", nick)
         else:

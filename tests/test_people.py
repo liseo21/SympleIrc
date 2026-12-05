@@ -94,7 +94,9 @@ class PeopleTests(PeopleTestCase):
         menu = self.frame.people.menu()
         labels = [item.GetItemLabel() for item in menu.GetMenuItems() if not item.IsSeparator()]
         menu.Destroy()
-        self.assertEqual(len(labels), 8)
+        self.assertEqual(len(labels), 9)
+        self.assertIn("&Talk privately\tCtrl+Q", labels)  # the menu tells you the hotkeys
+        self.assertIn("Send a private &message\tCtrl+P", labels)
         keys = [alt_key(label) for label in labels]
         self.assertNotIn(None, keys)
         self.assertEqual(len(keys), len(set(keys)), "two menu items share a key")
@@ -104,6 +106,69 @@ class PeopleTests(PeopleTestCase):
             self.choose("bob, operator")
             self.frame.people.on_menu(wx.ContextMenuEvent())
             popup.assert_called_once()
+
+    def press(self, letter, control=True, shift=False):
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(ord(letter))
+        key.SetControlDown(control)
+        key.SetShiftDown(shift)
+        key.SetEventObject(self.frame.people_list)
+        self.frame.people_list.GetEventHandler().ProcessEvent(key)
+        settle()
+
+    def test_control_q_talks_privately(self):
+        conn = self.sign_in()
+        self.choose("carol, voice")
+        self.press("Q")
+        self.assertEqual(conn.channel, "carol")
+        self.assertIn("carol", conn.queries)
+
+    def test_control_p_starts_a_private_message(self):
+        conn = self.sign_in()
+        self.choose("bob, operator")
+        self.press("P")
+        box = self.frame.input_box
+        self.assertEqual(box.GetValue(), "/msg bob ")
+        self.assertEqual(box.GetInsertionPoint(), len("/msg bob "))
+        self.assertEqual(conn.channel, "#test", "a private message should not move you")
+        box.AppendText("are you there?")
+        self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
+        settle()
+        self.assertIn("PRIVMSG bob :are you there?", conn.sent)
+        self.assertEqual(conn.channel, "#test")
+
+    def test_what_was_typed_becomes_the_message(self):
+        self.sign_in()
+        self.frame.input_box.SetValue("hello there ")
+        self.choose("bob, operator")
+        self.press("P")
+        self.assertEqual(self.frame.input_box.GetValue(), "/msg bob hello there")
+
+    def test_other_keys_are_left_alone(self):
+        conn = self.sign_in()
+        self.choose("carol, voice")
+        self.press("Q", control=False)  # plain letters jump to a name, as in any list
+        self.press("Q", shift=True)
+        self.assertEqual(conn.channel, "#test")
+        self.assertEqual(self.frame.input_box.GetValue(), "")
+
+    def test_the_names_window_can_send_a_private_message(self):
+        conn = self.sign_in()
+        frame = self.frame
+
+        def answer(dialog):
+            self.shown.append(type(dialog).__name__)
+            dialog.name_list.SetSelection(1)  # carol
+            from test_window import press
+
+            press(dialog.message_button)
+            return getattr(dialog, "ended", wx.ID_CANCEL)
+
+        with mock.patch.object(self, "show_modal", answer):
+            frame.places.show_names()
+        self.assertIn("NamesDialog", self.shown)
+        self.assertEqual(frame.input_box.GetValue(), "/msg carol ")
+        self.assertEqual(conn.channel, "#test")
 
     def test_nobody_chosen(self):
         self.sign_in()

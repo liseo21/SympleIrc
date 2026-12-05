@@ -187,7 +187,7 @@ class SpeakCommandTests(unittest.TestCase):
         frame, conn = connected()
         conn.switch_to("#a")
         self.assertEqual(
-            self.typed(frame, "/speak loud"), "Usage: /speak all, /speak mentions, or /speak off"
+            self.typed(frame, "/speak loud"), "Usage: /speak all, /speak mentions, /speak off, or /speak next"
         )
         conn.channel = None
         self.assertEqual(

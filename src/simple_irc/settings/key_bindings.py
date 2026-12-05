@@ -1,0 +1,161 @@
+"""Which key runs which slash command (shortcuts.py makes the keys).
+
+Keys are written as text, such as "Ctrl+Shift+J", so they can be saved in the
+settings file and typed in /bind. A command ending in " ..." is not run: it is
+put in the typing box for you to finish, so "/join ..." puts "/join " there,
+and a slip of the finger never sends or changes anything.
+
+DEFAULT_KEYS is every key the program comes with. Your own choices (/bind and
+/unbind, kept in Settings.key_bindings) go on top: a key with an empty command
+does nothing."""
+
+from __future__ import annotations
+
+FINISH = " ..."  # a command ending in this is put in the typing box, not run
+
+MODIFIERS = ("Ctrl", "Alt", "Shift")  # in the order they are written
+MODIFIER_WORDS = {"ctrl": "Ctrl", "control": "Ctrl", "ctl": "Ctrl", "alt": "Alt", "shift": "Shift"}
+NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgdn": "PageDown", "tab": "Tab"}
+NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
+
+MAX_BINDINGS = 200  # most of your own key choices kept
+
+# (key, command, group). The "repeat" and "window" groups can be switched off in
+# settings; the rest are always on.
+DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
+    ("Ctrl+0", "/repeat mention", "repeat"),
+    *((f"Ctrl+{n}", f"/repeat {n}", "repeat") for n in range(1, 10)),
+    ("Ctrl+PageUp", "/previousserver", ""),
+    ("Ctrl+PageDown", "/nextserver", ""),
+    ("Ctrl+L", "/links", ""),
+    ("Ctrl+Shift+C", "/copylink", ""),
+    ("Ctrl+N", "/people", ""),
+    ("Ctrl+U", "/unread", ""),
+    ("Ctrl+J", "/jump", ""),
+    ("Ctrl+F", "/find", ""),
+    ("F3", "/findnext", ""),
+    ("Shift+F3", "/findprevious", ""),
+    ("Ctrl+T", "/when", ""),
+    # Version 39: a key for just about everything. Ones that only tell you
+    # something run at once; the rest are put in the typing box to finish.
+    ("F1", "/help", ""),
+    ("F5", "/reload", ""),
+    ("Ctrl+Shift+T", "/topic", ""),
+    ("Ctrl+Shift+S", "/servers", ""),
+    ("Ctrl+Shift+L", "/channels", ""),
+    ("Ctrl+Shift+O", "/openlink", ""),
+    ("Ctrl+Shift+B", "/speak next", ""),
+    ("Ctrl+Shift+J", "/join ...", ""),
+    ("Ctrl+Shift+P", "/part ...", ""),
+    ("Ctrl+Shift+M", "/msg ...", ""),
+    ("Ctrl+Shift+E", "/me ...", ""),
+    ("Ctrl+Shift+Q", "/query ...", ""),
+    ("Ctrl+Shift+X", "/close ...", ""),
+    ("Ctrl+Shift+W", "/whois ...", ""),
+    ("Ctrl+Shift+N", "/nick ...", ""),
+    ("Ctrl+Shift+A", "/away ...", ""),
+    ("Ctrl+Shift+I", "/invite ...", ""),
+    ("Ctrl+Shift+K", "/kick ...", ""),
+    ("Ctrl+Shift+G", "/ignore ...", ""),
+    ("Ctrl+Shift+U", "/unignore ...", ""),
+    ("Ctrl+Shift+R", "/reconnect ...", ""),
+    ("Ctrl+Shift+D", "/disconnect ...", ""),
+    # Separate windows, when they are on (buffers_support.py).
+    ("Ctrl+Tab", "/window next", "window"),
+    ("Ctrl+Shift+Tab", "/window previous", "window"),
+    ("Alt+0", "/windows", "window"),
+    *((f"Alt+{n}", f"/window {n}", "window") for n in range(1, 10)),
+)
+
+# Keys the window already uses for something else.
+MENU_KEYS = ("Ctrl+,",)
+
+
+def parse_key(text: str) -> str | None:
+    """A key as typed ("control shift j", "Ctrl+Page Up", "F5") written the one
+    way it is kept ("Ctrl+Shift+J"), or None if it is not a key that can be used."""
+    words = text.replace("+", " ").replace("-", " ").lower().split()
+    found: set[str] = set()
+    rest: list[str] = []
+    for word in words:
+        if word in MODIFIER_WORDS and not rest:
+            found.add(MODIFIER_WORDS[word])
+        else:
+            rest.append(word)
+    name = "".join(rest)
+    if len(name) == 1 and (name.isascii() and name.isalnum()):
+        key = name.upper()
+    elif name == "," or name == "comma":
+        key = ","
+    elif name in NAMED_KEYS:
+        key = NAMED_KEYS[name]
+    else:
+        return None
+    return "+".join([m for m in MODIFIERS if m in found] + [key])
+
+
+def spoken_key(key: str) -> str:
+    """How a key is said: "Control+Shift+J"."""
+    names = {"Ctrl": "Control", "PageUp": "Page Up", "PageDown": "Page Down"}
+    return "+".join(names.get(part, part) for part in key.split("+"))
+
+
+def refused(key: str) -> str | None:
+    """Why a key cannot be given a command, or None if it can. Keys that typing,
+    the window's boxes and menus, the people list or NVDA need are kept clear."""
+    *mods, name = key.split("+")
+    function_key = name.startswith("F") and name[1:].isdigit()
+    if "Ctrl" in mods and "Alt" in mods:
+        return "Control+Alt keys are left for NVDA and other programs."
+    if key in MENU_KEYS:
+        return f"{spoken_key(key)} opens the settings window."
+    if name == "F10" or key == "Alt+F4":
+        return f"{spoken_key(key)} belongs to Windows."
+    if not function_key and mods in ([], ["Shift"]):
+        return f"{spoken_key(key)} is needed for typing."
+    if not function_key and mods == ["Alt"] and name.isalpha() and name != "Tab":
+        return "Alt and a letter belong to the boxes and menus in the window."
+    if mods in (["Alt"], ["Alt", "Shift"]) and name == "Tab":
+        return f"{spoken_key(key)} belongs to Windows."
+    if mods == ["Ctrl"] and name in "ACVXZY" and len(name) == 1:
+        return f"{spoken_key(key)} is needed for typing: cut, copy, paste, undo and select all."
+    if mods == ["Ctrl"] and name in ("Q", "P"):
+        return f"{spoken_key(key)} talks to someone in the people list."
+    return None
+
+
+def key_table(bindings: tuple[tuple[str, str], ...]) -> list[tuple[str, str, str]]:
+    """Every key and its command: the defaults, with your own choices on top.
+    Your own keys are always on, whatever the settings say about groups."""
+    yours = dict(bindings)
+    table = [(key, command, group) for key, command, group in DEFAULT_KEYS if key not in yours]
+    table += [(key, command, "") for key, command in yours.items() if command]
+    return table
+
+
+def with_binding(
+    bindings: tuple[tuple[str, str], ...], key: str, command: str
+) -> tuple[tuple[str, str], ...]:
+    """bindings with key given command ("" for nothing). A key put back as it
+    came is not kept, so the defaults can still change in later versions."""
+    kept = tuple(item for item in bindings if item[0] != key)
+    default = next((c for k, c, _ in DEFAULT_KEYS if k == key), "")
+    if command == default:
+        return kept
+    return (*kept, (key, command))[-MAX_BINDINGS:]
+
+
+def clean_bindings(raw: object) -> tuple[tuple[str, str], ...]:
+    """Your key choices from the settings file: [key, command] each, checked again."""
+    if not isinstance(raw, list):
+        return ()
+    result: tuple[tuple[str, str], ...] = ()
+    for item in raw:
+        if not (isinstance(item, list | tuple) and len(item) == 2 and all(isinstance(p, str) for p in item)):
+            continue
+        key = parse_key(item[0])
+        command = " ".join(item[1].split())
+        if key is None or refused(key) or (command and not command.startswith("/")):
+            continue
+        result = with_binding(result, key, command[:400])
+    return result

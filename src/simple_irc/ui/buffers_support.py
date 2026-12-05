@@ -249,8 +249,11 @@ class Buffers:
             self.say(f"{len(windows)} windows: {names}.")
             return
         wanted = argument.strip()
-        if wanted.isdigit() and 1 <= int(wanted) <= len(windows):
-            self.go(windows[int(wanted) - 1])
+        if wanted.lower() in ("next", "previous"):
+            self.step(1 if wanted.lower() == "next" else -1)  # Control+Tab, Control+Shift+Tab
+            return
+        if wanted.isdigit() and int(wanted) >= 1:
+            self.jump(int(wanted))  # Alt+1 to 9
             return
         lowered = wanted.lower()
         matches = [b for b in windows if self.label(b).lower().startswith(lowered)]

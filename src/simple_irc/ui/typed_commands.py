@@ -11,6 +11,7 @@ import wx
 from simple_irc.network import client_certificate
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
 from simple_irc.ui.links_support import copy_to_clipboard
 
@@ -23,7 +24,9 @@ NO_SERVER = "No server is set up. Press Control+comma to add one."
 HELP = (
     "Commands: /join channel, /part, /nick newname, /msg name message, "
     "/me action, /quit. Anything else you type is sent to the channel. "
+    "Every shortcut key does the same as a command you can type, so anything a key does can be typed. "
     "Control 1 to 9 repeat the latest messages. Control 0 repeats the last mention. "
+    "Slash repeat number, or slash repeat mention, does the same. "
     "Control up and down step through everything printed. "
     "Control left and right step through messages from other people. "
     "Control comma, or slash settings, opens the settings window. "
@@ -31,7 +34,8 @@ HELP = (
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
     "Slash servers lists your servers. Slash server name switches to one, "
-    "and Control Page Up and Page Down go to the previous and next server. "
+    "and Control Page Up and Page Down go to the previous and next server, "
+    "as do slash previousserver and slash nextserver. "
     "Slash connect and slash disconnect start and stop a server. "
     "To sign in to a server, put your login name and password in its settings, "
     "or a certificate file to sign in without a password. "
@@ -40,16 +44,18 @@ HELP = (
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
     "Slash scripts lists your scripts. Slash load, unload and reload manage them. "
+    "Slash scriptsfolder opens the scripts folder. "
     "Slash timers off stops every script timer. "
     "A script asks you before it first sends a line straight to the server. "
     "Slash scriptraw lists the scripts you allowed, and slash scriptraw forget name takes it back. "
     "Slash speakown, or Alt W, switches speaking your own messages on or off. "
+    "Slash speech, or Alt S, switches speaking new messages on or off; slash speech on or off sets it. "
     "Slash ignore name hides everything that person sends you, slash unignore name lets them back, "
     "and slash ignore on its own lists who you ignore. "
-    "Control N lists who is in the channel. Slash names says it instead. "
+    "Control N, or slash people, lists who is in the channel in a window. Slash names says it instead. "
     "Slash query name talks privately with someone, and slash close ends it. "
     "Control U, or slash unread, says which channels and conversations have new messages, "
-    "and Control J goes to the first and reads the latest of them. "
+    "and Control J, or slash jump, goes to the first and reads the latest of them. "
     "Slash speak mentions speaks only messages that mention you in the channel or conversation "
     "you are in, slash speak off keeps it silent, slash speak all speaks everything again, "
     "and slash speak on its own says which it is. "
@@ -61,19 +67,75 @@ HELP = (
     "Slash notice name message sends a notice. Slash invite name invites someone to the channel. "
     "Slash mode says the channel modes, and slash mode plus o name makes someone an operator. "
     "Slash raw, or slash quote, sends a line to the server as it is. "
-    "Control F, or slash find text, searches the messages, going back from where you are. "
-    "F3 finds the next older match, and Shift F3 the next newer one. "
-    "Control T says when the line you are on arrived. "
+    "Control F, or slash find on its own, asks what to find in the messages. "
+    "Slash find text searches straight away, going back from where you are. "
+    "F3, or slash findnext, finds the next older match, and Shift F3, or slash findprevious, "
+    "the next newer one. "
+    "Control T, or slash when, says when the line you are on arrived. "
     "Showing the time on each line, and keeping chat logs, are in settings. "
     "Slash logs opens the chat logs folder. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "
     "Then the Windows list, Alt N, shows them, with All messages first. "
-    "Control Tab and Control Shift Tab go to the next and previous window, and Alt 1 to 9 go to one. "
+    "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
+    "go to the next and previous window, and Alt 1 to 9, or slash window and a number, go to one. "
     "Slash windows lists them, slash window name goes to one, and slash close closes the one you are in. "
     "A list of the people in the channel you are in can be shown beside the messages, also in settings. "
-    "Alt P goes to it. Enter puts a name in the typing box, and the Applications key gives a menu "
-    "to talk privately, ask who they are, change their rank or kick them. "
+    "Alt P goes to it. Enter puts a name in the typing box, Control Q talks privately with them, "
+    "and Control P starts a private message to them. The Applications key gives a menu "
+    "with those, and to ask who they are, change their rank or kick them. "
+    "Most commands have a shortcut key too. Slash keys lists them all, "
+    "slash keys and a key says what one does, "
+    "slash bind key command gives a key a command, slash unbind key removes one, "
+    "and slash keys reset puts them back. "
+    "Keys for commands that need a name or text put the command in the typing box for you to finish, "
+    "such as Control Shift J for slash join. F1 is slash help. "
+    "Slash speak next, or Control Shift B, goes on to the next of all, mentions and off. "
     "Sounds and quiet mode are in settings. Slash help says all this again."
+)
+
+
+# The commands for the whole program that TypedCommands.handle knows by name.
+# Server commands are in CONNECTION_COMMANDS. test_window.py checks the two agree.
+COMMANDS = (
+    "settings",
+    "quit",
+    "help",
+    "speakown",
+    "ignore",
+    "unignore",
+    "unread",
+    "speak",
+    "find",
+    "logs",
+    "windows",
+    "window",
+    "keys",
+    "bind",
+    "unbind",
+    "fingerprint",
+    "repeat",
+    "nextserver",
+    "previousserver",
+    "people",
+    "jump",
+    "findnext",
+    "findprevious",
+    "when",
+    "speech",
+    "scriptsfolder",
+    "servers",
+    "server",
+    "connect",
+    "disconnect",
+    "links",
+    "copylink",
+    "openlink",
+    "load",
+    "unload",
+    "reload",
+    "scripts",
+    "timers",
+    "scriptraw",
 )
 
 
@@ -139,6 +201,32 @@ class TypedCommands:
             return
         on = not self.frame.settings.speak_own if not choice else choice == "on"
         self.frame.set_speak_own(on, announce=True)
+
+    def repeat(self, argument: str) -> None:
+        """/repeat [1 to 9] repeats that latest message, as Control+1 to 9 do;
+        /repeat mention repeats the last mention, as Control+0 does."""
+        choice = argument.strip().lower() or "1"
+        review = self.frame.review
+        if choice == "mention":
+            review.repeat_mention()
+        elif choice.isdigit() and 1 <= int(choice) <= 9:
+            review.repeat_message(int(choice))
+        else:
+            self.say("Usage: /repeat and a number from 1 to 9, or /repeat mention")
+
+    def speech(self, argument: str) -> None:
+        """/speech switches speaking new messages on or off, as Alt+S does with its
+        checkbox. /speech on and /speech off set it either way."""
+        choice = argument.strip().lower()
+        if choice not in ("", "on", "off"):
+            self.say("Usage: /speech, or /speech on, or /speech off")
+            return
+        box = self.frame.speak_box
+        on = not box.GetValue() if not choice else choice == "on"
+        box.SetValue(on)
+        what = "New messages will be spoken." if on else "New messages will not be spoken."
+        self.frame.add_message(what)
+        self.frame.review.speak_now(what)  # heard even when speaking was just switched off
 
     def ignore(self, argument: str) -> None:
         """/ignore lists who you ignore. /ignore name adds someone."""
@@ -216,12 +304,110 @@ class TypedCommands:
             "with your password, then type /msg NickServ CERT ADD."
         )
 
+    def start_typing(self, command: str) -> None:
+        """Put a command in the typing box for you to finish, in front of anything
+        already typed, with the cursor just after it. Enter then runs it."""
+        box = self.frame.input_box
+        start = command.rstrip() + " "
+        text = box.GetValue()
+        if text.lower().startswith(start.lower()):
+            text = text[len(start) :]
+        typing_already = wx.Window.FindFocus() is box
+        box.SetValue(start + text.lstrip())
+        box.SetInsertionPoint(len(start))
+        box.SetFocus()
+        if typing_already:  # otherwise the screen reader says the box as it is focused
+            self.frame.review.speak_now(start.strip())
+
+    def is_command(self, name: str) -> bool:
+        """Whether /name is a command: one of the program's, or a loaded script's."""
+        name = name.lower()
+        engine = self.frame.scripting.engine
+        return (
+            name in COMMANDS or name in CONNECTION_COMMANDS or (engine is not None and engine.has_alias(name))
+        )
+
+    def keys(self, argument: str) -> None:
+        """/keys lists every shortcut key, /keys key says what one does, and
+        /keys reset puts every key back as it came."""
+        frame = self.frame
+        if argument.lower() == "reset":
+            saved = frame.set_key_bindings(())
+            self.say("Every key is back as it came." + ("" if saved else " This could not be saved."))
+            return
+        table = key_table(frame.settings.key_bindings)
+        if argument:
+            key = parse_key(argument)
+            if key is None:
+                self.say(f"{argument} is not a key I know. Try something like Control+Shift+J or F5.")
+                return
+            command = next((c for k, c, _ in table if k == key), "")
+            self.say(f"{spoken_key(key)}: {command}" if command else f"{spoken_key(key)} does nothing.")
+            return
+        for key, command, group in table:
+            off = {"repeat": not frame.settings.repeat_shortcuts, "window": not frame.settings.buffers}
+            note = " (off in settings)" if off.get(group) else ""
+            frame.add_message(f"{spoken_key(key)}: {command}{note}")
+        self.say(
+            f"{len(table)} shortcut keys, each a line above: press Control Up to go through them. "
+            "Three dots mean the command is put in the typing box for you to finish. "
+            "Change one with /bind, or remove it with /unbind."
+        )
+
+    def bind(self, argument: str) -> None:
+        """/bind key /command gives a key a command. End the command with three dots
+        to have it put in the typing box instead of run."""
+        usage = "Usage: /bind key /command, such as /bind Control+Shift+H /msg nickserv ..."
+        key_text, slash, command = argument.partition("/")
+        command = " ".join((slash + command).split())
+        key = parse_key(key_text) if key_text.strip() else None
+        if key is None or not command:
+            self.say(
+                usage if key_text.strip() == "" or not command else f"{key_text.strip()} is not a key I know."
+            )
+            return
+        problem = refused(key)
+        if problem:
+            self.say(f"{problem} Choose another key.")
+            return
+        name = command[1:].split(" ", 1)[0]
+        if not name or not self.is_command(name):
+            self.say(f"/{name} is not a command. Type /help for the list.")
+            return
+        old = next((c for k, c, _ in key_table(self.frame.settings.key_bindings) if k == key), "")
+        saved = self.frame.set_key_bindings(with_binding(self.frame.settings.key_bindings, key, command))
+        was = f" It was {old}." if old and old != command else ""
+        self.say(
+            f"{spoken_key(key)} now does {command}{'' if command.endswith('.') else '.'}{was}"
+            + ("" if saved else " This could not be saved.")
+        )
+
+    def unbind(self, argument: str) -> None:
+        """/unbind key makes a key do nothing."""
+        key = parse_key(argument) if argument else None
+        if key is None:
+            self.say(
+                "Usage: /unbind key, such as /unbind Control+Shift+K"
+                if not argument
+                else f"{argument} is not a key I know."
+            )
+            return
+        old = next((c for k, c, _ in key_table(self.frame.settings.key_bindings) if k == key), "")
+        if not old:
+            self.say(f"{spoken_key(key)} already does nothing.")
+            return
+        saved = self.frame.set_key_bindings(with_binding(self.frame.settings.key_bindings, key, ""))
+        self.say(
+            f"{spoken_key(key)} no longer does {old}. /keys reset puts every key back."
+            + ("" if saved else " This could not be saved.")
+        )
+
     def speak_place(self, argument: str) -> None:
         """/speak all|mentions|off: what is spoken in the channel or conversation you are in.
-        /speak on its own says which it is."""
+        /speak on its own says which it is, and /speak next goes on to the next."""
         choice = argument.strip().lower()
-        if choice not in ("", *SPEECH_MODES):
-            self.say("Usage: /speak all, /speak mentions, or /speak off")
+        if choice not in ("", "next", *SPEECH_MODES):
+            self.say("Usage: /speak all, /speak mentions, /speak off, or /speak next")
             return
         conn = self.frame.servers.active
         if conn is None:
@@ -239,6 +425,9 @@ class TypedCommands:
         if not choice:
             self.say(what[conn.speech_mode(place)] + " Change it with /speak all, mentions or off.")
             return
+        if choice == "next":
+            current = SPEECH_MODES.index(conn.speech_mode(place))
+            choice = SPEECH_MODES[(current + 1) % len(SPEECH_MODES)]
         saved = self.frame.set_place_speech(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
@@ -274,8 +463,30 @@ class TypedCommands:
             frame.buffers.command(command, argument)
         elif command == "close" and connection is None and frame.buffers.close_shown():
             pass  # closed the window you are in
+        elif command == "keys":
+            self.keys(argument)
+        elif command == "bind":
+            self.bind(argument)
+        elif command == "unbind":
+            self.unbind(argument)
         elif command == "fingerprint":
             self.fingerprint()
+        elif command == "repeat":
+            self.repeat(argument)
+        elif command in ("nextserver", "previousserver"):
+            frame.servers.switch(1 if command == "nextserver" else -1)
+        elif command == "people":
+            frame.places.show_names()
+        elif command == "jump":
+            frame.places.jump()
+        elif command in ("findnext", "findprevious"):
+            frame.finding.next(-1 if command == "findnext" else 1)
+        elif command == "when":
+            frame.finding.say_time()
+        elif command == "speech":
+            self.speech(argument)
+        elif command == "scriptsfolder":
+            frame.scripting.open_folder()
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

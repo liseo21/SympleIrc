@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 36
+SIMPLE IRC CLIENT, version 39
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -67,7 +67,10 @@ rather have the list there all the time, switch on "Show the people in the
 channel you are in" in settings (Alt+I there). It sits beside the messages.
     Alt+P                  the people list, such as "alice, operator"
     Enter                  puts the name you are on in the typing box
-    Applications key       a menu: talk privately, who is this, insert the name,
+    Control+Q              talk privately with them (you go to the conversation)
+    Control+P              a private message to them: /msg and their name go in the
+                           typing box, and you stay where you are
+    Applications key       a menu: talk privately, private message, who is this, insert the name,
                            make or remove an operator, give or take voice, kick
 While you are in the list it stays still, so people coming and going do not
 move you. It catches up when you leave it.
@@ -126,6 +129,12 @@ scripting: the mIRC-style extensions
     mirc_common.py       Shared helpers and the safety limits for scripts.
 
 IF YOU WANT TO CHANGE SOMETHING
+    A keyboard shortcut ...... settings\key_bindings.py (DEFAULT_KEYS). Every key runs
+                               a slash command, so write the command first
+                               (ui\typed_commands.py), then add (key, "/command").
+                               End it with " ..." to put it in the typing box
+                               instead. ui\shortcuts.py makes the keys. A test
+                               refuses a key without a command, or one typing needs.
     A sound .................. ui\sounds.py (SOUND_NOTES)
     How long before a dead connection is noticed ... network\server_connection.py (top of file)
     A default setting ........ settings\settings_store.py (DEFAULT_SETTINGS)

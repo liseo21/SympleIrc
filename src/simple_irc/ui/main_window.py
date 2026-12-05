@@ -305,10 +305,15 @@ class MainFrame(wx.Frame):
         bar = wx.MenuBar()
         bar.Append(menu, "&File")
         self.SetMenuBar(bar)
-        self.Bind(wx.EVT_MENU, self.open_settings, settings_item)
-        self.Bind(wx.EVT_MENU, self.scripting.open_folder, folder_item)
-        self.Bind(wx.EVT_MENU, self.finding.open_logs, logs_item)
-        self.Bind(wx.EVT_MENU, lambda event: self.Close(), exit_item)
+        # Like the shortcuts, each menu item runs a slash command (shortcuts.py).
+        self.menu_commands = {
+            settings_item.GetId(): "/settings",
+            folder_item.GetId(): "/scriptsfolder",
+            logs_item.GetId(): "/logs",
+            exit_item.GetId(): "/quit",
+        }
+        for item_id, command in self.menu_commands.items():
+            self.Bind(wx.EVT_MENU, lambda event, typed=command: self.commands.handle(typed), id=item_id)
 
     def set_speak_own(self, on: bool, announce: bool = False) -> None:
         """Speak your own messages, or not, and save the choice. announce says
@@ -330,6 +335,12 @@ class MainFrame(wx.Frame):
     def set_scripts_raw_allowed(self, names: tuple[str, ...]) -> bool:
         """Change which scripts may send raw lines, and save it. Returns True if it was saved."""
         self.settings = replace(self.settings, scripts_raw_allowed=clean_raw_allowed(list(names)))
+        return save_settings(self.settings)
+
+    def set_key_bindings(self, bindings: tuple[tuple[str, str], ...]) -> bool:
+        """Change your own shortcut keys, make them, and save them. Returns True if saved."""
+        self.settings = replace(self.settings, key_bindings=bindings)
+        self.shortcuts.build()
         return save_settings(self.settings)
 
     def set_place_speech(self, server: str, place: str, mode: str) -> bool:

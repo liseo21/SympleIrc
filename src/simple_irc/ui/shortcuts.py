@@ -1,63 +1,82 @@
 """The window's keyboard shortcuts.
 
-Control+1 to 9 and Control+0 repeat messages, and can be switched off in settings.
-Control+Page Up and Page Down switch server, Control+L lists links and
-Control+Shift+C copies the newest link, Control+N lists who is in the channel,
-Control+U says what is unread and Control+J goes there, Control+F finds text in the
-messages, F3 and Shift+F3 find it again, and Control+T says when a line arrived.
-Those are always on. With separate windows on, Control+Tab and Control+Shift+Tab
-go to the next and previous window, and Alt+1 to 9 go straight to one. The arrow keys
-for the review buffer are handled in review_buffer.py."""
+The rule: every shortcut is a slash command. Pressing the key runs the command,
+exactly as if you had typed it, so anything you can do with a key you can also
+type, and a script can do it too. test_window.py checks this, so a key can never
+be added without its command.
+
+Which key runs which command is in settings/key_bindings.py: the keys the
+program comes with, and your own (/keys, /bind, /unbind). A command ending in
+" ..." is put in the typing box for you to finish instead of being run.
+
+Control+1 to 9 and Control+0 (/repeat) can be switched off in settings, and the
+window keys (Control+Tab, Alt+0 to 9) are only on with separate windows.
+
+The arrow keys for the review buffer (review_buffer.py), and Up, Down and Tab in
+the typing box (typing_helpers.py), move through what is in front of you rather
+than doing something, so they are keys only."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.settings.key_bindings import FINISH, key_table
+
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
+
+MODIFIER_FLAGS = {"Ctrl": wx.ACCEL_CTRL, "Alt": wx.ACCEL_ALT, "Shift": wx.ACCEL_SHIFT}
+KEY_CODES = {"PageUp": wx.WXK_PAGEUP, "PageDown": wx.WXK_PAGEDOWN, "Tab": wx.WXK_TAB}
+KEY_CODES |= {f"F{n}": getattr(wx, f"WXK_F{n}") for n in range(1, 13)}
+
+
+def wx_key(key: str) -> tuple[int, int]:
+    """The flags and key code for a key written as "Ctrl+Shift+J"."""
+    *mods, name = key.split("+")
+    flags = wx.ACCEL_NORMAL
+    for mod in mods:
+        flags |= MODIFIER_FLAGS[mod]
+    return flags, KEY_CODES.get(name) or ord(name)
 
 
 class Shortcuts:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
-        review = frame.review
-        self.repeat_entries = [self.add(wx.ACCEL_CTRL, ord("0"), review.repeat_mention)]
-        for number in range(1, 10):
-            self.repeat_entries.append(
-                self.add(wx.ACCEL_CTRL, ord(str(number)), lambda n=number: review.repeat_message(n))
-            )
-        self.always_entries = [
-            self.add(wx.ACCEL_CTRL, wx.WXK_PAGEUP, lambda: frame.servers.switch(-1)),
-            self.add(wx.ACCEL_CTRL, wx.WXK_PAGEDOWN, lambda: frame.servers.switch(1)),
-            self.add(wx.ACCEL_CTRL, ord("L"), frame.links.show),
-            self.add(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("C"), frame.links.copy),
-            self.add(wx.ACCEL_CTRL, ord("N"), frame.places.show_names),
-            self.add(wx.ACCEL_CTRL, ord("U"), frame.places.summary),
-            self.add(wx.ACCEL_CTRL, ord("J"), frame.places.jump),
-            self.add(wx.ACCEL_CTRL, ord("F"), frame.finding.ask),
-            self.add(wx.ACCEL_NORMAL, wx.WXK_F3, lambda: frame.finding.next(-1)),
-            self.add(wx.ACCEL_SHIFT, wx.WXK_F3, lambda: frame.finding.next(1)),
-            self.add(wx.ACCEL_CTRL, ord("T"), frame.finding.say_time),
-        ]
-        # Separate windows, when they are on (buffers_support.py).
-        buffers = frame.buffers
-        self.window_entries = [
-            self.add(wx.ACCEL_CTRL, wx.WXK_TAB, lambda: buffers.step(1)),
-            self.add(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, wx.WXK_TAB, lambda: buffers.step(-1)),
-        ]
-        for number in range(1, 10):
-            self.window_entries.append(
-                self.add(wx.ACCEL_ALT, ord(str(number)), lambda n=number: buffers.jump(n))
-            )
+        self.commands: dict[int, str] = {}  # each shortcut's id, and the command it runs
+        self.keys: dict[int, str] = {}  # each shortcut's id, and its key ("Ctrl+J")
+        self.repeat_entries: list[wx.AcceleratorEntry] = []
+        self.always_entries: list[wx.AcceleratorEntry] = []
+        self.window_entries: list[wx.AcceleratorEntry] = []
+        self.build()
+
+    def build(self) -> None:
+        """Make every key from the table, again after you change one."""
+        for item_id in self.commands:
+            self.frame.Unbind(wx.EVT_MENU, id=item_id)
+        self.commands, self.keys = {}, {}
+        self.repeat_entries, self.always_entries, self.window_entries = [], [], []
+        groups = {"repeat": self.repeat_entries, "window": self.window_entries, "": self.always_entries}
+        for key, command, group in key_table(self.frame.settings.key_bindings):
+            flags, code = wx_key(key)
+            entry = self.add(flags, code, command)
+            self.keys[entry.GetCommand()] = key
+            groups[group].append(entry)
         self.apply()
 
-    def add(self, flags: int, key: int, action: Callable[[], object]) -> wx.AcceleratorEntry:
+    def add(self, flags: int, key: int, command: str) -> wx.AcceleratorEntry:
+        """A shortcut that runs a slash command, as if you had typed it."""
         item_id = wx.NewIdRef()
-        self.frame.Bind(wx.EVT_MENU, lambda event: action(), id=item_id)
+        self.commands[int(item_id)] = command
+        self.frame.Bind(wx.EVT_MENU, lambda event: self.run(command), id=item_id)
         return wx.AcceleratorEntry(flags, key, item_id)
+
+    def run(self, command: str) -> None:
+        if command.endswith(FINISH):
+            self.frame.commands.start_typing(command[: -len(FINISH)])
+        else:
+            self.frame.commands.handle(command)
 
     def apply(self) -> None:
         """Switch the repeat and window shortcuts on or off to match the settings."""

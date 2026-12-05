@@ -371,6 +371,110 @@ class MenuAndBoxTests(WindowTestCase):
         check_labels(self, self.frame, extra_keys=[alt_key(self.frame.GetMenuBar().GetMenuLabel(0))])
 
 
+class EveryKeyHasACommandTests(WindowTestCase):
+    """The rule: anything a key or menu item does, a command you can type does
+    too. Each shortcut runs its command (shortcuts.py), and these tests make sure
+    no key is ever added without one."""
+
+    def known(self, command):
+        return command[1:].split(" ", 1)[0].lower() in support.typed_command_names()
+
+    def test_every_shortcut_runs_a_command(self):
+        shortcuts = self.frame.shortcuts
+        entries = shortcuts.always_entries + shortcuts.repeat_entries + shortcuts.window_entries
+        self.assertGreaterEqual(len(entries), 32)
+        for entry in entries:
+            command = shortcuts.commands.get(entry.GetCommand())
+            with self.subTest(key=entry.GetKeyCode(), flags=entry.GetFlags()):
+                self.assertIsNotNone(command, "a shortcut with no command")
+                assert command is not None
+                self.assertTrue(self.known(command), f"{command} is not a command")
+
+    def test_every_menu_item_runs_a_command(self):
+        bar = self.frame.GetMenuBar()
+        for index in range(bar.GetMenuCount()):
+            for item in bar.GetMenu(index).GetMenuItems():
+                if item.IsSeparator():
+                    continue
+                command = self.frame.menu_commands.get(item.GetId())
+                with self.subTest(item=item.GetItemLabel()):
+                    self.assertIsNotNone(command, "a menu item with no command")
+                    assert command is not None
+                    self.assertTrue(self.known(command), f"{command} is not a command")
+
+    def test_every_people_list_choice_runs_a_command(self):
+        for label, command in self.frame.people.actions:
+            with self.subTest(label):
+                if label.startswith("&Insert"):
+                    self.assertEqual(command, "")  # only changes the typing box
+                else:
+                    self.assertTrue(self.known(command), f"{command} is not a command")
+
+    def test_shortcuts_are_only_made_in_one_place(self):
+        # Every key goes through Shortcuts.add, which takes a command, never a function.
+        import inspect
+        import pathlib
+
+        from simple_irc.ui.shortcuts import Shortcuts
+
+        self.assertEqual(
+            list(inspect.signature(Shortcuts.add).parameters), ["self", "flags", "key", "command"]
+        )
+        source = pathlib.Path(support.SRC) / "simple_irc"
+        makers = [
+            p.name for p in source.rglob("*.py") if "AcceleratorEntry(" in p.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(makers, ["shortcuts.py"])
+
+    # ---- the commands added so every key has one ----------------------------------
+
+    def test_repeat(self):
+        self.sign_in()
+        self.frame.commands.handle("/repeat 1")
+        self.assertTrue(self.speaker.spoken[-1].endswith("hello there"))
+        self.frame.commands.handle("/repeat mention")
+        self.assertTrue(self.speaker.spoken[-1].endswith("apple"))
+        self.frame.commands.handle("/repeat 10")
+        settle()
+        self.assertIn("Usage: /repeat", self.lines()[-1])
+
+    def test_speech(self):
+        box = self.frame.speak_box
+        self.frame.commands.handle("/speech off")
+        settle()
+        self.assertFalse(box.GetValue())
+        self.assertEqual(self.speaker.spoken[-1], "New messages will not be spoken.")
+        self.frame.commands.handle("/speech")
+        self.assertTrue(box.GetValue())
+
+    def test_find_on_its_own_asks(self):
+        self.sign_in()
+        self.frame.commands.handle("/find")
+        settle()
+        self.assertIn("TextEntryDialog", self.shown)
+        self.frame.commands.handle("/findnext")
+        self.frame.commands.handle("/findprevious")
+        settle()
+
+    def test_the_rest(self):
+        self.sign_in()
+        self.frame.commands.handle("/people")
+        self.assertIn("NamesDialog", self.shown)
+        self.frame.commands.handle("/scriptsfolder")
+        self.assertTrue(any(path.endswith("scripts") for path in self.opened))
+        self.frame.commands.handle("/nextserver")
+        settle()
+        self.assertEqual(self.frame.servers.active, self.frame.servers.connections[1])
+        self.frame.commands.handle("/previousserver")
+        settle()
+        self.assertEqual(self.frame.servers.active, self.frame.servers.connections[0])
+        self.frame.commands.handle("/when")
+        self.assertTrue(self.speaker.spoken[-1].startswith("Arrived"))
+        self.frame.commands.handle("/jump")
+        settle()
+        self.assertTrue(any("#other" in line for line in self.lines()[-2:]))
+
+
 def check_labels(test: unittest.TestCase, window: wx.Window, extra_keys=()) -> None:
     """What a screen reader user relies on: each box has a label just before it,
     which names it, and every Alt key in the window is different."""
@@ -466,6 +570,7 @@ class DialogTests(unittest.TestCase):
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa", "pear"),
             place_speech=(("m1", "#a", "off"),),
+            key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         for f in fields(DEFAULT_SETTINGS):

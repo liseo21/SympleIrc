@@ -17,7 +17,7 @@ def spoken_name(name: str, marks: str) -> str:
 class NamesDialog(wx.Dialog):
     """Pick a person, then talk to them privately, ask who they are, or put
     their name in the typing box. After ShowModal returns OK, action is
-    "query", "whois" or "insert", and chosen is the name, without its mark."""
+    "query", "message", "whois" or "insert", and chosen is the name, without its mark."""
 
     def __init__(self, parent: wx.Window, channel: str, names: list[str], marks: str) -> None:
         count = f"{len(names)} {'person' if len(names) == 1 else 'people'}"
@@ -36,16 +36,18 @@ class NamesDialog(wx.Dialog):
             self.name_list.SetSelection(0)
         self.query_button = wx.Button(self, label="&Talk privately")
         self.insert_button = wx.Button(self, label="&Insert name in the typing box")
+        self.message_button = wx.Button(self, label="Send a private &message")
         self.whois_button = wx.Button(self, label="&Who is this?")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         self.insert_button.SetDefault()  # Enter puts the name in the typing box
         self.query_button.Bind(wx.EVT_BUTTON, lambda event: self.choose("query"))
         self.insert_button.Bind(wx.EVT_BUTTON, lambda event: self.choose("insert"))
+        self.message_button.Bind(wx.EVT_BUTTON, lambda event: self.choose("message"))
         self.whois_button.Bind(wx.EVT_BUTTON, lambda event: self.choose("whois"))
         self.name_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.choose("insert"))
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        for button in (self.insert_button, self.query_button, self.whois_button):
+        for button in (self.insert_button, self.query_button, self.message_button, self.whois_button):
             buttons.Add(button, 0, wx.RIGHT, 8)
         buttons.Add(self.close_button, 0)
         sizer = wx.BoxSizer(wx.VERTICAL)

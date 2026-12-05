@@ -1,6 +1,6 @@
 # Simple IRC Client: change log
 
-Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 36 the same day.
+Written 2 December 2026, covering everything from version 1 up to version 19. Version 20 added 5 December 2026, versions 21 to 39 the same day.
 
 This list goes from oldest to newest. Each version says what changed, and whether you have confirmed it working on your own computer. Where it says "not yet confirmed", it passed my tests, but I could not run it on your machine, so only you can say if it really works.
 
@@ -558,26 +558,118 @@ Control+N has always shown who is in a channel, in a window you open and close. 
 - **What you can do with someone:** Enter puts their name in the typing box. The Applications key, or Shift+F10, gives a menu: talk privately, who is this, insert the name, make or remove an operator, give or take voice, and kick from the channel. The rank and kick choices only work if you are an operator, and the server says so if you are not.
 - Tested with 12 new automatic tests in the real window, built hidden: who is shown, keeping up, staying still while you read, Enter, every menu choice, a private conversation, separate windows, and labels and Alt keys. And for real: connected to a test server, the list showed the channel's people with their ranks, someone joining appeared within a second, and "Who is this?" asked the server about the person chosen.
 
+**Your checklist** (all passed)
+
+- [x] With the people list off, the program works as in version 35.
+- [x] Switch on the people list in settings. Alt+P goes to it, and NVDA reads its label and each person with their rank.
+- [x] Enter on a person puts their name in the typing box.
+- [x] The Applications key opens the menu, and "Who is this?" says who they are.
+- [x] With separate windows on as well, each channel's window shows its own people.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
+
+### Version 37: hotkeys for talking to someone privately
+
+- **Control+Q** in the people list talks privately with the person you are on: a conversation with them opens, and your typing goes there, the same as `/query name`.
+- **Control+P** in the people list starts a private message to them: `/msg` and their name go in the typing box, ready for you to type and press Enter. You stay in the channel. Anything you had already typed becomes the message.
+- The people list's menu has the new "Send a private message" too, and shows both hotkeys next to their choices, so NVDA reads them.
+- **The Control+N window** has a new button, "Send a private message" (Alt+M), which does the same as Control+P.
+- Letters on their own still jump to a name in the list, as in any list.
+- Tested with 5 new automatic tests in the real window, built hidden: both hotkeys, the message being sent with you staying in the channel, what you had typed becoming the message, other keys being left alone, and the Control+N window's new button.
+
 **Your checklist**
 
-- [ ] With the people list off, the program works as in version 35.
-- [ ] Switch on the people list in settings. Alt+P goes to it, and NVDA reads its label and each person with their rank.
-- [ ] Enter on a person puts their name in the typing box.
-- [ ] The Applications key opens the menu, and "Who is this?" says who they are.
-- [ ] With separate windows on as well, each channel's window shows its own people.
+- [ ] In the people list, Control+Q on someone opens a private conversation with them.
+- [ ] Control+P on someone puts "/msg" and their name in the typing box, and Enter sends it while you stay in the channel.
+- [ ] In the Control+N window, Alt+M does the same as Control+P.
+
+- Status: not yet confirmed on your machine.
+
+### Version 38: every hotkey is also a command
+
+The rule now: anything a key does, a command you can type does too. Each shortcut simply runs its command, as if you had typed it, so the two can never differ, and a test refuses any key added without one. Scripts can use the commands too.
+
+- **New commands for keys that had none:**
+  - `/repeat` 1 to 9 is Control+1 to 9, and `/repeat mention` is Control+0.
+  - `/nextserver` and `/previousserver` are Control+Page Down and Page Up.
+  - `/people` is Control+N: the window listing who is in the channel. (`/names` still says it instead.)
+  - `/jump` is Control+J.
+  - `/find` on its own is Control+F, asking what to find. `/find text` still searches straight away.
+  - `/findnext` and `/findprevious` are F3 and Shift+F3.
+  - `/when` is Control+T.
+  - `/window next` and `/window previous` are Control+Tab and Control+Shift+Tab; `/window` and a number is Alt and that number.
+  - `/speech`, `/speech on` and `/speech off` are Alt+S, the "Speak new messages" checkbox.
+  - `/scriptsfolder` is the File menu's "Open scripts folder".
+- **The menus follow the rule too.** Each File menu item runs its command (`/settings`, `/scriptsfolder`, `/logs`, `/quit`), and each choice in the people list's menu runs `/query`, `/whois`, `/mode` or `/kick`. Control+P puts `/msg` and the name in the typing box.
+- Keys that only move you through what is in front of you, such as the review arrows, and Up, Down and Tab in the typing box, stay keys only.
+- `/help` says the rule, and names each key's command.
+- Tested with 8 new automatic tests: every shortcut, menu item and people list choice must run a command the program knows, keys can only be made in one place, and each new command works. Breaking the rule on purpose, by giving Control+T a command that does not exist, made the test fail.
+
+**Your checklist**
+
+- [ ] Your keys work as in version 37.
+- [ ] `/repeat 1`, `/when` and `/jump` do what Control+1, Control+T and Control+J do.
+- [ ] `/speech off` silences new messages, saying so, and `/speech on` brings them back.
+
+- Status: not yet confirmed on your machine.
+
+### Version 39: a hotkey for just about everything
+
+Most commands now have a key, so there is less typing. Keys for commands that only tell you something run straight away. Keys for commands that need a name or some text, or that change something, put the command in the typing box for you: add the rest and press Enter. So a slip of the finger never sends anything.
+
+- **Run straight away:**
+  - F1 is `/help`.
+  - F5 is `/reload`, for scripts.
+  - Control+Shift+T says the topic.
+  - Control+Shift+S lists your servers.
+  - Control+Shift+L lists your channels.
+  - Control+Shift+O opens the newest link.
+  - Control+Shift+B is the new `/speak next`, which goes from all to mentions to off, and back to all, in the channel you are in.
+- **Put in the typing box:**
+  - Control+Shift+J `/join`, P `/part`, M `/msg`, E `/me`, Q `/query`, X `/close`
+  - Control+Shift+W `/whois`, N `/nick`, A `/away`, I `/invite`, K `/kick`
+  - Control+Shift+G `/ignore`, U `/unignore`, R `/reconnect`, D `/disconnect`
+
+  Anything you had already typed stays, after the command, so typing `bob` and then Control+Shift+W gives `/whois bob`.
+- **With separate windows on,** Alt+0 lists them (`/windows`).
+- **Your choice of keys:**
+  - `/keys` lists every key and its command, one line each, for Control+Up to go through.
+  - `/keys` and a key, such as `/keys F1`, says what that one does.
+  - `/bind key /command` gives a key a command, such as `/bind Control+Shift+H /msg nickserv ...`. Three dots at the end mean "put it in the typing box" instead of "run it". A script's alias works too.
+  - `/unbind key` makes a key do nothing.
+  - `/keys reset` puts them all back as they came.
+  - Your keys are saved in settings.
+- **Keys left clear:** `/bind` refuses keys that would get in the way:
+  - keys typing needs: letters on their own, Shift and a letter, and Control+A, C, V, X, Z and Y;
+  - Alt and a letter, which belong to the boxes and menus;
+  - the people list's Control+Q and P;
+  - Control+comma (settings), Alt+F4 and F10;
+  - every Control+Alt key, which NVDA and other programs use.
+
+  It says why, and asks you to choose another.
+- Tested with 20 new automatic tests: how keys are written, every key it comes with being one that is safe to use, `/bind`, `/unbind` and `/keys reset`, and the typing box keys. Giving `/join` the people list's Control+Q on purpose made three tests fail. A real run against a pretend server checked the keys, `/bind` and the settings file, with no errors.
+
+**Your checklist**
+
+- [ ] Control+Shift+J puts `/join ` in the typing box, and NVDA says it.
+- [ ] F1 reads the help, and Control+Shift+T says the topic.
+- [ ] `/bind Control+Shift+H /msg nickserv ...` then Control+Shift+H gives `/msg nickserv `, and the key is still there after restarting.
+- [ ] `/keys reset` puts Control+Shift+H back to doing nothing.
 
 - Status: not yet confirmed on your machine.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 35. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 36. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Version 36** (the people list) passed my own tests; its checklist is for you.
+- **Version 37** (hotkeys for talking privately) passed my own tests; its checklist is for you.
+- **Version 38** (every hotkey is also a command) passed my own tests; its checklist is for you.
+- **Version 39** (a hotkey for just about everything) passed my own tests; its checklist is for you.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 35 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 36 you have.
 
-## Quick reference for version 36
+## Quick reference for version 39
 
 ### Keys
 
@@ -595,9 +687,20 @@ Control+N has always shown who is in a channel, in a window you open and close. 
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 - With separate windows on (settings, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
-- With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box; the Applications key gives a menu of what you can do with them.
+- F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
+- Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect.
+- /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
+- With the people list on (settings, Alt+I): Alt+P the people list. Enter puts a name in the typing box, Control+Q talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them.
 
 ### Commands
+
+Every key above has a command that does the same; these are the ones for keys:
+
+- /repeat 1 to 9, /repeat mention, /nextserver, /previousserver, /people, /jump, /when
+- /find (on its own asks), /findnext, /findprevious, /speech [on or off], /scriptsfolder
+- /window next, /window previous, /window number
+- /keys [key or reset], /bind key /command (end with ... to put it in the typing box), /unbind key
+- /speak next
 
 - /join channel [key], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason

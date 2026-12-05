@@ -809,24 +809,23 @@ The first release, after the 44 test versions. It is about being ready for other
 
 **Your checklist**
 
-- [ ] Run dist\SimpleIRC-1.0\SimpleIRC.exe on a computer, or a Windows account, that has never had Simple IRC Client. It asks for a nickname, and NVDA reads the question.
-- [ ] Type a nickname starting with a digit: it says what is allowed and asks again. Then a good one: it connects to Libera.Chat with that nickname, in no channel.
-- [ ] Speech works in the exe: new messages are spoken.
-- [ ] Your own copy, run as usual, does not ask for a nickname and keeps all your settings.
-- [ ] USER-GUIDE.txt reads well with NVDA.
-- [ ] Still never tried on a real network: unplug or switch off Wi-Fi while connected, then switch it back on. It should reconnect and rejoin by itself (version 13).
-- [ ] Still never tried on a real network: on irc.ergo.chat (port 6697), with history and typing switched on in settings on the IRCv3 tab, F9 fetches recent messages, and someone typing to you privately is said.
+- [x] Run dist\SimpleIRC-1.0\SimpleIRC.exe on a computer, or a Windows account, that has never had Simple IRC Client. It asks for a nickname, and NVDA reads the question.
+- [x] Type a nickname starting with a digit: it says what is allowed and asks again. Then a good one: it connects to Libera.Chat with that nickname, in no channel.
+- [x] Speech works in the exe: new messages are spoken.
+- [x] Your own copy, run as usual, does not ask for a nickname and keeps all your settings.
+- [x] USER-GUIDE.txt reads well with NVDA.
+- [x] Still never tried on a real network: unplug or switch off Wi-Fi while connected, then switch it back on. It should reconnect and rejoin by itself (version 13).
+- [x] Still never tried on a real network: on irc.ergo.chat (port 6697), with history and typing switched on in settings on the IRCv3 tab, F9 fetches recent messages, and someone typing to you privately is said.
 
-- Status: not yet confirmed on your machine.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 5 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
-- **Reported broken:** version 11's reconnecting, which version 13 was written to fix.
-- **Release 1.0** (the exe, first start, licence, guide) passed my own tests; its checklist is for you.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and release 1.0. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
-- **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Reconnecting after a real Wi-Fi drop (version 13) has still not been tried.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 you have.
+- **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and release 1.0 you have.
 
 ## Quick reference for release 1.0
 

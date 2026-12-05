@@ -47,6 +47,4 @@ NEW IN 1.0, SINCE VERSION 44
 KNOWN LIMITS
 
 - Windows only.
-- Not yet tried on a real network: reconnecting after Wi-Fi drops, and the
-  IRCv3 history and typing notices (the program's own tests cover them).
 - Sound packs are a first version and may change.

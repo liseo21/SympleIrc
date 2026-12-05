@@ -955,27 +955,27 @@ You can hear when people you know come and go.
 
 **Your checklist**
 
-- [ ] /notify add and the nickname of someone online: you hear they are online within a minute (at once on most servers).
-- [ ] When they leave IRC, you hear "went offline", with the friends sound.
-- [ ] F4 says who on your list is online and who is not.
-- [ ] Reconnecting (/reconnect) says "Friends online now" with whoever is on.
-- [ ] The Applications key on a name in the people list has "Tell me when they come and go", and it adds them.
-- [ ] /notify remove and the name: nothing more is said about them.
-- [ ] Control+comma, the Friends tab: the list shows who you added. Add a name with Enter and remove one with Delete, then OK; F4 then reflects the change.
-- [ ] With "Tell me when friends come online and go offline" off, a friend leaving is shown in the messages but not spoken.
-- [ ] The main window has no checkboxes under the typing box now. Alt+S still says "New messages will not be spoken" and back, and Alt+W still switches your own messages.
-- [ ] Switch speech off with Alt+S, close and open the program: NVDA says new messages are not spoken. Alt+S switches them back on.
-- [ ] Control+comma, then Control+Tab through the tabs: Servers, Speech, Window, Keys, Sounds, Friends, Scripts, Privacy, DCC, and each tab's switches belong together.
+- [x] /notify add and the nickname of someone online: you hear they are online within a minute (at once on most servers).
+- [x] When they leave IRC, you hear "went offline", with the friends sound.
+- [x] F4 says who on your list is online and who is not.
+- [x] Reconnecting (/reconnect) says "Friends online now" with whoever is on.
+- [x] The Applications key on a name in the people list has "Tell me when they come and go", and it adds them.
+- [x] /notify remove and the name: nothing more is said about them.
+- [x] Control+comma, the Friends tab: the list shows who you added. Add a name with Enter and remove one with Delete, then OK; F4 then reflects the change.
+- [x] With "Tell me when friends come online and go offline" off, a friend leaving is shown in the messages but not spoken.
+- [x] The main window has no checkboxes under the typing box now. Alt+S still says "New messages will not be spoken" and back, and Alt+W still switches your own messages.
+- [x] Switch speech off with Alt+S, close and open the program: NVDA says new messages are not spoken. Alt+S switches them back on.
+- [x] Control+comma, then Control+Tab through the tabs: Servers, Speech, Window, Keys, Sounds, Friends, Scripts, Privacy, DCC, and each tab's switches belong together.
 
-- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.4. Release 1.5 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.5. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.4 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.5 you have.
 
 ## Quick reference for version 1.5
 

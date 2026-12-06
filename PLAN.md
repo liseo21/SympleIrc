@@ -55,7 +55,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.6: notifications and the system tray
 
-**Done**, 6 December 2026, waiting for your checklist. One change from this plan: the choices are on a Notifications tab of their own, not the Window tab, since settings are now grouped by what they are about.
+**Done**, 6 December 2026, and confirmed by you with NVDA. One change from this plan: the choices are on a Notifications tab of their own, not the Window tab, since settings are now grouped by what they are about.
 
 **What you get**, on the Window tab of settings, each off by default:
 - **"Show a Windows notification for mentions and private messages when the program is not in front."** Clicking it brings the program forward, in that conversation.

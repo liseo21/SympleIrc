@@ -154,6 +154,8 @@ class UpgradeTests(FolderTestCase):
             dcc_ports="5000-5010",
             dcc_address="203.0.113.7",
             event_sounds=(("join", "off"), ("leave", "standard")),
+            pack_volumes=(("standard", 60),),
+            place_sounds=(("lib1", "#busy", "mentions"),),
             notify_list=(("lib1", "bob"),),
             away_minutes=10,
             away_message="Out",

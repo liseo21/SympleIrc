@@ -36,6 +36,13 @@ from simple_irc.settings.settings_store import (
     with_notify,
     with_place_speech,
 )
+from simple_irc.settings.sound_choices import (
+    LOUD_EVENTS,
+    QUIET_SHARE,
+    place_sound,
+    volume_of,
+    with_place_sound,
+)
 from simple_irc.ui import sounds, speech
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
@@ -228,13 +235,21 @@ class MainFrame(wx.Frame):
         """How text is said: with web addresses as just their site, if you chose that."""
         return short_links(text) if self.settings.short_links else text
 
-    def play_sound(self, name: str) -> None:
+    def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:
+        """Play the sound for an event, at its pack's volume. place, a channel or conversation
+        on source, plays it the way /channelsound chose there: all, quiet, mentions or off."""
         if not self.settings.sounds:
             return
         settings = self.settings
+        mode = place_sound(settings.place_sounds, source.profile.id, place) if source and place else "all"
+        if mode == "off" or (mode == "mentions" and name not in LOUD_EVENTS):
+            return
         path = sounds.choose(name, settings.sound_pack, settings.event_sounds, self.sound_files)
         if path:
-            sounds.play_file(path)
+            percent = volume_of(settings.pack_volumes, sounds.pack_of(path))
+            if mode == "quiet":
+                percent = max(1, percent * QUIET_SHARE // 100)
+            sounds.play_file(sounds.at_volume(path, percent))
 
     def show_message(
         self,
@@ -257,7 +272,7 @@ class MainFrame(wx.Frame):
         if chat and mention:
             self.alerts.message(text, source, place)
         if sound:
-            self.play_sound(sound)
+            self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)
         quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
@@ -385,13 +400,25 @@ class MainFrame(wx.Frame):
         return save_settings(self.settings)
 
     def set_sound_choices(
-        self, sound_pack: str | None = None, event_sounds: tuple[tuple[str, str], ...] | None = None
+        self,
+        sound_pack: str | None = None,
+        event_sounds: tuple[tuple[str, str], ...] | None = None,
+        pack_volumes: tuple[tuple[str, int], ...] | None = None,
     ) -> bool:
-        """Change the sound pack, or the sound for each event, and save it. Returns True if saved."""
+        """Change the sound pack, the sound for each event, or a pack's volume, and save it.
+        Returns True if saved."""
         if sound_pack is not None:
             self.settings = replace(self.settings, sound_pack=sound_pack)
         if event_sounds is not None:
             self.settings = replace(self.settings, event_sounds=event_sounds)
+        if pack_volumes is not None:
+            self.settings = replace(self.settings, pack_volumes=pack_volumes)
+        return save_settings(self.settings)
+
+    def set_place_sound(self, server: str, place: str, mode: str) -> bool:
+        """Choose how sounds play in one channel or conversation, and save it."""
+        chosen = with_place_sound(self.settings.place_sounds, server, place, mode)
+        self.settings = replace(self.settings, place_sounds=chosen)
         return save_settings(self.settings)
 
     def set_place_speech(self, server: str, place: str, mode: str) -> bool:

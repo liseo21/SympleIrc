@@ -151,7 +151,7 @@ class ChannelTests(unittest.TestCase):
         first = conn.frame.messages[0]
         self.assertEqual(first.text, "You were kicked from #two by op: behave")
         self.assertTrue(first.mention)
-        self.assertEqual(first.sound, "disconnect")
+        self.assertEqual(first.sound, "kicked")
         self.assertEqual(conn.sent, [])  # no automatic rejoin
 
     def test_kick_reason_that_repeats_the_kicker_is_dropped(self):

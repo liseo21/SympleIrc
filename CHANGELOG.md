@@ -1089,15 +1089,38 @@ Misspelt words are not underlined, as that helps nobody using NVDA. Instead you 
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.11: sound packs, second version
+
+You chose five of my suggestions: more sounds, hearing them before choosing, a volume for each pack, sounds for each channel, and packs as zip files.
+
+- **Five new sounds:** your own message (sent.wav), a notice (notice.wav), an invite (invite.wav), being kicked (kicked.wav) and a file or direct chat offered to you (dcc.wav). The program makes a tone for each, and a pack can have its own.
+- **Nothing sounds different until you want it to.** Each new sound plays what played for it before: a notice the message sound, an invite and an offer the private message sound, being kicked the disconnect sound, and your own message nothing. Once your pack has the file, or you choose one (`/sound notice standard`, or the Sounds tab), it plays its own. `/sound notice` says which. In /sound, own, kick and offer work as names too.
+- **The Sounds tab lists every sound** (Alt+E), each read as "Join sound: same as the sound pack", and plays it as you move to it, even with sounds switched off, so you can hear a pack before choosing it. Alt+P chooses what the one you are on plays, and it plays again. Choosing a pack (Alt+C) plays one of its sounds.
+- **A volume for each pack,** from 10 to 200 percent: Pack volume on the Sounds tab (Alt+V), or Control+F7 quieter and Control+F8 louder (/soundvolume down and up) for the pack in use, 10 percent at a time. /soundvolume 60 sets it. A quieter or louder copy of each sound is made once and kept in the sounds folder's .volume folder. Each pack keeps its own; louder than 100 can crackle.
+- **Sounds for each channel:** Control+F6, or /channelsound next, goes through every sound, quieter (half the volume), only mentions (the mention and private message sounds), and none, for the channel or conversation you are in. /channelsound on its own says which. /speak off still silences a channel's sounds too.
+- **Packs as zip files:** put Birds.zip in the sounds folder and the next time the packs are looked at (F6, /soundpack, or settings) it becomes the Birds pack, and is said. Only its WAV files are taken, each straight into the pack's folder whatever folders the zip has, so nothing is written anywhere else; at most 100 sounds, 5 megabytes each and 50 in all. A pack that is already there is never changed. The zip is left where it is.
+- Version 1.11 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.11).
+- 847 automatic tests, 23 of them new.
+
+**Your checklist**
+
+- [ ] Settings, Sounds tab, Alt+E: moving down the list plays each sound. Alt+P on "Your own message sound", choose Standard: it plays, and you hear it when you send a message.
+- [ ] Control+F7 a few times: NVDA says the volume, and the sound is quieter. Control+F8 brings it back.
+- [ ] In a busy channel, Control+F6: "Sounds in #channel play at half the volume." Again: only mentions. Again: none. Again: every sound.
+- [ ] Zip a folder with a join.wav in it, put the zip in the sounds folder (/soundsfolder), then F6: NVDA says it was unpacked, and the pack is there.
+- [ ] A notice from NickServ still plays the message sound.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.10. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.10. Release 1.11 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.10 you have.
 
-## Quick reference for version 1.10
+## Quick reference for version 1.11
 
 ### Keys
 
@@ -1130,6 +1153,7 @@ Misspelt words are not underlined, as that helps nobody using NVDA. Instead you 
 - With separate windows on (settings, Window tab, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
+- Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
@@ -1179,6 +1203,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /scripts, /load name, /unload name, /reload, /timers, /timers off
 - /scriptraw: scripts allowed to send raw lines. /scriptraw forget name: make one ask again
 - /soundpack [name, standard or next], /soundsfolder
+- /soundvolume [up, down or 10 to 200]: the volume of the pack in use
+- /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 

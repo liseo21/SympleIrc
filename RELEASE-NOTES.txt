@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.10: RELEASE NOTES
+SIMPLE IRC CLIENT 1.11: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,16 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.11
+
+- Sound packs, second version. New sounds for your own message, a notice, an
+  invite, being kicked, and a file or direct chat offered to you; they play
+  what played before until you choose them. The Sounds tab lists every sound
+  and plays each as you move to it. Control+F7 and Control+F8 make the pack
+  quieter or louder. Control+F6 makes the channel you are in play every sound,
+  quieter, only mentions, or none. A pack can be a zip file in the sounds
+  folder, unpacked for you.
 
 NEW IN 1.10
 

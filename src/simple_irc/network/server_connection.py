@@ -374,7 +374,9 @@ class ServerConnection:
         if self.echoing() and not is_direct(place):
             return
         settings = self.frame.settings
-        self.add_message(text, speak=settings.speak_own, skippable=settings.quiet_own, where=place)
+        self.add_message(
+            text, speak=settings.speak_own, skippable=settings.quiet_own, where=place, sound="sent"
+        )
         if place and logged:
             self.log_chat(place, logged)
 
@@ -400,7 +402,7 @@ class ServerConnection:
             shown, logged = self.channel_label(target, "You: " + text), f"{self.nick}: {text}"
         else:
             shown, logged = f"You to {target}: {text}", f"{self.nick}: {text}"
-        self.add_message(shown, speak=own.speak_own, skippable=own.quiet_own, where=place)
+        self.add_message(shown, speak=own.speak_own, skippable=own.quiet_own, where=place, sound="sent")
         self.note_time(place)
         if not self.replaying:
             self.log_chat(place, logged)

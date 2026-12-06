@@ -619,7 +619,7 @@ class Dcc:
                 "Control+Shift+Y or /dcc accept starts it, /dcc close turns it down."
             )
         if self.may_speak():
-            self.say(text, sound="private")
+            self.say(text, sound="dcc")
         else:
             self.say(text, speak=False)
 

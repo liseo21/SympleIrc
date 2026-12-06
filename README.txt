@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.10
+SIMPLE IRC CLIENT, version 1.11
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -23,13 +23,18 @@ from older versions, which had one server, are carried over automatically.
 SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
     holding WAV files named after the sounds: message.wav, mention.wav,
-    private.wav, join.wav, leave.wav, connect.wav, disconnect.wav and notify.wav. A pack
+    private.wav, join.wav, leave.wav, connect.wav, disconnect.wav, notify.wav, sent.wav,
+    notice.wav, invite.wav, kicked.wav and dcc.wav. A pack
     needs only the ones you want to change; the rest play the standard sound.
     The folder's name is the pack's name. Swap a file and it plays next time.
     F6, or /soundpack next, goes to the next pack. F7, or /sound join next,
     and F8, or /sound leave next, choose the sounds for people joining and
     leaving, including off. /sound on its own says every sound. The settings
-    window has the pack and the join and leave sounds too.
+    window's Sounds tab lists every sound, and plays each as you move to it.
+    Control+F7 and Control+F8 make the pack quieter and louder; Control+F6
+    makes the channel you are in play every sound, quieter, only mentions, or
+    none. A pack can be a zip file put in the sounds folder: only its WAV files
+    are taken, straight into the new pack's folder.
 
 IRCV3
     Servers with IRCv3 are asked what they can do as you connect. Without you
@@ -160,7 +165,8 @@ ui: the window, and what you hear
     windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
-    sounds.py            The sounds, made by the program, and finding sound packs.
+    sounds.py            The sounds, made by the program, finding sound packs, their
+                         volume, and unpacking packs from zip files.
     sound_support.py     Choosing sounds: /soundpack /sound /soundsfolder.
     settings_dialog.py   The settings window, in tabs, with the list of servers.
     server_dialog.py     The window for adding or changing one server.
@@ -236,7 +242,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.10 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.11 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

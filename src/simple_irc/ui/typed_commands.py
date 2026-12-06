@@ -102,6 +102,10 @@ HELP = (
     "F7, or slash sound join next, changes the sound for people joining, "
     "and F8, or slash sound leave next, the sound for people leaving or quitting. "
     "Slash sound on its own says every sound, and slash sound join off silences one. "
+    "Control F7 and Control F8, or slash soundvolume down and up, make the pack quieter or louder. "
+    "Control F6, or slash channelsound next, changes the sounds in the channel you are in: "
+    "every sound, quieter, only mentions, or none. A sound pack can also be a zip file in the sounds "
+    "folder, and it is unpacked for you. "
     "On servers with IRCv3, slash caps says which abilities are switched on. "
     "F9, or slash history, asks the server for the latest messages where you are talking, "
     "and slash history and a number asks for that many. "
@@ -178,6 +182,8 @@ COMMANDS = (
     "sound",
     "soundpack",
     "soundsfolder",
+    "soundvolume",
+    "channelsound",
     "downloads",
     "list",
     "notify",
@@ -562,7 +568,7 @@ class TypedCommands:
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):
             frame.links.command(command, argument)
-        elif command in ("sound", "soundpack", "soundsfolder"):
+        elif command in ("sound", "soundpack", "soundsfolder", "soundvolume", "channelsound"):
             frame.sound_choices.command(command, argument)
         elif command in ("load", "unload", "reload", "scripts", "timers", "scriptraw"):
             frame.scripting.command(command, argument)

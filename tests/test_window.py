@@ -598,6 +598,8 @@ class DialogTests(unittest.TestCase):
             dcc_ports="5000-5010",
             dcc_address="203.0.113.7",
             event_sounds=(("mention", "off"), ("join", "Retro"), ("leave", "standard")),
+            pack_volumes=(("standard", 60), ("Birds", 150)),
+            place_sounds=(("m1", "#busy", "quiet"),),
             notify_list=(("m1", "bob"), ("m1", "Carol")),
             away_minutes=15,
             away_message="Making tea",

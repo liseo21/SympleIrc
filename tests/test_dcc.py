@@ -172,7 +172,7 @@ class OfferTests(unittest.TestCase):
             "Control+Shift+Y or /dcc accept takes it, /dcc close turns it down.",
         )
         self.assertTrue(said.speak)
-        self.assertEqual(said.sound, "private")
+        self.assertEqual(said.sound, "dcc")
         self.assertEqual(
             conn.dcc.listing(), ["1, bob offers my report.pdf, 2.1 kilobytes. /dcc accept 1 takes it"]
         )

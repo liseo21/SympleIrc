@@ -251,13 +251,21 @@ class SettingsWindowTests(WindowTestCase):
         dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
         self.addCleanup(dialog.Destroy)
         self.assertEqual(dialog.pack_choice.GetItems(), ["Standard", "Birds"])
-        join_box, _ = dialog.event_choices["join"]
-        leave_box, _ = dialog.event_choices["leave"]
-        self.assertEqual(join_box.GetItems(), ["Same as the sound pack", "Standard", "Birds", "Off"])
-        self.assertEqual(join_box.GetName(), "Sound when someone joins")
+        self.assertEqual(dialog.event_list.GetString(0), "Message sound: Off")
+        dialog.event_list.SetSelection(EVENTS.index("join"))
+        dialog.on_event_moved(None)
+        self.assertEqual(
+            dialog.play_choice.GetItems(), ["Same as the sound pack", "Standard", "Birds", "Off"]
+        )
         dialog.pack_choice.SetSelection(1)
-        join_box.SetSelection(3)
-        leave_box.SetSelection(2)
+        dialog.on_pack_chosen(None)
+        dialog.play_choice.SetSelection(3)
+        dialog.on_play_chosen(None)
+        self.assertEqual(dialog.event_list.GetString(EVENTS.index("join")), "Join sound: Off")
+        dialog.event_list.SetSelection(EVENTS.index("leave"))
+        dialog.on_event_moved(None)
+        dialog.play_choice.SetSelection(2)
+        dialog.on_play_chosen(None)
         result = dialog.get_settings()
         self.assertEqual(result.sound_pack, "Birds")
         self.assertEqual(result.event_sounds, (("message", "off"), ("join", "off"), ("leave", "Birds")))

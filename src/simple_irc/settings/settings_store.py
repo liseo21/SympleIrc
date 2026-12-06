@@ -21,7 +21,12 @@ from simple_irc.settings import secret
 from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
-from simple_irc.settings.sound_choices import clean_event_sounds, clean_pack
+from simple_irc.settings.sound_choices import (
+    clean_event_sounds,
+    clean_pack,
+    clean_pack_volumes,
+    clean_place_sounds,
+)
 
 
 @dataclass(frozen=True)
@@ -97,6 +102,10 @@ class Settings:
     read_markers: bool = False  # share where you have read up to with your other devices
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()
+    # Release 1.11: (pack, percent) for packs not at 100 percent ("standard" for Standard),
+    # and (server id, place, mode) for channels whose sounds you changed with /channelsound.
+    pack_volumes: tuple[tuple[str, int], ...] = ()
+    place_sounds: tuple[tuple[str, str, str], ...] = ()
     # The friends list (/notify, notify.py): (the server's id, nickname).
     notify_list: tuple[tuple[str, str], ...] = ()
     notify_speak: bool = True  # say when a friend comes online or goes offline
@@ -344,6 +353,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "scripts_raw_allowed",
             "key_bindings",
             "event_sounds",
+            "pack_volumes",
+            "place_sounds",
             "dcc_folder",
             "dcc_ports",
             "dcc_address",
@@ -361,6 +372,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
     switches["sound_pack"] = clean_pack(data.get("sound_pack"))
     switches["event_sounds"] = clean_event_sounds(data.get("event_sounds"))
+    switches["pack_volumes"] = clean_pack_volumes(data.get("pack_volumes"))
+    switches["place_sounds"] = clean_place_sounds(data.get("place_sounds"))
     switches["dcc_folder"] = clean_folder(data.get("dcc_folder"))
     switches["dcc_ports"] = clean_ports(data.get("dcc_ports"))
     switches["dcc_address"] = clean_address(data.get("dcc_address"))

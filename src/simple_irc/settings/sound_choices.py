@@ -8,11 +8,34 @@ Standard pack.
 Settings.sound_pack is the pack in use: "" for Standard, or a folder's name.
 Settings.event_sounds lets one event play something else: (event, choice),
 where choice is a pack's name, "standard", or "off" for no sound. An event not
-listed plays what the sound pack has."""
+listed plays what the sound pack has.
+
+Release 1.11 added events, a volume for each pack (Settings.pack_volumes) and
+sounds for each channel (Settings.place_sounds). The new events play what
+played for them before (FALLBACK) unless the pack has its own file for them or
+you choose one, so nothing sounds different until you want it to."""
 
 from __future__ import annotations
 
-EVENTS = ("message", "mention", "private", "join", "leave", "connect", "disconnect", "notify")
+from simple_irc.protocol.irc_protocol import irc_lower
+
+EVENTS = (
+    "message",
+    "mention",
+    "private",
+    "join",
+    "leave",
+    "connect",
+    "disconnect",
+    "notify",
+    "sent",
+    "notice",
+    "invite",
+    "kicked",
+    "dcc",
+)
+# Release 1.11's events, and what played for each before: "" for nothing.
+FALLBACK = {"sent": "", "notice": "message", "invite": "private", "kicked": "disconnect", "dcc": "private"}
 STANDARD = "standard"
 OFF = "off"
 
@@ -31,6 +54,13 @@ EVENT_WORDS = {event: event for event in EVENTS} | {
     "disconnected": "disconnect",
     "friends": "notify",
     "friend": "notify",
+    "own": "sent",
+    "send": "sent",
+    "notices": "notice",
+    "invites": "invite",
+    "kick": "kicked",
+    "offer": "dcc",
+    "file": "dcc",
 }
 
 # How each event is said.
@@ -43,6 +73,11 @@ SPOKEN = {
     "connect": "Connect sound",
     "disconnect": "Disconnect sound",
     "notify": "Friends sound",
+    "sent": "Your own message sound",
+    "notice": "Notice sound",
+    "invite": "Invite sound",
+    "kicked": "Sound when you are kicked",
+    "dcc": "File or direct chat offer sound",
 }
 
 MAX_NAME = 100  # longest pack name kept
@@ -97,3 +132,87 @@ def shown(choice: str) -> str:
     if choice in ("", STANDARD):
         return "Standard"
     return "Off" if choice == OFF else choice
+
+
+# ---- the volume of each pack (release 1.11) -------------------------------------
+
+MIN_VOLUME = 10  # percent
+MAX_VOLUME = 200  # percent: louder than the file may crackle, so not much louder
+VOLUME_STEP = 10
+MAX_PACK_VOLUMES = 200
+
+
+def pack_key(pack: str) -> str:
+    """The name a pack's volume is kept under: "standard" for the Standard pack."""
+    return STANDARD if pack in ("", STANDARD) else pack
+
+
+def clean_pack_volumes(raw: object) -> tuple[tuple[str, int], ...]:
+    """The volume of each pack from the settings file: [pack, percent] each."""
+    kept: dict[str, tuple[str, int]] = {}
+    if isinstance(raw, list):
+        for item in raw:
+            if not (isinstance(item, (list, tuple)) and len(item) == 2):
+                continue
+            choice, percent = clean_choice(item[0]), item[1]
+            if choice is None or choice == OFF or isinstance(percent, bool) or not isinstance(percent, int):
+                continue
+            if MIN_VOLUME <= percent <= MAX_VOLUME and percent != 100:
+                kept[choice.casefold()] = (choice, percent)
+    return tuple(kept.values())[-MAX_PACK_VOLUMES:]
+
+
+def volume_of(volumes: tuple[tuple[str, int], ...], pack: str) -> int:
+    """A pack's volume in percent: 100 unless you changed it."""
+    key = pack_key(pack).casefold()
+    return next((percent for name, percent in volumes if name.casefold() == key), 100)
+
+
+def with_pack_volume(
+    volumes: tuple[tuple[str, int], ...], pack: str, percent: int
+) -> tuple[tuple[str, int], ...]:
+    """volumes with pack at percent. 100, the default, is not kept."""
+    key = pack_key(pack)
+    kept = tuple(item for item in volumes if item[0].casefold() != key.casefold())
+    percent = max(MIN_VOLUME, min(MAX_VOLUME, percent))
+    return kept if percent == 100 else (*kept, (key, percent))[-MAX_PACK_VOLUMES:]
+
+
+# ---- sounds for each channel (release 1.11) -------------------------------------
+
+# "all" is the default and is not kept; "quiet" plays at half the volume;
+# "mentions" plays only the mention and private message sounds; "off" plays none.
+SOUND_MODES = ("all", "quiet", "mentions", "off")
+MAX_PLACE_SOUNDS = 500
+QUIET_SHARE = 50  # percent of the volume a quiet channel's sounds play at
+LOUD_EVENTS = ("mention", "private")  # what a "mentions" channel still plays
+
+
+def clean_place_sounds(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """The /channelsound choices from the settings file: [server id, place, mode] each."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if (
+            isinstance(item, (list, tuple))
+            and len(item) == 3
+            and all(isinstance(part, str) and part for part in item)
+            and item[2] in SOUND_MODES[1:]
+        ):
+            kept[(item[0], irc_lower(item[1]))] = item[2]
+    return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SOUNDS:])
+
+
+def with_place_sound(
+    current: tuple[tuple[str, str, str], ...], server: str, place: str, mode: str
+) -> tuple[tuple[str, str, str], ...]:
+    """current with one place's sounds changed. "all", the default, is not kept."""
+    key = irc_lower(place)
+    kept = tuple(item for item in current if (item[0], item[1]) != (server, key))
+    return kept if mode == "all" else (*kept, (server, key, mode))[-MAX_PLACE_SOUNDS:]
+
+
+def place_sound(current: tuple[tuple[str, str, str], ...], server: str, place: str) -> str:
+    key = (server, irc_lower(place))
+    return next((mode for where, name, mode in current if (where, name) == key), "all")

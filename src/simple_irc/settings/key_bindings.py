@@ -84,6 +84,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),
     ("F8", "/sound leave next", ""),
+    # Release 1.11: the pack's volume, and sounds in the channel you are in.
+    ("Ctrl+F7", "/soundvolume down", ""),
+    ("Ctrl+F8", "/soundvolume up", ""),
+    ("Ctrl+F6", "/channelsound next", ""),
     # Version 42: IRCv3.
     ("F9", "/history", ""),
     # Separate windows, when they are on (buffers_support.py).

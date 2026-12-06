@@ -111,7 +111,8 @@ class SpeakOwnTests(unittest.TestCase):
         self.assertTrue(all(m.speak for m in lines))
         # They are not chat from other people, so Ctrl+Left and Right and Ctrl+1 to 9 skip them.
         self.assertFalse(any(m.chat or m.mention for m in lines))
-        self.assertTrue(all(m.sound is None for m in lines))
+        # The sent sound: it plays nothing until you choose one (release 1.11).
+        self.assertTrue(all(m.sound == "sent" for m in lines))
 
     def test_quiet_mode_speaks_them_unless_told_otherwise(self):
         # Off (the start): quiet mode leaves your own messages alone, as in version 21.

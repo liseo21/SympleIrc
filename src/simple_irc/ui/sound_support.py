@@ -2,7 +2,12 @@
 
 F6 goes to the next sound pack, F7 to the next join sound and F8 to the next
 leave sound. Each change is said and saved, and the new sound plays so you hear
-it straight away (unless sounds are off in settings)."""
+it straight away (unless sounds are off in settings).
+
+Release 1.11: /soundvolume (Control+F7 quieter, Control+F8 louder) for the pack in
+use, and /channelsound (Control+F6 goes through them) for the channel you are in:
+every sound, quieter, only mentions, or none. Zip files in the sounds folder are
+unpacked into packs, and said, when you look at the packs."""
 
 from __future__ import annotations
 
@@ -12,11 +17,19 @@ from typing import TYPE_CHECKING
 from simple_irc.settings.sound_choices import (
     EVENT_WORDS,
     EVENTS,
+    FALLBACK,
+    MAX_VOLUME,
+    MIN_VOLUME,
     OFF,
+    SOUND_MODES,
     SPOKEN,
     STANDARD,
+    VOLUME_STEP,
+    place_sound,
     shown,
+    volume_of,
     with_event_sound,
+    with_pack_volume,
 )
 from simple_irc.ui import sounds
 
@@ -25,6 +38,7 @@ if TYPE_CHECKING:
 
 NOT_SAVED = " This could not be saved."
 FILE_NAMES = ", ".join(event + ".wav" for event in EVENTS)
+EVENT_LIST = ", ".join(EVENTS[:-1]) + " or " + EVENTS[-1]
 
 
 class SoundChoices:
@@ -39,6 +53,10 @@ class SoundChoices:
             self.open_folder()
         elif command == "soundpack":
             self.choose_pack(argument.strip())
+        elif command == "soundvolume":
+            self.volume(argument.strip())
+        elif command == "channelsound":
+            self.channel_sound(argument.strip())
         else:
             self.choose_event(argument.strip())
 
@@ -59,6 +77,9 @@ class SoundChoices:
         """/soundpack says the pack in use and lists them; /soundpack name, standard
         or next chooses one."""
         current = self.frame.settings.sound_pack
+        made = sounds.unpack_zips()
+        if made:
+            self.say("Unpacked from zip files: " + ", ".join(made) + ".")
         packs = sounds.pack_names()
         listing = ", ".join(["Standard", *packs])
         if not packs and choice.lower() in ("", "next"):
@@ -98,6 +119,17 @@ class SoundChoices:
         settings = self.frame.settings
         chosen = dict(settings.event_sounds).get(event, "")
         choice = sounds.event_choice(event, settings.sound_pack, settings.event_sounds)
+        if (
+            chosen == ""
+            and event in FALLBACK
+            and (choice == STANDARD or sounds.pack_file(choice, event) is None)
+        ):
+            # A 1.11 sound the pack does not have: what played before plays.
+            why = "" if choice == STANDARD else f", as {choice} has no {event}.wav"
+            before = FALLBACK[event]
+            if before:
+                return f"{SPOKEN[event]}: the same as the {SPOKEN[before].lower()}{why}."
+            return f"{SPOKEN[event]}: none{why}. /sound {event} standard chooses one."
         if chosen == "":
             what = f"{SPOKEN[event]}: the sound pack's, {shown(choice)}."
         else:
@@ -124,8 +156,8 @@ class SoundChoices:
         event = EVENT_WORDS.get(words[0].lower())
         if event is None:
             self.say(
-                "Usage: /sound, or /sound and one of message, mention, private, join, leave, connect or "
-                "disconnect, then a pack's name, standard, off, pack or next."
+                f"Usage: /sound, or /sound and one of {EVENT_LIST}, "
+                "then a pack's name, standard, off, pack or next."
             )
             return
         if len(words) == 1:
@@ -156,3 +188,74 @@ class SoundChoices:
         saved = self.frame.set_sound_choices(event_sounds=with_event_sound(settings.event_sounds, event, new))
         self.say(self.describe(event) + self.off_note() + ("" if saved else NOT_SAVED))
         self.frame.play_sound(event)
+
+    # ---- the volume of the pack in use (release 1.11) ------------------------------------
+
+    def volume(self, argument: str) -> None:
+        """/soundvolume says the pack's volume; /soundvolume up, down or a number changes it."""
+        settings = self.frame.settings
+        pack = settings.sound_pack
+        current = volume_of(settings.pack_volumes, pack)
+        word = argument.lower().rstrip("%").strip()
+        if not word:
+            self.say(
+                f"{shown(pack)} plays at {current} percent. /soundvolume up or down, or Control F8 and "
+                f"Control F7, change it, or /soundvolume and a number from {MIN_VOLUME} to {MAX_VOLUME}."
+            )
+            return
+        if word in ("up", "louder"):
+            new = min(MAX_VOLUME, current + VOLUME_STEP)
+        elif word in ("down", "quieter"):
+            new = max(MIN_VOLUME, current - VOLUME_STEP)
+        elif word.isdigit() and MIN_VOLUME <= int(word) <= MAX_VOLUME:
+            new = int(word)
+        else:
+            self.say(
+                "Usage: /soundvolume, /soundvolume up, /soundvolume down, "
+                f"or a number from {MIN_VOLUME} to {MAX_VOLUME}."
+            )
+            return
+        if new == current and word not in ("up", "louder", "down", "quieter"):
+            self.say(f"{shown(pack)} volume: {new} percent.{self.off_note()}")
+        elif new == current:
+            end = "loud" if word in ("up", "louder") else "quiet"
+            self.say(f"{shown(pack)} is as {end} as it goes, {current} percent.")
+        else:
+            saved = self.frame.set_sound_choices(
+                pack_volumes=with_pack_volume(settings.pack_volumes, pack, new)
+            )
+            self.say(f"{shown(pack)} volume: {new} percent.{self.off_note()}" + ("" if saved else NOT_SAVED))
+        self.frame.play_sound(
+            next((e for e in EVENTS if sounds.pack_file(pack, e)), "message") if pack else "message"
+        )
+
+    # ---- sounds in one channel (release 1.11) --------------------------------------------
+
+    def channel_sound(self, argument: str) -> None:
+        """/channelsound all|quiet|mentions|off|next: how sounds play in the channel or
+        conversation you are in. On its own it says which."""
+        choice = argument.lower()
+        if choice not in ("", "next", *SOUND_MODES):
+            self.say("Usage: /channelsound all, quiet, mentions or off, or /channelsound next.")
+            return
+        conn = self.frame.servers.active
+        place = conn.channel if conn is not None else None
+        if conn is None or not place:
+            self.say("You are not in a channel or conversation. Go to one first.")
+            return
+        what = {
+            "all": f"Every sound plays in {place}.",
+            "quiet": f"Sounds in {place} play at half the volume.",
+            "mentions": f"In {place}, only the mention and private message sounds play.",
+            "off": f"No sounds play in {place}.",
+        }
+        current = place_sound(self.frame.settings.place_sounds, conn.profile.id, place)
+        if not choice:
+            self.say(
+                what[current] + " Change it with /channelsound all, quiet, mentions or off, or Control F6."
+            )
+            return
+        if choice == "next":
+            choice = SOUND_MODES[(SOUND_MODES.index(current) + 1) % len(SOUND_MODES)]
+        saved = self.frame.set_place_sound(conn.profile.id, place, choice)
+        self.say(what[choice] + self.off_note() + ("" if saved else NOT_SAVED))

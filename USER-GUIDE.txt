@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.10: USER GUIDE
+SIMPLE IRC CLIENT 1.11: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -172,11 +172,18 @@ On the Notifications tab of settings, each off until you switch it on:
 
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
-connect.wav, disconnect.wav and notify.wav. A pack needs only the files you
-want to change.
+connect.wav, disconnect.wav and notify.wav, and since 1.11 sent.wav (your own
+message), notice.wav, invite.wav, kicked.wav (you are kicked) and dcc.wav (a
+file or direct chat offered to you). A pack needs only the files you want to
+change. The newer five play what played before (a notice the message sound,
+and your own message nothing) until a pack has them or you choose one. A pack
+can also be a zip file put in the sounds folder; it is unpacked for you.
     F6                      the next sound pack
     F7                      the next sound for people joining (including off)
     F8                      the next sound for people leaving (including off)
+    Control+F7, Control+F8  the pack quieter or louder (/soundvolume down, up)
+    Control+F6              the sounds in the channel you are in: every sound,
+                            quieter, only mentions, or none (/channelsound)
 
 
 LINKS
@@ -234,7 +241,8 @@ tab you are on.
                             channel names, times, history when you join, and
                             your messages echoed back
     Keys                    the review keys and the repeat keys
-    Sounds                  sounds, the sound pack, join and leave sounds
+    Sounds                  sounds, the sound pack and its volume, and every
+                            sound, each played as you move to it
     Notifications           for mentions and private messages while another
                             program is in front: a Windows notification, and
                             flashing the taskbar button; and keeping the program

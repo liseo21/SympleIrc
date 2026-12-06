@@ -292,7 +292,7 @@ class EventHandler:
                 "You were kicked from " + channel + " by " + nick + tail,
                 speak=True,
                 mention=True,
-                sound="disconnect",
+                sound="kicked",
             )
             self.drop_channel(channel)
             conn.members.forget(channel)
@@ -317,7 +317,7 @@ class EventHandler:
             nick + " invited you to " + channel + ". Type /join " + channel + " to go in.",
             speak=True,
             mention=True,
-            sound="private",
+            sound="invite",
         )
         self.conn.fire_script_event("INVITE", nick=nick, chan=channel, target=channel, text="")
 
@@ -592,7 +592,7 @@ class EventHandler:
             "Notice from " + who + ": " + text,
             speak=not is_server,
             chat=not is_server,
-            sound=None if is_server else "message",
+            sound=None if is_server else "notice",
             place=target if in_channel(target) else None,
         )
         if not is_server:

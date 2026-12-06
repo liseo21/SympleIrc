@@ -6,7 +6,8 @@ from one tab to the next:
   Speech    what is spoken: new messages, your own, quiet mode, typing, links, mentions
   Window    what is shown: separate windows, the people list, labels, times, history, echo
   Keys      the review keys and the repeat keys
-  Sounds    sounds on or off, the sound pack, the join and leave sounds
+  Sounds    sounds on or off, the sound pack and its volume, and the sound for
+            each event, each played as you move to it
   Notifications  Windows notifications, the taskbar button, the system tray (alerts.py)
   Friends   the friends list for each server (/notify), and what is said
   Away      marking you away after a while without using the computer (auto_away.py)
@@ -19,6 +20,7 @@ history and echo (Window), hearing typing (Speech), sharing typing and read
 markers (Privacy). Alt keys only reach the tab you are on, so each tab has its own."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import wx
 
@@ -33,7 +35,18 @@ from simple_irc.settings.settings_store import (
     clean_mention_words,
     new_profile_id,
 )
-from simple_irc.settings.sound_choices import OFF, STANDARD, shown, with_event_sound
+from simple_irc.settings.sound_choices import (
+    EVENTS,
+    MAX_VOLUME,
+    MIN_VOLUME,
+    OFF,
+    SPOKEN,
+    STANDARD,
+    shown,
+    volume_of,
+    with_event_sound,
+    with_pack_volume,
+)
 from simple_irc.ui import sounds
 from simple_irc.ui.server_dialog import ServerDialog
 
@@ -206,21 +219,46 @@ class SettingsDialog(wx.Dialog):
         pack_label = wx.StaticText(page, label="Sound pa&ck")
         self.pack_choice = wx.Choice(page, choices=[shown(v) for v in self.pack_values], name="Sound pack")
         self.pack_choice.SetSelection(index_of(self.pack_values, settings.sound_pack))
-        chosen = dict(settings.event_sounds)
-        self.event_choices: dict[str, tuple[wx.Choice, list[str]]] = {}
-        sound_items: list[wx.Window] = [self.sounds_box, pack_label, self.pack_choice]
-        for event, label in (
-            ("join", "Sound when someone &joins"),
-            ("leave", "Sound when someone leaves or q&uits"),
-        ):
-            values = with_missing(["", STANDARD, *packs, OFF], chosen.get(event, ""))
-            names = ["Same as the sound pack" if v == "" else shown(v) for v in values]
-            sound_items.append(wx.StaticText(page, label=label))
-            box = wx.Choice(page, choices=names, name=label.replace("&", ""))
-            box.SetSelection(index_of(values, chosen.get(event, "")))
-            self.event_choices[event] = (box, values)
-            sound_items.append(box)
-        self.lay_out(page, sound_items)
+        # Release 1.11: the pack's volume, and every event in a list that plays each
+        # sound as you move to it, so a pack can be heard before you choose it.
+        self.volumes = settings.pack_volumes
+        volume_label = wx.StaticText(page, label=f"Pack &volume, in percent ({MIN_VOLUME} to {MAX_VOLUME})")
+        self.volume_box = wx.SpinCtrl(
+            page,
+            min=MIN_VOLUME,
+            max=MAX_VOLUME,
+            initial=volume_of(self.volumes, settings.sound_pack),
+            name="Pack volume, in percent",
+        )
+        self.chosen_sounds = settings.event_sounds
+        self.play_values = ["", STANDARD, *packs, OFF]
+        events_label = wx.StaticText(page, label="&Events: each plays its sound as you move to it")
+        self.event_list = wx.ListBox(
+            page, choices=[self.event_line(e) for e in EVENTS], name="Events", size=(420, 200)
+        )
+        self.event_list.SetSelection(0)
+        play_label = wx.StaticText(page, label="&Plays")
+        self.play_choice = wx.Choice(page, name="Plays")
+        self.show_play_choice()
+        self.pack_choice.Bind(wx.EVT_CHOICE, self.on_pack_chosen)
+        self.volume_box.Bind(wx.EVT_SPINCTRL, self.on_volume)
+        self.event_list.Bind(wx.EVT_LISTBOX, self.on_event_moved)
+        self.play_choice.Bind(wx.EVT_CHOICE, self.on_play_chosen)
+        self.standard_sounds: dict[str, Path] | None = None  # made the first time one is played
+        self.lay_out(
+            page,
+            [
+                self.sounds_box,
+                pack_label,
+                self.pack_choice,
+                volume_label,
+                self.volume_box,
+                events_label,
+                self.event_list,
+                play_label,
+                self.play_choice,
+            ],
+        )
 
         # ---- Notifications: when the program is not in front (alerts.py), each off at first ----
         page = pages["Notifications"]
@@ -584,12 +622,58 @@ class SettingsDialog(wx.Dialog):
             self.refresh_servers(index)
         self.server_list.SetFocus()
 
-    def event_sounds(self) -> tuple[tuple[str, str], ...]:
-        """The join and leave choices, with what the window does not show kept."""
-        choices = self.original.event_sounds
-        for event, (box, values) in self.event_choices.items():
-            choices = with_event_sound(choices, event, values[max(box.GetSelection(), 0)])
-        return choices
+    # ---- the Sounds tab ------------------------------------------------------------
+
+    def chosen_pack(self) -> str:
+        return self.pack_values[max(self.pack_choice.GetSelection(), 0)]
+
+    def event_line(self, event: str) -> str:
+        choice = dict(self.chosen_sounds).get(event, "")
+        return f"{SPOKEN[event]}: " + ("same as the sound pack" if choice == "" else shown(choice))
+
+    def selected_event(self) -> str:
+        return EVENTS[max(self.event_list.GetSelection(), 0)]
+
+    def show_play_choice(self) -> None:
+        """The Plays box, for the event the list is on."""
+        choice = dict(self.chosen_sounds).get(self.selected_event(), "")
+        values = with_missing(self.play_values, choice)
+        self.play_choice.Set(["Same as the sound pack" if v == "" else shown(v) for v in values])
+        self.play_choice.SetSelection(index_of(values, choice))
+        self.shown_play_values = values
+
+    def play(self, event: str) -> None:
+        """Play what event would play with what this window has chosen, even with sounds off,
+        as you are choosing them."""
+        if self.standard_sounds is None:
+            self.standard_sounds = sounds.make_sound_files()
+        path = sounds.choose(event, self.chosen_pack(), self.chosen_sounds, self.standard_sounds)
+        if path is not None:
+            sounds.play_file(sounds.at_volume(path, volume_of(self.volumes, sounds.pack_of(path))))
+
+    def sample(self) -> str:
+        """An event the chosen pack has its own sound for, to hear it by."""
+        pack = self.chosen_pack()
+        return next((e for e in EVENTS if pack and sounds.pack_file(pack, e)), "message")
+
+    def on_pack_chosen(self, event: wx.CommandEvent | None) -> None:
+        self.volume_box.SetValue(volume_of(self.volumes, self.chosen_pack()))
+        self.play(self.sample())
+
+    def on_volume(self, event: wx.CommandEvent | None) -> None:
+        self.volumes = with_pack_volume(self.volumes, self.chosen_pack(), self.volume_box.GetValue())
+        self.play(self.sample())
+
+    def on_event_moved(self, event: wx.CommandEvent | None) -> None:
+        self.show_play_choice()
+        self.play(self.selected_event())
+
+    def on_play_chosen(self, event: wx.CommandEvent | None) -> None:
+        name = self.selected_event()
+        choice = self.shown_play_values[max(self.play_choice.GetSelection(), 0)]
+        self.chosen_sounds = with_event_sound(self.chosen_sounds, name, choice)
+        self.event_list.SetString(EVENTS.index(name), self.event_line(name))
+        self.play(name)
 
     def get_settings(self) -> Settings:
         # Start from the settings as they were, so a switch this window does
@@ -626,7 +710,8 @@ class SettingsDialog(wx.Dialog):
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
-            event_sounds=self.event_sounds(),
+            event_sounds=self.chosen_sounds,
+            pack_volumes=self.volumes,
             speak_new=self.speak_new_box.GetValue(),
             spell_check=self.spell_box.GetValue(),
             notify_list=self.kept_friends(),

@@ -151,6 +151,9 @@ sys.excepthook = lambda *info: errors.append(repr(info[1]))
 WAITS = {"/links", "/people", "/find", "/settings", "/quit", "/list", "/readlog"}
 TYPED = [
     "/help",
+    "/soundvolume up",
+    "/soundvolume 100",
+    "/channelsound",
     "/spell teh",
     "/servers",
     "/server Local",

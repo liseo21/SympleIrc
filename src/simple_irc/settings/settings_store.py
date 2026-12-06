@@ -70,6 +70,11 @@ class Settings:
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send
+    # Release 2.11: what speaks (ui/speech.py), a Windows voice's voice and speed, and braille.
+    speak_with: str = "auto"  # one of SPEAK_WITH
+    voice_name: str = ""  # blank for the voice's own default
+    voice_rate: int = 50  # 0 to 100; 50 is the voice's own speed
+    braille: bool = False  # what is said also goes to the braille display
     short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
     spell_check: bool = False  # Control+D says the misspelt words in the typing box (spelling.py)
@@ -434,6 +439,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "notify_list",
             "away_minutes",
             "away_message",
+            "speak_with",
+            "voice_name",
+            "voice_rate",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -454,6 +462,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["notify_list"] = clean_notify_list(data.get("notify_list"))
     switches["away_minutes"] = clean_away_minutes(data.get("away_minutes"))
     switches["away_message"] = clean_away_message(data.get("away_message"))
+    switches.update(clean_speech_choice(data))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -539,6 +548,23 @@ def clean_place_speech(
             kept[(item[0], irc_lower(item[1]))] = item[2]
     # The newest choices are kept, as they are added at the end.
     return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+# What can speak (release 2.11). ui/speech.py has what each one is called.
+SPEAK_WITH = ("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi")
+MAX_VOICE_NAME = 200
+
+
+def clean_speech_choice(data: dict[str, Any]) -> dict[str, Any]:
+    """speak_with, voice_name and voice_rate from the settings file, each checked."""
+    choice = data.get("speak_with")
+    voice = data.get("voice_name")
+    rate = data.get("voice_rate")
+    return {
+        "speak_with": choice if choice in SPEAK_WITH else "auto",
+        "voice_name": voice.strip()[:MAX_VOICE_NAME] if isinstance(voice, str) else "",
+        "voice_rate": rate if type(rate) is int and 0 <= rate <= 100 else 50,
+    }
 
 
 def clean_away_minutes(raw: object) -> int:

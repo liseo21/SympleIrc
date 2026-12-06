@@ -1332,15 +1332,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.11: other screen readers, and braille
+
+- **Speak with** (Speech tab, Alt+H): **automatic** (as before, and at first), **NVDA**, **JAWS**, **Narrator**, **ZoomText**, **System Access**, or **a Windows voice** (the newer OneCore ones, or the older SAPI ones). The plan named fewer; the speech library knows these, so all are offered. Narrator is reached through Windows' own notifications (the library's UIA), which is how the library speaks with it.
+- **With a Windows voice:** the **voice** (Alt+V) and its **speed** from 0 to 100, 50 being its own (Alt+D). A voice this computer does not have stays chosen, so a backup restored elsewhere keeps it. A screen reader keeps its own voice and speed. **Try this voice** (Alt+E) says a sentence with what you chose, without changing anything.
+- If the chosen one cannot be used (JAWS is not running, say), you are told, and the automatic choice speaks instead. The change takes effect as you press OK.
+- **Braille**, off at first (the plan had it on; off keeps things as they were): **"Also show what is said on the braille display, where the screen reader can"** (Alt+B). What the program says, new messages and the review keys too, then goes through the screen reader's output, which speaks it and shows it in braille.
+- Help (F1) and Control+K need nothing new: these are settings, not commands.
+- Version 2.11 in the window title, the version answer, and the release.
+- 1021 automatic tests, 12 of them new, with a pretend speech library, so nothing in them really speaks.
+
+**Your checklist** (JAWS needs someone who has it)
+
+- [ ] Speech tab, Speak with (Alt+H): choose a Windows voice (the newer ones). Choose a voice (Alt+V), set the speed to 70 (Alt+D), and press Try this voice (Alt+E): you hear it.
+- [ ] Press OK: you hear "Speaking with OneCore", and new messages come in that voice.
+- [ ] Choose JAWS while JAWS is not running, OK: you hear that it could not be used, and NVDA carries on.
+- [ ] Back to Automatic, OK. If you have a braille display, tick "Also show what is said on the braille display" (Alt+B): new messages appear on it.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.10. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.10. Release 2.11 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.10 you have.
 
-## Quick reference for version 2.10
+## Quick reference for version 2.11
 
 ### Keys
 

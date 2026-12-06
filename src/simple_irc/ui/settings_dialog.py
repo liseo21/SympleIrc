@@ -51,7 +51,7 @@ from simple_irc.settings.sound_choices import (
     with_event_sound,
     with_pack_volume,
 )
-from simple_irc.ui import sounds
+from simple_irc.ui import sounds, speech
 from simple_irc.ui.network_choice import choose_network
 from simple_irc.ui.server_dialog import ServerDialog
 
@@ -152,6 +152,30 @@ class SettingsDialog(wx.Dialog):
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
+        # Release 2.11: what speaks, a Windows voice's voice and speed, and braille.
+        with_label = wx.StaticText(page, label="Speak wit&h")
+        self.speak_with = wx.Choice(
+            page, choices=[label for _, label, _ in speech.CHOICES], name="Speak with"
+        )
+        self.speak_with.SetSelection(speech.CHOICE_KEYS.index(settings.speak_with))
+        self.speak_with.Bind(wx.EVT_CHOICE, lambda event: self.fill_voices())
+        voice_label = wx.StaticText(page, label="&Voice, for a Windows voice")
+        self.voice_choice = wx.Choice(page, name="Voice, for a Windows voice")
+        self.saved_voice = settings.voice_name
+        rate_label = wx.StaticText(
+            page, label="Speed of a Windows voice, from 0 to 100 (50 is its own spee&d)"
+        )
+        self.rate_box = wx.SpinCtrl(
+            page, min=0, max=100, initial=settings.voice_rate, name="Speed of a Windows voice"
+        )
+        self.test_voice_button = wx.Button(page, label="Try this voic&e")
+        self.test_voice_button.Bind(wx.EVT_BUTTON, self.on_test_voice)
+        self.braille_box = self.check(
+            page,
+            "Also show what is said on the &braille display, where the screen reader can",
+            settings.braille,
+        )
+        self.fill_voices()
         self.lay_out(
             page,
             [
@@ -165,6 +189,14 @@ class SettingsDialog(wx.Dialog):
                 self.spell_box,
                 words_label,
                 self.words_box,
+                with_label,
+                self.speak_with,
+                voice_label,
+                self.voice_choice,
+                rate_label,
+                self.rate_box,
+                self.test_voice_button,
+                self.braille_box,
             ],
         )
 
@@ -661,6 +693,38 @@ class SettingsDialog(wx.Dialog):
         dialog.Destroy()
         self.server_list.SetFocus()
 
+    def chosen_speech(self) -> str:
+        return speech.CHOICE_KEYS[max(0, self.speak_with.GetSelection())]
+
+    def chosen_voice(self) -> str:
+        index = self.voice_choice.GetSelection()
+        return self.voice_names[index - 1] if 0 < index <= len(self.voice_names) else ""
+
+    def fill_voices(self) -> None:
+        """The voices of the Windows voice chosen in Speak with (release 2.11)."""
+        if hasattr(self, "voice_names"):
+            self.saved_voice = self.chosen_voice()
+        choice = self.chosen_speech()
+        names = speech.voice_names(choice)
+        if self.saved_voice and self.saved_voice not in names:
+            names.insert(0, self.saved_voice)  # kept, even if this computer does not have it
+        self.voice_names = names
+        engine = choice in speech.ENGINES
+        first = "Its own default voice" if engine else "The screen reader's own voice"
+        self.voice_choice.Set([first, *names])
+        self.voice_choice.SetSelection(names.index(self.saved_voice) + 1 if self.saved_voice in names else 0)
+
+    def on_test_voice(self, event: wx.CommandEvent | None) -> None:
+        problem = speech.preview(
+            self.chosen_speech(),
+            self.chosen_voice(),
+            self.rate_box.GetValue(),
+            "This is how new messages will sound.",
+        )
+        if problem:
+            wx.MessageBox(problem, "Try this voice", wx.OK | wx.ICON_WARNING, self)
+        self.test_voice_button.SetFocus()
+
     def on_backup(self, event: wx.CommandEvent | None) -> None:
         """Back up the settings as last saved (release 2.10)."""
         frame = self.GetParent()
@@ -782,6 +846,10 @@ class SettingsDialog(wx.Dialog):
             repeat_shortcuts=self.repeat_box.GetValue(),
             speak_own=self.own_box.GetValue(),
             say_parts=self.parts_box.GetValue(),
+            speak_with=self.chosen_speech(),
+            voice_name=self.chosen_voice(),
+            voice_rate=self.rate_box.GetValue(),
+            braille=self.braille_box.GetValue(),
             ask_paste=self.paste_box.GetValue(),
             short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),

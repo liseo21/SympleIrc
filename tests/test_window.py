@@ -53,6 +53,11 @@ class FakeSpeaker:
     def speak(self, text: str, interrupt: bool = False) -> None:
         self.spoken.append(text)
 
+    def output(self, text: str, interrupt: bool = False) -> None:
+        """Speech and braille (release 2.11)."""
+        self.spoken.append(text)
+        self.brailled = [*getattr(self, "brailled", []), text]
+
 
 class ErrorLog(logging.Handler):
     def __init__(self) -> None:
@@ -107,6 +112,7 @@ class WindowTestCase(unittest.TestCase):
         self.opened: list[str] = []
         self.shown: list[str] = []
         self.speaker = FakeSpeaker()
+        self.previews = []  # voices tried with the Speech tab's button (release 2.11)
         self.errors = ErrorLog()
         logging.getLogger().addHandler(self.errors)
         self.addCleanup(logging.getLogger().removeHandler, self.errors)
@@ -134,6 +140,12 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(main_window, "save_settings", side_effect=save),
             mock.patch.object(servers_support, "ServerConnection", WindowConnection),
             mock.patch.object(speech, "SPEAKER", self.speaker),
+            # Never the real screen reader or Windows voices (release 2.11).
+            mock.patch.object(speech, "use", side_effect=self.use_speech),
+            mock.patch.object(
+                speech, "voice_names", lambda choice: ["Zira", "David"] if choice in speech.ENGINES else []
+            ),
+            mock.patch.object(speech, "preview", side_effect=lambda *args: self.previews.append(args) or ""),
             mock.patch.object(sounds, "winsound", None),
             mock.patch.object(links_support, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(typed_commands, "copy_to_clipboard", side_effect=copy),
@@ -158,6 +170,10 @@ class WindowTestCase(unittest.TestCase):
             settle()
         self.assertEqual(self.raised, [], "something raised inside the window")
         self.assertEqual(self.errors.records, [], "something wrote an error to the log")
+
+    def use_speech(self, settings):
+        self.speech_used = [*getattr(self, "speech_used", []), settings.speak_with]
+        return f"Speaking with {settings.speak_with}."
 
     # ---- answering windows that would wait for you ---------------------------------
 
@@ -526,6 +542,11 @@ def check_labels(test: unittest.TestCase, window: wx.Window, extra_keys=()) -> N
 class DialogTests(unittest.TestCase):
     """Each window that asks you something, built without being shown."""
 
+    def setUp(self):
+        # The Speech tab lists a Windows voice's voices: never the real ones here (release 2.11).
+        names = lambda choice: ["Zira", "David"] if choice in speech.ENGINES else []  # noqa: E731
+        self.enterContext(mock.patch.object(speech, "voice_names", names))
+
     def build(self, dialog):
         self.addCleanup(dialog.Destroy)
         return dialog
@@ -610,6 +631,10 @@ class DialogTests(unittest.TestCase):
             notify_list=(("m1", "bob"), ("m1", "Carol")),
             away_minutes=15,
             away_message="Making tea",
+            # A voice this computer may not have: kept, not lost (release 2.11).
+            speak_with="sapi",
+            voice_name="Hazel",
+            voice_rate=70,
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         for f in fields(DEFAULT_SETTINGS):

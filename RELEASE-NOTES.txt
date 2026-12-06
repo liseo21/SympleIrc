@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.10: RELEASE NOTES
+SIMPLE IRC CLIENT 2.11: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,13 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.11
+
+- Speak with: choose NVDA, JAWS, Narrator, ZoomText, System Access or a
+  Windows voice, with its voice and speed (Speech tab). Automatic, as before,
+  at first.
+- Braille: what is said can also go to the braille display (off at first).
 
 NEW IN 2.10
 

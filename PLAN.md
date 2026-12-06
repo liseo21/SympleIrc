@@ -152,6 +152,8 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 2.11: other screen readers, and braille
 
+**Done**, 6 December 2026, waiting for your checklist. ZoomText and System Access are offered too. Braille is off at first, so nothing changes until you tick it. JAWS still needs someone who has it.
+
 **Why:** the speech library already knows JAWS, Narrator, ZoomText, System Access and the Windows voices (SAPI and OneCore), not only NVDA. Today the program uses whichever it finds.
 
 **What you get:**

@@ -170,6 +170,8 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)
 
+        if self.chose_speech(self.settings):
+            self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
         if speech.SPEAKER is None:
             self.add_message("Speech is not available: " + speech.SPEAK_ERROR)
         else:
@@ -302,7 +304,7 @@ class MainFrame(wx.Frame):
         quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
-                speech.SPEAKER.speak(self.spoken(text), interrupt=False)
+                speech.say(self.spoken(text), interrupt=False, braille=self.settings.braille)
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
 
@@ -556,8 +558,20 @@ class MainFrame(wx.Frame):
         if restore:
             self.backups.restore()
 
+    @staticmethod
+    def chose_speech(settings: Settings) -> bool:
+        """Whether speech is set to anything but the way it always was (release 2.11)."""
+        return (settings.speak_with, settings.voice_name, settings.voice_rate) != ("auto", "", 50)
+
     def use_settings(self, old: Settings, friends_before: list) -> None:
         """Make settings just changed take effect."""
+        new = self.settings
+        if (old.speak_with, old.voice_name, old.voice_rate) != (
+            new.speak_with,
+            new.voice_name,
+            new.voice_rate,
+        ):
+            self.add_message(speech.use(new), speak=True)
         self.shortcuts.build()
         self.buffers.apply_setting()
         self.people.apply_setting()

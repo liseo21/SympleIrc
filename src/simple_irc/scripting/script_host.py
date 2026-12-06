@@ -207,7 +207,7 @@ class ScriptHost:
     def speak(self, text: str) -> None:
         if speech.SPEAKER is not None:
             with contextlib.suppress(Exception):
-                speech.SPEAKER.speak(text, interrupt=False)
+                speech.say(text, interrupt=False)
 
     def play(self, name: str) -> None:
         if name in self.f.sound_files:

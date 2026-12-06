@@ -97,7 +97,7 @@ And whatever the choice, a **netsplit** (a server dropping, and dozens leaving a
 
 ## Version 2.7: sending safely: long messages and pasted lines
 
-**Done**, 6 December 2026, waiting for your checklist. Both new settings are off at first. Control+Enter keeps a line rather than putting a new line in the box, and IRCv3 multiline is left for later: lines always go as separate messages.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Both new settings are off at first. Control+Enter keeps a line rather than putting a new line in the box, and IRCv3 multiline is left for later: lines always go as separate messages.
 
 **What you get:**
 - **Long messages** are split at a space before the server's limit, instead of being cut off, and NVDA says "Sent in 3 parts".

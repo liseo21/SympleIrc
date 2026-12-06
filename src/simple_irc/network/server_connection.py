@@ -83,6 +83,7 @@ CONNECT_TIMEOUT = 30  # give up on reaching the server after this many seconds
 GOODBYE_WAIT = 2.0
 LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
 SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
+MAX_QUERIES = 200  # private conversations open at once; a flood of new names closes the oldest
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
 SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
 SEND_GAP = GAP  # then one line every this many seconds
@@ -562,7 +563,12 @@ class ServerConnection:
         """Open a private conversation with nick, if it is not open. Returns its name as written."""
         found = self.find_place(nick)
         if found is None:
-            self.queries = [*self.queries, nick]
+            queries = [*self.queries, nick]
+            while len(queries) > MAX_QUERIES:
+                # A flood of new names: the oldest you are not talking in closes.
+                oldest = next((q for q in queries if q != self.channel and q != nick), queries[0])
+                queries.remove(oldest)
+            self.queries = queries
             found = nick
         return found
 
@@ -667,9 +673,18 @@ class ServerConnection:
 
     def regain_nick(self) -> None:
         """With REGAIN switched on and a password, and someone else has your nickname:
-        ask NickServ to give it back."""
+        ask NickServ to give it back. Only once the server has signed you in, so the
+        password never goes to someone on a network without services who took the
+        name NickServ."""
         wanted = self.profile.nick
         if not (self.profile.regain and self.profile.password) or irc_lower(self.nick) == irc_lower(wanted):
+            return
+        if not self.sign_in.signed_in:
+            self.add_message(
+                f"Someone has your nickname {wanted}, so you are {self.nick} for now. Did not ask "
+                "NickServ for it back, as this server did not sign you in.",
+                speak=True,
+            )
             return
         self.send_raw(f"PRIVMSG NickServ :REGAIN {wanted} {self.profile.password}")
         self.add_message(

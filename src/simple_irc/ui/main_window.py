@@ -21,6 +21,8 @@ each in its own file:
 
 from __future__ import annotations
 
+import threading
+import time
 from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -82,6 +84,8 @@ if TYPE_CHECKING:
 
 MAX_MESSAGES = MAX_LINES  # lines kept in the Messages list, and in each window
 TRIM_BY = BUFFER_TRIM  # how many of the oldest go once it is full
+MAX_WAITING = 2000  # lines waiting for the window before the network waits for it
+MOST_WAIT = 1.0  # seconds the network waits for the window, at most, for each line
 
 
 class MainFrame(wx.Frame):
@@ -114,6 +118,8 @@ class MainFrame(wx.Frame):
         self.spelling = Spelling(self)  # Control+D: spelling in the typing box
         self.updates = UpdateCheck(self)  # telling you when a new version is out
         self.line_times: list[datetime] = []  # when each line in the message list arrived
+        self.waiting_lines = 0  # lines sent to the window that it has not shown yet
+        self.waiting_lock = threading.Lock()
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -249,9 +255,25 @@ class MainFrame(wx.Frame):
             text = source.name + ", " + text
         # The time is taken now, as it arrives, not when the window gets round to it.
         when = when or datetime.now()
+        if not wx.IsMainThread():
+            self.wait_for_window()
+        with self.waiting_lock:
+            self.waiting_lines += 1
         wx.CallAfter(
-            self.show_message, text, speak, chat, mention, sound, skippable, when, source, place, hidden
+            self.show_waiting, text, speak, chat, mention, sound, skippable, when, source, place, hidden
         )
+
+    def wait_for_window(self) -> None:
+        """On the network thread: if the window is far behind, as when a server floods
+        it, wait a little, so lines are read more slowly instead of piling up."""
+        stop = time.monotonic() + MOST_WAIT
+        while self.waiting_lines > MAX_WAITING and time.monotonic() < stop:
+            time.sleep(0.02)
+
+    def show_waiting(self, *line: object) -> None:
+        with self.waiting_lock:
+            self.waiting_lines -= 1
+        self.show_message(*line)  # pyright: ignore[reportArgumentType]
 
     # ---- showing messages ---------------------------------------------------------
 
@@ -599,8 +621,7 @@ class MainFrame(wx.Frame):
         self.spelling.own_words = None  # read again when next needed
         self.use_settings(old, friends_before)
         if self.settings.scripts and old.scripts:
-            self.scripting.stop()  # the backup's scripts
-            self.scripting.start()
+            self.scripting.start()  # the backup's scripts; they were stopped before it was written
 
     def choose_file(self, prompt: str) -> str:
         """Ask which file to send (/dcc send). "" if you changed your mind."""

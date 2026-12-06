@@ -131,11 +131,13 @@ def event_choice(event: str, pack: str, event_sounds: tuple[tuple[str, str], ...
 
 
 def pack_file(pack: str, event: str) -> Path | None:
-    """The pack's own file for event, or None if the pack or the file is not there."""
-    folder = find_pack(pack)
-    if folder is None:
+    """The pack's own file for event, or None if the pack or the file is not there.
+    Played for every message, so it only looks for that one file: the sounds
+    folder is listed, and zips unpacked, only when the packs are listed."""
+    name = clean_choice(pack)
+    if name is None or name in (STANDARD, OFF) or name.startswith("."):
         return None
-    path = sounds_folder() / folder / (event + ".wav")
+    path = sounds_folder() / name / (event + ".wav")
     return path if path.is_file() else None
 
 
@@ -237,6 +239,9 @@ MAX_ZIP_FILE = 5 * 1024 * 1024  # bytes of one sound
 MAX_ZIP_TOTAL = 50 * 1024 * 1024  # bytes of one pack
 
 
+FAILED_ZIPS: set[tuple[str, int, int]] = set()  # zips that could not be unpacked: not tried again
+
+
 def unpack_zips() -> list[str]:
     """Unpack each zip file in the sounds folder into a pack named after it, if there is
     no pack of that name yet. Only WAV files are taken, each straight into the pack's
@@ -255,9 +260,18 @@ def unpack_zips() -> list[str]:
         name = clean_choice(zip_path.stem)
         if name is None or name in (STANDARD, OFF) or name.startswith(".") or name.casefold() in there:
             continue
+        try:
+            stat = zip_path.stat()
+        except OSError:
+            continue
+        seen = (str(zip_path).casefold(), stat.st_size, stat.st_mtime_ns)
+        if seen in FAILED_ZIPS:
+            continue  # it could not be unpacked, and has not changed since
         if unpack_zip(zip_path, folder / name):
             made.append(name)
             there.add(name.casefold())
+        elif len(FAILED_ZIPS) < MAX_ZIPS:
+            FAILED_ZIPS.add(seen)
     return made
 
 

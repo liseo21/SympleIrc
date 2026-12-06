@@ -7,9 +7,10 @@ they are left out, and the backup's about.txt says so.
 
 Restoring puts every file of a backup back in your SimpleIRC folder, over
 the ones there. Files the backup does not have are left alone. A server that
-is in both keeps the password saved now. Only the files a backup can hold
-are taken from it, and never outside the folder, so a zip made to harm
-cannot write anywhere else."""
+is in both, with the same address and account, keeps the password saved now.
+Which scripts may send raw lines is never restored: each asks again. Only
+the files a backup can hold are taken from it, and never outside the folder,
+so a zip made to harm cannot write anywhere else."""
 
 from __future__ import annotations
 
@@ -110,9 +111,35 @@ def check_backup(source: Path) -> tuple[list[zipfile.ZipInfo], str | None]:
     return infos, None
 
 
+def same_server(one: dict[str, object], other: dict[str, object]) -> bool:
+    """Whether two saved servers are the same one: the same id, and still the same
+    address and account, so a password is never handed to a different server."""
+
+    def text(server: dict[str, object], key: str) -> str:
+        return str(server.get(key) or "").strip().lower()
+
+    def account(server: dict[str, object]) -> str:
+        return text(server, "account") or text(server, "nick")
+
+    return (
+        bool(text(one, "id"))
+        and text(one, "id") == text(other, "id")
+        and text(one, "server") == text(other, "server")
+        and account(one) == account(other)
+    )
+
+
+def script_count(infos: list[zipfile.ZipInfo]) -> int:
+    """How many scripts a backup holds."""
+    return sum(
+        1 for info in infos if info.filename.startswith("scripts/") and info.filename.lower().endswith(".mrc")
+    )
+
+
 def merged_settings(text: str, current: Path) -> str:
     """The backup's settings, each server keeping the password saved now, if it is
-    in both. Raises ValueError if the backup's settings cannot be read."""
+    in both with the same address and account. Which scripts may send raw lines
+    is left out. Raises ValueError if the backup's settings cannot be read."""
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("not settings")
@@ -120,16 +147,23 @@ def merged_settings(text: str, current: Path) -> str:
         now = json.loads(current.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         now = {}
-    saved = {
-        server.get("id"): server
+    data.pop("scripts_raw_allowed", None)  # each script asks again
+    saved = [
+        server
         for server in (now.get("servers", []) if isinstance(now, dict) else [])
         if isinstance(server, dict)
-    }
-    for server in data.get("servers", []):
-        if isinstance(server, dict) and server.get("id") in saved:
+    ]
+    servers = data.get("servers", [])
+    for server in servers if isinstance(servers, list) else []:
+        if not isinstance(server, dict):
+            continue
+        for key in ("password", "password_locked"):
+            server.pop(key, None)  # a backup never has them; one that does is not ours
+        match = next((old for old in saved if same_server(server, old)), None)
+        if match is not None:
             for key in ("password", "password_locked"):
-                if key in saved[server["id"]]:
-                    server[key] = saved[server["id"]][key]
+                if key in match:
+                    server[key] = match[key]
     return json.dumps(data, indent=2)
 
 

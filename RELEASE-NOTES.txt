@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.12: RELEASE NOTES
+SIMPLE IRC CLIENT 3.0: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,23 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 3.0
+
+- The user guide now starts with four short lessons: your first five
+  minutes, talking to someone privately, finding channels, and making it
+  quieter. Everything else follows, to look up.
+- A fresh review of all the code, and everything it found fixed:
+  - Restoring a backup only keeps a saved password for a server with the
+    same address and account, and says how many scripts the backup has.
+    Scripts ask again before sending raw lines.
+  - Operators and channel limits are read right on servers such as
+    Libera, and Control+R never changes a topic you did not change.
+  - A flood of lines, from a server or a direct chat, can no longer
+    freeze the program.
+  - REGAIN only sends your password once the server has signed you in.
+- The installer is not signed, so Windows may say "Windows protected your
+  PC" the first time: choose "More info", then "Run anyway".
 
 NEW IN 2.12
 

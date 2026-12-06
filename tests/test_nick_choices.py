@@ -9,6 +9,7 @@ import wx
 import support  # noqa: F401  (finds the program)
 from support import make_connection, registered
 
+from simple_irc.network.sasl_login import SignInStage
 from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
 from simple_irc.settings.settings_store import ServerProfile, clean_profile, validate_profile
 from test_window import WindowTestCase, settle
@@ -95,7 +96,9 @@ class NickTakenTests(unittest.TestCase):
         self.assertEqual(conn.sent[-1], "NICK Apple_")
 
     def welcomed_as(self, nick, **profile):
+        signed_in = profile.pop("signed_in", True)
         conn = make_connection(**profile)
+        conn.sign_in.signed_in = signed_in
         conn.handle_line(f":srv 001 {nick} :Welcome")
         return conn
 
@@ -118,6 +121,20 @@ class NickTakenTests(unittest.TestCase):
             with self.subTest(profile):
                 conn = self.welcomed_as(nick, **profile)
                 self.assertFalse([line for line in conn.sent if "REGAIN" in line])
+
+    def test_no_regain_without_signing_in(self):
+        conn = self.welcomed_as("Apple_", signed_in=False, regain=True, password="pw")
+        self.assertFalse([line for line in conn.sent if "REGAIN" in line])
+        self.assertIn("did not sign you in", conn.frame.messages[-1].text)
+
+    def test_signing_in_is_noted(self):
+        conn = make_connection(password="pw")
+        self.assertFalse(conn.sign_in.signed_in)
+        conn.sign_in.stage = SignInStage.AUTHENTICATING
+        conn.sign_in.on_result("903", ("Apple", "You are now logged in"))
+        self.assertTrue(conn.sign_in.signed_in)
+        conn.sign_in.start()
+        self.assertFalse(conn.sign_in.signed_in, "each connection signs in again")
 
 
 class OnConnectingTests(unittest.TestCase):

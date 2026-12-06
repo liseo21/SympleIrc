@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.12: USER GUIDE
+SIMPLE IRC CLIENT 3.0: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -8,10 +8,142 @@ This guide is plain text. Each section starts with a heading in capitals, so
 you can move between them with NVDA's find (NVDA+Control+F) or by searching
 for the heading.
 
+It has two parts. Part one is four short lessons, to read in order the first
+time: they take you from installing the program to talking in a channel. Part
+two, after them, explains everything in detail, to look things up later.
+
+
+PART ONE: LEARNING IT
+
+
+YOUR FIRST FIVE MINUTES
+
+1. Install it. Run SimpleIRC-3.0-setup.exe and press Enter on each page; the
+   choices it starts with are fine. At the end it starts the program.
+   Windows may first say "Windows protected your PC", because the installer
+   is not signed by a company Windows knows. Choose "More info", then
+   "Run anyway".
+
+2. Choose your nickname. The program asks for the name people will see you
+   as. Type one, such as your first name and a number, and press Enter. If
+   the name is already taken on the network, you are told, and given another.
+
+3. Choose a network. A list of IRC networks comes up, each with a few words
+   about it. Libera.Chat is chosen at first, and is a good place to start.
+   Press Enter.
+
+4. Choose a channel. A channel is a room for one subject, and its name starts
+   with #. The program offers the network's own help channel, such as
+   #libera. Press Enter to take it. In a few seconds you hear that you are
+   connected, then that you have joined.
+
+5. Listen. Everything people say in the channel is spoken as it arrives. If
+   it is too much at once, Alt+S stops the speaking, and Alt+S again starts it.
+
+6. Say hello. You are in the typing box. Type  hello  and press Enter. Your
+   message goes to everyone in the channel.
+
+7. Hear it again. Control+1 says the newest message again, Control+2 the one
+   before it, up to Control+9. To go through everything slowly, press Alt+M
+   for the message list and arrow up and down; Alt+T brings you back to the
+   typing box.
+
+8. Ask the program. F1 says the most useful keys. Control+K finds anything the
+   program can do: type a word or two, such as "join", arrow down, and press
+   Enter.
+
+To leave, close the window with Alt+F4. Next time it connects you to the same
+place on its own.
+
+
+TALKING TO SOMEONE PRIVATELY
+
+A private conversation is just you and one other person; nobody else in the
+channel sees it.
+
+1. Start it. Press Control+Shift+Q. The typing box now has "/query " in it.
+   Type the person's nickname after it, and press Enter. You hear "Now
+   talking privately with" and their name.
+
+2. Talk. Everything you type now goes only to them. Their answers start with
+   "Private message from" and their name, so you know it is just for you.
+
+3. Go back to the channel. Type  /channel #libera  (or your channel's name)
+   and press Enter. Control+Shift+L tells you every channel and private
+   conversation you have, and which one your typing goes to.
+
+4. End it. Type  /close  in the private conversation, or press
+   Control+Shift+X, then Enter.
+
+When someone else writes to you privately, you hear it, with a sound, even if
+you are talking in a channel. To answer, start a private conversation with
+them as in step 1. If you missed it, Control+M lists every private message
+and every time someone said your name, newest first; arrow to one and press
+Enter to go there.
+
+To send someone one quick message without starting a conversation, type
+/msg, their nickname and the message, such as:  /msg bob thanks!
+
+
+FINDING CHANNELS
+
+Each network has thousands of channels. To find some about what you like:
+
+1. Press F11. After a moment the network's list of channels comes up, and you
+   are in a search box.
+
+2. Type a word, such as  python  or  music . Only channels with that word in
+   their name or their description stay in the list.
+
+3. Press Down to go to the list. The busiest channels are first. Each says its
+   name, how many people are in it, and what it is about.
+
+4. Press Enter on one to join it. You are now talking there.
+
+If you already know a channel's name, press Control+Shift+J, type the name
+after "/join ", such as #python, and press Enter. To leave the channel you are
+in, press Control+Shift+P and Enter.
+
+To be put back in your channels each time you start the program, open
+settings with Control+comma, and on the Servers tab choose your server and
+Edit; its channels box lists them, separated by commas.
+
+
+MAKING IT QUIETER
+
+A busy channel can speak more than you want to hear. From the smallest step
+to the biggest:
+
+- Hide the comings and goings. Control+E in a channel goes through: show
+  every join, leave and nickname change; only those of people who talked
+  recently; or none.
+
+- Quieten one channel. Control+Shift+B, in that channel, goes through: speak
+  everything, only times someone says your name, or nothing. The messages are
+  still there to read with Alt+M.
+
+- Quiet mode everywhere. Open settings with Control+comma. On the Speech tab,
+  tick "Quiet mode" (Alt+Q there). Then only your name, private messages and
+  important notices are spoken.
+
+- Stop speaking. Alt+S switches all speaking off, and on again.
+
+- Fewer sounds. On the Sounds tab of settings you can switch sounds off, and
+  Control+F7 and Control+F8 make them quieter and louder.
+
+If someone is unkind, type /ignore and their nickname, such as /ignore bob.
+You no longer hear or see them. /unignore bob undoes it.
+
+That is all you need to start. Part two explains each of these in more
+detail, and everything else the program can do.
+
+
+PART TWO: EVERYTHING IN DETAIL
+
 
 STARTING IT
 
-Run SimpleIRC-2.12-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.0-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -352,7 +484,8 @@ sign in. It can also have:
   is ever run.
 - If someone has your nickname, ask NickServ to give it back (Alt+R), off at
   first: with a password saved, it asks NickServ (REGAIN) for your nickname,
-  and says so.
+  and says so. It only asks once the server has signed you in, so your
+  password never goes to someone pretending to be NickServ.
     Control+Page Down and Up  the next and previous server
     /servers                  your servers and whether each is connected
     /connect name             connect one; /disconnect name to stop

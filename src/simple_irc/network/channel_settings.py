@@ -18,6 +18,7 @@ import copy
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from simple_irc.network.channel_members import chanmode_groups
 from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
@@ -61,8 +62,10 @@ class ChannelState:
         return self.can_change or "t" not in self.flags
 
 
-def read_modes(state: ChannelState, modes: str, parameters: list[str]) -> None:
-    """A 324 answer, such as "+ntkl" "secret" "20", into state."""
+def read_modes(state: ChannelState, modes: str, parameters: list[str], takes_value: str = "kl") -> None:
+    """A 324 answer, such as "+ntkl" "secret" "20", into state. takes_value is
+    every letter that comes with a value here, from the server's CHANMODES, so
+    one such as f or j does not take the key's or the limit's."""
     remaining = list(parameters)
     flag_letters = {letter for letter, _ in FLAG_MODES}
     state.flags = set()
@@ -75,13 +78,15 @@ def read_modes(state: ChannelState, modes: str, parameters: list[str]) -> None:
         elif letter == "l":
             value = remaining.pop(0) if remaining else ""
             state.limit = int(value) if value.isdigit() else 0
+        elif letter in takes_value and remaining:
+            remaining.pop(0)  # a mode this window does not show, and its value
 
 
 def mode_lines(before: ChannelState, after: ChannelState) -> list[str]:
     """The lines to send to change the channel from before to after."""
     channel = before.channel
     lines = []
-    if after.topic != before.topic:
+    if after.topic.strip() != before.topic.strip() and before.can_change_topic():
         lines.append(f"TOPIC {channel} :{after.topic}")
     adding = "".join(letter for letter, _ in FLAG_MODES if letter in after.flags - before.flags)
     removing = "".join(letter for letter, _ in FLAG_MODES if letter in before.flags - after.flags)
@@ -111,6 +116,7 @@ class ChannelSettings:
         self.conn = conn
         self.topics: dict[str, str] = {}  # channel (irc_lower) -> its topic
         self.list_modes = LIST_LETTERS  # the lists this server has (its 005 CHANMODES)
+        self.takes_value = "kl"  # the modes that come with a value in a 324 answer
         self.state: ChannelState | None = None  # being gathered
         self.waiting: list[str] = []  # the lists still to come, in the order asked
         self.got_modes = False
@@ -124,6 +130,9 @@ class ChannelSettings:
         """CHANMODES=eIbq,k,flj,CFLMPQScgimnprstz: the first group are the lists."""
         lists = token.partition("=")[2].split(",")[0]
         self.list_modes = "".join(letter for letter in LIST_LETTERS if letter in lists)
+        groups = chanmode_groups(token)
+        if groups is not None:
+            self.takes_value = "".join(groups)
 
     # ---- gathering, for the window --------------------------------------------------
 
@@ -147,7 +156,7 @@ class ChannelSettings:
         """324. True if it was for the window, so is not shown."""
         if not self.gathering(channel) or self.got_modes or self.state is None:
             return False
-        read_modes(self.state, parameters[0] if parameters else "", parameters[1:])
+        read_modes(self.state, parameters[0] if parameters else "", parameters[1:], self.takes_value)
         self.got_modes = True
         self.finish_if_done()
         return True

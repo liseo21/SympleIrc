@@ -75,7 +75,8 @@ class ServerDialog(wx.Dialog):
         self.auto_box.SetValue(profile.autoconnect)
         self.regain_box = wx.CheckBox(
             self,
-            label="If someone has your nickname, ask NickServ to give it back (&REGAIN; needs the password)",
+            label="If someone has your nickname, ask NickServ to give it back (&REGAIN; needs the password, "
+            "and only once signing in worked)",
         )
         self.regain_box.SetValue(profile.regain)
 

@@ -728,6 +728,18 @@ class ChatTests(TransferTestCase):
             conn.show_own("You to bob, directly: hi", "=bob")
         self.assertEqual(conn.frame.last().text, "You to bob, directly: hi")
 
+    def test_a_flood_of_lines_is_left_out(self):
+        conn = self.conn
+        conn.commands.handle("dcc", "chat bob")
+        _, _, port = self.sent_offer()
+        with socket.create_connection(("127.0.0.1", int(port))) as bob:
+            self.assertTrue(wait_for(lambda: "=bob" in conn.queries))
+            bob.sendall(b"".join(b"line %d\n" % n for n in range(200)) + b"last\n")
+            self.assertTrue(wait_for(lambda: any("too fast" in m.text for m in conn.frame.messages)))
+            heard = [m for m in conn.frame.messages if m.text.startswith("Direct chat from")]
+            self.assertLess(len(heard), 200)
+            self.assertEqual(sum("too fast" in m.text for m in conn.frame.messages), 1, "said once")
+
     def test_no_chat_open(self):
         self.conn.send_chat("=carol", "hi")
         self.assertIn("is not open", self.conn.frame.last().text)

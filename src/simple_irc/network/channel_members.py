@@ -16,9 +16,20 @@ from simple_irc.protocol.irc_protocol import irc_lower
 # half-operator, voice. A server can say otherwise, in its 005 PREFIX line.
 DEFAULT_PREFIXES = ("qaohv", "~&@%+")
 MAX_AWAY = 20000  # most people remembered as away (a guard against a flood of AWAY lines)
-# Channel modes that always take a parameter, besides the rank ones (ban, ban
-# exception, invite exception, key). The limit (l) takes one only when set.
-MODES_WITH_PARAMETER = "beIk"
+# Channel modes that take a parameter, besides the rank ones, until the server
+# says which in its 005 CHANMODES: always (ban, ban exception, invite
+# exception, key), and only when set (the limit).
+DEFAULT_ALWAYS, DEFAULT_WHEN_SET = "beIk", "l"
+
+
+def chanmode_groups(token: str) -> tuple[str, str] | None:
+    """CHANMODES=eIbq,k,flj,CFLMPQScgimnprstz: the letters that always take a
+    parameter (the first two groups), and those that take one only when set (the
+    third). None if the server's line is not in that shape."""
+    groups = token.partition("=")[2].split(",")
+    if len(groups) < 3:
+        return None
+    return groups[0] + groups[1], groups[2]
 
 
 class ChannelMembers:
@@ -30,6 +41,13 @@ class ChannelMembers:
         self.loading: set[str] = set()  # channels whose list is being sent right now
         self.away: frozenset[str] = frozenset()  # who is away (irc_lower), when the server says (away-notify)
         self.modes, self.marks = DEFAULT_PREFIXES
+        self.always, self.when_set = DEFAULT_ALWAYS, DEFAULT_WHEN_SET
+
+    def set_chanmodes(self, token: str) -> None:
+        """From the server's CHANMODES in its 005 line: which modes take a parameter."""
+        groups = chanmode_groups(token)
+        if groups is not None:
+            self.always, self.when_set = groups
 
     def set_prefixes(self, value: str) -> None:
         """From the server's PREFIX=(ov)@+ in its 005 line."""
@@ -146,7 +164,7 @@ class ChannelMembers:
                     if adding:
                         marks += mark
                     people[who] = ("".join(m for m in self.marks if m in marks), name)
-            elif (letter in MODES_WITH_PARAMETER or (letter == "l" and adding)) and remaining:
+            elif (letter in self.always or (letter in self.when_set and adding)) and remaining:
                 remaining.pop(0)
         self.channels[key] = people
 

@@ -34,7 +34,9 @@ class ModesTests(unittest.TestCase):
         self.assertEqual((hidden.flags, hidden.key), ({"n"}, "*"))
 
     def test_the_lines_sent(self):
-        before = ChannelState("#a", topic="old", flags={"n", "t"}, key="pw", lists={"b": ["x!*@*", "y!*@*"]})
+        before = ChannelState(
+            "#a", topic="old", flags={"n", "t"}, key="pw", lists={"b": ["x!*@*", "y!*@*"]}, can_change=True
+        )
         after = before.copy()
         self.assertEqual(mode_lines(before, after), [])
         after.topic = "new"

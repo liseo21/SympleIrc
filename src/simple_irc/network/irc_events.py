@@ -29,6 +29,7 @@ IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG"})
 HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
+MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
 
 
 def in_channel(target: str) -> bool:
@@ -407,6 +408,7 @@ class EventHandler:
                 self.conn.members.set_prefixes(token[len("PREFIX=") :])
             elif token.upper().startswith("CHANMODES="):
                 self.conn.channel_settings.server_features(token)
+                self.conn.members.set_chanmodes(token)
             elif token.upper().startswith("CHATHISTORY=") and token.partition("=")[2].isdigit():
                 self.conn.history_limit = int(token.partition("=")[2])
             elif token.upper() == "MONITOR" or token.upper().startswith("MONITOR="):
@@ -489,7 +491,7 @@ class EventHandler:
         # Servers say this after every message you send them, so it is spoken
         # only when it is new.
         new = self.away_said.get(irc_lower(nick)) != text
-        self.away_said[irc_lower(nick)] = text
+        remember(self.away_said, irc_lower(nick), text)
         self.conn.add_message(f"{nick} is away: {text}", speak=new)
 
     def on_back(self, message: Message) -> None:
@@ -514,8 +516,12 @@ class EventHandler:
         if len(params) < 3:
             return
         nick = params[1]
-        parts = self.whois.setdefault(irc_lower(nick), [])
-        info = self.whois_info.setdefault(irc_lower(nick), WhoisInfo(nick))
+        if irc_lower(nick) not in self.whois:
+            remember(self.whois, irc_lower(nick), [], MAX_WHOIS)
+        if irc_lower(nick) not in self.whois_info:
+            remember(self.whois_info, irc_lower(nick), WhoisInfo(nick), MAX_WHOIS)
+        parts = self.whois[irc_lower(nick)]
+        info = self.whois_info[irc_lower(nick)]
         command = message.command
         if command == "311" and len(params) >= 6:
             parts.insert(0, f"{params[2]}@{params[3]}, real name {params[5]}")

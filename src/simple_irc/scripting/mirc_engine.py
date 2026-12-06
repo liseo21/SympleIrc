@@ -66,6 +66,7 @@ class ScriptEngine:
         self.steps = 0
         self.depth = 0
         self.dirty = False
+        self.closed = False  # after close(), nothing more is saved
         self.timer_count = 0
         self.load_vars()
 
@@ -95,8 +96,8 @@ class ScriptEngine:
 
     def save_vars(self) -> None:
         self.dirty = False
-        if not self.vars_path:
-            return
+        if not self.vars_path or self.closed:
+            return  # closed: a save still waiting must not write over a restored file
         try:
             write_safely(self.vars_path, json.dumps(self.globals, indent=1))
         except OSError as error:
@@ -171,6 +172,7 @@ class ScriptEngine:
             self.commands.stop_timer(name)
         if self.dirty:
             self.save_vars()
+        self.closed = True
 
     def find_alias(self, name: str) -> tuple[str, list[Statement]] | None:
         key = name.lower()

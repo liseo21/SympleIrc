@@ -1367,15 +1367,43 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, by ear: the colours and bold were heard read back with "Say formatting in messages" ticked. Every item passed.
 
+### Version 3.0: a complete simple IRC client
+
+- **A tutorial first:** USER-GUIDE.txt now starts with part one, four short lessons to read in order: "Your first five minutes", "Talking to someone privately", "Finding channels" and "Making it quieter". Part two is everything that was there before, to look things up. The first lesson says what to do about the Windows warning for an installer that is not signed.
+- **A fresh review** of all the code by a separate reviewer, for safety and mistakes, as before release 1.0. It found no way for a server, another person, a sound pack, a script, a direct chat or a backup to write files where they do not belong or run programs. It found nine smaller problems, all fixed:
+  1. **Restoring a backup and passwords:** a server keeps the password saved now only if it has the same id, address and account. Before, the id alone was enough, so an old backup could give a new password to an old address. A password inside a backup is never used.
+  2. **Restoring a backup and scripts:** which scripts may send raw lines is never restored, so each asks again. The restore question says how many scripts the backup has, and to restore only a backup you trust.
+  3. **Floods:** a direct chat takes at most 20 lines a second, and says once that lines are coming too fast. If the window falls 2000 lines behind, as when a server floods it, lines are read more slowly instead of piling up.
+  4. **Mode letters:** the program now uses the server's own list of which channel modes take a value (CHANMODES). On Libera, "+qo mask alice" now marks alice as an operator, and a channel with a forward (+f) shows its limit and key right in Control+R.
+  5. **The topic in Control+R:** a topic is only sent if you changed more than spaces, and never when you cannot change it.
+  6. **Sounds:** playing a sound no longer lists the sounds folder or tries to unpack zips each time. A zip that cannot be unpacked is not tried again until it changes.
+  7. **Restoring while scripts run:** scripts stop before the backup's files are written, so their variables cannot be written over the backup's.
+  8. **Lists others can make grow:** at most 200 private conversations (a flood of new names closes the oldest, never the one you talk in), and limits on who-is replies and away messages.
+  9. **REGAIN** only sends your password to NickServ once the server has signed you in, so it cannot go to someone who took the name NickServ on a network without services. The setting's label says so.
+  - Also: received files can no longer be called CONIN$, CONOUT$, COM¹ to COM³ or LPT¹ to LPT³, which Windows keeps for itself.
+- **Signing:** not done, as there is no certificate. The program works the same; Windows warns about the installer, and the guide says what to choose.
+- **The update check:** still off in this copy, as there is no web address for it to ask.
+- Version 3.0 in the window title, the version answer, and the release.
+- 1050 automatic tests, 21 of them new (test_review_fixes.py, and in test_nick_choices.py and test_dcc.py).
+
+**Your checklist**
+
+- [ ] On a computer that has never had the program (or a new Windows account, with the old SimpleIRC folder in AppData moved away), install SimpleIRC-3.0-setup.exe, following only part one of the new user guide.
+- [ ] "Your first five minutes": nickname, network, channel, hello, Control+1, F1 and Control+K all do what the guide says.
+- [ ] "Talking to someone privately", "Finding channels" and "Making it quieter": each step does what the guide says.
+- [ ] Anything in the lessons that was unclear, or said differently from what you heard, tell me.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.12 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.12 (2.11's braille not yet tested). Release 3.0 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.12 you have, except braille.
 
-## Quick reference for version 2.12
+## Quick reference for version 3.0
 
 ### Keys
 

@@ -43,6 +43,7 @@ class SignIn:
         self.started = 0.0  # when the current attempt began
         self.offered: dict[str, str] = {}  # what the server said it can do
         self.mechanism = ""  # how we are signing in: "EXTERNAL" or "PLAIN"
+        self.signed_in = False  # the server said signing in worked, so its services are real
 
     def wanted(self) -> bool:
         profile = self.conn.profile
@@ -69,6 +70,7 @@ class SignIn:
         self.started = time.time()
         self.offered = {}
         self.mechanism = ""
+        self.signed_in = False
 
     def finish(self) -> None:
         """Finished, so the server can welcome us once the rest is done."""
@@ -142,6 +144,8 @@ class SignIn:
         """The server saying whether signing in worked (numbers 903 to 907)."""
         if self.stage != SignInStage.AUTHENTICATING:
             return
+        if command in ("903", "907"):
+            self.signed_in = True
         if command == "903":
             if self.mechanism == "EXTERNAL":
                 self.conn.add_message("Signed in with your certificate.", speak=True)

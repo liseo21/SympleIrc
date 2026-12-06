@@ -79,18 +79,28 @@ class Backups:
         path = self.typed_path(argument) or self.choose(frame, saving=False)
         if not path:
             return
-        _, problem = backup.check_backup(Path(path))
+        infos, problem = backup.check_backup(Path(path))
         if problem is not None:
             self.say(problem)
             return
+        scripts = backup.script_count(infos)
+        warning = (
+            f" It has {scripts} script{'s' if scripts != 1 else ''}, which will run if scripts are on in "
+            "the backup. Only restore a backup you made yourself or trust."
+            if scripts
+            else ""
+        )
         question = (
             f"Restore your settings from {Path(path).name}? Your settings, sounds, scripts and "
-            "spelling words are replaced by the backup's. Servers in both keep the password saved now."
+            "spelling words are replaced by the backup's. Servers in both, with the same address and "
+            "account, keep the password saved now." + warning
         )
         if not self.ask(frame, question, "Restore"):
             return
+        frame.scripting.stop()  # saves its variables now, not over the backup's
         count, problem = backup.restore_backup(Path(path))
         if problem is not None:
+            frame.scripting.start()
             self.say(problem)
             return
         frame.settings_restored()

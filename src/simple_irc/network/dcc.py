@@ -62,6 +62,7 @@ MAX_GOING = 10  # transfers and chats at once
 MAX_KEPT = 30  # finished ones kept, for /dcc
 MAX_NAME = 120  # the longest file name kept
 CHAT_LINE_LIMIT = 16 * 1024
+CHAT_LINES_PER_SECOND = 20  # more than this in one second of a direct chat are left out
 SPOKEN_OFFERS = 3  # at most this many offers are spoken...
 SPOKEN_WINDOW = 10  # ...in this many seconds, so nobody can flood you with them
 SPARE_SPACE = 10 * 1024 * 1024  # room left on the disk after a file
@@ -114,7 +115,8 @@ RISKY = frozenset(
     }
 )
 RESERVED = frozenset(
-    ["CON", "PRN", "AUX", "NUL"] + [f"COM{n}" for n in range(10)] + [f"LPT{n}" for n in range(10)]
+    ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+    + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
 )
 FORBIDDEN = set('<>:"/\\|?*')
 
@@ -1057,6 +1059,7 @@ class Dcc:
         transfer.state, transfer.started = GOING, time.time()
         place = conn.open_query(transfer.place())
         self.say(f"Direct chat with {transfer.nick} started. It is called {place}; type there to talk.")
+        second, count, said_too_fast = 0, 0, False
         while True:
             try:
                 raw = await reader.readline()
@@ -1066,6 +1069,18 @@ class Dcc:
                 break
             text = decode_line(raw.rstrip(b"\r\n"))
             if not text:
+                continue
+            # No server slows a direct chat down, so a flood of lines is left out here.
+            now = int(time.monotonic())
+            if now != second:
+                second, count = now, 0
+            count += 1
+            if count > CHAT_LINES_PER_SECOND:
+                if not said_too_fast:
+                    said_too_fast = True
+                    self.say(
+                        f"{transfer.nick} is sending lines too fast in the direct chat; some are left out."
+                    )
                 continue
             action = text.startswith("\x01ACTION ")
             if action:

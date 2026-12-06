@@ -178,7 +178,7 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 3.0: a complete simple IRC client
 
-**Done**, 6 December 2026, waiting for your checklist. The guide starts with four lessons; the review found nine smaller problems, all fixed. Not signed (no certificate) and no update address yet.
+**Done**, 6 December 2026, and confirmed by you with NVDA. The guide starts with four lessons; the review found nine smaller problems, all fixed. Not signed (no certificate) and no update address yet.
 
 **What you get:** everything above, installed by the installer, and:
 - **A new user guide** written as a tutorial first: "Your first five minutes", "Talking to someone privately", "Finding channels", "Making it quieter". The reference parts stay after it.

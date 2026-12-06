@@ -1388,20 +1388,20 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 **Your checklist**
 
-- [ ] On a computer that has never had the program (or a new Windows account, with the old SimpleIRC folder in AppData moved away), install SimpleIRC-3.0-setup.exe, following only part one of the new user guide.
-- [ ] "Your first five minutes": nickname, network, channel, hello, Control+1, F1 and Control+K all do what the guide says.
-- [ ] "Talking to someone privately", "Finding channels" and "Making it quieter": each step does what the guide says.
-- [ ] Anything in the lessons that was unclear, or said differently from what you heard, tell me.
+- [x] On a computer that has never had the program (or a new Windows account, with the old SimpleIRC folder in AppData moved away), install SimpleIRC-3.0-setup.exe, following only part one of the new user guide.
+- [x] "Your first five minutes": nickname, network, channel, hello, Control+1, F1 and Control+K all do what the guide says.
+- [x] "Talking to someone privately", "Finding channels" and "Making it quieter": each step does what the guide says.
+- [x] Anything in the lessons that was unclear, or said differently from what you heard, tell me.
 
-- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.12 (2.11's braille not yet tested). Release 3.0 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.0 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.12 you have, except braille.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.0 you have, except braille.
 
 ## Quick reference for version 3.0
 

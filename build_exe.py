@@ -6,9 +6,9 @@ a zip of that folder. From this folder, type:
 
 It needs PyInstaller (python -m pip install pyinstaller). When it is done:
 
-    dist\\SimpleIRC-1.6\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-1.7\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-1.6.zip     the same, zipped, to share
+    dist\\SimpleIRC-1.7.zip     the same, zipped, to share
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
 opens) to make sure the program inside can load wxPython, the speech library

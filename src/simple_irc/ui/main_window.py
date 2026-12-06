@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.app_info import TITLE
+from simple_irc.network import dcc
 from simple_irc.protocol.links import short_links
 from simple_irc.settings.settings_store import (
     clean_raw_allowed,
@@ -152,6 +153,20 @@ class MainFrame(wx.Frame):
         self.buffers.apply_setting()
         self.people.apply_setting()
         self.alerts.apply_setting()
+        self.tidy_parts()
+
+    def tidy_parts(self) -> None:
+        """Delete files that stopped arriving more than a week ago (DCC resuming, dcc.py)."""
+        if not self.settings.dcc:
+            return
+        gone = dcc.tidy_parts(dcc.downloads_folder(self.settings.dcc_folder))
+        if gone:
+            files = "file" if len(gone) == 1 else "files"
+            self.add_message(
+                f"Deleted the parts of {len(gone)} {files} that stopped arriving more than "
+                f"{dcc.PART_DAYS} days ago: {', '.join(gone)}.",
+                speak=True,
+            )
 
     # ---- what connections and scripts use (see Window in server_connection.py) ----
 

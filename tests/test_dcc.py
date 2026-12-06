@@ -19,6 +19,7 @@ from simple_irc.network import dcc
 from simple_irc.settings import dcc_choices
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
 from simple_irc.settings.settings_store import settings_from_data
+from test_window import WindowTestCase, settle
 
 LOOPBACK = str(int.from_bytes(socket.inet_aton("127.0.0.1"), "big"))
 LAN = "3232235777"  # 192.168.1.1
@@ -189,7 +190,9 @@ class OfferTests(unittest.TestCase):
             (f"DCC SEND a.txt {LAN} 21 10", "port"),
             (f"DCC SEND a.txt {LAN} 5000 0", "no size"),
             ("DCC SEND a.txt x y z", "makes no sense"),
-            ("DCC RESUME a.txt 5000 10", "does not understand"),
+            ("DCC RESUME a.txt 5000 10", "a file you are not offering them"),
+            ("DCC ACCEPT a.txt 5000 10", "did not ask about"),
+            ("DCC FLY a.txt 5000 10", "does not understand"),
         ):
             with self.subTest(text):
                 offer(conn, text)
@@ -375,7 +378,7 @@ class ReceivingTests(TransferTestCase):
         with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
             self.assertIn("ZoneId=3", mark.read())  # Windows warns before running it
 
-    def test_a_file_that_stops_short_is_not_kept(self):
+    def test_a_file_that_stops_short_keeps_its_part(self):
         acks = []
         port = serve(b"only this", acks)
         offer(self.conn, f"DCC SEND a.txt {LOOPBACK} {port} 1000")
@@ -384,6 +387,18 @@ class ReceivingTests(TransferTestCase):
         self.finish(transfer)
         self.assertEqual(transfer.state, dcc.FAILED)
         self.assertIn("stopped sending at 0 percent", self.conn.frame.last().text)
+        self.assertIn("The 0 percent received is kept", self.conn.frame.last().text)
+        self.assertFalse((self.folder / "a.txt").exists(), "never under its real name until it is all here")
+        self.assertEqual((self.folder / "a.txt.part").read_bytes(), b"only this")
+        self.assertIn("a.txt from bob, stopped at 0 percent", self.conn.dcc.listing()[-1])
+
+    def test_nothing_arrived_leaves_nothing(self):
+        listener = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(listener.close)
+        threading.Thread(target=lambda: listener.accept()[0].close(), daemon=True).start()
+        offer(self.conn, f"DCC SEND a.txt {LOOPBACK} {listener.getsockname()[1]} 1000")
+        self.conn.commands.handle("dcc", "accept 1")
+        self.finish(self.conn.dcc.transfers[-1])
         self.assertEqual(list(self.folder.iterdir()), [])
 
     def test_a_passive_offer(self):
@@ -410,9 +425,17 @@ class ReceivingTests(TransferTestCase):
         client.sendall(b"x" * 10)
         self.assertTrue(wait_for(lambda: transfer.done == 10))
         self.conn.commands.handle("dcc", "close 1")
-        self.assertEqual(self.conn.frame.last().text, "Stopped a.txt.")
+        self.assertEqual(
+            self.conn.frame.last().text,
+            "Stopped a.txt at 1 percent. The part is kept: if bob offers it again, it carries on from there. "
+            "/dcc close 1 deletes it.",
+        )
         self.assertTrue(wait_for(lambda: transfer.job is not None and transfer.job.done()))
-        self.assertTrue(wait_for(lambda: list(self.folder.iterdir()) == []), "the part file is gone")
+        self.assertTrue(wait_for(lambda: transfer.kept))
+        self.assertEqual((self.folder / "a.txt.part").read_bytes(), b"x" * 10)
+        self.conn.commands.handle("dcc", "close 1")
+        self.assertEqual(self.conn.frame.last().text, "Deleted the 1 percent of a.txt you had from bob.")
+        self.assertEqual(list(self.folder.iterdir()), [], "the part and its note are gone")
 
 
 class SendingTests(TransferTestCase):
@@ -487,6 +510,176 @@ class SendingTests(TransferTestCase):
         self.assertEqual(transfer.state, dcc.FAILED)
         self.assertIn("bob did not connect", self.conn.frame.last().text)
         self.assertIn("router", self.conn.frame.last().text)
+
+
+def take_from(port, start, size, received):
+    """A receiver carrying on from start, as another program would: confirms how
+    much of the whole file it has."""
+
+    def run():
+        with socket.create_connection(("127.0.0.1", port)) as server:
+            got = b""
+            while start + len(got) < size:
+                more = server.recv(65536)
+                if not more:
+                    break
+                got += more
+                server.sendall(struct.pack("!I", start + len(got)))
+            received.append(got)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    return thread
+
+
+class ResumeTests(TransferTestCase):
+    """Carrying on with a file that stopped part way (release 1.7)."""
+
+    def part(self, data, have, nick="bob", name="a.txt"):
+        (self.folder / (name + ".part")).write_bytes(data[:have])
+        dcc.write_note(self.folder / name, nick, name, len(data))
+
+    def resumes(self):
+        return [line for line in self.conn.sent if "\x01DCC RESUME " in line]
+
+    def test_carrying_on(self):
+        data = os.urandom(200_000)
+        self.part(data, 50_000)
+        acks = []
+        port = serve(data[50_000:], acks)
+        offer(self.conn, f"DCC SEND a.txt {LOOPBACK} {port} {len(data)}")
+        self.assertIn("bob offers a.txt again. You have 25 percent of it.", self.conn.frame.last().text)
+        self.assertIn("again, and you have 25 percent. /dcc accept 1 carries on", self.conn.dcc.listing()[0])
+        self.conn.commands.handle("dcc", "accept")
+        self.assertEqual(self.conn.frame.last().text, "Carrying on with a.txt from bob, from 25 percent.")
+        self.assertEqual(self.resumes(), [f"PRIVMSG bob :\x01DCC RESUME a.txt {port} 50000\x01"])
+        offer(self.conn, f"DCC ACCEPT a.txt {port} 50000")
+        transfer = self.conn.dcc.transfers[-1]
+        self.finish(transfer)
+        self.assertEqual(transfer.state, dcc.DONE)
+        self.assertEqual((self.folder / "a.txt").read_bytes(), data)
+        # Confirmations count the whole file, not just what came this time: past 150,000.
+        self.assertTrue(wait_for(lambda: bool(acks) and acks[0] > len(data) - 50_000), str(acks))
+        self.assertEqual([p.name for p in self.folder.iterdir()], ["a.txt"], "the part and its note are gone")
+
+    def test_a_passive_offer_carries_on(self):
+        data = b"0123456789" * 1000
+        self.part(data, 4000)
+        offer(self.conn, f"DCC SEND a.txt {LOOPBACK} 0 {len(data)} 77")
+        self.conn.commands.handle("dcc", "accept")
+        self.assertEqual(self.resumes(), ["PRIVMSG bob :\x01DCC RESUME a.txt 0 4000 77\x01"])
+        offer(self.conn, "DCC ACCEPT a.txt 0 4000 77")
+        self.assertTrue(wait_for(lambda: any("DCC SEND " in line for line in self.conn.sent)))
+        line = next(line for line in self.conn.sent if "DCC SEND " in line)
+        _, _, port, _, token = dcc.split_offer(line.split("")[1].split(" ", 2)[2])
+        self.assertEqual(token, "77")
+        with socket.create_connection(("127.0.0.1", int(port))) as sender:
+            sender.sendall(data[4000:])
+            self.finish(self.conn.dcc.transfers[-1])
+        self.assertEqual((self.folder / "a.txt").read_bytes(), data)
+
+    def test_no_answer_starts_again(self):
+        data = os.urandom(10_000)
+        self.part(data, 3_000)
+        port = serve(data, [])
+        with mock.patch.object(dcc, "RESUME_WAIT", 0.2):
+            offer(self.conn, f"DCC SEND a.txt {LOOPBACK} {port} {len(data)}")
+            self.conn.commands.handle("dcc", "accept")
+            self.finish(self.conn.dcc.transfers[-1])
+        self.assertEqual((self.folder / "a.txt").read_bytes(), data)
+        self.assertTrue(any("starts from the beginning" in text for text in self.conn.frame.texts()))
+
+    def test_only_the_same_file_from_the_same_person(self):
+        data = os.urandom(1000)
+        self.part(data, 500)
+        for text, nick in (
+            (f"DCC SEND a.txt {LAN} 5000 999", "bob"),  # another size
+            (f"DCC SEND b.txt {LAN} 5000 1000", "bob"),  # another name
+            (f"DCC SEND a.txt {LAN} 5000 1000", "eve"),  # someone else
+        ):
+            with self.subTest(text, nick=nick):
+                offer(self.conn, text, nick=nick)
+                self.assertNotIn("again", self.conn.frame.last().text)
+                self.assertEqual(self.conn.dcc.transfers[-1].resume_from, 0)
+        offer(self.conn, f"DCC SEND a.txt {LAN} 5000 1000", nick="BOB")
+        self.assertIn("again", self.conn.frame.last().text, "nicknames match in any case")
+
+    def test_a_part_that_changed_starts_again(self):
+        data = os.urandom(1000)
+        self.part(data, 500)
+        offer(self.conn, f"DCC SEND a.txt {LAN} 5000 1000")
+        (self.folder / "a.txt.part").write_bytes(b"x")
+        with mock.patch.object(dcc.Dcc, "run"):
+            self.conn.commands.handle("dcc", "accept")
+        self.assertEqual(self.resumes(), [])
+        self.assertTrue(self.conn.frame.last().text.startswith("Receiving a.txt"))
+        self.assertEqual(self.conn.dcc.transfers[-1].path, self.folder / "a (2).txt")
+
+    def test_sending_carries_on(self):
+        data = os.urandom(100_000)
+        path = self.folder / "photo.jpg"
+        path.write_bytes(data)
+        self.conn.commands.handle("dcc", f"send bob {path}")
+        _, _, port, _ = self.sent_offer()
+        offer(self.conn, f"DCC RESUME photo.jpg {port} 60000")
+        self.assertIn(f"PRIVMSG bob :\x01DCC ACCEPT photo.jpg {port} 60000\x01", self.conn.sent)
+        received = []
+        take_from(int(port), 60_000, len(data), received).join(10)
+        transfer = self.conn.dcc.transfers[-1]
+        self.finish(transfer)
+        self.assertEqual(received, [data[60_000:]])
+        self.assertEqual(transfer.state, dcc.DONE)
+
+    def test_a_resume_past_the_end_is_refused(self):
+        path = self.folder / "photo.jpg"
+        path.write_bytes(b"abc")
+        self.conn.commands.handle("dcc", f"send bob {path}")
+        _, _, port, _ = self.sent_offer()
+        for position in ("3", "0", "-1", "99"):
+            offer(self.conn, f"DCC RESUME photo.jpg {port} {position}")
+        offer(self.conn, f"DCC RESUME photo.jpg {port} 1", nick="eve")
+        self.assertFalse(any("ACCEPT" in line for line in self.conn.sent))
+        self.assertIn("past its end", self.conn.frame.texts()[-2])
+        self.conn.commands.handle("dcc", "close")
+
+    def test_old_parts_are_tidied(self):
+        self.part(b"abcdef", 3, name="old.txt")
+        self.part(b"abcdef", 3, name="new.txt")
+        (self.folder / "theirs.txt.part").write_bytes(b"another program's")
+        dcc.write_note(self.folder / "gone.txt", "bob", "gone.txt", 10)  # its part is gone
+        week_ago = time.time() - 8 * 24 * 60 * 60
+        os.utime(self.folder / "old.txt.part", (week_ago, week_ago))
+        os.utime(self.folder / "theirs.txt.part", (week_ago, week_ago))
+        self.assertEqual(dcc.tidy_parts(self.folder), ["old.txt"])
+        self.assertEqual(
+            sorted(p.name for p in self.folder.iterdir()),
+            ["new.txt.part", "new.txt.part.json", "theirs.txt.part"],
+        )
+
+    def test_a_damaged_note_is_ignored(self):
+        (self.folder / "a.txt.part").write_bytes(b"abc")
+        (self.folder / "a.txt.part.json").write_text("not json", encoding="utf-8")
+        offer(self.conn, f"DCC SEND a.txt {LAN} 5000 1000")
+        self.assertNotIn("again", self.conn.frame.last().text)
+
+
+class StartupTidyTests(WindowTestCase):
+    settings_changes = {"dcc": True}
+
+    def test_old_parts_are_said(self):
+        folder = Path(tempfile.mkdtemp(prefix="downloads-", dir=support.TEST_APPDATA))
+        (folder / "old.txt.part").write_bytes(b"abc")
+        dcc.write_note(folder / "old.txt", "bob", "old.txt", 10)
+        week_ago = time.time() - 8 * 24 * 60 * 60
+        os.utime(folder / "old.txt.part", (week_ago, week_ago))
+        with mock.patch.object(dcc, "downloads_folder", return_value=folder):
+            self.frame.tidy_parts()
+        settle()
+        self.assertEqual(
+            self.lines()[-1].split(" ", 1)[-1],
+            "Deleted the parts of 1 file that stopped arriving more than 7 days ago: old.txt.",
+        )
+        self.assertEqual(list(folder.iterdir()), [])
 
 
 class ChatTests(TransferTestCase):

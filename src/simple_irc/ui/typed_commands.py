@@ -115,6 +115,8 @@ HELP = (
     "Slash dcc chat name offers to talk directly, in a conversation called equals and their name. "
     "When someone offers you something, Control Shift Y, or slash dcc accept, takes it, "
     "and slash dcc close turns it down or stops it. "
+    "A file that stops part way is kept, and if the same person offers it again, slash dcc accept "
+    "carries on from where it stopped. Slash dcc close on a stopped one deletes what you had. "
     "F12, or slash dcc, lists what is going on, with a number to choose each by. "
     "Slash downloads opens the folder received files go in. "
     "F11, or slash list, opens the server's channel list. Type in the search box to narrow it "

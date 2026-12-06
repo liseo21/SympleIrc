@@ -995,15 +995,40 @@ For when another program is in front. Each choice is off until you switch it on,
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.7: resuming file transfers
+
+A file that stops part way no longer has to start again.
+
+- **The part received is kept** when a file stops, whether you stopped it (/dcc close) or the connection broke. NVDA says "Stopped report.pdf at 60 percent. The part is kept: if bob offers it again, it carries on from there." It is kept as report.pdf.part in your downloads folder, never under its real name until all of it is there.
+- **/dcc lists it**: "report.pdf from bob, stopped at 60 percent".
+- **When bob offers the same file again**, NVDA says "bob offers report.pdf again. You have 60 percent of it." Control+Shift+Y, or /dcc accept, asks bob's program to carry on from there (the mIRC RESUME and ACCEPT messages), and only the rest is sent.
+- **If their program does not agree within 30 seconds**, the file starts from the beginning, and you are told.
+- **A part is only used** when the name and the size both match, the same person offers it, and it is in your downloads folder. Anything else is a fresh file. If the part has changed since, it starts again under a new name.
+- **/dcc close on a stopped one** deletes the part.
+- **Files you send can be carried on** by the other person in the same way. A request to carry on from past the end of the file is refused.
+- **Parts older than 7 days are deleted when the program starts**, and NVDA names them. Only the program's own parts are touched (each has a small .part.json note beside it), never other programs' files.
+- Version 1.7 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.7).
+- 772 automatic tests, 11 of them new.
+
+**Your checklist**
+
+- [ ] Have someone send you a big file, and stop it half way with /dcc close: NVDA says the part is kept, and F12 says how far it got.
+- [ ] Have them send the same file again: NVDA says they offer it again and how much you have.
+- [ ] Control+Shift+Y carries on, and it finishes much sooner than the first time; the file opens properly.
+- [ ] Stop another one, then /dcc close again on it: NVDA says the part is deleted, and it is gone from the downloads folder.
+- [ ] Send someone a file, and have them stop and take it again: it carries on (if their program can).
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.6. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.6. Release 1.7 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.6 you have.
 
-## Quick reference for version 1.6
+## Quick reference for version 1.7
 
 ### Keys
 
@@ -1067,6 +1092,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words
 - /dcc send name [file], /dcc chat name, /dcc accept [number or name], /dcc close [number or name]
+  (on a file that stopped part way, /dcc close deletes the part; /dcc accept on the same file offered again carries on)
 - /downloads: open the folder received files go in
 - /notify add name, /notify remove name, /notify list: your friends list for this server
 - /raw line, or /quote line

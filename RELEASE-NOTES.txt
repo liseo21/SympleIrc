@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.6: RELEASE NOTES
+SIMPLE IRC CLIENT 1.7: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,12 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.7
+
+- Resuming file transfers: a file that stops part way is kept, and if the
+  same person offers it again, Control+Shift+Y carries on from where it
+  stopped. Files you send can be carried on too.
 
 NEW IN 1.6
 

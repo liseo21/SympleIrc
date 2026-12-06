@@ -16,6 +16,14 @@ run programs are named as such when they are offered.
 which), and /dcc chat name offers to talk directly; the conversation is called
 =name. /dcc on its own lists what is going on.
 
+Resuming (release 1.7): when a file stops part way, the part is kept, as
+name.part, with name.part.json beside it saying who sent it and how big it is.
+If the same person offers a file of the same name and size again, the offer
+says how much you have, and /dcc accept asks them to carry on from there (the
+mIRC RESUME and ACCEPT messages). /dcc close on a stopped one deletes the part.
+Files you send can be carried on the same way. Parts older than PART_DAYS are
+deleted when the program starts (tidy_parts).
+
 Everything that touches a socket runs on the network thread."""
 
 from __future__ import annotations
@@ -24,6 +32,7 @@ import asyncio
 import concurrent.futures
 import contextlib
 import ipaddress
+import json
 import os
 import shutil
 import struct
@@ -57,6 +66,10 @@ SPOKEN_OFFERS = 3  # at most this many offers are spoken...
 SPOKEN_WINDOW = 10  # ...in this many seconds, so nobody can flood you with them
 SPARE_SPACE = 10 * 1024 * 1024  # room left on the disk after a file
 ALLOW_LOOPBACK = False  # the tests transfer files on this computer
+RESUME_WAIT = 30  # seconds to wait for them to agree to carry on, before starting again
+PART_DAYS = 7  # parts older than this are deleted when the program starts
+MAX_PART_NOTES = 500  # part notes looked at in the downloads folder
+PART_NOTE_SIZE = 4096  # the most of a part note read
 
 # Kinds of file that can run programs, named when they are offered.
 RISKY = frozenset(
@@ -188,6 +201,100 @@ def mark_from_internet(path: Path) -> None:
         mark.write("[ZoneTransfer]\r\nZoneId=3\r\n")
 
 
+def part_of(path: Path) -> Path:
+    """Where a file is kept while it arrives: report.pdf.part."""
+    return path.with_name(path.name + ".part")
+
+
+def note_of(path: Path) -> Path:
+    """The note beside a part: report.pdf.part.json, with who sent it and its size."""
+    return path.with_name(path.name + ".part.json")
+
+
+def write_note(path: Path, nick: str, name: str, size: int) -> None:
+    with contextlib.suppress(OSError):
+        note_of(path).write_text(json.dumps({"nick": nick, "name": name, "size": size}), encoding="utf-8")
+
+
+def forget_part(path: Path) -> None:
+    """Delete a part and its note."""
+    for gone in (part_of(path), note_of(path)):
+        with contextlib.suppress(OSError):
+            gone.unlink()
+
+
+def read_note(note: Path) -> dict[str, Any] | None:
+    try:
+        with open(note, encoding="utf-8") as file:
+            data = json.loads(file.read(PART_NOTE_SIZE))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    if not (isinstance(data.get("nick"), str) and isinstance(data.get("name"), str)):
+        return None
+    if not isinstance(data.get("size"), int) or isinstance(data.get("size"), bool):
+        return None
+    return data
+
+
+def part_notes(folder: Path) -> list[tuple[Path, Path]]:
+    """(the file a part becomes, its note) for each part note in the folder, and only there."""
+    try:
+        notes = sorted(folder.glob("*.part.json"))[:MAX_PART_NOTES]
+    except OSError:
+        return []
+    return [(note.with_name(note.name[: -len(".part.json")]), note) for note in notes]
+
+
+def find_part(folder: Path, nick: str, name: str, size: int, busy: set[Path]) -> tuple[Path, int] | None:
+    """A part of this file from this person in the downloads folder: (the file it
+    becomes, how much there is), or None. The name, size and person must all match."""
+    found: list[tuple[float, Path, int]] = []
+    for path, note in part_notes(folder):
+        data = read_note(note)
+        if data is None or path in busy or path.exists():
+            continue
+        if irc_lower(data["nick"]) != irc_lower(nick) or data["name"] != name or data["size"] != size:
+            continue
+        try:
+            stat = part_of(path).stat()
+        except OSError:
+            continue
+        if 0 < stat.st_size < size:
+            found.append((stat.st_mtime, path, stat.st_size))
+    if not found:
+        return None
+    _, path, have = max(found)
+    return path, have
+
+
+def tidy_parts(folder: Path, days: float = PART_DAYS) -> list[str]:
+    """Delete parts older than days, and notes whose part is gone. Returns the
+    names of the files whose parts were deleted. Only parts with a note are
+    touched, so other programs' files are left alone."""
+    gone: list[str] = []
+    oldest = time.time() - days * 24 * 60 * 60
+    for path, note in part_notes(folder):
+        part = part_of(path)
+        try:
+            old = part.stat().st_mtime < oldest
+        except FileNotFoundError:
+            with contextlib.suppress(OSError):
+                note.unlink()
+            continue
+        except OSError:
+            continue
+        if old:
+            forget_part(path)
+            gone.append(path.name)
+    return gone
+
+
+def percent_of(part: int, size: int) -> int:
+    return int(part * 100 / size) if size else 0
+
+
 def split_offer(text: str) -> list[str]:
     """The words of a DCC offer. A file name with spaces is in quotes."""
     text = text.strip()
@@ -253,6 +360,10 @@ class Transfer:
     created: float = field(default_factory=time.time)
     started: float = 0.0
     why: str = ""  # why it failed
+    offered: str = ""  # the file's name exactly as offered, to ask to carry on with it
+    resume_from: int = 0  # bytes already here (or there), to carry on from
+    kept: bool = False  # a file that stopped part way: its part is kept, to carry on later
+    answer: concurrent.futures.Future[int] | None = None  # their ACCEPT, when you asked to carry on
     job: concurrent.futures.Future[None] | None = None
     writer: asyncio.StreamWriter | None = None  # a chat's connection
 
@@ -277,8 +388,15 @@ class Transfer:
             file = f"{self.name}, {size_words(self.size)}"
             to_from = f"from {self.nick}" if self.kind == GET else f"to {self.nick}"
             doing = "receiving" if self.kind == GET else "sending"
+            have = percent_of(self.resume_from, self.size)
+            offers = (
+                f"{self.nick} offers {file} again, and you have {have} percent. "
+                f"/dcc accept {self.number} carries on"
+                if self.kind == GET and self.resume_from
+                else f"{self.nick} offers {file}. /dcc accept {self.number} takes it"
+            )
             states = {
-                OFFERED: f"{self.nick} offers {file}. /dcc accept {self.number} takes it",
+                OFFERED: offers,
                 WAITING: f"{file} {to_from}, waiting for {self.nick}",
                 CONNECTING: f"{file} {to_from}, connecting",
                 GOING: f"{doing} {self.name} {to_from}, {self.percent()} percent",
@@ -286,6 +404,11 @@ class Transfer:
             }
         states[FAILED] = f"{self.name or 'direct chat'} with {self.nick}, failed: {self.why}"
         states[CLOSED] = f"{self.name or 'direct chat'} with {self.nick}, closed"
+        if self.kept and self.state in (FAILED, CLOSED):
+            return what + (
+                f"{self.name} from {self.nick}, stopped at {self.percent()} percent. If they offer it "
+                f"again, it carries on; /dcc close {self.number} deletes the part"
+            )
         return what + states[self.state]
 
 
@@ -414,7 +537,16 @@ class Dcc:
     def fail(self, transfer: Transfer, why: str) -> None:
         transfer.state, transfer.why = FAILED, why
         what = transfer.name or "the direct chat"
-        self.say(f"{what} with {transfer.nick} failed: {why}.")
+        kept = (
+            f" The {transfer.percent()} percent received is kept: if {transfer.nick} offers it again, "
+            "it carries on from there."
+            if transfer.kept
+            else ""
+        )
+        self.say(f"{what} with {transfer.nick} failed: {why}.{kept}")
+
+    def busy_paths(self) -> set[Path]:
+        return {t.path for t in self.transfers if t.kind == GET and t.state in LIVE and t.path}
 
     # ---- offers to you -------------------------------------------------------------------
 
@@ -423,6 +555,9 @@ class Dcc:
         kind, _, rest = argument.partition(" ")
         kind = kind.upper()
         words = split_offer(rest)
+        if kind in ("RESUME", "ACCEPT") and len(words) >= 3:
+            self.on_resume(nick, kind, words)
+            return
         if kind not in ("SEND", "CHAT") or len(words) < 3:
             self.say(f"{nick} sent a DCC request the program does not understand.", speak=False)
             return
@@ -452,11 +587,31 @@ class Dcc:
             self.say(f"{nick} offered you {what}, but {problem}, so it was turned down.", speak=False)
             return
         if kind == "SEND":
-            self.new(GET, nick, name=name, size=size, host=str(address), port=port, token=token)
-            text = (
-                f"{nick} offers you a file: {name}, {size_words(size)}. "
-                f"Control+Shift+Y or /dcc accept takes it, /dcc close turns it down.{risky_note(name)}"
+            folder = downloads_folder(self.conn.frame.settings.dcc_folder)
+            part = find_part(folder, nick, name, size, self.busy_paths())
+            self.new(
+                GET,
+                nick,
+                name=name,
+                size=size,
+                host=str(address),
+                port=port,
+                token=token,
+                offered=words[0],
+                path=part[0] if part else None,
+                resume_from=part[1] if part else 0,
             )
+            if part:
+                text = (
+                    f"{nick} offers {name} again. You have {percent_of(part[1], size)} percent of it. "
+                    f"Control+Shift+Y or /dcc accept carries on from there, /dcc close turns it down."
+                    f"{risky_note(name)}"
+                )
+            else:
+                text = (
+                    f"{nick} offers you a file: {name}, {size_words(size)}. "
+                    f"Control+Shift+Y or /dcc accept takes it, /dcc close turns it down.{risky_note(name)}"
+                )
         else:
             self.new(CHAT, nick, host=str(address), port=port, token=token)
             text = (
@@ -467,6 +622,51 @@ class Dcc:
             self.say(text, sound="private")
         else:
             self.say(text, speak=False)
+
+    def on_resume(self, nick: str, kind: str, words: list[str]) -> None:
+        """RESUME: they ask to carry on with a file you offered, from a point.
+        ACCEPT: they agree to carry on with one you asked to."""
+        try:
+            port, position = int(words[1]), int(words[2])
+        except ValueError:
+            self.say(f"{nick} sent a DCC request the program does not understand.", speak=False)
+            return
+        token = words[3] if len(words) > 3 else ""
+        key = irc_lower(nick)
+        if kind == "RESUME":
+            sending = next(
+                (
+                    t
+                    for t in reversed(self.transfers)
+                    if t.kind == SEND and t.state == WAITING and irc_lower(t.nick) == key and t.port == port
+                ),
+                None,
+            )
+            if sending is None or port == 0:
+                self.say(f"{nick} asked to carry on with a file you are not offering them.", speak=False)
+                return
+            if not 0 < position < sending.size:
+                self.say(
+                    f"{nick} asked to carry on with {sending.name} from past its end, so that was refused.",
+                    speak=False,
+                )
+                return
+            sending.resume_from = position
+            name = quoted(sending.name.replace('"', ""))
+            self.conn.send_raw(f"PRIVMSG {nick} :\x01DCC ACCEPT {name} {port} {position}\x01")
+            have = percent_of(position, sending.size)
+            self.say(f"{nick} is carrying on with {sending.name} from {have} percent.", speak=False)
+            return
+        for getting in reversed(self.transfers):
+            answer = getting.answer
+            if getting.kind != GET or getting.state != CONNECTING or irc_lower(getting.nick) != key:
+                continue
+            if answer is None or answer.done():
+                continue
+            if port == getting.port and (port != 0 or token == getting.token):
+                answer.set_result(position)
+                return
+        self.say(f"{nick} agreed to carry on with a file the program did not ask about.", speak=False)
 
     def may_speak(self) -> bool:
         now = time.time()
@@ -511,19 +711,39 @@ class Dcc:
             self.run(transfer, self.join_chat)
             return
         folder = downloads_folder(self.conn.frame.settings.dcc_folder)
+        if transfer.resume_from and transfer.path is not None:
+            try:
+                have = part_of(transfer.path).stat().st_size
+            except OSError:
+                have = 0
+            if have != transfer.resume_from:
+                transfer.path, transfer.resume_from = None, 0  # the part changed: start again
         try:
             folder.mkdir(parents=True, exist_ok=True)
             free = shutil.disk_usage(folder).free
         except OSError as error:
             self.say(f"The downloads folder {folder} could not be used: {error.strerror or error}.")
             return
-        if free < transfer.size + SPARE_SPACE:
+        if free < transfer.size - transfer.resume_from + SPARE_SPACE:
             self.say(
                 f"There is not enough room on the disk for {transfer.name}, {size_words(transfer.size)}."
             )
             return
+        if transfer.resume_from and transfer.path is not None:
+            transfer.state = CONNECTING
+            transfer.answer = concurrent.futures.Future()
+            token = f" {transfer.token}" if transfer.token and transfer.port == 0 else ""
+            asked = (
+                f"{quoted(transfer.offered or transfer.name)} {transfer.port} {transfer.resume_from}{token}"
+            )
+            self.conn.send_raw(f"PRIVMSG {transfer.nick} :\x01DCC RESUME {asked}\x01")
+            have = percent_of(transfer.resume_from, transfer.size)
+            self.say(f"Carrying on with {transfer.name} from {transfer.nick}, from {have} percent.")
+            self.run(transfer, self.resume_file)
+            return
         transfer.path = free_path(folder, transfer.name)
-        transfer.path.with_name(transfer.path.name + ".part").touch()  # so nothing else takes its name
+        part_of(transfer.path).touch()  # so nothing else takes its name
+        write_note(transfer.path, transfer.nick, transfer.name, transfer.size)
         transfer.state = CONNECTING
         self.say(f"Receiving {transfer.name} from {transfer.nick}. /dcc says how far it has got.")
         self.run(transfer, self.get_file)
@@ -587,9 +807,18 @@ class Dcc:
     # ---- closing ---------------------------------------------------------------------------
 
     def close_command(self, which: str) -> None:
-        """/dcc close: turn an offer down, or stop a transfer or chat."""
+        """/dcc close: turn an offer down, or stop a transfer or chat, or delete
+        the part of one that stopped."""
         transfer = self.find(which, LIVE)
         if transfer is None:
+            stopped = self.find(which, (FAILED, CLOSED))
+            if stopped is not None and stopped.kept and stopped.path is not None:
+                forget_part(stopped.path)
+                stopped.kept = False
+                self.say(
+                    f"Deleted the {stopped.percent()} percent of {stopped.name} you had from {stopped.nick}."
+                )
+                return
             self.say("Nothing is going on." if not which else f"Nothing is going on with {which}.")
             return
         self.close(transfer)
@@ -612,6 +841,12 @@ class Dcc:
             self.say(f"Turned down {transfer.name or 'the direct chat'} from {transfer.nick}.")
         elif transfer.kind == CHAT:
             self.say(f"Ended the direct chat with {transfer.nick}.")
+        elif transfer.kind == GET and transfer.done > 0:
+            self.say(
+                f"Stopped {transfer.name} at {transfer.percent()} percent. The part is kept: if "
+                f"{transfer.nick} offers it again, it carries on from there. "
+                f"/dcc close {transfer.number} deletes it."
+            )
         else:
             self.say(f"Stopped {transfer.name}.")
 
@@ -649,6 +884,8 @@ class Dcc:
         server = await self.open_port(on_connect, here)
         try:
             port = server.sockets[0].getsockname()[1]
+            if transfer.kind == SEND:
+                transfer.port = port  # so a RESUME for it can be matched
             self.conn.send_raw(f"PRIVMSG {transfer.nick} :\x01{offer(offer_address(shown), port)}\x01")
             try:
                 return await asyncio.wait_for(arrived, LISTEN_WAIT)
@@ -698,15 +935,34 @@ class Dcc:
         except TimeoutError:
             raise TimeoutError(f"{transfer.nick}'s computer could not be reached") from None
 
+    async def resume_file(self, transfer: Transfer) -> None:
+        """Carry on with a file: wait for them to agree (ACCEPT), then receive the rest.
+        If they do not agree in time, it starts again from the beginning."""
+        assert transfer.answer is not None
+        try:
+            position = await asyncio.wait_for(asyncio.wrap_future(transfer.answer), RESUME_WAIT)
+        except TimeoutError:
+            position = -1
+        if position != transfer.resume_from:
+            self.say(
+                f"{transfer.nick} did not agree to carry on, so {transfer.name} starts from the beginning.",
+                speak=False,
+            )
+            transfer.resume_from = 0
+        await self.get_file(transfer)
+
     async def get_file(self, transfer: Transfer) -> None:
-        """Receive a file you accepted."""
+        """Receive a file you accepted, from resume_from on."""
         assert transfer.path is not None
-        part = transfer.path.with_name(transfer.path.name + ".part")
+        part = part_of(transfer.path)
+        transfer.done = transfer.resume_from
         try:
             reader, writer = await self.reach(transfer)
             transfer.writer = writer
             transfer.state, transfer.started = GOING, time.time()
-            with open(part, "wb") as file:
+            with open(part, "r+b" if transfer.done else "wb") as file:
+                file.truncate(transfer.done)
+                file.seek(transfer.done)
                 while transfer.done < transfer.size:
                     try:
                         data = await asyncio.wait_for(reader.read(CHUNK), IDLE_TIMEOUT)
@@ -722,9 +978,13 @@ class Dcc:
                 raise OSError(f"{transfer.nick} stopped sending at {transfer.percent()} percent")
             os.replace(part, transfer.path)
         except BaseException:
-            with contextlib.suppress(OSError):
-                part.unlink()
+            if transfer.done > 0:
+                transfer.kept = True  # to carry on, if they offer it again
+            else:
+                forget_part(transfer.path)
             raise
+        with contextlib.suppress(OSError):
+            note_of(transfer.path).unlink()
         mark_from_internet(transfer.path)
         transfer.state = DONE
         self.say(
@@ -759,8 +1019,10 @@ class Dcc:
             confirmed.set()
 
         reading = asyncio.ensure_future(read_confirmations())
+        transfer.done = transfer.resume_from  # they asked to carry on from there (RESUME)
         try:
             with open(transfer.path, "rb") as file:
+                file.seek(transfer.done)
                 while chunk := file.read(CHUNK):
                     writer.write(chunk)
                     try:

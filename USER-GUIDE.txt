@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.6: USER GUIDE
+SIMPLE IRC CLIENT 1.7: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -113,6 +113,13 @@ you reach through a proxy such as Tor.
 Nothing is taken without you. Files that can run programs, such as .exe, are
 named as such when offered, and Windows warns before running one. A file is
 never replaced: a second report.pdf is saved as report (2).pdf.
+
+A file that stops part way is kept, as report.pdf.part, and /dcc says how far
+it got. If the same person offers the same file again, you hear "bob offers
+report.pdf again. You have 60 percent of it", and Control+Shift+Y carries on
+from there. /dcc close on a stopped one deletes what you had. Parts older than
+7 days are deleted when the program starts, and you are told. Files you send
+can be carried on the same way.
 
 Sending needs the other person to be able to connect to you, which a home
 router may block. On the DCC tab, choose ports such as 5000-5010 (Alt+P) and

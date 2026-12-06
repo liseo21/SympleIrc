@@ -144,7 +144,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.11: sound packs, second version
 
-**Done**, 6 December 2026, waiting for your checklist. You chose more events, hearing sounds before choosing, a volume for each pack, sounds per channel, and zip packs; not pack.txt. OGG was left out, as Windows cannot play it without a new library. A friend coming online and highlight words already had sounds (notify and mention), so the new events are your own message, a notice, an invite, being kicked, and a DCC offer.
+**Done**, 6 December 2026, and confirmed by you with NVDA. You chose more events, hearing sounds before choosing, a volume for each pack, sounds per channel, and zip packs; not pack.txt. OGG was left out, as Windows cannot play it without a new library. A friend coming online and highlight words already had sounds (notify and mention), so the new events are your own message, a notice, an invite, being kicked, and a DCC offer.
 
 You said the first version was rudimentary, so this one starts with a question to you before anything is made: what is missing? My suggestions:
 

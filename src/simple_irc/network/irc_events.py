@@ -264,8 +264,14 @@ class EventHandler:
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:
+            hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who)
             conn.add_message(
-                who + " joined " + where + ".", speak=True, sound="join", skippable=True, place=where
+                who + " joined " + where + ".",
+                speak=True,
+                sound="join",
+                skippable=True,
+                place=where,
+                hidden=hidden,
             )
         conn.fire_script_event("JOIN", nick=who, chan=where, target=where, text="")
 
@@ -280,7 +286,12 @@ class EventHandler:
         else:
             conn.members.left(where, nick)
             conn.add_message(
-                nick + " left " + where + ".", speak=True, sound="leave", skippable=True, place=where
+                nick + " left " + where + ".",
+                speak=True,
+                sound="leave",
+                skippable=True,
+                place=where,
+                hidden=conn.noise.hides(where, nick),
             )
         conn.fire_script_event("PART", nick=nick, chan=where, target=where, text="")
 
@@ -509,7 +520,12 @@ class EventHandler:
             conn.nick = new_nick
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
-            conn.add_message(nick + " is now known as " + new_nick + ".", speak=True, skippable=True)
+            channels = [key for key, here in conn.members.channels.items() if irc_lower(new_nick) in here]
+            hidden = conn.noise.hides_everywhere(channels, nick)
+            conn.add_message(
+                nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
+            )
+        conn.noise.renamed(nick, new_nick)
         conn.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
     def on_away_notify(self, message: Message) -> None:
@@ -529,8 +545,12 @@ class EventHandler:
 
     def on_quit(self, message: Message) -> None:
         nick = message.nick
-        self.conn.members.quit(nick)
-        self.conn.add_message(nick + " quit.", speak=True, sound="leave", skippable=True)
+        conn = self.conn
+        were_in = conn.members.quit(nick)
+        hidden = conn.noise.split_quit(nick, message.param(0), were_in) or conn.noise.hides_everywhere(
+            were_in, nick
+        )
+        conn.add_message(nick + " quit.", speak=True, sound="leave", skippable=True, hidden=hidden)
         self.conn.fire_script_event("QUIT", nick=nick, text=message.param(0))
 
     # ---- messages ---------------------------------------------------------------
@@ -552,6 +572,8 @@ class EventHandler:
             return
         self.typing.pop(irc_lower(nick), None)  # they finished typing
         private = self.is_me(target)
+        if not private and not conn.replaying:
+            conn.noise.talked(target, nick)  # for /channelnoise recent
         mention = private or conn.is_mention(text)
         is_action = text.startswith("\x01ACTION ")
         if is_action:

@@ -1235,15 +1235,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.6: busy channels made calm (Control+E)
+
+- **Control+E, or /channelnoise next,** goes through three choices for the channel you are in, and says each: **all** (everyone joining, leaving and changing nickname, as before); **recent** (only people who talked there in the last 10 minutes); **none**. /channelnoise all, recent or none chooses one; /channelnoise on its own says which it is. Each channel keeps its own choice, saved like /speak's.
+- **Hidden lines are still in the review buffer** (Control+Up and Down), but not in the messages, and not spoken or sounded. A quit or nickname change, which belongs to no one channel, is hidden only if every channel you share with them hides it.
+- **Netsplits:** in a channel not on "all", everyone leaving at once because two servers lost touch becomes one line, "Netsplit: 43 people left, as irc.one.net and irc.two.net lost touch", said once the leaving stops, and their coming back another, "Netsplit over: 40 people came back." On "all" nothing changes, so the plan's "whatever the choice" became "on recent or none", to keep the old way the default.
+- Joins and leaves were never written to the chat logs, and still are not.
+- Help (F1) and Control+K both have it.
+- Version 2.6 in the window title, the version answer, and the release.
+- 957 automatic tests, 16 of them new.
+
+**Your checklist**
+
+- [ ] In a busy channel on Libera, Control+E: you hear "only people who talked there in the last 10 minutes". The joins and leaves of quiet people stop.
+- [ ] Control+E again: none. Control+E again: all, and they come back.
+- [ ] With none, Control+Up: the hidden joins are there in the review buffer.
+- [ ] Type /channelnoise on its own: it says which choice the channel has.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.5. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.5. Release 2.6 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.5 you have.
 
-## Quick reference for version 2.5
+## Quick reference for version 2.6
 
 ### Keys
 
@@ -1277,6 +1296,7 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - Control+K: find any action by name, and do it.
 - Control+I: who someone is, in a window (on the people list, the name you are on).
 - Control+M: what you missed: mentions and private messages, newest first.
+- Control+E: this channel's joins and leaves: all, people who talked recently, or none.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1312,6 +1332,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /names, /query name [message], /close, /unread
 - /info name: who someone is, in a window
 - /missed: the mentions and private messages you missed
+- /channelnoise [all|recent|none|next]: which joins and leaves this channel shows
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

@@ -34,6 +34,7 @@ from simple_irc.network import client_certificate, proxy
 from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
 from simple_irc.network.channel_list import ChannelList
 from simple_irc.network.channel_members import ChannelMembers
+from simple_irc.network.channel_noise import ChannelNoise
 from simple_irc.network.connection_commands import CONNECT_ALLOWED, ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
@@ -207,6 +208,7 @@ class Window(Protocol):
         source: ServerConnection | None = None,
         place: str | None = None,
         when: datetime | None = None,
+        hidden: bool = False,
     ) -> None: ...
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
@@ -268,6 +270,7 @@ class ServerConnection:
         # People asked about with /info or Control+I (release 2.4), in small letters:
         # their /whois reply opens the who-is window instead of being said.
         self.whois_window: set[str] = set()
+        self.noise = ChannelNoise(self)  # which joins and leaves are shown (release 2.6)
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
@@ -331,6 +334,7 @@ class ServerConnection:
         place: str | None = None,
         where: str | None = None,
         when: datetime | None = None,
+        hidden: bool = False,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
@@ -340,7 +344,8 @@ class ServerConnection:
         goes in, if that is not place; your own messages are shown there, but
         /speak does not silence them. when is when it was sent: the server's time
         for the line being handled, if it gave one, or else now. History is shown
-        but not spoken, and plays no sound."""
+        but not spoken, and plays no sound. hidden (release 2.6, /channelnoise): it
+        goes only in the review buffer, not the messages, and is not spoken."""
         if self.replaying:
             speak, sound, mention = False, None, False
         if place:
@@ -358,6 +363,7 @@ class ServerConnection:
             source=self,
             place=window,
             when=when or self.line_time,
+            hidden=hidden,
         )
 
     def through(self) -> str:

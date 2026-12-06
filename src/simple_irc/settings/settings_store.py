@@ -126,6 +126,9 @@ class Settings:
     # away (0 for never), and the away message (blank for the usual one).
     away_minutes: int = 0
     away_message: str = ""
+    # Release 2.6, /channelnoise: (the server's id, the channel in small letters, "recent" or
+    # "none") for each channel not showing all joins, leaves and nickname changes.
+    channel_noise: tuple[tuple[str, str, str], ...] = ()
     missed_summary: bool = False  # coming back says what you missed while away (missed.py, release 2.5)
 
 
@@ -140,6 +143,7 @@ MAX_NOTIFY = 200  # most names on one server's friends list
 MAX_AWAY_MINUTES = 24 * 60  # the longest wait before auto-away
 MAX_AWAY_MESSAGE = 200  # the longest away message
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
+NOISE_MODES = ("all", "recent", "none")  # for /channelnoise: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 MAX_ALT_NICKS = 5  # most second-choice nicknames
@@ -406,6 +410,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "ignored",
             "mention_words",
             "place_speech",
+            "channel_noise",
             "scripts_raw_allowed",
             "key_bindings",
             "event_sounds",
@@ -424,6 +429,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["ignored"] = clean_ignored(data.get("ignored"))
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
+    switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
     switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
     switches["sound_pack"] = clean_pack(data.get("sound_pack"))
@@ -502,8 +508,12 @@ def clean_mention_words(raw: object) -> tuple[str, ...]:
     return tuple(words[:MAX_MENTION_WORDS])
 
 
-def clean_place_speech(raw: object) -> tuple[tuple[str, str, str], ...]:
-    """The /speak choices from the settings file: [server id, place, mode] each."""
+def clean_place_speech(
+    raw: object, modes: tuple[str, ...] = SPEECH_MODES
+) -> tuple[tuple[str, str, str], ...]:
+    """The /speak choices from the settings file: [server id, place, mode] each.
+    Also the /channelnoise choices, with modes NOISE_MODES. The first mode, the
+    default, is never kept."""
     if not isinstance(raw, list):
         return ()
     kept: dict[tuple[str, str], str] = {}
@@ -512,7 +522,7 @@ def clean_place_speech(raw: object) -> tuple[tuple[str, str, str], ...]:
             isinstance(item, list | tuple)
             and len(item) == 3
             and all(isinstance(part, str) and part for part in item)
-            and item[2] in SPEECH_MODES[1:]
+            and item[2] in modes[1:]
         ):
             kept[(item[0], irc_lower(item[1]))] = item[2]
     # The newest choices are kept, as they are added at the end.

@@ -13,7 +13,7 @@ from simple_irc.network import client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
-from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
+from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
 from simple_irc.ui import actions_dialog, channel_list_dialog, register_dialog, whois_window
 from simple_irc.ui.links_support import copy_to_clipboard
 
@@ -84,6 +84,8 @@ HELP = (
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
     "Slash join, a channel and its password, joins a channel that needs one, and offers to remember it. "
+    "Control E, or slash channelnoise, goes through showing all joins and leaves in the channel "
+    "you are in, only those of people who talked recently, or none. "
     "Control M, or slash missed, lists every mention and private message, newest first; "
     "Enter goes there. "
     "Control I, or slash info and a name, shows who someone is in a window, with buttons to talk "
@@ -204,6 +206,7 @@ COMMANDS = (
     "register",
     "info",
     "missed",
+    "channelnoise",
 )
 
 
@@ -513,6 +516,39 @@ class TypedCommands:
         saved = self.frame.set_place_speech(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
+    def channel_noise(self, argument: str) -> None:
+        """/channelnoise all|recent|none (release 2.6): which joins, leaves and nickname
+        changes the channel you are in shows. On its own it says which; next goes on
+        to the next, as Control+E does."""
+        choice = argument.strip().lower()
+        if choice not in ("", "next", *NOISE_MODES):
+            self.say(
+                "Usage: /channelnoise all, /channelnoise recent, /channelnoise none, or /channelnoise next"
+            )
+            return
+        conn = self.frame.servers.active
+        if conn is None:
+            self.say(NO_SERVER)
+            return
+        place = conn.channel
+        if not place or place[:1] not in "#&!+":
+            self.say("You are not in a channel. Join one first.")
+            return
+        what = {
+            "all": f"{place} shows everyone joining, leaving and changing nickname.",
+            "recent": f"{place} shows joining, leaving and nickname changes only for people "
+            "who talked there in the last 10 minutes, and a netsplit as one line.",
+            "none": f"{place} hides joining, leaving and nickname changes, and shows a netsplit as one line.",
+        }
+        if not choice:
+            self.say(what[conn.noise.mode(place)] + " Control E changes it.")
+            return
+        if choice == "next":
+            current = NOISE_MODES.index(conn.noise.mode(place))
+            choice = NOISE_MODES[(current + 1) % len(NOISE_MODES)]
+        saved = self.frame.set_channel_noise(conn.profile.id, place, choice)
+        self.say(what[choice] if saved else what[choice] + " This could not be saved.")
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -581,6 +617,8 @@ class TypedCommands:
             frame.spelling.command(argument)
         elif command == "actions":
             actions_dialog.open_actions(frame, argument)
+        elif command == "channelnoise":
+            self.channel_noise(argument)
         elif command == "missed":
             frame.missed.open()
         elif command == "info":

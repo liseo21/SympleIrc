@@ -46,6 +46,7 @@ class Message:
         self.source = source
         self.place: str | None = None
         self.when = None
+        self.hidden = False
 
     def __repr__(self):
         return f"Message({self.text!r})"
@@ -73,12 +74,14 @@ class FakeFrame:
         source=None,
         place=None,
         when=None,
+        hidden=False,
     ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         message = Message(text, speak, chat, mention, sound, skippable, source)
         message.place = place  # the channel or conversation whose window it goes in
         message.when = when  # the server's time for it (IRCv3 server-time), or None for now
+        message.hidden = hidden  # kept only in the review buffer (/channelnoise)
         self.messages.append(message)
 
     def add_links(self, urls, nick, where, server):

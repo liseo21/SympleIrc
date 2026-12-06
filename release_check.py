@@ -168,6 +168,8 @@ TYPED = [
     "/channelsound",
     "/spell teh",
     "/update",
+    "/channelnoise next",
+    "/channelnoise all",
     "/servers",
     "/server Local",
     "/copylink 1",

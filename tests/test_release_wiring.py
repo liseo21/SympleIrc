@@ -60,6 +60,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "ignored": "/ignore",
         "scripts_raw_allowed": "/scriptraw",
         "place_speech": "/speak",
+        "channel_noise": "/channelnoise",
         "place_sounds": "/channelsound",
         "notify_list": "/notify",
         "key_bindings": "/bind",

@@ -595,6 +595,7 @@ class DialogTests(unittest.TestCase):
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa", "pear"),
             place_speech=(("m1", "#a", "off"),),
+            channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),
             # Packs that are not in the sounds folder: kept, not lost.
             sound_pack="Birds",

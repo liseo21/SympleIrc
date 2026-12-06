@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.5: RELEASE NOTES
+SIMPLE IRC CLIENT 2.6: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,12 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.6
+
+- Control+E, or /channelnoise, for each channel: show all joins, leaves and
+  nickname changes, only those of people who talked in the last 10 minutes,
+  or none. Not on all, a netsplit is one line each way.
 
 NEW IN 2.5
 

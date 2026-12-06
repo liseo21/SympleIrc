@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.5: USER GUIDE
+SIMPLE IRC CLIENT 2.6: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.5-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.6-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -75,6 +75,13 @@ HEARING MESSAGES AGAIN
                             Enter puts one in, Alt+A adds the word to yours
     Control+U               what is unread, and where
     Control+J               go to where there is something unread, and hear it
+    Control+E               in a busy channel, go through: show all joins,
+                            leaves and nickname changes; only those of people
+                            who talked there in the last 10 minutes; or none
+                            (/channelnoise; on its own it says which). Not on
+                            "all", a netsplit is one line, "Netsplit: 43 people
+                            left". Hidden lines are still there with
+                            Control+Up and Down.
     Control+M               what you missed: every mention and private message
                             since the program started, newest first, such as
                             "bob in #python, 3 minutes ago: Apple, are you

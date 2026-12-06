@@ -220,6 +220,7 @@ class MainFrame(wx.Frame):
         source: ServerConnection | None = None,
         place: str | None = None,
         when: datetime | None = None,
+        hidden: bool = False,
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -230,12 +231,15 @@ class MainFrame(wx.Frame):
         sound: the name of a sound to play, such as "message" or "join".
         skippable: quiet mode does not speak it (ordinary chat, other people joining).
         place: the channel or conversation it belongs to, for its window (buffers_support.py).
-        when: when it was sent, if the server said (IRCv3 server-time); otherwise now."""
+        when: when it was sent, if the server said (IRCv3 server-time); otherwise now.
+        hidden: only kept in the review buffer (a join or leave /channelnoise hides)."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         # The time is taken now, as it arrives, not when the window gets round to it.
         when = when or datetime.now()
-        wx.CallAfter(self.show_message, text, speak, chat, mention, sound, skippable, when, source, place)
+        wx.CallAfter(
+            self.show_message, text, speak, chat, mention, sound, skippable, when, source, place, hidden
+        )
 
     # ---- showing messages ---------------------------------------------------------
 
@@ -270,8 +274,12 @@ class MainFrame(wx.Frame):
         when: datetime | None = None,
         source: ServerConnection | None = None,
         place: str | None = None,
+        hidden: bool = False,
     ) -> None:
         when = when or datetime.now()
+        if hidden:
+            self.review.record(text, chat, mention, when)
+            return
         self.buffers.follow()  # first, so a line about where you just went is shown there
         self.people.moved()
         key = self.buffers.key_for(source, place)
@@ -441,6 +449,13 @@ class MainFrame(wx.Frame):
         Returns True if it was saved."""
         speech = with_place_speech(self.settings.place_speech, server, place, mode)
         self.settings = replace(self.settings, place_speech=speech)
+        return save_settings(self.settings)
+
+    def set_channel_noise(self, server: str, place: str, mode: str) -> bool:
+        """Choose which joins, leaves and nickname changes one channel shows (release 2.6),
+        and save it. Returns True if it was saved."""
+        noise = with_place_speech(self.settings.channel_noise, server, place, mode)
+        self.settings = replace(self.settings, channel_noise=noise)
         return save_settings(self.settings)
 
     def set_notify(self, server: str, nick: str, add: bool) -> bool:

@@ -11,7 +11,7 @@ from one tab to the next:
             each event, each played as you move to it
   Notifications  Windows notifications, the taskbar button, the system tray (alerts.py)
   Friends   the friends list for each server (/notify), and what is said
-  Away      marking you away after a while without using the computer (auto_away.py)
+  Away      marking you away after a while, and saying what you missed when you are back
   Scripts   mIRC-style scripts, and asking before they send raw lines
   Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs,
             and the update check, where this copy has an address to check at
@@ -351,7 +351,15 @@ class SettingsDialog(wx.Dialog):
         )
         message_label = wx.StaticText(page, label="Away &message (blank for: Away from the computer)")
         self.away_message_box = wx.TextCtrl(page, value=settings.away_message, name="Away message")
-        self.lay_out(page, [minutes_label, self.away_minutes_box, message_label, self.away_message_box])
+        self.missed_box = self.check(
+            page,
+            "When I am marked &back, say how many mentions and private messages I missed",
+            settings.missed_summary,
+        )
+        self.lay_out(
+            page,
+            [minutes_label, self.away_minutes_box, message_label, self.away_message_box, self.missed_box],
+        )
 
         # ---- Scripts ----
         page = pages["Scripts"]
@@ -763,6 +771,7 @@ class SettingsDialog(wx.Dialog):
             flash_taskbar=self.flash_box.GetValue(),
             tray=self.tray_box.GetValue(),
             away_minutes=self.away_minutes_box.GetValue(),
+            missed_summary=self.missed_box.GetValue(),
             away_message=clean_away_message(self.away_message_box.GetValue()),
         )
 

@@ -89,6 +89,9 @@ class FakeFrame:
 
     chosen_file = ""  # what choose_file answers
 
+    def away_changed(self, conn, away):
+        self.away_changes = [*getattr(self, "away_changes", []), away]
+
     def show_whois(self, conn, info):
         self.whois_shown = [*getattr(self, "whois_shown", []), info]
 

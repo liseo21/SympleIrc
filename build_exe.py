@@ -8,10 +8,10 @@ It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
 the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-2.4\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-2.5\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-2.4.zip     the same, zipped, to run without installing
-    dist\\SimpleIRC-2.4-setup.exe   the installer (installer.iss)
+    dist\\SimpleIRC-2.5.zip     the same, zipped, to run without installing
+    dist\\SimpleIRC-2.5-setup.exe   the installer (installer.iss)
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
 opens) to make sure the program inside can load wxPython, the speech library

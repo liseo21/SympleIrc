@@ -159,6 +159,7 @@ WAITS = {
     "/actions",
     "/register",
     "/info",
+    "/missed",
 }
 TYPED = [
     "/help",

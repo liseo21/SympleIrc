@@ -88,6 +88,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F7", "/soundvolume down", ""),
     ("Ctrl+F8", "/soundvolume up", ""),
     ("Ctrl+F6", "/channelsound next", ""),
+    # Release 2.5: what you missed.
+    ("Ctrl+M", "/missed", ""),
     # Release 2.4: who someone is, in a window.
     ("Ctrl+I", "/info", ""),
     # Release 2.1: finding any action by name.

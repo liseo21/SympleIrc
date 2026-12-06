@@ -1215,15 +1215,35 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.5: what you missed (Control+M)
+
+- **Control+M, or /missed,** opens "What you missed": every mention and private message since the program started (the newest 500), newest first, each read as "bob in #python, 3 minutes ago: Apple, are you there?" or "carol, privately, just now: hi". The list's label says how many of each.
+- **Enter (or Alt+G) goes there:** that server and that channel or conversation, then to that line in the messages, which is read. If the line has gone from the messages since, it says so.
+- **Alt+C clears the list.** Escape closes it.
+- **In the File menu too:** What you missed (Control+M).
+- **Coming back:** a new setting on the Away tab, off at first, "When I am marked back, say how many mentions and private messages I missed". With it on, when auto-away or /away marks you back, NVDA says "While you were away: 3 mentions and 2 private messages. Control M to read them." Each server counts its own time away.
+- Help (F1) and Control+K both have it.
+- Version 2.5 in the window title, the version answer, and the release.
+- 941 automatic tests, 11 of them new.
+
+**Your checklist**
+
+- [ ] Have someone mention you and send you a private message. Control+M: both are there, newest first, with who, where and how long ago.
+- [ ] Arrow to the mention, Enter: you are in that channel, on that line in the messages.
+- [ ] Tick the Away tab setting. /away, have someone mention you, /away again: you hear "While you were away: 1 mention. Control M to read them."
+- [ ] Control+M, Alt+C: the list says nothing is missed.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.4. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.4. Release 2.5 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.4 you have.
 
-## Quick reference for version 2.4
+## Quick reference for version 2.5
 
 ### Keys
 
@@ -1256,6 +1276,7 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - With separate windows on (settings, Window tab, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - Control+K: find any action by name, and do it.
 - Control+I: who someone is, in a window (on the people list, the name you are on).
+- Control+M: what you missed: mentions and private messages, newest first.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1290,6 +1311,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /ignore name, /unignore name, and /ignore on its own to list them
 - /names, /query name [message], /close, /unread
 - /info name: who someone is, in a window
+- /missed: the mentions and private messages you missed
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

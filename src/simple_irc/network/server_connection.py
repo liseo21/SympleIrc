@@ -224,6 +224,10 @@ class Window(Protocol):
         """Open the who-is window for a /whois reply (release 2.4)."""
         ...
 
+    def away_changed(self, conn: ServerConnection, away: bool) -> None:
+        """The server marked you away, or back (release 2.5)."""
+        ...
+
     def choose_file(self, prompt: str) -> str:
         """Ask which file, for /dcc send. "" if you changed your mind."""
         ...

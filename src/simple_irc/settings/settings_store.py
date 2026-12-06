@@ -126,6 +126,7 @@ class Settings:
     # away (0 for never), and the away message (blank for the usual one).
     away_minutes: int = 0
     away_message: str = ""
+    missed_summary: bool = False  # coming back says what you missed while away (missed.py, release 2.5)
 
 
 DEFAULT_PROFILE = ServerProfile()

@@ -54,6 +54,7 @@ from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.log_reader import LogReader
+from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
@@ -96,6 +97,7 @@ class MainFrame(wx.Frame):
         self.finding = Finding(self)
         self.buffers = Buffers(self)
         self.people = PeopleList(self)
+        self.missed = Missed(self)  # Control+M: mentions and private messages (release 2.5)
         self.notify = NotifySupport(self)  # /notify, the friends list
         self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.auto_away = AutoAway(self)  # marking you away after a while unused
@@ -277,6 +279,7 @@ class MainFrame(wx.Frame):
         self.review.record(text, chat, mention, when)
         if chat and mention:
             self.alerts.message(text, source, place)
+            self.missed.record(text, when, source, place)
         if sound:
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)
@@ -357,6 +360,7 @@ class MainFrame(wx.Frame):
     def build_menu(self) -> None:
         menu = wx.Menu()
         actions_item = menu.Append(wx.ID_ANY, "Find an &action... (Control+K)")
+        missed_item = menu.Append(wx.ID_ANY, "What you &missed... (Control+M)")
         settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
         register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
@@ -369,6 +373,7 @@ class MainFrame(wx.Frame):
         # Like the shortcuts, each menu item runs a slash command (shortcuts.py).
         self.menu_commands = {
             actions_item.GetId(): "/actions",
+            missed_item.GetId(): "/missed",
             settings_item.GetId(): "/settings",
             register_item.GetId(): "/register",
             folder_item.GetId(): "/scriptsfolder",
@@ -454,6 +459,10 @@ class MainFrame(wx.Frame):
             if conn.profile.id == profile.id:
                 conn.profile = profile
         return save_settings(self.settings)
+
+    def away_changed(self, conn: ServerConnection, away: bool) -> None:
+        """A server marked you away, or back. Safe to call from any thread."""
+        self.missed.away_changed(conn, away)
 
     def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
         """A /whois answer for the who-is window has come (release 2.4). Safe to call

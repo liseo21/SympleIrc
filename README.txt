@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 2.3
+SIMPLE IRC CLIENT, version 2.4
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-2.3-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-2.4-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -144,6 +144,7 @@ network: one server
     capabilities.py      Asking the server what it can do (IRCv3) as you connect.
     sasl_login.py        Signing in to your account while connecting.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
+    whois_info.py        A /whois answer gathered into one record, and read as lines.
     dcc.py               File transfers and direct chats (DCC), off until switched on,
                          and carrying on with files that stopped part way.
     channel_list.py      The server's list of channels, collected as it arrives.
@@ -162,6 +163,7 @@ ui: the window, and what you hear
     actions_dialog.py    Control+K: finding an action by name, and doing it.
     network_choice.py    Choosing a network from the list, and a channel to start in.
     register_dialog.py   /register: registering your nickname with NickServ.
+    whois_window.py      Control+I and /info: who someone is, in a window, with buttons.
     notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
@@ -254,8 +256,8 @@ The .venv folder is only for these tools. The program itself does not need it.
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.3, its zip,
-                                                      and SimpleIRC-2.3-setup.exe
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.4, its zip,
+                                                      and SimpleIRC-2.4-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

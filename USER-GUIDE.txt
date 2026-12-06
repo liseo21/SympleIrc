@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.3: USER GUIDE
+SIMPLE IRC CLIENT 2.4: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.3-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.4-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -108,6 +108,7 @@ PEOPLE
 
     Control+N               who is in the channel
     /whois name             who someone is
+    Control+I               who someone is, in a window (/info name)
     /version name           which client they use (Control+Shift+V)
     /ping name              how long their answer takes to come back (Control+Shift+H)
     /time name              the time where they are
@@ -124,6 +125,16 @@ Applications key on a name gives a menu of what you can do. Double-clicking
 a name talks privately with them, as Control+Q does. Enter puts the name in
 the typing box, unless you choose on the Window tab (Alt+E there) for Enter
 to talk privately with them instead.
+
+Control+I on a name in the people list, or anywhere else and then a
+nickname, opens a small window once the server answers: their nickname,
+real name, the account they are signed in with, the channels you share,
+how long they have been idle, whether they are away and why, and whether
+their connection is secure, one to a line. Arrow through them. Buttons:
+Talk privately (Alt+T), Ask their client (Alt+C), Add as a friend (Alt+F)
+and Ignore (Alt+I). Escape closes it. /whois and Control+Shift+W still
+answer in the messages, unless you tick, on the Window tab of settings,
+"Answer /whois and Control+Shift+W in the who-is window" (Alt+W there).
 
 
 FILES AND DIRECT CHATS (DCC)

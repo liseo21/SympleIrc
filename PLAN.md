@@ -60,6 +60,8 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.4: who someone is (Control+I)
 
+**Done**, 6 December 2026, waiting for your checklist. Control+I always opens the window; /whois and Control+Shift+W only do if you tick the new setting on the Window tab (off at first). Away from the people list, Control+I asks for the nickname in a small box.
+
 **What you get:** Control+I on a name in the people list, or Control+Shift+W and a name, opens a small window instead of lines in the messages: nickname, real name, the account they are signed in with, the channels you share, how long they have been idle, whether they are away and why, and whether their connection is secure. Each is one line in a list, read one at a time. Buttons: Talk privately, Ask their client (CTCP version), Add as a friend, Ignore. Escape closes it.
 
 **Your checklist:** Control+I on someone in a busy channel, arrow through, then Talk privately.

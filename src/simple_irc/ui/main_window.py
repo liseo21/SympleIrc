@@ -46,7 +46,7 @@ from simple_irc.settings.sound_choices import (
     volume_of,
     with_place_sound,
 )
-from simple_irc.ui import sounds, speech
+from simple_irc.ui import sounds, speech, whois_window
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
@@ -70,6 +70,7 @@ from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
+    from simple_irc.network.whois_info import WhoisInfo
 
 
 MAX_MESSAGES = MAX_LINES  # lines kept in the Messages list, and in each window
@@ -453,6 +454,11 @@ class MainFrame(wx.Frame):
             if conn.profile.id == profile.id:
                 conn.profile = profile
         return save_settings(self.settings)
+
+    def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
+        """A /whois answer for the who-is window has come (release 2.4). Safe to call
+        from any thread."""
+        wx.CallAfter(whois_window.show, self, conn, info)
 
     def offer_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
         """You joined channel with /join #channel key (release 2.3): ask whether to save

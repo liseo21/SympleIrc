@@ -1196,15 +1196,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.4: who someone is (Control+I)
+
+- **Control+I, or /info name,** asks the server who someone is, and opens a small window, "Who is bob", once it answers. Its list (Alt+A) has one fact a line: nickname, real name, the account they are signed in with, the channels you share, the other channels they are in, how long they have been idle, whether they are away and why, whether their connection is secure, and then whether they are a server operator, their address and their server. A fact the server does not give is said as "not that the server says", rather than left out.
+- **Buttons:** Talk privately (Alt+T), Ask their client (Alt+C, CTCP version), Add as a friend (Alt+F), Ignore (Alt+I), and Close (Alt+O, or Escape). Each does what it says once the window has closed, on that person's server.
+- **On a name in the people list,** Control+I is about that person straight away. It is also in the list's menu (Applications key): "Show who they are in a window".
+- **Anywhere else,** Control+I asks "Type their nickname" in a small box, so whatever you were typing stays in the typing box.
+- **/whois and Control+Shift+W answer in the messages, as before,** unless you tick the new setting on the Window tab, off at first: "Answer /whois and Control+Shift+W in the who-is window" (Alt+W).
+- Help (F1) and Control+K both have it.
+- Version 2.4 in the window title, the version answer, and the release.
+- 930 automatic tests, 14 of them new.
+
+**Your checklist**
+
+- [ ] With the people list on, go to it in a busy channel, arrow to someone, Control+I: the window opens on "Nickname: ...". Arrow through the facts, then Alt+T: you are talking privately with them.
+- [ ] In the typing box, type a few words, then Control+I: a box asks their nickname. Type one, Enter: the window opens, and Escape leaves your words in the typing box.
+- [ ] Control+Shift+W and a name, Enter: the answer is in the messages as before. Tick the setting on the Window tab, and do it again: now it is the window.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.3. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.3. Release 2.4 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.3 you have.
 
-## Quick reference for version 2.3
+## Quick reference for version 2.4
 
 ### Keys
 
@@ -1236,6 +1255,7 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 - With separate windows on (settings, Window tab, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
 - Control+K: find any action by name, and do it.
+- Control+I: who someone is, in a window (on the people list, the name you are on).
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1269,6 +1289,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /reconnect, /quit, /settings, /help, /speakown [on or off]
 - /ignore name, /unignore name, and /ignore on its own to list them
 - /names, /query name [message], /close, /unread
+- /info name: who someone is, in a window
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

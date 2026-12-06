@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.3: RELEASE NOTES
+SIMPLE IRC CLIENT 2.4: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,13 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.4
+
+- Control+I, or /info name: who someone is, in a small window, one fact a
+  line, with buttons to talk privately, ask their client, add them as a
+  friend, or ignore them. On a name in the people list, it is that person.
+- A setting (Window tab, off at first) gives /whois the same window.
 
 NEW IN 2.3
 

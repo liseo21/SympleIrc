@@ -7,7 +7,8 @@ Control+P starts a private message to them in the typing box, without leaving
 where you are. Double-clicking a name talks privately with them too, and so
 can Enter, if you choose that in settings (Window tab). The
 Applications key (or Shift+F10) gives a menu of what you
-can do with them: those, ask who they are, which client they use, ping
+can do with them: those, ask who they are (in the messages, or in a window
+with Control+I), which client they use, ping
 them, or, if you are an operator, change
 their rank or kick them.
 
@@ -46,6 +47,7 @@ class PeopleList:
             ("&Talk privately\tCtrl+Q", "/query {nick}"),
             ("Send a private &message\tCtrl+P", "/msg {nick} "),
             ("&Who is this?", "/whois {nick}"),
+            ("&Show who they are in a window\tCtrl+I", "/info {nick}"),
             ("Ask which &client they use", "/version {nick}"),
             ("&Ping them", "/ping {nick}"),
             ("Send them a &file", "/dcc send {nick}"),
@@ -143,6 +145,13 @@ class PeopleList:
         found = self.place()
         marks = found[0].members.marks if found else ""
         return self.names[index].lstrip(marks)
+
+    def focused_choice(self) -> tuple[ServerConnection, str] | None:
+        """The server and the name you are on, if you are in the people list (for Control+I)."""
+        if not self.enabled or wx.Window.FindFocus() is not self.frame.people_list:
+            return None
+        found, nick = self.place(), self.chosen()
+        return (found[0], nick) if found is not None and nick else None
 
     # ---- doing something with someone ------------------------------------------------
 

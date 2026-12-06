@@ -4,7 +4,8 @@ from one tab to the next:
 
   Servers   the list of servers, with Add, Add from the list of networks, Edit and Remove
   Speech    what is spoken: new messages, your own, quiet mode, typing, links, mentions
-  Window    what is shown: separate windows, the people list, labels, times, history, echo
+  Window    what is shown: separate windows, the people list, labels, times, history, echo,
+            and whether /whois answers in the who-is window
   Keys      the review keys and the repeat keys
   Sounds    sounds on or off, the sound pack and its volume, and the sound for
             each event, each played as you move to it
@@ -184,6 +185,11 @@ class SettingsDialog(wx.Dialog):
         self.echo_box = self.check(
             page, "Show your messages as the server sends them back (ec&ho, IRCv3)", settings.echo_messages
         )
+        self.whois_window_box = self.check(
+            page,
+            "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
+            settings.whois_window,
+        )
         self.lay_out(
             page,
             [
@@ -195,6 +201,7 @@ class SettingsDialog(wx.Dialog):
                 self.times_box,
                 self.history_box,
                 self.echo_box,
+                self.whois_window_box,
             ],
         )
 
@@ -736,6 +743,7 @@ class SettingsDialog(wx.Dialog):
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
+            whois_window=self.whois_window_box.GetValue(),
             chat_history=self.history_box.GetValue(),
             echo_messages=self.echo_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),

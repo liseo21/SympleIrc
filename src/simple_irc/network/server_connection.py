@@ -60,6 +60,7 @@ from simple_irc.settings import chat_logs
 from simple_irc.settings.settings_store import command_lines
 
 if TYPE_CHECKING:
+    from simple_irc.network.whois_info import WhoisInfo
     from simple_irc.settings.settings_store import ServerProfile, Settings
 
 logger = logging.getLogger(__name__)
@@ -219,6 +220,10 @@ class Window(Protocol):
         """You joined channel with a password: ask whether to save it (release 2.3)."""
         ...
 
+    def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
+        """Open the who-is window for a /whois reply (release 2.4)."""
+        ...
+
     def choose_file(self, prompt: str) -> str:
         """Ask which file, for /dcc send. "" if you changed your mind."""
         ...
@@ -256,6 +261,9 @@ class ServerConnection:
         # you joined with this time, so reconnecting can join again.
         self.channel_keys: dict[str, str] = {}
         self.offer_keys: dict[str, str] = {}  # joined with /join #channel key: offer to save it
+        # People asked about with /info or Control+I (release 2.4), in small letters:
+        # their /whois reply opens the who-is window instead of being said.
+        self.whois_window: set[str] = set()
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running

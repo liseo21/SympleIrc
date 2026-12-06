@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from simple_irc.network.sasl_login import SignInStage
+from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
 from simple_irc.protocol.message import Message
 from simple_irc.settings.settings_store import nick_list
@@ -36,21 +37,13 @@ def in_channel(target: str) -> bool:
 WHOIS_PARTS = ("311", "312", "313", "317", "319", "330", "671")
 
 
-def how_long(seconds: int) -> str:
-    """Seconds in words, roughly: "40 seconds", "5 minutes", "3 hours"."""
-    for size, unit in ((86400, "day"), (3600, "hour"), (60, "minute")):
-        if seconds >= size:
-            count = seconds // size
-            return f"{count} {unit}{'' if count == 1 else 's'}"
-    return f"{seconds} second{'' if seconds == 1 else 's'}"
-
-
 class EventHandler:
     """Reacting to each line from one server."""
 
     def __init__(self, conn: ServerConnection) -> None:
         self.conn = conn
         self.whois: dict[str, list[str]] = {}  # the parts of a /whois reply, until it ends
+        self.whois_info: dict[str, WhoisInfo] = {}  # the same, for the who-is window (release 2.4)
         self.away_said: dict[str, str] = {}  # the last away message heard from each person
         # IRCv3 batches, by their id: (kind, the channel or person it is about, lines so far).
         self.batches: dict[str, tuple[str, str, int]] = {}
@@ -433,6 +426,7 @@ class EventHandler:
         nick, text = message.params[1], message.params[2]
         if irc_lower(nick) in self.whois:
             self.whois[irc_lower(nick)].append("away: " + text)
+            self.whois_info.setdefault(irc_lower(nick), WhoisInfo(nick)).away = text
             return
         # Servers say this after every message you send them, so it is spoken
         # only when it is new.
@@ -461,30 +455,44 @@ class EventHandler:
             return
         nick = params[1]
         parts = self.whois.setdefault(irc_lower(nick), [])
+        info = self.whois_info.setdefault(irc_lower(nick), WhoisInfo(nick))
         command = message.command
         if command == "311" and len(params) >= 6:
             parts.insert(0, f"{params[2]}@{params[3]}, real name {params[5]}")
+            info.nick, info.address, info.real_name = nick, f"{params[2]}@{params[3]}", params[5]
         elif command == "312":
             parts.append("on server " + params[2])
+            info.server = params[2]
         elif command == "313":
             parts.append("a server operator")
+            info.operator = True
         elif command == "317" and params[2].isdigit():
             parts.append("idle " + how_long(int(params[2])))
+            info.idle = int(params[2])
         elif command == "319":
             channels = [c.lstrip(self.conn.members.marks) for c in params[-1].split()]
             parts.append("in " + ", ".join(channels))
+            info.channels += [c for c in channels if c not in info.channels]
         elif command == "330":
             parts.append("signed in as " + params[2])
+            info.account = params[2]
         elif command == "671":
             parts.append("using a secure connection")
+            info.secure = True
 
     def on_whois_end(self, message: Message) -> None:
         if len(message.params) < 2:
             return
         nick = message.params[1]
         parts = self.whois.pop(irc_lower(nick), [])
-        if parts:
-            self.conn.add_message(f"{nick}: " + ". ".join(parts) + ".", speak=True)
+        info = self.whois_info.pop(irc_lower(nick), None)
+        conn = self.conn
+        in_window = irc_lower(nick) in conn.whois_window or conn.frame.settings.whois_window
+        conn.whois_window.discard(irc_lower(nick))
+        if info is not None and info.address and in_window:
+            conn.frame.show_whois(conn, info)  # the who-is window (release 2.4)
+        elif parts:
+            conn.add_message(f"{nick}: " + ". ".join(parts) + ".", speak=True)
 
     # ---- people ---------------------------------------------------------------
 

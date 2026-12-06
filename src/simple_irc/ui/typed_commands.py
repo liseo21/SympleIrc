@@ -14,7 +14,7 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
-from simple_irc.ui import actions_dialog, channel_list_dialog, register_dialog
+from simple_irc.ui import actions_dialog, channel_list_dialog, register_dialog, whois_window
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -84,6 +84,8 @@ HELP = (
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
     "Slash join, a channel and its password, joins a channel that needs one, and offers to remember it. "
+    "Control I, or slash info and a name, shows who someone is in a window, with buttons to talk "
+    "privately, ask their client, add them as a friend or ignore them. "
     "Slash register registers your nickname with NickServ, and saves the password "
     "so you are signed in by yourself. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "
@@ -198,6 +200,7 @@ COMMANDS = (
     "update",
     "actions",
     "register",
+    "info",
 )
 
 
@@ -575,6 +578,8 @@ class TypedCommands:
             frame.spelling.command(argument)
         elif command == "actions":
             actions_dialog.open_actions(frame, argument)
+        elif command == "info":
+            whois_window.command(frame, argument, connection)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

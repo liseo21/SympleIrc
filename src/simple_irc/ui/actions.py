@@ -55,6 +55,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/people", "List who is in the channel, in a window"),
     ("/names", "Say who is in the channel"),
     ("/whois ...", "Find out about someone"),
+    ("/info", "Show who someone is in a window"),
     ("/notify", "Say which of your friends are online"),
     ("/notify add ...", "Add someone to your friends list"),
     ("/notify remove ...", "Take someone off your friends list"),

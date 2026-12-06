@@ -89,6 +89,9 @@ class FakeFrame:
 
     chosen_file = ""  # what choose_file answers
 
+    def show_whois(self, conn, info):
+        self.whois_shown = [*getattr(self, "whois_shown", []), info]
+
     def offer_channel_key(self, conn, channel, key):
         self.offered_keys = [*getattr(self, "offered_keys", []), (channel, key)]
 

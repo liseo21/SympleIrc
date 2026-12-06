@@ -46,7 +46,7 @@ from simple_irc.settings.sound_choices import (
     volume_of,
     with_place_sound,
 )
-from simple_irc.ui import sounds, speech, whois_window
+from simple_irc.ui import channel_settings_window, sounds, speech, whois_window
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
@@ -71,6 +71,7 @@ from simple_irc.ui.typing_helpers import TypingHelpers
 from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
+    from simple_irc.network.channel_settings import ChannelState
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.network.whois_info import WhoisInfo
 
@@ -481,6 +482,11 @@ class MainFrame(wx.Frame):
     def away_changed(self, conn: ServerConnection, away: bool) -> None:
         """A server marked you away, or back. Safe to call from any thread."""
         self.missed.away_changed(conn, away)
+
+    def show_channel_settings(self, conn: ServerConnection, state: ChannelState) -> None:
+        """A channel's settings are in, for Control+R's window (release 2.8). Safe to call
+        from any thread."""
+        wx.CallAfter(channel_settings_window.show, self, conn, state)
 
     def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
         """A /whois answer for the who-is window has come (release 2.4). Safe to call

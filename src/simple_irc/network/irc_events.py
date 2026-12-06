@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from simple_irc.network.channel_settings import LISTS
 from simple_irc.network.sasl_login import SignInStage
 from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
@@ -74,6 +75,8 @@ class EventHandler:
             "366": self.on_names_end,
             "MODE": self.on_mode,
             "324": self.on_channel_modes,
+            "482": self.on_not_operator,
+            "472": self.on_unknown_mode,
             "341": self.on_inviting,
             "301": self.on_away_reply,
             "305": self.on_back,
@@ -100,6 +103,9 @@ class EventHandler:
             "303": lambda message: self.conn.notify.on_ison(message.params[-1] if message.params else ""),
             "734": lambda message: self.conn.notify.on_full(),
         }
+        for letter, (entry, end, _) in LISTS.items():  # bans and the like (release 2.8)
+            self.table[entry] = lambda message, letter=letter: self.list_entry(letter, message)
+            self.table[end] = lambda message, letter=letter: self.list_end(letter, message)
         for number in WHOIS_PARTS:
             self.table[number] = self.on_whois_part
         for number in ("903", "904", "905", "906", "907"):
@@ -360,6 +366,7 @@ class EventHandler:
         if len(message.params) < 3:
             return
         channel, topic = message.params[1], message.params[2]
+        self.conn.channel_settings.topic(channel, topic)
         self.conn.add_message("Topic for " + channel + ": " + topic, speak=True, where=channel)
         self.conn.note_links(topic, "the topic", channel)
 
@@ -374,6 +381,7 @@ class EventHandler:
             return
         conn = self.conn
         channel, topic = message.params[0], message.param(1)
+        conn.channel_settings.topic(channel, topic)
         who = "You" if self.is_me(message.nick) else message.nick
         if topic:
             conn.add_message(f"{who} changed the topic of {channel} to: {topic}", speak=True, place=channel)
@@ -387,6 +395,8 @@ class EventHandler:
         for token in message.params[1:-1]:
             if token.startswith("PREFIX="):
                 self.conn.members.set_prefixes(token[len("PREFIX=") :])
+            elif token.upper().startswith("CHANMODES="):
+                self.conn.channel_settings.server_features(token)
             elif token.upper().startswith("CHATHISTORY=") and token.partition("=")[2].isdigit():
                 self.conn.history_limit = int(token.partition("=")[2])
             elif token.upper() == "MONITOR" or token.upper().startswith("MONITOR="):
@@ -420,10 +430,37 @@ class EventHandler:
             conn.add_message(f"Your modes changed: {changes}.")
 
     def on_channel_modes(self, message: Message) -> None:
-        """324: the reply to /mode on its own."""
+        """324: the reply to /mode on its own, or for the channel settings window."""
+        if len(message.params) >= 2 and self.conn.channel_settings.modes(
+            message.params[1], list(message.params[2:])
+        ):
+            return
         if len(message.params) >= 3:
             modes = " ".join(message.params[2:])
             self.conn.add_message(f"Modes for {message.params[1]}: {modes}", speak=True)
+
+    def list_entry(self, letter: str, message: Message) -> None:
+        """367, 348 or 346: one ban, exception or invite entry."""
+        if len(message.params) < 3:
+            return
+        channel, mask = message.params[1], message.params[2]
+        if not self.conn.channel_settings.entry(letter, channel, mask):
+            self.conn.add_message(f"{channel} {LISTS[letter][2]}: {mask}")
+
+    def list_end(self, letter: str, message: Message) -> None:
+        """368, 349 or 347: the end of a list."""
+        if len(message.params) >= 2 and not self.conn.channel_settings.list_end(letter, message.params[1]):
+            self.conn.add_message(f"End of the {LISTS[letter][2]} of {message.params[1]}.")
+
+    def on_not_operator(self, message: Message) -> None:
+        """482: you need to be an operator. While the settings window waits, a list it will not get."""
+        if not self.conn.channel_settings.refused(message.param(1)):
+            self.on_server_error(message)
+
+    def on_unknown_mode(self, message: Message) -> None:
+        """472: the server has no such mode."""
+        if not self.conn.channel_settings.refused(None):
+            self.on_server_error(message)
 
     def on_inviting(self, message: Message) -> None:
         """341: the server has passed on your /invite."""

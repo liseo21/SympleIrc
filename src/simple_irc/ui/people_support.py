@@ -10,7 +10,10 @@ Applications key (or Shift+F10) gives a menu of what you
 can do with them: those, ask who they are (in the messages, or in a window
 with Control+I), which client they use, ping
 them, or, if you are an operator, change
-their rank or kick them.
+their rank, kick them, or ban them.
+Kicking with a reason asks the reason, and banning asks first. If you
+choose in settings (Window tab), the operator choices are only in the menu
+in channels where you are an operator.
 
 While you are in the list it stays still, so people joining and leaving do not
 move you; it catches up once you leave it, or go to another channel."""
@@ -59,6 +62,9 @@ class PeopleList:
             ("Give &voice (+v)", "/mode {channel} +v {nick}"),
             ("Take voice &away (-v)", "/mode {channel} -v {nick}"),
             ("&Kick from the channel", "/kick {nick}"),
+            # Release 2.8: these two ask first.
+            ("Kick with a reaso&n...", "/kick {nick} {reason}"),
+            ("&Ban from the channel...", "/ban {nick}"),
         ]
         self.action_ids = [wx.NewIdRef() for _ in self.actions]
         for item_id, (_, action) in zip(self.action_ids, self.actions, strict=True):
@@ -182,8 +188,38 @@ class PeopleList:
             self.insert(nick)
         elif command.startswith("/msg "):
             self.message(nick)
+        elif "{reason}" in command:
+            reason = self.ask_reason(nick, channel)
+            if reason is not None:
+                run = command.format(nick=nick, channel=channel, reason=reason).rstrip()
+                self.frame.commands.handle(run, connection=conn)
+        elif command.startswith("/ban ") and not self.sure_to_ban(nick, channel):
+            return
         else:
             self.frame.commands.handle(command.format(nick=nick, channel=channel), connection=conn)
+
+    def ask_reason(self, nick: str, channel: str) -> str | None:
+        """Kick with a reason: asks it. None if you changed your mind."""
+        dialog = wx.TextEntryDialog(
+            self.frame, f"Why are you kicking {nick} from {channel}? They and the channel see this.", "Kick"
+        )
+        try:
+            return " ".join(dialog.GetValue().split()) if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+
+    def sure_to_ban(self, nick: str, channel: str) -> bool:
+        answer = wx.MessageBox(
+            f"Ban {nick} from {channel}? They cannot join again until the ban is removed "
+            "(Control+R, the channel settings).",
+            "Ban",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self.frame,
+        )
+        return answer == wx.YES
+
+    def is_operator_choice(self, command: str) -> bool:
+        return command.startswith(("/mode ", "/kick ", "/ban "))
 
     def on_double_click(self, event: wx.CommandEvent) -> None:
         """Double-clicking a name talks privately with them, as Control+Q does."""
@@ -208,7 +244,15 @@ class PeopleList:
 
     def menu(self) -> wx.Menu:
         menu = wx.Menu()
-        for item_id, (label, _) in zip(self.action_ids, self.actions, strict=True):
+        found = self.place()
+        hide_operator = (
+            self.frame.settings.op_menu_when_op
+            and found is not None
+            and not found[0].members.is_operator(found[1], found[0].nick)
+        )
+        for item_id, (label, command) in zip(self.action_ids, self.actions, strict=True):
+            if hide_operator and self.is_operator_choice(command):
+                continue  # you are not an operator here (release 2.8)
             menu.Append(item_id, label)
             if label.startswith("&Insert"):
                 menu.AppendSeparator()

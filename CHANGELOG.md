@@ -1273,15 +1273,36 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.8: tools for channel operators (Control+R)
+
+- **Control+R, or /channelsettings** (optionally with a channel), asks the server for the channel's modes and its lists, then opens a window: **the topic**, in a box you can change if you are allowed to; **the modes** as tick boxes: invite only (Alt+I), moderated (Alt+M), no messages from outside (Alt+N), only operators change the topic (Alt+P), secret (Alt+S); **a key** (Alt+K) and **a limit on how many people** (Alt+H); and **the bans** (Alt+B), **the exceptions** (Alt+E) and **the invite list** (Alt+L), each with a Remove button. Nothing is sent until OK, and then each change goes as the MODE or TOPIC line /mode or /topic would send; the server's answer is said like any mode change. If you are not an operator there, the title says so and everything is only shown. A list the server keeps from you says so, and lists the server does not have are left out.
+- **The people list's menu** gains **Kick with a reason...** (Alt+N; asks the reason) and **Ban from the channel...** (Alt+B; asks first). The existing Make operator, Give voice and Kick choices are unchanged, so Kick still does not ask.
+- **/ban name** bans someone by nickname (name!*@*); a full mask such as *!*@example.com is used as it is.
+- **New setting, off at first** (Window tab, Alt+O): show the menu's operator choices only in channels where you are an operator. The plan had them only for operators always; off keeps the menu as it was.
+- Ban lists and the like, asked for with /mode +b, are now shown in the messages instead of nothing.
+- Help (F1) and Control+K both have it.
+- Version 2.8 in the window title, the version answer, and the release.
+- 986 automatic tests, 15 of them new.
+
+**Your checklist**
+
+- [ ] On Libera, join a channel of your own (/join #apple-test-yourname makes one, and you are its operator). Control+R: a window "Settings for" the channel opens on the topic.
+- [ ] Tick Moderated (Alt+M), press OK: you hear the mode change, "+m".
+- [ ] Control+R again: Moderated is ticked. Untick it, change the topic, OK: you hear both changes.
+- [ ] /ban nobody123, then Control+R: the ban is in the Bans list (Alt+B). Remove ban (Alt+R), OK: the ban goes.
+- [ ] In someone else's channel where you are not an operator, Control+R: the title says the settings are only shown.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.7. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.7. Release 2.8 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.7 you have.
 
-## Quick reference for version 2.7
+## Quick reference for version 2.8
 
 ### Keys
 
@@ -1317,6 +1338,7 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - Control+M: what you missed: mentions and private messages, newest first.
 - Control+E: this channel's joins and leaves: all, people who talked recently, or none.
 - Control+Enter: keep this line and type the next; Enter sends them all, Escape throws them away.
+- Control+R: the channel's settings: topic, modes, bans.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1354,6 +1376,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /missed: the mentions and private messages you missed
 - /channelnoise [all|recent|none|next]: which joins and leaves this channel shows
 - /addline: keep the line you typed, to send with the next ones
+- /channelsettings [#channel]: the channel's topic, modes and bans in a window
+- /ban name: ban someone from the channel you are in
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

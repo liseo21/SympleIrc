@@ -123,7 +123,7 @@ class PeopleTests(PeopleTestCase):
         menu = self.frame.people.menu()
         labels = [item.GetItemLabel() for item in menu.GetMenuItems() if not item.IsSeparator()]
         menu.Destroy()
-        self.assertEqual(len(labels), 15)
+        self.assertEqual(len(labels), 17)
         self.assertIn("&Talk privately\tCtrl+Q", labels)  # the menu tells you the hotkeys
         self.assertIn("Send a private &message\tCtrl+P", labels)
         keys = [alt_key(label) for label in labels]

@@ -14,7 +14,13 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
-from simple_irc.ui import actions_dialog, channel_list_dialog, register_dialog, whois_window
+from simple_irc.ui import (
+    actions_dialog,
+    channel_list_dialog,
+    channel_settings_window,
+    register_dialog,
+    whois_window,
+)
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -37,6 +43,9 @@ HELP = (
     "Slash channel name switches where you type. Slash channels lists your channels. "
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
+    "Slash ban name bans them from the channel. "
+    "Control R, or slash channelsettings, opens the channel's settings: its topic, its modes "
+    "such as invite only and moderated, and its bans, each of which you can change if you are an operator. "
     "Slash servers lists your servers. Slash server name switches to one, "
     "and Control Page Up and Page Down go to the previous and next server, "
     "as do slash previousserver and slash nextserver. "
@@ -208,6 +217,7 @@ COMMANDS = (
     "register",
     "info",
     "missed",
+    "channelsettings",
     "channelnoise",
     "addline",
 )
@@ -656,6 +666,8 @@ class TypedCommands:
             self.channel_noise(argument)
         elif command == "missed":
             frame.missed.open()
+        elif command == "channelsettings":
+            channel_settings_window.command(frame, argument, connection)
         elif command == "info":
             whois_window.command(frame, argument, connection)
         elif command == "register":

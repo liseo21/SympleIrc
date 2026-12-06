@@ -95,6 +95,9 @@ class FakeFrame:
     def away_changed(self, conn, away):
         self.away_changes = [*getattr(self, "away_changes", []), away]
 
+    def show_channel_settings(self, conn, state):
+        self.channel_settings_shown = [*getattr(self, "channel_settings_shown", []), state]
+
     def show_whois(self, conn, info):
         self.whois_shown = [*getattr(self, "whois_shown", []), info]
 

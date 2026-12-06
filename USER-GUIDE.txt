@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.7: USER GUIDE
+SIMPLE IRC CLIENT 2.8: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.7-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.8-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -85,6 +85,13 @@ HEARING MESSAGES AGAIN
     Control+Enter           keep the line you typed and type the next; Enter
                             sends them all, one message each, and Escape throws
                             the kept lines away (/addline)
+    Control+R               the channel's settings: its topic, its modes as
+                            tick boxes (invite only, moderated, no messages
+                            from outside, only operators change the topic,
+                            secret), a key and a limit on people, and its bans,
+                            exceptions and invite list with Remove buttons.
+                            You can change them if you are an operator there;
+                            nothing is sent until OK (/channelsettings)
     Control+M               what you missed: every mention and private message
                             since the program started, newest first, such as
                             "bob in #python, 3 minutes ago: Apple, are you
@@ -143,6 +150,13 @@ Applications key on a name gives a menu of what you can do. Double-clicking
 a name talks privately with them, as Control+Q does. Enter puts the name in
 the typing box, unless you choose on the Window tab (Alt+E there) for Enter
 to talk privately with them instead.
+
+If you are an operator, the menu can also make someone an operator, give
+them voice, kick them, kick them with a reason (it asks the reason), or ban
+them (it asks first; /ban name does the same). To have these choices only
+in channels where you are an operator, tick "In the people list's menu,
+show operator choices only where you are an operator" on the Window tab
+of settings (Alt+O there).
 
 Control+I on a name in the people list, or anywhere else and then a
 nickname, opens a small window once the server answers: their nickname,

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 CONNECTION_COMMANDS = (
     "join",
     "kick",
+    "ban",
     "channel",
     "channels",
     "part",
@@ -96,6 +97,20 @@ class ConnectionCommands:
             return
         reason = parts[1] if len(parts) > 1 else ""
         conn.send_raw("KICK " + conn.channel + " " + parts[0] + (" :" + reason if reason else ""))
+
+    def ban(self, argument: str) -> None:
+        """/ban name (release 2.8): bans them from the channel you are in, by nickname
+        (name!*@*). A full mask, such as *!*@example.com, is used as it is."""
+        found = self.in_a_channel(argument)
+        if found is None:
+            return
+        channel, rest = found
+        if not rest:
+            self.usage("Usage: /ban name, or /ban #channel name")
+            return
+        who = rest.split()[0]
+        mask = who if "!" in who or "@" in who else f"{who}!*@*"
+        self.conn.send_raw(f"MODE {channel} +b {mask}")
 
     def channel(self, argument: str) -> None:
         conn = self.conn

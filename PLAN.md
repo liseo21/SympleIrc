@@ -110,6 +110,8 @@ And whatever the choice, a **netsplit** (a server dropping, and dozens leaving a
 
 ## Version 2.8: tools for channel operators (Control+R)
 
+**Done**, 6 December 2026, waiting for your checklist. The people menu's operator choices stay as they were, shown to everyone, unless you tick the new setting to show them only where you are an operator. The new Kick with a reason and Ban ask first; the old Kick does not.
+
 **What you get:** Control+R, or /channelsettings, opens a window for the channel you are in:
 - **The topic**, in a box you can change if you are allowed to.
 - **The modes** as checkboxes: invite only, moderated, no messages from outside, only operators change the topic, secret, a key and a limit on people.

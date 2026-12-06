@@ -155,6 +155,14 @@ class ChannelMembers:
     def known(self, channel: str) -> bool:
         return irc_lower(channel) in self.channels
 
+    def is_operator(self, channel: str, nick: str) -> bool:
+        """Whether nick is an operator (or half-operator, admin or owner) in channel."""
+        entry = self.channels.get(irc_lower(channel), {}).get(irc_lower(nick))
+        if entry is None:
+            return False
+        ranks = {mark for mode, mark in zip(self.modes, self.marks, strict=True) if mode in "qaoh"}
+        return any(mark in ranks for mark in entry[0])
+
     def names(self, channel: str) -> list[str]:
         """Everyone in channel, highest rank first, then in alphabetical order,
         each with their highest mark, such as ["@alice", "+bob", "carol"]."""

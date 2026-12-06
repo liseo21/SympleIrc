@@ -159,6 +159,7 @@ WAITS = {
     "/actions",
     "/register",
     "/info",
+    "/channelsettings",
     "/missed",
 }
 TYPED = [
@@ -171,6 +172,7 @@ TYPED = [
     "/channelnoise next",
     "/channelnoise all",
     "/addline",
+    "/ban bob",
     "/servers",
     "/server Local",
     "/copylink 1",

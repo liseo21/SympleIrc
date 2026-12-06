@@ -35,6 +35,7 @@ from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabiliti
 from simple_irc.network.channel_list import ChannelList
 from simple_irc.network.channel_members import ChannelMembers
 from simple_irc.network.channel_noise import ChannelNoise
+from simple_irc.network.channel_settings import ChannelSettings
 from simple_irc.network.connection_commands import CONNECT_ALLOWED, ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
@@ -61,6 +62,7 @@ from simple_irc.settings import chat_logs
 from simple_irc.settings.settings_store import command_lines
 
 if TYPE_CHECKING:
+    from simple_irc.network.channel_settings import ChannelState
     from simple_irc.network.whois_info import WhoisInfo
     from simple_irc.settings.settings_store import ServerProfile, Settings
 
@@ -230,6 +232,10 @@ class Window(Protocol):
         """The server marked you away, or back (release 2.5)."""
         ...
 
+    def show_channel_settings(self, conn: ServerConnection, state: ChannelState) -> None:
+        """Open the channel settings window, now its settings are in (release 2.8)."""
+        ...
+
     def choose_file(self, prompt: str) -> str:
         """Ask which file, for /dcc send. "" if you changed your mind."""
         ...
@@ -271,6 +277,7 @@ class ServerConnection:
         # their /whois reply opens the who-is window instead of being said.
         self.whois_window: set[str] = set()
         self.noise = ChannelNoise(self)  # which joins and leaves are shown (release 2.6)
+        self.channel_settings = ChannelSettings(self)  # Control+R's window (release 2.8)
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
@@ -978,6 +985,7 @@ class ServerConnection:
         self.rejoin = channels
         self.joined = []
         self.members.clear()
+        self.channel_settings.stop()
         self.channel = None
         self.pending_switch = wanted.lower() if wanted else None
         self.connected = False

@@ -177,6 +177,11 @@ class SettingsDialog(wx.Dialog):
             "&Enter on a name in the people list talks privately with them, instead of typing the name",
             settings.people_enter_query,
         )
+        self.op_menu_box = self.check(
+            page,
+            "In the people list's menu, show operator choices only where you are an &operator",
+            settings.op_menu_when_op,
+        )
         self.label_box = self.check(
             page, "Always show the &channel name on every message", settings.always_label
         )
@@ -206,6 +211,7 @@ class SettingsDialog(wx.Dialog):
                 self.shown_only_box,
                 self.people_box,
                 self.people_enter_box,
+                self.op_menu_box,
                 self.label_box,
                 self.times_box,
                 self.history_box,
@@ -489,6 +495,7 @@ class SettingsDialog(wx.Dialog):
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
         # What Enter does in the people list only matters with the list on.
         self.people_enter_box.Enable(self.people_box.GetValue())
+        self.op_menu_box.Enable(self.people_box.GetValue())
 
     def on_toasts_toggle(self, event: wx.CommandEvent | None) -> None:
         # Showing the message only matters with notifications on.
@@ -763,6 +770,7 @@ class SettingsDialog(wx.Dialog):
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
+            op_menu_when_op=self.op_menu_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),
             chat_history=self.history_box.GetValue(),
             echo_messages=self.echo_box.GetValue(),

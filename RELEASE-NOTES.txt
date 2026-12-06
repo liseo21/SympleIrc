@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.7: RELEASE NOTES
+SIMPLE IRC CLIENT 2.8: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,15 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.8
+
+- Control+R, or /channelsettings: the channel's topic, modes and bans in one
+  window, which operators can change.
+- The people list's menu can ban someone, or kick them with a reason; both
+  ask first. /ban name bans them.
+- A setting, off at first, to show the menu's operator choices only where
+  you are an operator (Window tab).
 
 NEW IN 2.7
 

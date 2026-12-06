@@ -110,7 +110,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.9: reading the chat logs in the program
 
-**Done**, 6 December 2026, waiting for your checklist.
+**Done**, 6 December 2026, and confirmed by you with NVDA.
 
 **What you get:** Ctrl+O, or /readlog, opens a window listing your logs: server, channel and day, newest first. Enter opens one in a read-only text box NVDA reads line by line. Control+F searches every log for a word and lists where it was said; Enter on a result opens that day at that line. /readlog #python goes straight to that channel. /logs still opens the folder.
 

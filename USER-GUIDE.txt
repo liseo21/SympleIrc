@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.9: USER GUIDE
+SIMPLE IRC CLIENT 1.10: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -51,6 +51,10 @@ HEARING MESSAGES AGAIN
     Control+T               when the line you are on arrived
     Control+O               read your chat logs, newest first (/readlog); Enter
                             opens one, and Control+F there searches every log
+    Control+D               the misspelt words in what you have typed (/spell),
+                            once spell checking is on (Speech tab); Control+D
+                            again offers spellings for the word you are on,
+                            Enter puts one in, Alt+A adds the word to yours
     Control+U               what is unread, and where
     Control+J               go to where there is something unread, and hear it
 
@@ -224,7 +228,8 @@ Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
 tab you are on.
     Servers                 your servers
     Speech                  what is spoken: new messages, your own, quiet mode,
-                            someone typing to you, short links, mention words
+                            someone typing to you, short links, spell checking,
+                            mention words
     Window                  what is shown: separate windows, the people list,
                             channel names, times, history when you join, and
                             your messages echoed back

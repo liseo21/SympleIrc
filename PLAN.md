@@ -127,6 +127,8 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.10: spelling in the typing box
 
+**Done**, 6 December 2026, waiting for your checklist. Two changes from this plan: the checkbox says "Check spelling of what I type", since nothing happens as you type, only when you press Control+D; and your own words are kept in a file of the program's (spelling_words.txt), not added to Windows' word list, which other programs share.
+
 **What you get:** on the Speech tab, "Check spelling as I type" (off by default). Then a misspelt word is not underlined (that helps nobody with NVDA); instead Ctrl+D, or /spell, says the misspelt words in what you have typed. Ctrl+D again on a word offers suggestions in a small list; Enter puts the chosen one in. Words you add are remembered (Alt+A in that list).
 
 **How:**

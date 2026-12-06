@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.9: RELEASE NOTES
+SIMPLE IRC CLIENT 1.10: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,15 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.10
+
+- Spelling in the typing box: switch on "Check spelling of what I type" on
+  the Speech tab of settings. Then Control+D says the misspelt words in what
+  you have typed, and Control+D again offers spellings for the word you are
+  on; Enter puts one in, and Alt+A adds the word to your own words. Nicknames,
+  channels and web addresses never count. It uses the spell checker built
+  into Windows, in your Windows language. Off at first.
 
 NEW IN 1.9
 

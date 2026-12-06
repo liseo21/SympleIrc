@@ -78,6 +78,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+W", "/speakown", ""),
     # Release 1.9: reading the chat logs in the program.
     ("Ctrl+O", "/readlog", ""),
+    # Release 1.10: spelling in the typing box.
+    ("Ctrl+D", "/spell", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),

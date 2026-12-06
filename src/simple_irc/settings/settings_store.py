@@ -60,6 +60,7 @@ class Settings:
     speak_own: bool = False  # also speak the messages you send
     short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
+    spell_check: bool = False  # Control+D says the misspelt words in the typing box (spelling.py)
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True

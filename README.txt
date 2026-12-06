@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT, version 1.9
+SIMPLE IRC CLIENT, version 1.10
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
@@ -156,6 +156,8 @@ ui: the window, and what you hear
     alerts.py            Windows notifications, the taskbar button and the system tray.
     auto_away.py         Marking you away when you have not used the computer for a while.
     log_reader.py        Control+O: reading and searching the chat logs in the program.
+    spelling.py          Control+D: the misspelt words in the typing box, and suggestions.
+    windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
     sounds.py            The sounds, made by the program, and finding sound packs.
@@ -234,7 +236,7 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.9 and its zip
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.10 and its zip
 It tests the new SimpleIRC.exe before it finishes.
 
 LICENCE

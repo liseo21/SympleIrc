@@ -78,6 +78,8 @@ HELP = (
     "Slash logs opens the chat logs folder. "
     "Control O, or slash readlog, lists your chat logs, newest first, to read in the program; "
     "Control F there searches every log. Slash readlog and a channel lists only that channel's. "
+    "With spell checking on in settings, Control D, or slash spell, says the misspelt words you have "
+    "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "
     "Then the Windows list, Alt N, shows them, with All messages first. "
     "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
@@ -180,6 +182,7 @@ COMMANDS = (
     "list",
     "notify",
     "readlog",
+    "spell",
 )
 
 
@@ -553,6 +556,8 @@ class TypedCommands:
             frame.notify.command(argument, connection)
         elif command == "readlog":
             frame.log_reader.open(argument)
+        elif command == "spell":
+            frame.spelling.command(argument)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

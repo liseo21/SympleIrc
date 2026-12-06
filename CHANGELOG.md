@@ -1065,15 +1065,39 @@ Your chat logs no longer need another program to read.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.10: spelling in the typing box
+
+Misspelt words are not underlined, as that helps nobody using NVDA. Instead you ask.
+
+- **A new checkbox on the Speech tab:** "Check spelling of what I type (Control+D in the window)", Alt+C there. Off at first.
+- **Control+D, or /spell,** says the misspelt words in the typing box, such as "2 misspelt words: teh, mesage. Control D again for suggestions." It is only said, never added to the messages.
+- **Control+D again,** with nothing changed, opens a small list of spellings for the word the cursor is in (or just after), or the first misspelt word if it is in none. Enter (or Alt+U) puts the chosen one in, with the cursor just after it, and says what is still misspelt, so Control+D goes straight on to the next. Escape leaves the word as it is.
+- **Alt+A in that list adds the word to your own words,** kept in spelling_words.txt beside your settings, so it never counts again.
+- **Never misspelt:** nicknames of everyone in the channel you are in, your conversations and you; channel names; web and email addresses; and the command at the start, such as /msg.
+- **/spell some text** says the misspelt words in that text.
+- It uses the spell checker built into Windows, in your Windows language (here, Australian English), so nothing new is installed. If Windows has none, Control+D says so. If spell checking is off, Control+D says where to switch it on.
+- Version 1.10 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.10).
+- 824 automatic tests, 25 of them new; one uses the real Windows spell checker.
+
+**Your checklist**
+
+- [ ] Settings, Speech tab: "Check spelling of what I type" is unticked. Tick it (Alt+C), then OK.
+- [ ] Type "I see teh mesage" and press Control+D: NVDA says the two misspelt words.
+- [ ] Control+D again: a list of spellings for "mesage" (the cursor is after it). Enter on "message" puts it in, and NVDA says teh is still misspelt.
+- [ ] Control+D again: "the" replaces "teh".
+- [ ] Type a channel nickname and a web address: Control+D does not count them. Alt+A in the list on a made-up word: it is never misspelt again, even after restarting.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.9. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.9. Release 1.10 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.9 you have.
 
-## Quick reference for version 1.9
+## Quick reference for version 1.10
 
 ### Keys
 
@@ -1083,7 +1107,7 @@ Your chat logs no longer need another program to read.
 - Control+Up and Control+Down: step through everything printed.
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
-  Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages.
+  Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
@@ -1111,6 +1135,7 @@ Your chat logs no longer need another program to read.
 - F11: the server's channel list, to search and join.
 - F4: who on your friends list is online.
 - Control+O: read your chat logs; Control+F there searches every log.
+- Control+D: the misspelt words you have typed; again for spellings of the one you are on.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them, including "Tell me when they come and go".
@@ -1147,6 +1172,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which
 - /find text: search the messages. /logs: open the chat logs folder
 - /readlog [channel]: read your chat logs in the program, or only one channel's
+- /spell [text]: the misspelt words in the typing box, or in that text
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]

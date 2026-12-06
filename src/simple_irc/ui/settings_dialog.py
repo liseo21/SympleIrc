@@ -116,6 +116,9 @@ class SettingsDialog(wx.Dialog):
         self.hear_typing_box = self.check(
             page, "Say when someone is &typing to you privately (IRCv3)", settings.hear_typing
         )
+        self.spell_box = self.check(
+            page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
+        )
         self.lay_out(
             page,
             [
@@ -125,6 +128,7 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_own_box,
                 self.hear_typing_box,
                 self.short_links_box,
+                self.spell_box,
                 words_label,
                 self.words_box,
             ],
@@ -624,6 +628,7 @@ class SettingsDialog(wx.Dialog):
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.event_sounds(),
             speak_new=self.speak_new_box.GetValue(),
+            spell_check=self.spell_box.GetValue(),
             notify_list=self.kept_friends(),
             notify_speak=self.notify_speak_box.GetValue(),
             notify_first=self.notify_first_box.GetValue(),

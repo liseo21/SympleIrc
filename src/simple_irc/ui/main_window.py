@@ -14,7 +14,8 @@ each in its own file:
   people_support.py   the people list beside the messages
   notify_support.py   /notify, the friends list
   alerts.py           Windows notifications, the taskbar button and the system tray
-  auto_away.py        marking you away when you have not used the computer for a while"""
+  auto_away.py        marking you away when you have not used the computer for a while
+  log_reader.py       Control+O: reading and searching the chat logs"""
 
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
@@ -83,6 +85,7 @@ class MainFrame(wx.Frame):
         self.notify = NotifySupport(self)  # /notify, the friends list
         self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.auto_away = AutoAway(self)  # marking you away after a while unused
+        self.log_reader = LogReader(self)  # Control+O: reading the chat logs
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)

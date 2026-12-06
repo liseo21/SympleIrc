@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.8: RELEASE NOTES
+SIMPLE IRC CLIENT 1.9: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,12 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 1.9
+
+- Reading the chat logs in the program: Control+O lists them, newest first,
+  and Enter opens one to read line by line. Control+F there searches every
+  log, and Enter on a result opens that day at that line.
 
 NEW IN 1.8
 

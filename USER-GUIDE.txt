@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.8: USER GUIDE
+SIMPLE IRC CLIENT 1.9: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -49,6 +49,8 @@ HEARING MESSAGES AGAIN
     Control+Left and Right  step through messages from other people only
     Control+F               find in the messages; F3 and Shift+F3 find again
     Control+T               when the line you are on arrived
+    Control+O               read your chat logs, newest first (/readlog); Enter
+                            opens one, and Control+F there searches every log
     Control+U               what is unread, and where
     Control+J               go to where there is something unread, and hear it
 

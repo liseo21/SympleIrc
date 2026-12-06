@@ -1043,15 +1043,37 @@ You no longer have to remember /away.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 1.9: reading the chat logs in the program
+
+Your chat logs no longer need another program to read.
+
+- **Control+O, or /readlog,** opens the Logs window: every log, newest first, each read as "#python on Libera, yesterday, Saturday 5 December 2026".
+- **Enter (or Alt+O) opens one** in a read-only text box, which NVDA reads line by line like any document. Escape, or Alt+L, closes it and goes back to the list.
+- **Control+F (or Alt+S) searches every log** for words, in any case; a line must have all of them. The results say where and when, and the line: Enter on one opens that day with the cursor on that line. Up to 500 results are listed.
+- **/readlog #python** lists only that channel's logs, and /readlog bob your private conversations with bob.
+- Only files inside the logs folder are ever opened. Listing reads only the file names, so a year of logs opens at once, and one log is read up to 4 megabytes.
+- /logs still opens the folder. If you have no logs yet, Control+O says where to switch them on (Privacy tab).
+- Version 1.9 in the window title, the version answer, and the release folder (dist\SimpleIRC-1.9).
+- 799 automatic tests, 16 of them new.
+
+**Your checklist**
+
+- [ ] With chat logs on, Control+O lists your logs, newest first, and each line says the channel, server and day.
+- [ ] Enter on yesterday's log for a channel opens it; NVDA reads it line by line with the arrow keys. Escape goes back to the list.
+- [ ] Control+F, type a word you said: the results list where; Enter on one opens that day on that line.
+- [ ] /readlog and a channel's name lists only that channel's logs.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.8. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.8. Release 1.9 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.8 you have.
 
-## Quick reference for version 1.8
+## Quick reference for version 1.9
 
 ### Keys
 
@@ -1088,6 +1110,7 @@ You no longer have to remember /away.
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
 - F4: who on your friends list is online.
+- Control+O: read your chat logs; Control+F there searches every log.
 - Into the typing box to finish: Control+Shift+J join, P part, M msg, E me, Q query, X close, W whois, N nick, A away, I invite, K kick, G ignore, U unignore, R reconnect, D disconnect, V version, H ping, F send a file.
 - /keys lists every key. /bind and /unbind change them, and /keys reset puts them back.
 - With the people list on (settings, Window tab, Alt+I): Alt+P the people list. Enter puts a name in the typing box (or talks privately, if you choose that on the Window tab, Alt+E), Control+Q or a double-click talks privately, Control+P starts a private message; the Applications key gives a menu of what you can do with them, including "Tell me when they come and go".
@@ -1123,6 +1146,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /fingerprint: your certificate's fingerprints, for signing in without a password
 - /speak all, /speak mentions, /speak off: what is spoken in this channel or conversation; /speak alone says which
 - /find text: search the messages. /logs: open the chat logs folder
+- /readlog [channel]: read your chat logs in the program, or only one channel's
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]

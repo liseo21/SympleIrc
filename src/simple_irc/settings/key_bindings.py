@@ -76,6 +76,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     # checkboxes are in settings now (Speech tab), and these keys still switch them.
     ("Alt+S", "/speech", ""),
     ("Alt+W", "/speakown", ""),
+    # Release 1.9: reading the chat logs in the program.
+    ("Ctrl+O", "/readlog", ""),
     # Version 41: sound packs, and the join and leave sounds.
     ("F6", "/soundpack next", ""),
     ("F7", "/sound join next", ""),

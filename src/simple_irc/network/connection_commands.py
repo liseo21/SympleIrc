@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from simple_irc.protocol.irc_protocol import parse_channels
+from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -43,6 +43,9 @@ CONNECTION_COMMANDS = (
     "time",
     "dcc",
 )
+# Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
+# which would connect again for ever, and /dcc, which can open a window.
+CONNECT_ALLOWED = tuple(name for name in CONNECTION_COMMANDS if name not in ("reconnect", "dcc"))
 
 
 class ConnectionCommands:
@@ -68,13 +71,17 @@ class ConnectionCommands:
 
     def join(self, argument: str) -> None:
         if not argument:
-            self.usage("Usage: /join #channel")
+            self.usage("Usage: /join #channel, or /join #channel password")
             return
         words = argument.split()
         channel = words[0]
         if channel[0] not in "#&":
             channel = "#" + channel
         key = words[1] if len(words) > 1 else ""
+        if key:
+            # Kept for joining again after a drop, and offered for saving once you are in.
+            self.conn.channel_keys[irc_lower(channel)] = key
+            self.conn.offer_keys[irc_lower(channel)] = key
         self.conn.pending_switch = channel.lower()
         self.conn.send_raw("JOIN " + channel + (" " + key if key else ""))
 

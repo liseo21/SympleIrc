@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.2: RELEASE NOTES
+SIMPLE IRC CLIENT 2.3: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,15 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.3
+
+- Second-choice nicknames for each server, tried in turn if yours is in use.
+- Channel passwords: #secret password in a server's channels, and /join
+  #secret password offers to remember it.
+- Commands to send after connecting, for each server.
+- If someone has your nickname, the program can ask NickServ to give it back
+  (off at first).
 
 NEW IN 2.2
 

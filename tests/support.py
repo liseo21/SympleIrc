@@ -89,6 +89,9 @@ class FakeFrame:
 
     chosen_file = ""  # what choose_file answers
 
+    def offer_channel_key(self, conn, channel, key):
+        self.offered_keys = [*getattr(self, "offered_keys", []), (channel, key)]
+
     def choose_file(self, prompt):
         self.file_prompt = prompt
         return self.chosen_file

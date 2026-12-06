@@ -143,6 +143,37 @@ def parse_channels(text: str) -> list[str]:
     return result
 
 
+def parse_channel_keys(text: str) -> list[tuple[str, str]]:
+    """A server's channels to join, with their passwords (keys, release 2.3).
+    Channels are separated by commas, and a word after a channel's name that
+    does not start with # or & is its password:
+    '#linux, #secret hunter2' becomes [('#linux', ''), ('#secret', 'hunter2')].
+    A channel is only listed once, keeping the first."""
+    result: list[tuple[str, str]] = []
+    for item in text.split(","):
+        last: int | None = None  # the channel in this item still without a password
+        after_name = False  # the word before was a channel's name, so this may be its password
+        for word in item.split():
+            if after_name and word[0] not in "#&":
+                if last is not None:
+                    result[last] = (result[last][0], word)
+                last, after_name = None, False
+                continue
+            name = word if word[0] in "#&" else "#" + word
+            after_name = True
+            if name.lower() in [c.lower() for c, _ in result]:
+                last = None  # listed already: this one, and its password, are left out
+                continue
+            result.append((name, ""))
+            last = len(result) - 1
+    return result
+
+
+def channels_text(channels: list[tuple[str, str]]) -> str:
+    """The other way: [('#linux', ''), ('#secret', 'hunter2')] becomes '#linux, #secret hunter2'."""
+    return ", ".join(f"{name} {key}" if key else name for name, key in channels)
+
+
 def decode_line(raw: bytes) -> str:
     """Turn one line of bytes from the server into text. Most servers use UTF-8,
     but some older clients send Windows text, so fall back to that."""

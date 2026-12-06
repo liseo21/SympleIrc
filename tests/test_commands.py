@@ -30,7 +30,7 @@ class CommandTests(unittest.TestCase):
     def test_join_needs_a_name(self):
         run(self.conn, "join")
         self.assertEqual(self.conn.sent, [])
-        self.assertEqual(self.conn.frame.last().text, "Usage: /join #channel")
+        self.assertEqual(self.conn.frame.last().text, "Usage: /join #channel, or /join #channel password")
 
     def test_part_current_channel(self):
         run(self.conn, "part")

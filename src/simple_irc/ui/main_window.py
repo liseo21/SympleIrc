@@ -29,6 +29,7 @@ import wx
 
 from simple_irc.app_info import TITLE
 from simple_irc.network import dcc
+from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
 from simple_irc.protocol.links import short_links
 from simple_irc.settings.settings_store import (
     ServerProfile,
@@ -452,6 +453,36 @@ class MainFrame(wx.Frame):
             if conn.profile.id == profile.id:
                 conn.profile = profile
         return save_settings(self.settings)
+
+    def offer_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
+        """You joined channel with /join #channel key (release 2.3): ask whether to save
+        the password with the server, so the channel is joined with it each time.
+        Safe to call from any thread."""
+        wx.CallAfter(self.ask_channel_key, conn, channel, key)
+
+    def ask_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
+        if conn not in self.connections:
+            return
+        answer = wx.MessageBox(
+            f"Remember the password for {channel} on {conn.name}? "
+            "Then it is joined, with its password, each time you connect.",
+            "Remember the channel password",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.YES:
+            return
+        profile = conn.profile
+        channels = [
+            (name, key if irc_lower(name) == irc_lower(channel) else old)
+            for name, old in parse_channel_keys(profile.channels)
+        ]
+        if irc_lower(channel) not in [irc_lower(name) for name, _ in channels]:
+            channels.append((channel, key))
+        if self.set_server_profile(replace(profile, channels=channels_text(channels))):
+            self.add_message(f"Saved {channel} with its password, to join each time you connect.", speak=True)
+        else:
+            self.add_message("The channel password could not be saved.", speak=True)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
         dialog = SettingsDialog(self, self.settings)

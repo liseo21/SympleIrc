@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from simple_irc.network import client_certificate, proxy
-from simple_irc.protocol.irc_protocol import irc_lower, nick_problem, parse_channels
+from simple_irc.protocol.irc_protocol import channels_text, irc_lower, nick_problem, parse_channel_keys
 from simple_irc.settings import secret
 from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
@@ -39,7 +39,8 @@ class ServerProfile:
     server: str = "irc.libera.chat"  # the address
     port: int = 6697
     nick: str = "Apple"
-    channels: str = "##apple-test"  # channels to join, separated by commas
+    # Channels to join, separated by commas; one with a password is written "#secret password".
+    channels: str = "##apple-test"
     autoconnect: bool = True  # connect when the program starts
     account: str = ""  # login name for signing in (blank means use the nickname)
     password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
@@ -47,6 +48,10 @@ class ServerProfile:
     certificate: str = ""
     proxy: str = ""  # blank for none, "tor", or socks5://host:port or http://host:port (proxy.py)
     id: str = ""  # stays the same when the server is renamed, so changes can be matched up
+    # Release 2.3:
+    alt_nicks: str = ""  # second-choice nicknames, separated by commas, tried in turn if yours is taken
+    regain: bool = False  # with a password: ask NickServ for your nickname back if someone has it
+    connect_commands: str = ""  # lines such as /msg ChanServ invite #private, sent after connecting
 
 
 @dataclass(frozen=True)
@@ -135,6 +140,8 @@ MAX_AWAY_MESSAGE = 200  # the longest away message
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
+MAX_ALT_NICKS = 5  # most second-choice nicknames
+MAX_CONNECT_COMMANDS = 20  # most lines sent after connecting
 
 
 def settings_path() -> Path:
@@ -155,6 +162,21 @@ def default_name(server: str) -> str:
     parts = [p for p in server.split(".") if p]
     base = parts[-2] if len(parts) >= 2 else (parts[0] if parts else "Server")
     return base.capitalize()
+
+
+def tidy_channels(text: str) -> str:
+    """Channels as typed, written the usual way: '#linux, #secret password'."""
+    return channels_text(parse_channel_keys(text))
+
+
+def nick_list(text: str) -> list[str]:
+    """Second-choice nicknames as typed, separated by commas or spaces."""
+    return [word for word in text.replace(",", " ").split() if word]
+
+
+def command_lines(text: str) -> list[str]:
+    """The lines to send after connecting, without blank ones."""
+    return [line.strip() for line in text.replace("\0", "").splitlines() if line.strip()]
 
 
 def validate_profile(
@@ -186,6 +208,27 @@ def validate_profile(
     password = str(boxes.get("password", ""))
     if any(c in password for c in "\r\n\0"):
         return None, "The password cannot contain line breaks.", "password"
+    alt_nicks = nick_list(str(boxes.get("alt_nicks", "")))
+    for alt in alt_nicks:
+        if nick_problem(alt):
+            return None, f"The second-choice nickname {alt}: " + nick_problem(alt), "alt_nicks"
+    if len(alt_nicks) > MAX_ALT_NICKS:
+        return None, f"Give at most {MAX_ALT_NICKS} second-choice nicknames.", "alt_nicks"
+    commands = command_lines(str(boxes.get("connect_commands", "")))
+    for line in commands:
+        if not line.startswith("/") or line == "/":
+            return (
+                None,
+                "Each line to send after connecting is a command starting with /, such as "
+                f"/msg ChanServ invite #private. This one is not: {line}",
+                "connect_commands",
+            )
+    if len(commands) > MAX_CONNECT_COMMANDS:
+        return (
+            None,
+            f"Give at most {MAX_CONNECT_COMMANDS} lines to send after connecting.",
+            "connect_commands",
+        )
     certificate = str(boxes.get("certificate", "")).strip().strip('"')
     if certificate:
         problem = client_certificate.check(certificate)
@@ -200,12 +243,15 @@ def validate_profile(
         server=server,
         port=port,
         nick=nick,
-        channels=", ".join(parse_channels(str(boxes.get("channels", "")))),
+        channels=tidy_channels(str(boxes.get("channels", ""))),
         autoconnect=bool(boxes.get("autoconnect", True)),
         account=account,
         password=password,
         certificate=certificate,
         proxy=proxy_text,
+        alt_nicks=", ".join(alt_nicks),
+        regain=bool(boxes.get("regain", False)),
+        connect_commands="\n".join(commands),
     )
     return profile, None, None
 
@@ -251,12 +297,19 @@ def clean_profile(
         server=server,
         port=port,
         nick=nick,
-        channels=", ".join(parse_channels(pick("channels"))),
+        channels=tidy_channels(pick("channels")),
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
         password=read_password(raw, name, locked_out),
         certificate=pick("certificate").strip(),  # not checked here: a missing file is said when connecting
         proxy=pick("proxy").strip(),  # checked when connecting, which says what is wrong
+        alt_nicks=", ".join([n for n in nick_list(pick("alt_nicks")) if not nick_problem(n)][:MAX_ALT_NICKS]),
+        regain=pick("regain"),
+        connect_commands="\n".join(
+            [line for line in command_lines(pick("connect_commands")) if line.startswith("/")][
+                :MAX_CONNECT_COMMANDS
+            ]
+        ),
     )
 
 

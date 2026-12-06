@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from simple_irc.network.sasl_login import SignInStage
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
 from simple_irc.protocol.message import Message
+from simple_irc.settings.settings_store import nick_list
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -167,8 +168,10 @@ class EventHandler:
             if found:
                 conn.channel = found
             conn.pending_switch = None
+        conn.run_connect_commands()  # your lines for after connecting, before joining
+        conn.regain_nick()
         for channel in conn.rejoin:
-            conn.send_raw("JOIN " + channel)
+            conn.send_raw(conn.join_line(channel))
         conn.fire_script_event("CONNECT")
 
     def on_nick_taken(self, message: Message) -> None:
@@ -179,7 +182,15 @@ class EventHandler:
             wanted = message.param(1) or "That nickname"
             conn.add_message(f"{wanted} is taken. You are still {conn.nick}.", speak=True)
             return
-        # Still connecting: try the same name with _ on the end.
+        # Still connecting: your second-choice nicknames first, one after another.
+        alternatives = nick_list(conn.profile.alt_nicks)
+        if conn.alt_tries < len(alternatives):
+            conn.nick = alternatives[conn.alt_tries]
+            conn.alt_tries += 1
+            conn.add_message("That nickname is taken. Trying " + conn.nick + ".")
+            conn.send_raw("NICK " + conn.nick)
+            return
+        # Then the same name with _ on the end.
         rejected = message.param(1) or conn.nick
         if len(rejected) < len(conn.nick):
             # The server cut the name short, so adding _ would be cut off again.
@@ -254,6 +265,9 @@ class EventHandler:
                 # Nothing chosen yet, so use this one for now.
                 conn.channel = where
             conn.add_message("You joined " + where + ".", speak=True, where=where)
+            key = conn.offer_keys.pop(irc_lower(where), "")
+            if key and conn.saved_keys().get(irc_lower(where)) != key:
+                conn.frame.offer_channel_key(conn, where, key)  # asks whether to save it
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:

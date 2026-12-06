@@ -34,7 +34,7 @@ from simple_irc.network import client_certificate, proxy
 from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
 from simple_irc.network.channel_list import ChannelList
 from simple_irc.network.channel_members import ChannelMembers
-from simple_irc.network.connection_commands import ConnectionCommands
+from simple_irc.network.connection_commands import CONNECT_ALLOWED, ConnectionCommands
 from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
@@ -46,6 +46,7 @@ from simple_irc.protocol.irc_protocol import (
     decode_line,
     irc_lower,
     mentions,
+    parse_channel_keys,
     parse_channels,
     remember,
     sendable,
@@ -56,6 +57,7 @@ from simple_irc.protocol.irc_protocol import (
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 from simple_irc.settings import chat_logs
+from simple_irc.settings.settings_store import command_lines
 
 if TYPE_CHECKING:
     from simple_irc.settings.settings_store import ServerProfile, Settings
@@ -213,6 +215,10 @@ class Window(Protocol):
 
     def fire_script_event(self, event: str, **ctx: str) -> None: ...
 
+    def offer_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
+        """You joined channel with a password: ask whether to save it (release 2.3)."""
+        ...
+
     def choose_file(self, prompt: str) -> str:
         """Ask which file, for /dcc send. "" if you changed your mind."""
         ...
@@ -245,6 +251,11 @@ class ServerConnection:
         self.reached = False  # whether the last attempt got through to the server
         self.nick_tries = 0  # how many other nicknames were tried while connecting
         self.nick_limit: int | None = None  # the server's longest nickname, once known
+        self.alt_tries = 0  # how many of your second-choice nicknames were tried (release 2.3)
+        # Channel passwords (keys), by channel in small letters: your saved ones, and ones
+        # you joined with this time, so reconnecting can join again.
+        self.channel_keys: dict[str, str] = {}
+        self.offer_keys: dict[str, str] = {}  # joined with /join #channel key: offer to save it
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
@@ -600,6 +611,44 @@ class ServerConnection:
             )
             self.add_message("A line from the server could not be handled, so it was skipped.")
 
+    def join_line(self, channel: str) -> str:
+        """JOIN for channel, with its password if it has one."""
+        key = self.channel_keys.get(irc_lower(channel), "")
+        return "JOIN " + channel + (" " + key if key else "")
+
+    def saved_keys(self) -> dict[str, str]:
+        """The passwords of the channels in this server's settings."""
+        return {irc_lower(name): key for name, key in parse_channel_keys(self.profile.channels) if key}
+
+    def run_connect_commands(self) -> None:
+        """Send this server's lines for after connecting, in order (release 2.3). Only
+        commands for the server, such as /msg, /mode and /join, are run: they come only
+        from your settings, never from a server or another person."""
+        for line in command_lines(self.profile.connect_commands):
+            name, _space, argument = line[1:].partition(" ")
+            name = name.lower()
+            if line.startswith("/") and name in CONNECT_ALLOWED:
+                self.handle_command(name, argument.strip())
+            else:
+                self.add_message(
+                    f"Not sent after connecting: {line}. Only commands for the server, "
+                    "such as /msg, /mode and /join, can be.",
+                    speak=True,
+                )
+
+    def regain_nick(self) -> None:
+        """With REGAIN switched on and a password, and someone else has your nickname:
+        ask NickServ to give it back."""
+        wanted = self.profile.nick
+        if not (self.profile.regain and self.profile.password) or irc_lower(self.nick) == irc_lower(wanted):
+            return
+        self.send_raw(f"PRIVMSG NickServ :REGAIN {wanted} {self.profile.password}")
+        self.add_message(
+            f"Someone has your nickname {wanted}, so you are {self.nick} for now. "
+            "Asked NickServ to give it back.",
+            speak=True,
+        )
+
     def handle_command(self, command: str, argument: str) -> bool:
         """Run a slash command on this server. Returns True if it was one of ours."""
         return self.commands.handle(command, argument)
@@ -671,9 +720,10 @@ class ServerConnection:
         new_channels = parse_channels(new.channels)
         old_lower = [c.lower() for c in old_channels]
         new_lower = [c.lower() for c in new_channels]
+        self.channel_keys |= self.saved_keys()
         for channel in new_channels:
             if channel.lower() not in old_lower:
-                self.send_raw("JOIN " + channel)
+                self.send_raw(self.join_line(channel))
         for channel in old_channels:
             if channel.lower() not in new_lower and channel.lower() in [c.lower() for c in self.joined]:
                 self.send_raw("PART " + channel)
@@ -893,6 +943,7 @@ class ServerConnection:
             # First connection, or new settings: use the saved nickname and channels.
             self.nick = self.profile.nick
             channels = parse_channels(self.profile.channels)
+            self.channel_keys = {}
             wanted = None
             self.last_joined = []
             self.last_channel = None
@@ -903,6 +954,7 @@ class ServerConnection:
             channels = list(self.last_joined) or parse_channels(self.profile.channels)
             wanted = self.last_channel
         self.fresh_start = False
+        self.channel_keys |= self.saved_keys()
         self.rejoin = channels
         self.joined = []
         self.members.clear()
@@ -915,6 +967,7 @@ class ServerConnection:
         self.connect_problem = ""
         self.reached = False
         self.nick_tries = 0
+        self.alt_tries = 0
 
         if self.attempts > 0:
             self.add_message("Connecting to " + self.profile.server + self.through() + "...")

@@ -83,6 +83,7 @@ HELP = (
     "With spell checking on in settings, Control D, or slash spell, says the misspelt words you have "
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
+    "Slash join, a channel and its password, joins a channel that needs one, and offers to remember it. "
     "Slash register registers your nickname with NickServ, and saves the password "
     "so you are signed in by yourself. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "

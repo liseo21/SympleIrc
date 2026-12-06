@@ -47,6 +47,8 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.3: when your nickname is taken, and commands on connect
 
+**Done**, 6 December 2026, waiting for your checklist. Asking NickServ for your nickname back is a checkbox, off at first. A channel password is offered for saving with a question once you are in the channel.
+
 **What you get:**
 - **Second-choice nicknames** on each server, such as Apple_ and Apple2. Used one after another if your nickname is in use. If you sign in with a password and someone has your nickname, the program asks NickServ to give it back (REGAIN), and says so.
 - **Channel keys**: a channel that needs a password is written "#secret key" in the server's channel list, and joining with /join #secret key remembers it if you say so.

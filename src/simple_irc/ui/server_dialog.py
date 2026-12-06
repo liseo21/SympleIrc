@@ -1,4 +1,8 @@
-"""The window for adding or changing one server."""
+"""The window for adding or changing one server.
+
+Release 2.3 added second-choice nicknames, asking NickServ for your nickname
+back (REGAIN), channel passwords (#secret password in the channels box), and
+lines to send after connecting."""
 
 import wx
 
@@ -26,7 +30,13 @@ class ServerDialog(wx.Dialog):
         self.port_box = wx.TextCtrl(self, value=str(profile.port), name="Port")
         nick_label = wx.StaticText(self, label="Nic&kname")
         self.nick_box = wx.TextCtrl(self, value=profile.nick, name="Nickname")
-        channels_label = wx.StaticText(self, label="&Channels to join, separated by commas")
+        alt_label = wx.StaticText(
+            self, label="Second-choice n&icknames if yours is taken, separated by commas (optional)"
+        )
+        self.alt_box = wx.TextCtrl(self, value=profile.alt_nicks, name="Second-choice nicknames")
+        channels_label = wx.StaticText(
+            self, label="&Channels to join, separated by commas; one with a password as #secret password"
+        )
         self.channels_box = wx.TextCtrl(self, value=profile.channels, name="Channels to join")
         account_label = wx.StaticText(
             self, label="&Login name, if the server needs you to sign in (blank uses your nickname)"
@@ -46,8 +56,24 @@ class ServerDialog(wx.Dialog):
             self, label="Pro&xy, blank for none (tor, or socks5://host:port, or http://host:port)"
         )
         self.proxy_box = wx.TextCtrl(self, value=profile.proxy, name="Proxy")
+        commands_label = wx.StaticText(
+            self,
+            label="C&ommands to send after connecting, one per line, such as /msg ChanServ invite #private",
+        )
+        self.commands_box = wx.TextCtrl(
+            self,
+            value=profile.connect_commands,
+            style=wx.TE_MULTILINE,
+            size=(-1, 70),
+            name="Commands to send after connecting",
+        )
         self.auto_box = wx.CheckBox(self, label="Connect &when the program starts")
         self.auto_box.SetValue(profile.autoconnect)
+        self.regain_box = wx.CheckBox(
+            self,
+            label="If someone has your nickname, ask NickServ to give it back (&REGAIN; needs the password)",
+        )
+        self.regain_box.SetValue(profile.regain)
 
         grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=10)
         grid.AddGrowableCol(1)
@@ -56,11 +82,13 @@ class ServerDialog(wx.Dialog):
             (server_label, self.server_box),
             (port_label, self.port_box),
             (nick_label, self.nick_box),
+            (alt_label, self.alt_box),
             (channels_label, self.channels_box),
             (account_label, self.account_box),
             (password_label, self.password_box),
             (certificate_label, self.certificate_box),
             (proxy_label, self.proxy_box),
+            (commands_label, self.commands_box),
         ]:
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(box, 1, wx.EXPAND)
@@ -75,6 +103,8 @@ class ServerDialog(wx.Dialog):
             "password": self.password_box,
             "certificate": self.certificate_box,
             "proxy": self.proxy_box,
+            "alt_nicks": self.alt_box,
+            "connect_commands": self.commands_box,
         }
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
 
@@ -82,6 +112,7 @@ class ServerDialog(wx.Dialog):
         sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
         sizer.Add(self.browse_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.auto_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.regain_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
         self.name_box.SetFocus()
@@ -112,6 +143,9 @@ class ServerDialog(wx.Dialog):
                 "password": self.password_box.GetValue(),
                 "certificate": self.certificate_box.GetValue(),
                 "proxy": self.proxy_box.GetValue(),
+                "alt_nicks": self.alt_box.GetValue(),
+                "regain": self.regain_box.GetValue(),
+                "connect_commands": self.commands_box.GetValue(),
             },
             self.other_names,
         )

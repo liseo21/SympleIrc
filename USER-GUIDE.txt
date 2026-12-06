@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.2: USER GUIDE
+SIMPLE IRC CLIENT 2.3: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.2-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.3-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -218,8 +218,23 @@ SEVERAL SERVERS
 Control+comma opens settings. The Servers tab lists your servers, with Add,
 Add from the list of networks (Alt+W), Edit and Remove. Add from the list
 fills in the network's address, a secure port, your nickname and its own
-channel, for you to check and press OK. Each server has its address, port, nickname, the channels to
-join, whether to connect at the start, and how to sign in.
+channel, for you to check and press OK. Each server has its address, port,
+nickname, the channels to join, whether to connect at the start, and how to
+sign in. It can also have:
+- Second-choice nicknames (Alt+I), such as Apple_, Apple2: tried one after
+  another if your nickname is in use when connecting.
+- Channel passwords: write a channel that needs one as  #secret password  in
+  the channels box. /join #secret password joins one now, and asks whether to
+  remember it. Channel passwords are kept as written in your settings, not
+  locked as your sign-in password is.
+- Commands to send after connecting (Alt+O), one per line, such as
+  /msg ChanServ invite #private. They are sent in order once you are signed
+  in, before your channels are joined. Only commands for the server, such as
+  /msg, /mode and /join, are sent; nothing a server or another person sends
+  is ever run.
+- If someone has your nickname, ask NickServ to give it back (Alt+R), off at
+  first: with a password saved, it asks NickServ (REGAIN) for your nickname,
+  and says so.
     Control+Page Down and Up  the next and previous server
     /servers                  your servers and whether each is connected
     /connect name             connect one; /disconnect name to stop

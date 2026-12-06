@@ -543,6 +543,9 @@ class DialogTests(unittest.TestCase):
             certificate=r"C:\certs\me.pem",
             proxy="tor",
             id="m1",
+            alt_nicks="Pear_, Pear2",
+            regain=True,
+            connect_commands="/msg ChanServ invite #a\n/mode Pear +i",
         )
 
     def test_labels_in_every_dialog(self):

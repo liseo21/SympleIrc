@@ -32,7 +32,7 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.2: choosing a network, and a friendlier first start
 
-**Done**, 6 December 2026, waiting for your checklist. Six networks, not nine: EFnet, IRCnet, Undernet and QuakeNet cannot be reached with a checked secure connection. Registering is in the File menu rather than on the server's window, as it needs the connection.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Six networks, not nine: EFnet, IRCnet, Undernet and QuakeNet cannot be reached with a checked secure connection. Registering is in the File menu rather than on the server's window, as it needs the connection.
 
 **What you get:**
 - **The first start** asks your nickname as now, then offers a list of well-known networks instead of always using Libera: Libera.Chat, OFTC, EFnet, IRCnet, Rizon, DALnet, Undernet, QuakeNet and hackint, each said with a few words about it. Then it offers a channel to start in (#libera on Libera, for example), or none.

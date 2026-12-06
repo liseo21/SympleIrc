@@ -1351,15 +1351,31 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item you could test passed. Braille is not yet tested by anyone.
 
+### Version 2.12: reading colours and formatting (Control+B and Control+G)
+
+- **Reading, off at first:** "Say formatting in messages, such as [bold: important], instead of leaving it out" (Speech tab, Alt+F). Bold, italic, underlined, struck out, fixed width, reversed and the 16 IRC colours by name are said in square brackets around the words they cover, such as "[red on yellow: warning]". Off, everything is as before. Hidden characters are still taken out either way. Chat logs, links and mentions still use the plain words.
+- **Writing:** in the typing box, **Control+B**, or **/bold**, starts or ends bold, and you hear "Bold on" or "Bold off". **Control+G**, or **/colour**, opens a list of the 16 colours, with "End the colour" first; **/colour red** and **/colour off** skip the list. You hear which colour starts. Other people see it; your own message as it comes back is read the way you chose.
+- Help (F1) and Control+K both have them.
+- Version 2.12 in the window title, the version answer, and the release.
+- 1029 automatic tests, 8 of them new. The window tests now answer list windows too, so one can never wait for a key.
+
+**Your checklist**
+
+- [ ] In a channel, Control+B: "Bold on". Type a word, Control+B: "Bold off". Type more, Enter. Someone with HexChat (or another IRC program) sees the word bold.
+- [ ] Control+G: a list of colours. Choose red, type a word, Enter: they see it red.
+- [ ] Tick "Say formatting in messages" (Speech tab, Alt+F). When someone sends bold or colour, you hear it in square brackets.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.11 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.11 (2.11's braille not yet tested). Release 2.12 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.11 you have, except braille.
 
-## Quick reference for version 2.11
+## Quick reference for version 2.12
 
 ### Keys
 
@@ -1396,6 +1412,8 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - Control+E: this channel's joins and leaves: all, people who talked recently, or none.
 - Control+Enter: keep this line and type the next; Enter sends them all, Escape throws them away.
 - Control+R: the channel's settings: topic, modes, bans.
+- Control+B: start or end bold in what you type.
+- Control+G: a colour for what you type next.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1438,6 +1456,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /bouncer [add name]: the networks on a soju bouncer, or add one as a server
 - /backup [file]: back up your settings, sounds, scripts and spelling words
 - /restore [file]: put a backup back, after asking
+- /bold: start or end bold in what you type
+- /colour [name|off]: a colour for what you type next
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

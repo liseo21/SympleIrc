@@ -44,6 +44,8 @@ HELP = (
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
     "Slash ban name bans them from the channel. "
+    "In the typing box, Control B, or slash bold, starts or ends bold, and Control G, or slash colour, "
+    "chooses a colour for what you type next; slash colour off ends it. "
     "Slash backup makes one zip file of your settings, sounds, scripts and spelling words, "
     "and slash restore puts one back, after asking; both are also on the Servers tab of settings. "
     "With Bouncers ticked in settings, a bouncer's played back messages are shown quietly as history, "
@@ -225,6 +227,8 @@ COMMANDS = (
     "channelsettings",
     "bouncer",
     "backup",
+    "bold",
+    "colour",
     "restore",
     "channelnoise",
     "addline",
@@ -710,6 +714,10 @@ class TypedCommands:
             self.channel_noise(argument)
         elif command == "missed":
             frame.missed.open()
+        elif command == "bold":
+            frame.formatting.bold()
+        elif command == "colour":
+            frame.formatting.colour(argument)
         elif command == "backup":
             frame.backups.back_up(argument)
         elif command == "restore":

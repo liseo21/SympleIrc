@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.11: USER GUIDE
+SIMPLE IRC CLIENT 2.12: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.11-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.12-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -92,6 +92,10 @@ HEARING MESSAGES AGAIN
                             exceptions and invite list with Remove buttons.
                             You can change them if you are an operator there;
                             nothing is sent until OK (/channelsettings)
+    Control+B               in the typing box, start or end bold; you hear
+                            "Bold on" or "Bold off" (/bold)
+    Control+G               choose a colour for what you type next, from a
+                            list, or end it (/colour red, /colour off)
     Control+M               what you missed: every mention and private message
                             since the program started, newest first, such as
                             "bob in #python, 3 minutes ago: Apple, are you
@@ -194,6 +198,15 @@ example JAWS is not running, the program says so and speaks the automatic way.
 Tick "Also show what is said on the braille display" (Alt+B there) and what
 the program says also goes to your braille display, through the screen reader.
 A Windows voice has no braille.
+
+
+BOLD AND COLOURS
+
+Other people can make words bold, coloured or underlined. At first the
+program leaves that out, as it always has. Tick "Say formatting in messages"
+on the Speech tab of settings (Alt+F there) to hear it instead, such as
+"this is [bold: important]" or "[red on yellow: warning]". Control+B and
+Control+G put bold and colours in what you type, and other people see them.
 
 
 TAKING YOUR SETTINGS WITH YOU

@@ -75,6 +75,7 @@ class Settings:
     voice_name: str = ""  # blank for the voice's own default
     voice_rate: int = 50  # 0 to 100; 50 is the voice's own speed
     braille: bool = False  # what is said also goes to the braille display
+    read_formatting: bool = False  # say bold and colours in messages, such as [bold: hi] (2.12)
     short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
     spell_check: bool = False  # Control+D says the misspelt words in the typing box (spelling.py)

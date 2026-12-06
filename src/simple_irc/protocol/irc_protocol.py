@@ -29,6 +29,120 @@ def strip_codes(text: str) -> str:
     return _CODES.sub("", _HIDDEN.sub("", _BREAKS.sub(" ", text)))
 
 
+# Release 2.12: reading formatting instead of leaving it out.
+# The 16 colours every IRC program agrees on, by number.
+COLOUR_NAMES = (
+    "white",
+    "black",
+    "dark blue",
+    "green",
+    "red",
+    "brown",
+    "purple",
+    "orange",
+    "yellow",
+    "light green",
+    "teal",
+    "light cyan",
+    "light blue",
+    "pink",
+    "grey",
+    "light grey",
+)
+_COLOUR = re.compile(r"\x03(?:(\d{1,2})(?:,(\d{1,2}))?)?")
+_HEX_COLOUR = re.compile(r"\x04(?:([0-9a-fA-F]{6})(?:,([0-9a-fA-F]{6}))?)?")
+_TOGGLES = {
+    "\x02": "bold",
+    "\x1d": "italic",
+    "\x1f": "underlined",
+    "\x1e": "struck out",
+    "\x11": "fixed width",
+    "\x16": "reversed",
+}
+
+
+def colour_name(number: str | None) -> str | None:
+    """A colour's name from its number, or None for the default (99) or none."""
+    if number is None or not number.isdigit():
+        return None
+    value = int(number)
+    return COLOUR_NAMES[value] if value < len(COLOUR_NAMES) else None
+
+
+def describe_format(styles: set[str], colour: str | None, background: str | None) -> str:
+    """ "bold, red on yellow", or "" for plain text."""
+    parts = [style for style in _TOGGLES.values() if style in styles]
+    if colour and background:
+        parts.append(f"{colour} on {background}")
+    elif colour:
+        parts.append(colour)
+    elif background:
+        parts.append(f"on {background}")
+    return ", ".join(parts)
+
+
+def read_codes(text: str) -> str:
+    """Formatting said in words instead of taken out: "this is \x02important\x02"
+    becomes "this is [bold: important]". Hidden characters are still taken out."""
+    text = _HIDDEN.sub("", _BREAKS.sub(" ", text))
+    styles: set[str] = set()
+    colour: str | None = None
+    background: str | None = None
+    runs: list[tuple[str, str]] = []  # (how it looks, the text)
+    letters: list[str] = []
+
+    def flush() -> None:
+        if letters:
+            runs.append((describe_format(styles, colour, background), "".join(letters)))
+            letters.clear()
+
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char in _TOGGLES:
+            flush()
+            styles ^= {_TOGGLES[char]}
+            index += 1
+        elif char == "\x0f":
+            flush()
+            styles, colour, background = set(), None, None
+            index += 1
+        elif char in "\x03\x04":
+            flush()
+            found = (_COLOUR if char == "\x03" else _HEX_COLOUR).match(text, index)
+            assert found is not None  # each matches its code with nothing after it
+            if found.group(1) is None:
+                colour = background = None  # the end of the colour
+            elif char == "\x03":
+                colour = colour_name(found.group(1))
+                if found.group(2) is not None:
+                    background = colour_name(found.group(2))
+            else:
+                colour = "a colour"
+                if found.group(2) is not None:
+                    background = "a colour"
+            index = found.end()
+        else:
+            letters.append(char)
+            index += 1
+    flush()
+    merged: list[tuple[str, str]] = []
+    for look, words in runs:
+        if merged and merged[-1][0] == look:
+            merged[-1] = (look, merged[-1][1] + words)
+        else:
+            merged.append((look, words))
+    out = []
+    for look, words in merged:
+        if not look or not words.strip():
+            out.append(words)
+            continue
+        before = words[: len(words) - len(words.lstrip())]
+        after = words[len(words.rstrip()) :]
+        out.append(f"{before}[{look}: {words.strip()}]{after}")
+    return "".join(out)
+
+
 _IRC_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ[]\\~", "abcdefghijklmnopqrstuvwxyz{}|^")
 
 

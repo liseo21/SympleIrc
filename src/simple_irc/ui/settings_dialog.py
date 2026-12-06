@@ -175,6 +175,11 @@ class SettingsDialog(wx.Dialog):
             "Also show what is said on the &braille display, where the screen reader can",
             settings.braille,
         )
+        self.formatting_box = self.check(
+            page,
+            "Say &formatting in messages, such as [bold: important], instead of leaving it out",
+            settings.read_formatting,
+        )
         self.fill_voices()
         self.lay_out(
             page,
@@ -186,6 +191,7 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_own_box,
                 self.hear_typing_box,
                 self.short_links_box,
+                self.formatting_box,
                 self.spell_box,
                 words_label,
                 self.words_box,
@@ -850,6 +856,7 @@ class SettingsDialog(wx.Dialog):
             voice_name=self.chosen_voice(),
             voice_rate=self.rate_box.GetValue(),
             braille=self.braille_box.GetValue(),
+            read_formatting=self.formatting_box.GetValue(),
             ask_paste=self.paste_box.GetValue(),
             short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),

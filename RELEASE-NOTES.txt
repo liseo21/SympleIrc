@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.11: RELEASE NOTES
+SIMPLE IRC CLIENT 2.12: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,13 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.12
+
+- Control+B and Control+G (/bold and /colour) put bold and colours in what
+  you type.
+- A setting, off at first, says other people's formatting, such as
+  [bold: important], instead of leaving it out (Speech tab).
 
 NEW IN 2.11
 

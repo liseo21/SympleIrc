@@ -155,7 +155,7 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(sys, "excepthook", lambda *info: self.raised.append(repr(info[1]))),
             mock.patch.object(wx.Dialog, "EndModal", lambda dialog, code: setattr(dialog, "ended", code)),
         ]
-        for cls in (wx.Dialog, wx.TextEntryDialog, wx.MessageDialog, wx.FileDialog):
+        for cls in (wx.Dialog, wx.TextEntryDialog, wx.MessageDialog, wx.FileDialog, wx.SingleChoiceDialog):
             patches.append(mock.patch.object(cls, "ShowModal", lambda dialog: self.show_modal(dialog)))
         for patch in patches:
             self.enterContext(patch)

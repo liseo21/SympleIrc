@@ -166,6 +166,8 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 2.12: reading colours and formatting (Control+G and Control+B)
 
+**Done**, 6 December 2026, waiting for your checklist. Formatting is said in square brackets, such as [bold: important], only with the new Speech tab setting ticked.
+
 **What you get:**
 - **Reading:** IRC messages can be bold, coloured or underlined. Today all of it is taken out. A choice on the Speech tab says it where it matters, such as "bold: important", or leaves it out (as now).
 - **Writing:** in the typing box, Control+B starts or ends bold, and Control+G opens a short list of colours to choose from. Each is said as you put it in, and other people see the formatting.

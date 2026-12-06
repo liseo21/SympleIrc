@@ -55,6 +55,7 @@ from simple_irc.ui.backup_support import Backups
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
+from simple_irc.ui.formatting import Formatting
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.missed import Missed
@@ -105,6 +106,7 @@ class MainFrame(wx.Frame):
         self.missed = Missed(self)  # Control+M: mentions and private messages (release 2.5)
         self.several = SeveralLines(self)  # pasting lines, and Control+Enter (release 2.7)
         self.backups = Backups(self)  # /backup and /restore (release 2.10)
+        self.formatting = Formatting(self)  # Control+B and Control+G (release 2.12)
         self.notify = NotifySupport(self)  # /notify, the friends list
         self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.auto_away = AutoAway(self)  # marking you away after a while unused

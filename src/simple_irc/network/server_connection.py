@@ -51,6 +51,7 @@ from simple_irc.protocol.irc_protocol import (
     mentions,
     parse_channel_keys,
     parse_channels,
+    read_codes,
     remember,
     sendable,
     split_text,
@@ -362,8 +363,9 @@ class ServerConnection:
             if mode == "off" or (mode == "mentions" and not mention):
                 speak, sound = False, None
         window = where if where is not None else place
+        reading = read_codes if self.frame.settings.read_formatting else strip_codes  # release 2.12
         self.frame.add_message(
-            strip_codes(text),
+            reading(text),
             speak,
             chat,
             mention,

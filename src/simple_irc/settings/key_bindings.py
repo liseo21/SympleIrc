@@ -89,6 +89,9 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F7", "/soundvolume down", ""),
     ("Ctrl+F8", "/soundvolume up", ""),
     ("Ctrl+F6", "/channelsound next", ""),
+    # Release 2.12: bold and colours in what you type.
+    ("Ctrl+B", "/bold", ""),
+    ("Ctrl+G", "/colour", ""),
     # Release 2.8: tools for channel operators.
     ("Ctrl+R", "/channelsettings", ""),
     # Release 2.7: a message of several lines.

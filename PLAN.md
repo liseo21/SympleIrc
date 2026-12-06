@@ -93,7 +93,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.8: going away by yourself (auto-away)
 
-**Done**, 6 December 2026, waiting for your checklist. Two changes from this plan: the choices are on an Away tab of their own, and the program looks every 5 seconds, not every minute, so you are marked back as soon as you use the computer.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Two changes from this plan: the choices are on an Away tab of their own, and the program looks every 5 seconds, not every minute, so you are marked back as soon as you use the computer.
 
 **What you get:** on the Speech tab of settings (or a new General tab, if Speech grows too full), "Mark me away after this many minutes without using the computer" (0 for never, the default) and the away message. You are marked back as soon as you use the computer. While away, NVDA says nothing new about it; /away still works by hand and is never undone by auto-away.
 

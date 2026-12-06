@@ -100,6 +100,7 @@ class Settings:
     hear_typing: bool = False  # say when someone is typing to you privately
     share_typing: bool = False  # let whoever you are typing to know
     read_markers: bool = False  # share where you have read up to with your other devices
+    check_updates: bool = False  # once a day, ask whether a new version is out (update_check.py)
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()
     # Release 1.11: (pack, percent) for packs not at 100 percent ("standard" for Standard),

@@ -80,6 +80,7 @@ HELP = (
     "Control F there searches every log. Slash readlog and a channel lists only that channel's. "
     "With spell checking on in settings, Control D, or slash spell, says the misspelt words you have "
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
+    "Slash update asks whether a new version is out, where this copy has an address to ask at. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "
     "Then the Windows list, Alt N, shows them, with All messages first. "
     "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
@@ -189,6 +190,7 @@ COMMANDS = (
     "notify",
     "readlog",
     "spell",
+    "update",
 )
 
 
@@ -564,6 +566,8 @@ class TypedCommands:
             frame.log_reader.open(argument)
         elif command == "spell":
             frame.spelling.command(argument)
+        elif command == "update":
+            frame.updates.command(argument)
         elif command in ("servers", "server", "connect", "disconnect"):
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):

@@ -12,7 +12,8 @@ from one tab to the next:
   Friends   the friends list for each server (/notify), and what is said
   Away      marking you away after a while without using the computer (auto_away.py)
   Scripts   mIRC-style scripts, and asking before they send raw lines
-  Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs
+  Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs,
+            and the update check, where this copy has an address to check at
   DCC       file transfers and direct chats: on or off, the folder, ports and address
 
 Some switches only work on servers that offer them (IRCv3, capabilities.py):
@@ -24,6 +25,7 @@ from pathlib import Path
 
 import wx
 
+from simple_irc import app_info
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import (
@@ -369,7 +371,15 @@ class SettingsDialog(wx.Dialog):
             "Share where you have &read up to with your other devices (read markers, IRCv3)",
             settings.read_markers,
         )
-        self.lay_out(page, [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box])
+        # Only offered where there is somewhere to ask (app_info.UPDATE_ADDRESS).
+        self.updates_box: wx.CheckBox | None = None
+        privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
+        if app_info.UPDATE_ADDRESS:
+            self.updates_box = self.check(
+                page, "Tell me when a &new version is out (asks once a day)", settings.check_updates
+            )
+            privacy.append(self.updates_box)
+        self.lay_out(page, privacy)
 
         # ---- DCC: file transfers and direct chats (dcc.py, dcc_choices.py) ----
         page = pages["DCC"]
@@ -709,6 +719,7 @@ class SettingsDialog(wx.Dialog):
             hear_typing=self.hear_typing_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),
+            check_updates=(self.updates_box.GetValue() if self.updates_box else self.original.check_updates),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.chosen_sounds,
             pack_volumes=self.volumes,

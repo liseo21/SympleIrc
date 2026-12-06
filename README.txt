@@ -1,9 +1,11 @@
-SIMPLE IRC CLIENT, version 1.11
+SIMPLE IRC CLIENT, version 2.0
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC.exe from the release zip. It needs nothing else.
+The easy way: run SimpleIRC-2.0-setup.exe, which installs the program and puts
+it in the Start menu. Or run SimpleIRC.exe from the release zip, without
+installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
 
 From this source code instead:
@@ -117,7 +119,9 @@ The program lives in src\simple_irc, in five folders. Paths below start there.
 
 Start here
     main.py (in this folder)  Starts the program. Run this file.
-    build_exe.py (in this folder) Builds SimpleIRC.exe and the release zip, in dist.
+    build_exe.py (in this folder) Builds SimpleIRC.exe, the release zip and the
+                              installer, in dist.
+    installer.iss (in this folder) The installer, for Inno Setup 6.
     USER-GUIDE.txt, RELEASE-NOTES.txt, LICENSE.txt, THIRD-PARTY-NOTICES.txt
                               Go in the release, beside SimpleIRC.exe.
     check.py (in this folder) Runs every check on the code (for changing the code).
@@ -162,6 +166,8 @@ ui: the window, and what you hear
     auto_away.py         Marking you away when you have not used the computer for a while.
     log_reader.py        Control+O: reading and searching the chat logs in the program.
     spelling.py          Control+D: the misspelt words in the typing box, and suggestions.
+    update_check.py      Once a day, whether a new version is out, where there is an
+                         address to ask at (UPDATE_ADDRESS in app_info.py).
     windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
@@ -242,8 +248,11 @@ The .venv folder is only for these tools. The program itself does not need it.
 
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-1.11 and its zip
-It tests the new SimpleIRC.exe before it finishes.
+    winget install JRSoftware.InnoSetup               once, for the installer
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.0, its zip,
+                                                      and SimpleIRC-2.0-setup.exe
+It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
+only the folder and the zip.
 
 LICENCE
 MIT; see LICENSE.txt. What it is built with is in THIRD-PARTY-NOTICES.txt.

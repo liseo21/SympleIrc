@@ -20,6 +20,7 @@ import wx
 import support
 from support import RecordingConnection, make_profile
 
+from simple_irc import app_info
 from simple_irc.protocol.links import LinkRecord
 from simple_irc.settings import settings_store
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
@@ -611,7 +612,9 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(dialog.get_settings(), settings)
 
     def test_every_switch_has_a_checkbox(self):
-        dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
+        # The update check's checkbox is shown only where there is an address to ask (release 2.0).
+        with mock.patch.object(app_info, "UPDATE_ADDRESS", "https://example.org/version.txt"):
+            dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
         start = dialog.get_settings()
         switched = []
         for box in [c for c in all_children(dialog) if isinstance(c, wx.CheckBox)]:

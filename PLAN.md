@@ -161,6 +161,8 @@ You said the first version was rudimentary, so this one starts with a question t
 
 ## Version 2.0: an installer, and a safe update check
 
+**Done**, 6 December 2026, waiting for your checklist. You said yes to installing Inno Setup (with winget, for you only). The installer also offers installing only for you, without Windows asking to allow it. The update check is built and tested, but not offered: there is no address yet, so the checkbox is hidden and /update says so. Filling in UPDATE_ADDRESS in app_info.py turns it on. Not signed: that still needs a certificate in your name.
+
 **What you get:**
 - **SimpleIRC-2.0-setup.exe**, which installs to Program Files, adds Start menu and, if you choose, desktop shortcuts, and appears in Windows' installed apps list to uninstall. Your settings in AppData are kept on uninstall unless you tick "Also remove my settings". The zip stays, for running without installing.
 - **On the Privacy tab, "Tell me when a new version is out"** (off by default). Once a day it asks one fixed web address for the latest version number, and says if there is a newer one. It never downloads or runs anything by itself.

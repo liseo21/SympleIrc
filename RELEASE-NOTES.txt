@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.11: RELEASE NOTES
+SIMPLE IRC CLIENT 2.0: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,16 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.0
+
+- An installer: SimpleIRC-2.0-setup.exe installs for everyone or only for
+  you, adds Simple IRC Client and its user guide to the Start menu, and a
+  desktop shortcut if you tick it. Uninstall it from Installed apps; your
+  settings are kept unless you choose to remove them. The zip is still there,
+  to run without installing.
+- An update check, ready for when there is somewhere for it to ask. It is not
+  offered in this copy yet.
 
 NEW IN 1.11
 

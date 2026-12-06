@@ -155,6 +155,7 @@ TYPED = [
     "/soundvolume 100",
     "/channelsound",
     "/spell teh",
+    "/update",
     "/servers",
     "/server Local",
     "/copylink 1",

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.11: USER GUIDE
+SIMPLE IRC CLIENT 2.0: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,8 +11,16 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC.exe. It needs nothing else installed; NVDA is used if it is
-running, and the program still works without it.
+Run SimpleIRC-2.0-setup.exe to install it. It asks whether to install for
+everyone on the computer (Windows asks you to allow that) or only for you,
+and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
+in the Start menu, with its user guide. To uninstall it, use Installed apps in
+Windows settings; it asks whether to remove your settings too, and the answer
+at first is No.
+
+Or run SimpleIRC.exe from the zip, without installing. Either way it needs
+nothing else installed; NVDA is used if it is running, and the program still
+works without it.
 
 The first time, it asks for your nickname: the name people see you as. Type
 one and press Enter. A nickname can use letters, digits and _ - [ ] \ ` ^ { } |
@@ -253,8 +261,11 @@ tab you are on.
                             the computer (0, never, at first), and the away message
     Scripts                 scripts, and asking before they send raw lines
     Privacy                 what others learn about you: which client you use,
-                            when you are typing, where you have read up to, and
-                            whether chat logs are kept
+                            when you are typing, where you have read up to,
+                            whether chat logs are kept, and, in a copy that has
+                            somewhere to ask, "Tell me when a new version is
+                            out" (Alt+N), off at first. It asks once a day, and
+                            never downloads anything; /update asks now
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
 Switches marked IRCv3 only work on servers that offer them, and are off until

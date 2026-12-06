@@ -1112,15 +1112,35 @@ You chose five of my suggestions: more sounds, hearing them before choosing, a v
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.0: an installer, and a safe update check
+
+- **SimpleIRC-2.0-setup.exe,** made with Inno Setup, which reads well with NVDA. It first asks whether to install for everyone (Program Files; Windows asks you to allow it) or only for you (no question from Windows). Then where to install, whether to put a shortcut on the desktop (unticked at first), and at the end whether to start the program.
+- **The Start menu** gets Simple IRC Client and Simple IRC Client user guide.
+- **Installed apps in Windows settings** lists Simple IRC Client 2.0 to uninstall. Uninstalling asks "Also remove your settings, sounds, scripts and chat logs?", and the answer at first is No. Installing a newer version over it replaces the program and keeps everything.
+- **The zip is still made,** for running without installing.
+- **The update check is built, but not offered yet,** as there is nowhere for it to ask. Once a web address that holds just the latest version number (such as 2.1) is put in app_info.py, the Privacy tab gets "Tell me when a new version is out" (Alt+N), off at first. Then it asks once a day, and says a new version once; /update asks now. It only asks an https address, reads at most 200 bytes, and never downloads or runs anything. Until then, /update says there is no address.
+- **Not signed,** so Windows SmartScreen may say "Windows protected your PC" the first time; More info, then Run anyway. Signing needs a certificate in your name.
+- Version 2.0 in the window title, the version answer, and the release (dist\SimpleIRC-2.0, its zip, and SimpleIRC-2.0-setup.exe).
+- 864 automatic tests, 17 of them new.
+
+**Your checklist**
+
+- [ ] Run dist\SimpleIRC-2.0-setup.exe. Choose for everyone or only you, and tick the desktop shortcut. NVDA reads each page.
+- [ ] Start menu, Simple IRC Client: it starts, with your settings as they were.
+- [ ] Start menu, Simple IRC Client user guide: it opens in Notepad.
+- [ ] Installed apps, Simple IRC Client, Uninstall: it asks about your settings, with No first. Choose No: the program, its Start menu entries and the desktop shortcut are gone, and your settings are still there for the zip copy.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.11. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 1.11. Release 2.0 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 1.11 you have.
 
-## Quick reference for version 1.11
+## Quick reference for version 2.0
 
 ### Keys
 
@@ -1197,6 +1217,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /find text: search the messages. /logs: open the chat logs folder
 - /readlog [channel]: read your chat logs in the program, or only one channel's
 - /spell [text]: the misspelt words in the typing box, or in that text
+- /update: whether a new version is out, once this copy has an address to ask
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]

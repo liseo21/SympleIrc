@@ -16,7 +16,8 @@ each in its own file:
   alerts.py           Windows notifications, the taskbar button and the system tray
   auto_away.py        marking you away when you have not used the computer for a while
   log_reader.py       Control+O: reading and searching the chat logs
-  spelling.py         Control+D: the misspelt words in the typing box"""
+  spelling.py         Control+D: the misspelt words in the typing box
+  update_check.py     once a day, whether a new version is out"""
 
 from __future__ import annotations
 
@@ -63,6 +64,7 @@ from simple_irc.ui.sound_support import SoundChoices
 from simple_irc.ui.spelling import Spelling
 from simple_irc.ui.typed_commands import TypedCommands
 from simple_irc.ui.typing_helpers import TypingHelpers
+from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -96,6 +98,7 @@ class MainFrame(wx.Frame):
         self.auto_away = AutoAway(self)  # marking you away after a while unused
         self.log_reader = LogReader(self)  # Control+O: reading the chat logs
         self.spelling = Spelling(self)  # Control+D: spelling in the typing box
+        self.updates = UpdateCheck(self)  # telling you when a new version is out
         self.line_times: list[datetime] = []  # when each line in the message list arrived
 
         panel = wx.Panel(self)
@@ -475,6 +478,7 @@ class MainFrame(wx.Frame):
             return  # only hidden, in the system tray
         self.alerts.stop()
         self.auto_away.stop()
+        self.updates.stop()
         for conn in self.servers.connections:
             conn.dcc.close_all()
         self.people.stop()

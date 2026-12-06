@@ -1,14 +1,17 @@
 """Build the release: SimpleIRC.exe, a single file that runs without Python
-installed, in a folder with the guide, the licences and the release notes, and
-a zip of that folder. From this folder, type:
+installed, in a folder with the guide, the licences and the release notes, a
+zip of that folder, and an installer. From this folder, type:
 
     .venv\\Scripts\\python build_exe.py
 
-It needs PyInstaller (python -m pip install pyinstaller). When it is done:
+It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
+the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
+still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-1.11\\       SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-2.0\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-1.11.zip    the same, zipped, to share
+    dist\\SimpleIRC-2.0.zip     the same, zipped, to run without installing
+    dist\\SimpleIRC-2.0-setup.exe   the installer (installer.iss)
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
 opens) to make sure the program inside can load wxPython, the speech library
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -32,6 +36,7 @@ NAME = "SimpleIRC"
 RELEASE = HERE / "dist" / f"{NAME}-{VERSION}"
 DOCUMENTS = ("USER-GUIDE.txt", "RELEASE-NOTES.txt", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt")
 PACKAGES = ("wxPython", "prismatoid", "cffi", "pycparser", "pyinstaller")
+INSTALLER_SCRIPT = HERE / "installer.iss"
 
 
 def speech_module() -> Path:
@@ -99,6 +104,43 @@ def check(exe: Path) -> None:
     print(f"{exe.name} --check passed.")
 
 
+def inno_setup() -> Path | None:
+    """Inno Setup's compiler, ISCC.exe, wherever winget or its own installer put it."""
+    places = [
+        Path(os.environ.get(base, "")) / "Inno Setup 6" / "ISCC.exe"
+        for base in ("ProgramFiles(x86)", "ProgramFiles")
+        if os.environ.get(base)
+    ]
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        places.append(Path(local) / "Programs" / "Inno Setup 6" / "ISCC.exe")
+    found = shutil.which("ISCC")
+    return Path(found) if found else next((place for place in places if place.exists()), None)
+
+
+def make_installer(folder: Path) -> Path | None:
+    """dist\\SimpleIRC-<version>-setup.exe from folder, or None without Inno Setup."""
+    compiler = inno_setup()
+    if compiler is None:
+        print("Inno Setup is not installed, so no installer was made.")
+        return None
+    subprocess.run(
+        [
+            str(compiler),
+            "/Q",
+            f"/DAppVersion={VERSION}",
+            f"/DSourceDir={folder}",
+            f"/DOutputDir={folder.parent}",
+            str(INSTALLER_SCRIPT),
+        ],
+        check=True,
+    )
+    setup = folder.parent / f"{NAME}-{VERSION}-setup.exe"
+    if not setup.exists():
+        raise SystemExit(f"Inno Setup did not make {setup.name}.")
+    return setup
+
+
 def main() -> None:
     exe = build()
     if RELEASE.exists():
@@ -110,7 +152,8 @@ def main() -> None:
     copy_licences(RELEASE / "licenses")
     check(RELEASE / exe.name)
     archive = shutil.make_archive(str(RELEASE), "zip", RELEASE.parent, RELEASE.name)
-    print("Built", RELEASE, "and", archive)
+    setup = make_installer(RELEASE)
+    print("Built", RELEASE, "and", archive, *(["and", setup] if setup else []))
 
 
 if __name__ == "__main__":

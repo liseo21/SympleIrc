@@ -125,6 +125,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/unbind ...", "Put a key back as it came"),
     ("/help", "Say the help"),
     ("/update", "Check whether a new version is out"),
+    ("/register", "Register your nickname with NickServ"),
     ("/quit", "Quit the program"),
 )
 

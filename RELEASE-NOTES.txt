@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.1: RELEASE NOTES
+SIMPLE IRC CLIENT 2.2: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,14 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.2
+
+- The first start offers a list of networks, each with a few words about it,
+  and then that network's own channel to start in, or none.
+- Settings, Servers tab: Add from the list of networks (Alt+W).
+- /register, or File, Register your nickname: registers your nickname with
+  NickServ, and saves the password so you are signed in by yourself.
 
 NEW IN 2.1
 

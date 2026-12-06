@@ -2,7 +2,7 @@
 1.5). Control+Tab and Control+Shift+Tab, or Control+Page Down and Page Up, go
 from one tab to the next:
 
-  Servers   the list of servers, with Add, Edit and Remove
+  Servers   the list of servers, with Add, Add from the list of networks, Edit and Remove
   Speech    what is spoken: new messages, your own, quiet mode, typing, links, mentions
   Window    what is shown: separate windows, the people list, labels, times, history, echo
   Keys      the review keys and the repeat keys
@@ -29,6 +29,7 @@ from simple_irc import app_info
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import (
+    DEFAULT_PROFILE,
     MAX_AWAY_MINUTES,
     MAX_NOTIFY,
     ServerProfile,
@@ -50,6 +51,7 @@ from simple_irc.settings.sound_choices import (
     with_pack_volume,
 )
 from simple_irc.ui import sounds
+from simple_irc.ui.network_choice import choose_network
 from simple_irc.ui.server_dialog import ServerDialog
 
 
@@ -94,15 +96,18 @@ class SettingsDialog(wx.Dialog):
         servers_label = wx.StaticText(page, label="&Servers")
         self.server_list = wx.ListBox(page, name="Servers", size=(460, 110))
         self.add_button = wx.Button(page, label="A&dd server...")
+        self.add_network_button = wx.Button(page, label="Add from the list of net&works...")
         self.edit_button = wx.Button(page, label="&Edit server...")
         self.remove_button = wx.Button(page, label="Re&move server")
         self.server_list.Bind(wx.EVT_LISTBOX, self.on_select)
         self.server_list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_edit)
         self.add_button.Bind(wx.EVT_BUTTON, self.on_add)
+        self.add_network_button.Bind(wx.EVT_BUTTON, self.on_add_network)
         self.edit_button.Bind(wx.EVT_BUTTON, self.on_edit)
         self.remove_button.Bind(wx.EVT_BUTTON, self.on_remove)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(self.add_button, 0, wx.RIGHT, 8)
+        buttons.Add(self.add_network_button, 0, wx.RIGHT, 8)
         buttons.Add(self.edit_button, 0, wx.RIGHT, 8)
         buttons.Add(self.remove_button, 0)
         self.lay_out(page, [servers_label, self.server_list, buttons])
@@ -607,6 +612,23 @@ class SettingsDialog(wx.Dialog):
             self.servers.append(replace(dialog.result, id=new_profile_id()))
             self.refresh_servers(len(self.servers) - 1)
         dialog.Destroy()
+        self.server_list.SetFocus()
+
+    def on_add_network(self, event: wx.CommandEvent | None) -> None:
+        """Choose a network from the list, then check its details in the server window.
+        The nickname is the one on the chosen server, or the first."""
+        network = choose_network(self, "Choose a network to add.")
+        if network is not None:
+            index = self.server_list.GetSelection()
+            known = self.servers[index] if 0 <= index < len(self.servers) else None
+            known = known or (self.servers[0] if self.servers else None)
+            nick = known.nick if known else DEFAULT_PROFILE.nick
+            profile = network.profile(nick, network.channel)
+            dialog = ServerDialog(self, profile, self.names_except(-1), "Add server")
+            if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
+                self.servers.append(replace(dialog.result, id=new_profile_id()))
+                self.refresh_servers(len(self.servers) - 1)
+            dialog.Destroy()
         self.server_list.SetFocus()
 
     def on_edit(self, event: wx.CommandEvent) -> None:

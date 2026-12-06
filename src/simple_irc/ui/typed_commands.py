@@ -14,7 +14,7 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
-from simple_irc.ui import actions_dialog, channel_list_dialog
+from simple_irc.ui import actions_dialog, channel_list_dialog, register_dialog
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -83,6 +83,8 @@ HELP = (
     "With spell checking on in settings, Control D, or slash spell, says the misspelt words you have "
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
+    "Slash register registers your nickname with NickServ, and saves the password "
+    "so you are signed in by yourself. "
     "Separate windows for each server, channel and conversation can be switched on in settings. "
     "Then the Windows list, Alt N, shows them, with All messages first. "
     "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
@@ -194,6 +196,7 @@ COMMANDS = (
     "spell",
     "update",
     "actions",
+    "register",
 )
 
 
@@ -571,6 +574,8 @@ class TypedCommands:
             frame.spelling.command(argument)
         elif command == "actions":
             actions_dialog.open_actions(frame, argument)
+        elif command == "register":
+            register_dialog.open_register(frame)
         elif command == "update":
             frame.updates.command(argument)
         elif command in ("servers", "server", "connect", "disconnect"):

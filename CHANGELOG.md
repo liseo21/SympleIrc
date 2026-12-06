@@ -1155,15 +1155,34 @@ The first version of the plan to 3.0. The program has about 70 keys and 50 comma
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.2: choosing a network, and a friendlier first start
+
+- **The first start** asks your nickname as before, then offers a list of networks, each read with a few words about it, such as "OFTC: the network of Debian, Tor and other free software". Libera.Chat is chosen to start with. Then it offers that network's own channel, such as #oftc, to start in: Enter takes it, or clear the box for none. Escape on the list keeps Libera.Chat, in no channel, as before.
+- **Six networks:** Libera.Chat, OFTC, Rizon, DALnet, EsperNet and hackint. The plan also named EFnet, IRCnet, Undernet and QuakeNet, but I tried them all today, and those four cannot be reached with a checked secure connection (their certificates do not match their address, or they have no secure port). The program only connects that way, so they are left out. The list is one small file, settings\networks.py, easy to update.
+- **Settings, Servers tab: Add from the list of networks (Alt+W).** Choose one, and the server window opens with its address, port 6697, your nickname and its channel filled in, for you to check and press OK.
+- **/register, or File, Register your nickname,** while connected: a window explains what registering is, then asks for your email address and a password, typed twice. They are sent to NickServ as REGISTER, never shown in the messages, and the password is saved with the server, locked as any saved password is, so you are signed in by yourself from the next time you connect. If you changed nickname since connecting, the one you registered becomes the login name. The plan said a button on the server's window; it is in the File menu instead, as registering needs the connection, which the server's window does not have.
+- Help (F1) and Control+K both have /register.
+- Version 2.2 in the window title, the version answer, and the release.
+- 898 automatic tests, 18 of them new.
+
+**Your checklist**
+
+- [ ] A fresh start with no settings (I make a throwaway one for you): your nickname, then choose OFTC, Enter on #oftc: you are connected to OFTC, in #oftc.
+- [ ] Control+comma, Servers tab, Alt+W: the list of networks. Choose Rizon: the server window has irc.rizon.net and #rizon. Escape to leave it.
+- [ ] Type /register while connected: NVDA reads the explanation; Tab goes to the email address. Escape closes it without sending anything.
+- [ ] Alt+F for the File menu: "Register your nickname" is there.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.1. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.1. Release 2.2 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.1 you have.
 
-## Quick reference for version 2.1
+## Quick reference for version 2.2
 
 ### Keys
 
@@ -1243,6 +1262,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /spell [text]: the misspelt words in the typing box, or in that text
 - /update: whether a new version is out, once this copy has an address to ask
 - /actions [words]: find any action by name
+- /register: register your nickname with NickServ, and save the password
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]

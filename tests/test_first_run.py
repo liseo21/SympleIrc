@@ -13,13 +13,14 @@ import support  # noqa: F401  (sets up a test settings folder)
 
 from simple_irc.protocol.irc_protocol import nick_problem, user_line
 from simple_irc.settings import settings_store
+from simple_irc.settings.networks import NETWORKS
 from simple_irc.settings.settings_store import (
     DEFAULT_SETTINGS,
     ServerProfile,
     read_settings,
     validate_profile,
 )
-from simple_irc.ui import first_run
+from simple_irc.ui import first_run, network_choice
 
 APP = wx.App.Get() or wx.App()
 
@@ -69,6 +70,32 @@ class FakeDialog:
         pass
 
 
+class FakeChoice:
+    """Stands in for wx.SingleChoiceDialog: answers (button, index), or cancels."""
+
+    answer: tuple[int, int] = (wx.ID_CANCEL, 0)
+    choices: list[str] = []
+
+    def __init__(self, parent, question, title, choices):
+        FakeChoice.choices = choices
+        self.chosen = -1
+
+    def SetSelection(self, index):
+        self.chosen = index
+
+    def ShowModal(self):
+        button, index = FakeChoice.answer
+        if button == wx.ID_OK:
+            self.chosen = index
+        return button
+
+    def GetSelection(self):
+        return self.chosen
+
+    def Destroy(self):
+        pass
+
+
 class FirstRunTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.mkdtemp(prefix="firstrun-", dir=support.TEST_APPDATA)
@@ -78,7 +105,11 @@ class FirstRunTests(unittest.TestCase):
         dialog = mock.patch.object(first_run.wx, "TextEntryDialog", FakeDialog)
         dialog.start()
         self.addCleanup(dialog.stop)
+        choice = mock.patch.object(network_choice.wx, "SingleChoiceDialog", FakeChoice)
+        choice.start()
+        self.addCleanup(choice.stop)
         FakeDialog.questions = []
+        FakeChoice.answer = (wx.ID_CANCEL, 0)
 
     def answer(self, *answers):
         FakeDialog.answers = list(answers)
@@ -90,6 +121,33 @@ class FirstRunTests(unittest.TestCase):
         self.assertFalse(settings_store.is_first_run())
         settings, _ = read_settings()
         self.assertEqual([s.nick for s in settings.servers], ["Lisa"])
+        self.assertEqual(settings.servers[0].server, "irc.libera.chat", "cancelled: Libera, as before")
+        self.assertEqual(settings.servers[0].channels, "")
+
+    def test_choosing_a_network_and_its_channel(self):
+        oftc = [n.name for n in NETWORKS].index("OFTC")
+        FakeChoice.answer = (wx.ID_OK, oftc)
+        self.answer((wx.ID_OK, "Lisa"), (wx.ID_OK, "#oftc"))
+        first_run.welcome()
+        self.assertTrue(FakeChoice.choices[0].startswith("Libera.Chat: "))
+        self.assertIn("#oftc is OFTC's own channel", FakeDialog.questions[1])
+        server = read_settings()[0].servers[0]
+        self.assertEqual(
+            (server.name, server.server, server.port, server.nick, server.channels),
+            ("OFTC", "irc.oftc.net", 6697, "Lisa", "#oftc"),
+        )
+        self.assertTrue(server.autoconnect)
+
+    def test_no_channel(self):
+        for answer in ((wx.ID_OK, "  "), (wx.ID_CANCEL, "#libera")):
+            with self.subTest(answer):
+                FakeChoice.answer = (wx.ID_OK, 0)
+                self.answer(answer)
+                self.assertEqual(network_choice.ask_channel(None, NETWORKS[0]), "")
+
+    def test_a_channel_is_tidied(self):
+        self.answer((wx.ID_OK, "libera, python"))
+        self.assertEqual(network_choice.ask_channel(None, NETWORKS[0]), "#libera, #python")
 
     def test_bad_nickname_asks_again_saying_why(self):
         self.answer((wx.ID_OK, "2fast"), (wx.ID_OK, " Lisa "))

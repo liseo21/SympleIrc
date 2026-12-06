@@ -31,6 +31,7 @@ from simple_irc.app_info import TITLE
 from simple_irc.network import dcc
 from simple_irc.protocol.links import short_links
 from simple_irc.settings.settings_store import (
+    ServerProfile,
     clean_raw_allowed,
     read_settings,
     save_settings,
@@ -355,6 +356,7 @@ class MainFrame(wx.Frame):
         menu = wx.Menu()
         actions_item = menu.Append(wx.ID_ANY, "Find an &action... (Control+K)")
         settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
+        register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
         menu.AppendSeparator()
@@ -366,6 +368,7 @@ class MainFrame(wx.Frame):
         self.menu_commands = {
             actions_item.GetId(): "/actions",
             settings_item.GetId(): "/settings",
+            register_item.GetId(): "/register",
             folder_item.GetId(): "/scriptsfolder",
             logs_item.GetId(): "/logs",
             exit_item.GetId(): "/quit",
@@ -438,6 +441,16 @@ class MainFrame(wx.Frame):
         Returns True if it was saved."""
         friends = with_notify(self.settings.notify_list, server, nick, add)
         self.settings = replace(self.settings, notify_list=friends)
+        return save_settings(self.settings)
+
+    def set_server_profile(self, profile: ServerProfile) -> bool:
+        """Change one server's details (matched by id) and save them, without
+        connecting again: used by /register. Returns True if it was saved."""
+        servers = tuple(profile if p.id == profile.id else p for p in self.settings.servers)
+        self.settings = replace(self.settings, servers=servers)
+        for conn in self.connections:
+            if conn.profile.id == profile.id:
+                conn.profile = profile
         return save_settings(self.settings)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:

@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 2.1
+SIMPLE IRC CLIENT, version 2.2
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-2.1-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-2.2-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -129,7 +129,7 @@ Start here
                               checks everything works together (before a release).
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
-    ui\first_run.py      The first time: asks for your nickname.
+    ui\first_run.py      The first time: asks for your nickname, a network and a channel.
     app_info.py          The version number and window title.
 
 protocol: reading IRC
@@ -160,6 +160,8 @@ ui: the window, and what you hear
     channel_list_dialog.py  The channel list window, F11 and /list.
     actions.py           Every action the program can do, said in words.
     actions_dialog.py    Control+K: finding an action by name, and doing it.
+    network_choice.py    Choosing a network from the list, and a channel to start in.
+    register_dialog.py   /register: registering your nickname with NickServ.
     notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
@@ -183,6 +185,7 @@ ui: the window, and what you hear
 settings
     settings_store.py    Defaults, loading and saving, the list of servers.
     paths.py             Where your files are kept.
+    networks.py          The list of well-known networks: the one place to update them.
     sound_choices.py     Which sound each event plays, as kept in your settings.
     dcc_choices.py       The DCC tab's folder, ports and address, checked.
     log.py               The connection log.
@@ -251,8 +254,8 @@ The .venv folder is only for these tools. The program itself does not need it.
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.1, its zip,
-                                                      and SimpleIRC-2.1-setup.exe
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.2, its zip,
+                                                      and SimpleIRC-2.2-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

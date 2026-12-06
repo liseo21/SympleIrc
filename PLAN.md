@@ -76,7 +76,7 @@ Keys chosen below are free today: F4, F11, Ctrl+O and Ctrl+D. F2 and Control+Shi
 
 ## Version 1.7: resuming file transfers (DCC RESUME)
 
-**Done**, 6 December 2026, waiting for your checklist. One addition: if the other program does not agree to carry on within 30 seconds, the file starts from the beginning instead of failing.
+**Done**, 6 December 2026, and confirmed by you with NVDA. One addition: if the other program does not agree to carry on within 30 seconds, the file starts from the beginning instead of failing.
 
 **What you get:** when a file stops part way, the part received is kept, and /dcc says "report.pdf from bob, stopped at 60 percent". If bob offers the same file again, NVDA says "bob offers report.pdf again. You have 60 percent of it" and /dcc accept carries on from there. /dcc close on a stopped one deletes the part. Files you send can be resumed by the other person too.
 

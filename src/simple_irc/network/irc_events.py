@@ -427,9 +427,17 @@ class EventHandler:
         self.conn.add_message(f"{nick} is away: {text}", speak=new)
 
     def on_back(self, message: Message) -> None:
+        if self.conn.auto_back:  # auto-away: shown, not said
+            self.conn.auto_back = False
+            self.conn.add_message("Marked back, as you are using the computer again.")
+            return
         self.conn.add_message("You are no longer marked as away.", speak=True)
 
     def on_away(self, message: Message) -> None:
+        if self.conn.auto_away:  # auto-away: shown, not said
+            minutes = self.conn.frame.settings.away_minutes
+            self.conn.add_message(f"Marked away, as you have not used the computer for {minutes} minutes.")
+            return
         self.conn.add_message("You are marked as away. Type /away on its own when you are back.", speak=True)
 
     def on_whois_part(self, message: Message) -> None:

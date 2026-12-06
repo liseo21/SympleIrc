@@ -155,6 +155,8 @@ class UpgradeTests(FolderTestCase):
             dcc_address="203.0.113.7",
             event_sounds=(("join", "off"), ("leave", "standard")),
             notify_list=(("lib1", "bob"),),
+            away_minutes=10,
+            away_message="Out",
         )
         settings = replace(DEFAULT_SETTINGS, **changed)
         self.assertTrue(save_settings(settings))

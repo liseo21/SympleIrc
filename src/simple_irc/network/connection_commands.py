@@ -277,7 +277,10 @@ class ConnectionCommands:
         return place.lstrip("=") if place and not place.startswith(("#", "&")) else ""
 
     def away(self, argument: str) -> None:
-        """/away reason marks you away. /away on its own marks you back."""
+        """/away reason marks you away. /away on its own marks you back. Either way,
+        auto-away (auto_away.py) leaves this server alone until /away on its own."""
+        self.conn.away_by_hand = bool(argument)
+        self.conn.auto_away = self.conn.auto_back = False
         self.conn.send_raw("AWAY :" + argument if argument else "AWAY")
 
     def notice(self, argument: str) -> None:

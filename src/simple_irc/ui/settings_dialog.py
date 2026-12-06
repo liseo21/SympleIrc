@@ -9,6 +9,7 @@ from one tab to the next:
   Sounds    sounds on or off, the sound pack, the join and leave sounds
   Notifications  Windows notifications, the taskbar button, the system tray (alerts.py)
   Friends   the friends list for each server (/notify), and what is said
+  Away      marking you away after a while without using the computer (auto_away.py)
   Scripts   mIRC-style scripts, and asking before they send raw lines
   Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs
   DCC       file transfers and direct chats: on or off, the folder, ports and address
@@ -24,9 +25,11 @@ import wx
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import (
+    MAX_AWAY_MINUTES,
     MAX_NOTIFY,
     ServerProfile,
     Settings,
+    clean_away_message,
     clean_mention_words,
     new_profile_id,
 )
@@ -50,6 +53,7 @@ TABS = (
     "Sounds",
     "Notifications",
     "Friends",
+    "Away",
     "Scripts",
     "Privacy",
     "DCC",
@@ -276,6 +280,22 @@ class SettingsDialog(wx.Dialog):
                 friend_buttons,
             ],
         )
+
+        # ---- Away: going away by yourself (auto_away.py) ----
+        page = pages["Away"]
+        minutes_label = wx.StaticText(
+            page, label="Mark me &away after this many minutes without using the computer (0 for never)"
+        )
+        self.away_minutes_box = wx.SpinCtrl(
+            page,
+            min=0,
+            max=MAX_AWAY_MINUTES,
+            initial=settings.away_minutes,
+            name="Mark me away after this many minutes without using the computer",
+        )
+        message_label = wx.StaticText(page, label="Away &message (blank for: Away from the computer)")
+        self.away_message_box = wx.TextCtrl(page, value=settings.away_message, name="Away message")
+        self.lay_out(page, [minutes_label, self.away_minutes_box, message_label, self.away_message_box])
 
         # ---- Scripts ----
         page = pages["Scripts"]
@@ -611,6 +631,8 @@ class SettingsDialog(wx.Dialog):
             toast_message=self.toast_message_box.GetValue(),
             flash_taskbar=self.flash_box.GetValue(),
             tray=self.tray_box.GetValue(),
+            away_minutes=self.away_minutes_box.GetValue(),
+            away_message=clean_away_message(self.away_message_box.GetValue()),
         )
 
 

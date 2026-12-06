@@ -281,6 +281,11 @@ class ServerConnection:
         self.dcc = Dcc(self)
         self.channel_list = ChannelList(self)  # the server's channels, for /list
         self.notify = Notify(self)  # who on your friends list is online
+        # Away (auto_away.py): marked by /away, marked by auto-away, and auto-away's
+        # coming back not yet answered. The server forgets all of it on reconnecting.
+        self.away_by_hand = False
+        self.auto_away = False
+        self.auto_back = False
         self.commands = ConnectionCommands(self)
 
     @property
@@ -931,6 +936,7 @@ class ServerConnection:
             self.writer = None
             self.channel_list.stopped()
             self.notify.stop()
+            self.away_by_hand = self.auto_away = self.auto_back = False
             self.drop_waiting()
             writer.close()
             with contextlib.suppress(Exception):

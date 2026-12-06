@@ -105,6 +105,10 @@ class Settings:
     toast_message: bool = False  # ...and what was said
     flash_taskbar: bool = False  # flash the taskbar button
     tray: bool = False  # closing the window keeps the program running in the system tray
+    # Away tab (auto_away.py): minutes without using the computer before you are marked
+    # away (0 for never), and the away message (blank for the usual one).
+    away_minutes: int = 0
+    away_message: str = ""
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -115,6 +119,8 @@ MAX_RAW_ALLOWED = 200  # most scripts remembered as allowed to send raw lines
 MAX_MENTION_WORDS = 50  # most words that count as mentions
 MAX_PLACE_SPEECH = 500  # most channels and conversations with their own speech setting
 MAX_NOTIFY = 200  # most names on one server's friends list
+MAX_AWAY_MINUTES = 24 * 60  # the longest wait before auto-away
+MAX_AWAY_MESSAGE = 200  # the longest away message
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
@@ -341,6 +347,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "dcc_ports",
             "dcc_address",
             "notify_list",
+            "away_minutes",
+            "away_message",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -356,6 +364,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["dcc_ports"] = clean_ports(data.get("dcc_ports"))
     switches["dcc_address"] = clean_address(data.get("dcc_address"))
     switches["notify_list"] = clean_notify_list(data.get("notify_list"))
+    switches["away_minutes"] = clean_away_minutes(data.get("away_minutes"))
+    switches["away_message"] = clean_away_message(data.get("away_message"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -437,6 +447,21 @@ def clean_place_speech(raw: object) -> tuple[tuple[str, str, str], ...]:
             kept[(item[0], irc_lower(item[1]))] = item[2]
     # The newest choices are kept, as they are added at the end.
     return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def clean_away_minutes(raw: object) -> int:
+    """Minutes before auto-away, from the settings file or the window: 0 to MAX_AWAY_MINUTES."""
+    if isinstance(raw, bool) or not isinstance(raw, int) or not 0 <= raw <= MAX_AWAY_MINUTES:
+        return 0
+    return raw
+
+
+def clean_away_message(raw: object) -> str:
+    """The away message: one line, no formatting codes, at most MAX_AWAY_MESSAGE characters."""
+    if not isinstance(raw, str):
+        return ""
+    text = "".join(c if c.isprintable() else " " for c in raw)
+    return " ".join(text.split())[:MAX_AWAY_MESSAGE].strip()
 
 
 def clean_notify_list(raw: object) -> tuple[tuple[str, str], ...]:

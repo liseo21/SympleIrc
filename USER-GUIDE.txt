@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 1.7: USER GUIDE
+SIMPLE IRC CLIENT 1.8: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -64,6 +64,9 @@ TALKING
     /me waves               an action: "* yourname waves"
     /nick newname           change your nickname
     /away reason            say you are away; /away on its own says you are back
+                            (settings, Away tab: be marked away by yourself after
+                            some minutes without using the computer, and back as
+                            soon as you use it again)
     Tab                     finish the nickname you have started typing
     Up and Down             what you typed before
 
@@ -214,7 +217,7 @@ own window instead.
 
 SETTINGS
 
-Control+comma opens settings, in ten tabs, each about one thing.
+Control+comma opens settings, in eleven tabs, each about one thing.
 Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
 tab you are on.
     Servers                 your servers
@@ -231,6 +234,8 @@ tab you are on.
                             in the system tray when its window is closed
     Friends                 your friends list for each server, and whether you hear
                             friends come and go, and who is on when you connect
+    Away                    marking you away after some minutes without using
+                            the computer (0, never, at first), and the away message
     Scripts                 scripts, and asking before they send raw lines
     Privacy                 what others learn about you: which client you use,
                             when you are typing, where you have read up to, and

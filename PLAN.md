@@ -18,7 +18,7 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.1: find any action by name (Control+K)
 
-**Done**, 6 December 2026, waiting for your checklist. Also in the File menu, and each action is read with the command to type as well as its key, so the list teaches both.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Also in the File menu, and each action is read with the command to type as well as its key, so the list teaches both.
 
 **Why first:** the program has about 70 keys and 50 commands. Nobody remembers them all, and the help is one long paragraph. This makes everything findable, and teaches the keys as you go.
 

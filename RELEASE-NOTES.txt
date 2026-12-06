@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.8: RELEASE NOTES
+SIMPLE IRC CLIENT 2.9: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,14 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.9
+
+- Bouncers (ZNC and soju), with a setting that is off at first (Window tab):
+  played-back messages shown quietly as history, ZNC's *status as server
+  messages, and /bouncer to add soju's networks as servers of their own.
+- Fixed: after many windows had been opened, a shortcut key could stop
+  working.
 
 NEW IN 2.8
 

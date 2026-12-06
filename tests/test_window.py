@@ -547,6 +547,7 @@ class DialogTests(unittest.TestCase):
             alt_nicks="Pear_, Pear2",
             regain=True,
             connect_commands="/msg ChanServ invite #a\n/mode Pear +i",
+            bouncer_network="7",
         )
 
     def test_labels_in_every_dialog(self):

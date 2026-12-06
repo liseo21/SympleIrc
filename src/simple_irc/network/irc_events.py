@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_settings import LISTS
 from simple_irc.network.sasl_login import SignInStage
 from simple_irc.network.whois_info import WhoisInfo, how_long
@@ -74,6 +75,7 @@ class EventHandler:
             "353": self.on_names,
             "366": self.on_names_end,
             "MODE": self.on_mode,
+            "BOUNCER": self.on_bouncer,
             "324": self.on_channel_modes,
             "482": self.on_not_operator,
             "472": self.on_unknown_mode,
@@ -119,11 +121,13 @@ class EventHandler:
         if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
         batch = self.batches.get(message.tags.get("batch", ""))
-        if batch is not None and batch[0] in HISTORY_BATCHES:
+        if batch is not None and batch[0] in self.replay_kinds():
             # History the server is replaying: shown, but not spoken or answered.
             self.conn.replaying = batch[1]
             if message.command in ("PRIVMSG", "NOTICE"):
                 self.batches[message.tags["batch"]] = (batch[0], batch[1], batch[2] + 1)
+        if message.command in ("PRIVMSG", "NOTICE") and not is_znc_marker(message.prefix):
+            self.conn.bouncer.counted()  # older ZNC's playback (release 2.9)
         handler = self.table.get(message.command)
         if handler is not None:
             handler(message)
@@ -131,6 +135,11 @@ class EventHandler:
             self.on_server_error(message)
 
     # ---- small helpers ------------------------------------------------------
+
+    def replay_kinds(self) -> tuple[str, ...]:
+        """The batches of old messages, shown but not spoken: history, and a bouncer's
+        playback if you ticked Bouncers in settings (release 2.9)."""
+        return HISTORY_BATCHES + (PLAYBACK_BATCHES if self.conn.frame.settings.bouncers else ())
 
     def is_me(self, nick: str) -> bool:
         return nick.lower() == self.conn.nick.lower()
@@ -167,6 +176,7 @@ class EventHandler:
             if found:
                 conn.channel = found
             conn.pending_switch = None
+        conn.bouncer.welcomed()  # soju's networks (release 2.9)
         conn.run_connect_commands()  # your lines for after connecting, before joining
         conn.regain_nick()
         for channel in conn.rejoin:
@@ -598,6 +608,8 @@ class EventHandler:
         conn = self.conn
         nick = message.nick
         target, text = message.params[0], message.params[1]
+        if self.from_bouncer(message, text):
+            return
         if self.is_me(nick) and (conn.echoing() or conn.replaying):
             if not is_ctcp_request(text) or text.startswith("\x01ACTION "):
                 conn.show_echo("PRIVMSG", target, text)
@@ -656,6 +668,8 @@ class EventHandler:
         conn = self.conn
         nick = message.nick
         target, text = message.params[0], message.params[1]
+        if self.from_bouncer(message, text):
+            return
         if self.is_me(nick) and (conn.echoing() or conn.replaying):
             if not text.startswith("\x01"):
                 conn.show_echo("NOTICE", target, text)
@@ -696,6 +710,20 @@ class EventHandler:
 
     # ---- IRCv3 ---------------------------------------------------------------------
 
+    def from_bouncer(self, message: Message, text: str) -> bool:
+        """With Bouncers ticked (release 2.9): ZNC's *status answers as server messages,
+        and older ZNC's playback markers. True if the line was one of those."""
+        if not self.conn.frame.settings.bouncers:
+            return False
+        if is_znc_module(message.prefix):
+            self.conn.add_message(f"{message.nick}: {text}", speak=True)
+            return True
+        return is_znc_marker(message.prefix) and self.conn.bouncer.marker(message.params[0], text)
+
+    def on_bouncer(self, message: Message) -> None:
+        """BOUNCER NETWORK id attributes: soju's networks (release 2.9)."""
+        self.conn.bouncer.on_line(list(message.params))
+
     def on_batch(self, message: Message) -> None:
         """BATCH +id kind [about]: lines that belong together start. BATCH -id: they end.
         History says how many messages it brought, once it ends."""
@@ -706,7 +734,12 @@ class EventHandler:
                 self.batches.pop(next(iter(self.batches)))
         elif tag.startswith("-"):
             kind, about, count = self.batches.pop(tag[1:], ("", "", 0))
-            if kind in HISTORY_BATCHES:
+            if kind == NETWORKS_BATCH:
+                self.conn.bouncer.listed()
+            elif kind in PLAYBACK_BATCHES and kind in self.replay_kinds():
+                self.conn.replaying = None
+                self.conn.bouncer.played_back(about, count)
+            elif kind in HISTORY_BATCHES:
                 self.conn.replaying = None
                 if count:
                     many = "1 earlier message" if count == 1 else f"{count} earlier messages"

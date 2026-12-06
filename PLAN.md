@@ -125,6 +125,8 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 2.9: bouncers (ZNC and soju)
 
+**Done**, 6 December 2026, waiting for your checklist. All of it is behind one setting, off at first. soju's networks are added with /bouncer add rather than appearing by themselves. Also fixed shortcut keys that could stop working after many windows.
+
 **Why:** many people stay connected all the time through a bouncer, and read what they missed when they come back.
 
 **What you get:**

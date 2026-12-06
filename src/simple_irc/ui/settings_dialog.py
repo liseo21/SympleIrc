@@ -177,6 +177,11 @@ class SettingsDialog(wx.Dialog):
             "&Enter on a name in the people list talks privately with them, instead of typing the name",
             settings.people_enter_query,
         )
+        self.bouncers_box = self.check(
+            page,
+            "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
+            settings.bouncers,
+        )
         self.op_menu_box = self.check(
             page,
             "In the people list's menu, show operator choices only where you are an &operator",
@@ -218,6 +223,7 @@ class SettingsDialog(wx.Dialog):
                 self.echo_box,
                 self.whois_window_box,
                 self.paste_box,
+                self.bouncers_box,
             ],
         )
 
@@ -771,6 +777,7 @@ class SettingsDialog(wx.Dialog):
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
+            bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),
             chat_history=self.history_box.GetValue(),
             echo_messages=self.echo_box.GetValue(),

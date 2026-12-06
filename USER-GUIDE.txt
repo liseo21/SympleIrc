@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.8: USER GUIDE
+SIMPLE IRC CLIENT 2.9: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.8-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.9-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -178,6 +178,21 @@ Window tab (Alt+K there). Then it asks "Send 12 lines to #python?", with
 the lines to arrow through, and Send (Alt+S), Send as one line (Alt+O) and
 Cancel. Pasted lines are always sent as messages, even one starting with a
 slash, and at a pace that does not get you thrown off for flooding.
+
+
+BOUNCERS (ZNC AND SOJU)
+
+A bouncer stays connected for you, and plays back what you missed when you
+come back. Tick "Bouncers" on the Window tab of settings (Alt+U there), then
+connect again:
+- The messages it plays back are shown as history, not spoken one by one,
+  and then said as one line: "112 messages played back in #python". F9 and
+  the review keys read them.
+- ZNC's *status answers are said as server messages, not as a private
+  conversation.
+- On a soju bouncer, /bouncer lists its networks, and /bouncer add and a
+  name adds one as a server of its own, connected through the same bouncer.
+  The network is in that server's window, as "Bouncer network" (Alt+U).
 
 
 FILES AND DIRECT CHATS (DCC)

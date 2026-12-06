@@ -57,6 +57,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/whois ...", "Find out about someone"),
     ("/info", "Show who someone is in a window"),
     ("/missed", "List the mentions and private messages you missed"),
+    ("/bouncer", "The networks on a soju bouncer; /bouncer add name adds one"),
     ("/channelsettings", "The channel's settings: topic, modes and bans"),
     ("/ban ...", "Ban someone from the channel, if you are an operator"),
     ("/addline", "Keep this line, to send with the next ones"),

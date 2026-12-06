@@ -469,6 +469,15 @@ class MainFrame(wx.Frame):
         self.settings = replace(self.settings, notify_list=friends)
         return save_settings(self.settings)
 
+    def add_server_profile(self, profile: ServerProfile) -> None:
+        """Add a server and save it, connecting if it says to: used by /bouncer add
+        (release 2.9)."""
+        old = self.settings
+        self.settings = replace(old, servers=(*old.servers, profile))
+        if not save_settings(self.settings):
+            self.add_message("The new server could not be saved.", speak=True)
+        self.servers.apply_changes(old)
+
     def set_server_profile(self, profile: ServerProfile) -> bool:
         """Change one server's details (matched by id) and save them, without
         connecting again: used by /register. Returns True if it was saved."""

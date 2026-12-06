@@ -31,6 +31,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
 from simple_irc.network import client_certificate, proxy
+from simple_irc.network.bouncer import Bouncer
 from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
 from simple_irc.network.channel_list import ChannelList
 from simple_irc.network.channel_members import ChannelMembers
@@ -278,6 +279,7 @@ class ServerConnection:
         self.whois_window: set[str] = set()
         self.noise = ChannelNoise(self)  # which joins and leaves are shown (release 2.6)
         self.channel_settings = ChannelSettings(self)  # Control+R's window (release 2.8)
+        self.bouncer = Bouncer(self)  # ZNC and soju (release 2.9)
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running

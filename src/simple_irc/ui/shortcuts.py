@@ -49,6 +49,9 @@ class Shortcuts:
         self.repeat_entries: list[wx.AcceleratorEntry] = []
         self.always_entries: list[wx.AcceleratorEntry] = []
         self.window_entries: list[wx.AcceleratorEntry] = []
+        # The ids themselves are kept, not only their numbers: wx gives a let-go id
+        # to the next control that wants one, and then the key would reach that instead.
+        self.id_refs: list[wx.WindowIDRef] = []
         self.build()
 
     def build(self) -> None:
@@ -56,6 +59,7 @@ class Shortcuts:
         for item_id in self.commands:
             self.frame.Unbind(wx.EVT_MENU, id=item_id)
         self.commands, self.keys = {}, {}
+        self.id_refs = []
         self.repeat_entries, self.always_entries, self.window_entries = [], [], []
         groups = {"repeat": self.repeat_entries, "window": self.window_entries, "": self.always_entries}
         for key, command, group in key_table(self.frame.settings.key_bindings):
@@ -68,6 +72,7 @@ class Shortcuts:
     def add(self, flags: int, key: int, command: str) -> wx.AcceleratorEntry:
         """A shortcut that runs a slash command, as if you had typed it."""
         item_id = wx.NewIdRef()
+        self.id_refs.append(item_id)
         self.commands[int(item_id)] = command
         self.frame.Bind(wx.EVT_MENU, lambda event: self.run(command), id=item_id)
         return wx.AcceleratorEntry(flags, key, item_id)

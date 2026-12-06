@@ -173,6 +173,7 @@ TYPED = [
     "/channelnoise all",
     "/addline",
     "/ban bob",
+    "/bouncer",
     "/servers",
     "/server Local",
     "/copylink 1",

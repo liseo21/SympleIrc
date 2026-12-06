@@ -44,6 +44,9 @@ HELP = (
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
     "Slash ban name bans them from the channel. "
+    "With Bouncers ticked in settings, a bouncer's played back messages are shown quietly as history, "
+    "ZNC's star status answers as server messages, and slash bouncer lists the networks on a soju bouncer; "
+    "slash bouncer add and a name adds one as a server of its own. "
     "Control R, or slash channelsettings, opens the channel's settings: its topic, its modes "
     "such as invite only and moderated, and its bans, each of which you can change if you are an operator. "
     "Slash servers lists your servers. Slash server name switches to one, "
@@ -218,6 +221,7 @@ COMMANDS = (
     "info",
     "missed",
     "channelsettings",
+    "bouncer",
     "channelnoise",
     "addline",
 )
@@ -559,6 +563,42 @@ class TypedCommands:
         saved = self.frame.set_place_speech(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
+    def bouncer(self, argument: str, connection: ServerConnection | None = None) -> None:
+        """/bouncer lists the networks on a soju bouncer; /bouncer add name adds one as a
+        server of its own (release 2.9, network/bouncer.py)."""
+        frame = self.frame
+        conn = connection or frame.servers.active
+        if conn is None or not conn.connected:
+            self.say(NO_SERVER if conn is None else "Not connected right now.")
+            return
+        if not conn.bouncer.has_networks():
+            self.say(
+                f"{conn.name} has not offered a list of networks. That needs a soju bouncer, "
+                "and Bouncers ticked in settings (Window tab) before connecting."
+            )
+            return
+        word, _, rest = argument.partition(" ")
+        if not word:
+            conn.bouncer.ask(say=True)
+            return
+        if word.lower() != "add" or not rest.strip():
+            self.say("Usage: /bouncer, which lists the networks, or /bouncer add and a network's name")
+            return
+        network = conn.bouncer.find(rest.strip())
+        if network is None:
+            self.say(f"The bouncer has no network called {rest.strip()}. Type /bouncer to list them.")
+            return
+        for profile in frame.settings.servers:
+            if (profile.server, profile.port, profile.bouncer_network) == (
+                conn.profile.server,
+                conn.profile.port,
+                network.ident,
+            ):
+                self.say(f"{network.name} is already a server of its own: {profile.name}.")
+                return
+        names = [profile.name for profile in frame.settings.servers]
+        frame.add_server_profile(conn.bouncer.profile_for(network, names))
+
     def channel_noise(self, argument: str) -> None:
         """/channelnoise all|recent|none (release 2.6): which joins, leaves and nickname
         changes the channel you are in shows. On its own it says which; next goes on
@@ -666,6 +706,8 @@ class TypedCommands:
             self.channel_noise(argument)
         elif command == "missed":
             frame.missed.open()
+        elif command == "bouncer":
+            self.bouncer(argument, connection)
         elif command == "channelsettings":
             channel_settings_window.command(frame, argument, connection)
         elif command == "info":

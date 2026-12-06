@@ -52,6 +52,8 @@ class ServerProfile:
     alt_nicks: str = ""  # second-choice nicknames, separated by commas, tried in turn if yours is taken
     regain: bool = False  # with a password: ask NickServ for your nickname back if someone has it
     connect_commands: str = ""  # lines such as /msg ChanServ invite #private, sent after connecting
+    # Release 2.9: the network on a soju bouncer this server binds to (bouncer.py), or blank.
+    bouncer_network: str = ""
 
 
 @dataclass(frozen=True)
@@ -94,6 +96,7 @@ class Settings:
     speak_shown_only: bool = False  # with separate windows: speak only the one you are in, and mentions
     people_list: bool = False  # the people in the channel you are in, beside the messages (people_support.py)
     people_enter_query: bool = False  # Enter on a name talks privately, instead of typing the name
+    bouncers: bool = False  # ZNC and soju: quiet playback, *status, soju's networks (release 2.9)
     op_menu_when_op: bool = False  # the people menu's operator choices only where you are one (2.8)
     # Your own shortcut keys, on top of the ones the program comes with (/bind, key_bindings.py):
     # (key, command), and an empty command means the key does nothing.
@@ -239,6 +242,9 @@ def validate_profile(
             f"Give at most {MAX_CONNECT_COMMANDS} lines to send after connecting.",
             "connect_commands",
         )
+    bouncer_network = str(boxes.get("bouncer_network", "")).strip()
+    if any(c.isspace() or c == "\0" for c in bouncer_network):
+        return None, "The bouncer network cannot contain spaces.", "bouncer_network"
     certificate = str(boxes.get("certificate", "")).strip().strip('"')
     if certificate:
         problem = client_certificate.check(certificate)
@@ -262,6 +268,7 @@ def validate_profile(
         alt_nicks=", ".join(alt_nicks),
         regain=bool(boxes.get("regain", False)),
         connect_commands="\n".join(commands),
+        bouncer_network=bouncer_network,
     )
     return profile, None, None
 
@@ -320,6 +327,7 @@ def clean_profile(
                 :MAX_CONNECT_COMMANDS
             ]
         ),
+        bouncer_network="".join(pick("bouncer_network").split()),
     )
 
 

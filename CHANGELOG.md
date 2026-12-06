@@ -1294,15 +1294,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.9: bouncers (ZNC and soju)
+
+- **New setting, off at first:** "Bouncers (ZNC, soju): play back saved messages quietly, and offer soju's networks" (Window tab, Alt+U). Everything below waits for it, so nothing changes for anyone not using a bouncer.
+- **Played-back messages** are shown as history, not spoken one by one, then said as one line: "112 messages played back in #python." F9 and the review keys read them. This covers ZNC's IRCv3 playback batch and older ZNC's "Buffer Playback..." lines, which are no longer shown themselves.
+- **ZNC's *status** (and its other *modules) answer as server messages, "*status: ...", not as a private conversation. Only from ZNC's own address, so someone calling themselves *status cannot pretend.
+- **soju's network list** (IRCv3 soju.im/bouncer-networks): **/bouncer** lists the networks; **/bouncer add name** adds one as a server of its own, through the same bouncer, saved and connected. The plan had them appear by themselves; adding each yourself keeps your server list yours. A new box in the server window, "Bouncer network" (Alt+U), holds which network a server binds to (BOUNCER BIND). Ticking the setting takes effect at the next connect.
+- **Fixed:** shortcut keys let go of their ids, so after many windows had been opened, wx could give the same id to something else and a key would stop working. They are kept now, and the log reader's Control+F too. Found because the automatic tests began to trip on it.
+- Help (F1) and Control+K both have it.
+- Version 2.9 in the window title, the version answer, and the release.
+- 999 automatic tests, 13 of them new. Tested against a pretend ZNC and soju.
+
+**Your checklist** (needs a bouncer)
+
+- [ ] Tick Bouncers in settings (Window tab, Alt+U) and connect to your ZNC or soju. Instead of hearing every missed message, you hear "N messages played back in" each channel. F9 reads them.
+- [ ] On ZNC, type /msg *status help: the answers are said as server messages, not a new conversation.
+- [ ] On soju, type /bouncer: you hear its networks. /bouncer add and one's name: it is added as a server and connects.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.8. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.8. Release 2.9 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.8 you have.
 
-## Quick reference for version 2.8
+## Quick reference for version 2.9
 
 ### Keys
 
@@ -1378,6 +1397,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /addline: keep the line you typed, to send with the next ones
 - /channelsettings [#channel]: the channel's topic, modes and bans in a window
 - /ban name: ban someone from the channel you are in
+- /bouncer [add name]: the networks on a soju bouncer, or add one as a server
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

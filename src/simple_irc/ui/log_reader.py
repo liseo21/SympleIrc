@@ -156,7 +156,7 @@ class PickDialog(wx.Dialog):
         self.open_button.Bind(wx.EVT_BUTTON, lambda event: self.open())
         self.search_button.Bind(wx.EVT_BUTTON, lambda event: self.ask_search())
         if search:
-            find_id = wx.NewIdRef()
+            find_id = self.find_id = wx.NewIdRef()  # kept, so wx does not give it out again
             self.Bind(wx.EVT_MENU, lambda event: self.ask_search(), id=find_id)
             self.SetAcceleratorTable(wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("F"), find_id)]))
         buttons = wx.BoxSizer(wx.HORIZONTAL)

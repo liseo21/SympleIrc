@@ -67,6 +67,10 @@ class ServerDialog(wx.Dialog):
             size=(-1, 70),
             name="Commands to send after connecting",
         )
+        bouncer_label = wx.StaticText(
+            self, label="Bo&uncer network to use, on a soju bouncer (blank for none)"
+        )
+        self.bouncer_box = wx.TextCtrl(self, value=profile.bouncer_network, name="Bouncer network")
         self.auto_box = wx.CheckBox(self, label="Connect &when the program starts")
         self.auto_box.SetValue(profile.autoconnect)
         self.regain_box = wx.CheckBox(
@@ -89,6 +93,7 @@ class ServerDialog(wx.Dialog):
             (certificate_label, self.certificate_box),
             (proxy_label, self.proxy_box),
             (commands_label, self.commands_box),
+            (bouncer_label, self.bouncer_box),
         ]:
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(box, 1, wx.EXPAND)
@@ -105,6 +110,7 @@ class ServerDialog(wx.Dialog):
             "proxy": self.proxy_box,
             "alt_nicks": self.alt_box,
             "connect_commands": self.commands_box,
+            "bouncer_network": self.bouncer_box,
         }
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
 
@@ -146,6 +152,7 @@ class ServerDialog(wx.Dialog):
                 "alt_nicks": self.alt_box.GetValue(),
                 "regain": self.regain_box.GetValue(),
                 "connect_commands": self.commands_box.GetValue(),
+                "bouncer_network": self.bouncer_box.GetValue(),
             },
             self.other_names,
         )

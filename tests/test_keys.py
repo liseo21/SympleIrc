@@ -36,7 +36,7 @@ class KeyTextTests(unittest.TestCase):
                 self.assertEqual(parse_key(typed), kept)
 
     def test_not_keys(self):
-        for typed in ("", "Ctrl", "Ctrl+Shift", "Ctrl+Enter", "Ctrl+é", "Ctrl+JK", "F13", "Ctrl+Up"):
+        for typed in ("", "Ctrl", "Ctrl+Shift", "Ctrl+Home", "Ctrl+é", "Ctrl+JK", "F13", "Ctrl+Up"):
             with self.subTest(typed):
                 self.assertIsNone(parse_key(typed))
 

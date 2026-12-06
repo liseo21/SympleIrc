@@ -128,6 +128,9 @@ class SettingsDialog(wx.Dialog):
             settings.quiet_mode,
         )
         self.own_box = self.check(page, "Speak your o&wn messages (Alt+W in the window)", settings.speak_own)
+        self.parts_box = self.check(
+            page, "Say how many &parts a long message of yours was sent in", settings.say_parts
+        )
         self.short_links_box = self.check(
             page, "Say &links as just their site, such as: link to example.com", settings.short_links
         )
@@ -145,6 +148,7 @@ class SettingsDialog(wx.Dialog):
             [
                 self.speak_new_box,
                 self.own_box,
+                self.parts_box,
                 self.quiet_box,
                 self.quiet_own_box,
                 self.hear_typing_box,
@@ -185,6 +189,11 @@ class SettingsDialog(wx.Dialog):
         self.echo_box = self.check(
             page, "Show your messages as the server sends them back (ec&ho, IRCv3)", settings.echo_messages
         )
+        self.paste_box = self.check(
+            page,
+            "As&k before sending several pasted lines (otherwise only the first is pasted)",
+            settings.ask_paste,
+        )
         self.whois_window_box = self.check(
             page,
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
@@ -202,6 +211,7 @@ class SettingsDialog(wx.Dialog):
                 self.history_box,
                 self.echo_box,
                 self.whois_window_box,
+                self.paste_box,
             ],
         )
 
@@ -736,6 +746,8 @@ class SettingsDialog(wx.Dialog):
             chat_arrows=self.chat_box.GetValue(),
             repeat_shortcuts=self.repeat_box.GetValue(),
             speak_own=self.own_box.GetValue(),
+            say_parts=self.parts_box.GetValue(),
+            ask_paste=self.paste_box.GetValue(),
             short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),

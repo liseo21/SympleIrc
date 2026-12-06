@@ -129,6 +129,9 @@ class Settings:
     # Release 2.6, /channelnoise: (the server's id, the channel in small letters, "recent" or
     # "none") for each channel not showing all joins, leaves and nickname changes.
     channel_noise: tuple[tuple[str, str, str], ...] = ()
+    # Release 2.7, sending safely:
+    say_parts: bool = False  # say "Sent in 3 parts" when a long message is split
+    ask_paste: bool = False  # pasting several lines asks whether to send them (paste_lines.py)
     missed_summary: bool = False  # coming back says what you missed while away (missed.py, release 2.5)
 
 

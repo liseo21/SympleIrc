@@ -56,6 +56,7 @@ from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
+from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
@@ -98,6 +99,7 @@ class MainFrame(wx.Frame):
         self.buffers = Buffers(self)
         self.people = PeopleList(self)
         self.missed = Missed(self)  # Control+M: mentions and private messages (release 2.5)
+        self.several = SeveralLines(self)  # pasting lines, and Control+Enter (release 2.7)
         self.notify = NotifySupport(self)  # /notify, the friends list
         self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.auto_away = AutoAway(self)  # marking you away after a while unused
@@ -158,6 +160,7 @@ class MainFrame(wx.Frame):
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
         self.input_box.Bind(wx.EVT_KEY_DOWN, self.typing.on_key)
         self.input_box.Bind(wx.EVT_TEXT, self.typing.on_text)
+        self.input_box.Bind(wx.EVT_TEXT_PASTE, self.several.on_paste)
         self.shortcuts = Shortcuts(self)
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)

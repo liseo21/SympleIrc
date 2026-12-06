@@ -280,7 +280,8 @@ class ShortcutTests(WindowTestCase):
         for name in ("LinksDialog", "NamesDialog", "TextEntryDialog"):
             self.assertIn(name, self.shown)
         self.assertIn("https://example.com", self.copied)
-        self.assertIn("bob", self.frame.input_box.GetValue())
+        # Control+Enter (/addline) kept the name the names window typed, to send with the next line.
+        self.assertIn("bob", self.frame.input_box.GetValue() + " ".join(self.frame.several.kept))
 
     def test_settings_switch_the_repeat_shortcuts(self):
         frame = self.frame

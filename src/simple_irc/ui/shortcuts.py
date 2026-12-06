@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 MODIFIER_FLAGS = {"Ctrl": wx.ACCEL_CTRL, "Alt": wx.ACCEL_ALT, "Shift": wx.ACCEL_SHIFT}
-KEY_CODES = {"PageUp": wx.WXK_PAGEUP, "PageDown": wx.WXK_PAGEDOWN, "Tab": wx.WXK_TAB}
+KEY_CODES = {"PageUp": wx.WXK_PAGEUP, "PageDown": wx.WXK_PAGEDOWN, "Tab": wx.WXK_TAB, "Enter": wx.WXK_RETURN}
 KEY_CODES |= {f"F{n}": getattr(wx, f"WXK_F{n}") for n in range(1, 13)}
 
 

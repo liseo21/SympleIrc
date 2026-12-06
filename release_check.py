@@ -170,6 +170,7 @@ TYPED = [
     "/update",
     "/channelnoise next",
     "/channelnoise all",
+    "/addline",
     "/servers",
     "/server Local",
     "/copylink 1",

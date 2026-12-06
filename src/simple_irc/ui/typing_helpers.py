@@ -108,6 +108,8 @@ class TypingHelpers:
             self.frame.input_box.Navigate(wx.NavigationKeyEvent.IsBackward)
             return
         self.choices = []
+        if code == wx.WXK_ESCAPE and plain and self.frame.several.discard():
+            return  # kept Control+Enter lines thrown away (release 2.7)
         if plain and not event.ShiftDown() and code in (wx.WXK_UP, wx.WXK_DOWN):
             box = self.frame.input_box
             line = self.history.older(box.GetValue()) if code == wx.WXK_UP else self.history.newer()

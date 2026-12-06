@@ -16,6 +16,7 @@ FINISH = " ..."  # a command ending in this is put in the typing box, not run
 MODIFIERS = ("Ctrl", "Alt", "Shift")  # in the order they are written
 MODIFIER_WORDS = {"ctrl": "Ctrl", "control": "Ctrl", "ctl": "Ctrl", "alt": "Alt", "shift": "Shift"}
 NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgdn": "PageDown", "tab": "Tab"}
+NAMED_KEYS |= {"enter": "Enter", "return": "Enter"}
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
 
 MAX_BINDINGS = 200  # most of your own key choices kept
@@ -88,6 +89,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F7", "/soundvolume down", ""),
     ("Ctrl+F8", "/soundvolume up", ""),
     ("Ctrl+F6", "/channelsound next", ""),
+    # Release 2.7: a message of several lines.
+    ("Ctrl+Enter", "/addline", ""),
     # Release 2.6: busy channels made calm.
     ("Ctrl+E", "/channelnoise next", ""),
     # Release 2.5: what you missed.

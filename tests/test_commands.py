@@ -276,6 +276,7 @@ class SpeakOwnCommandTests(unittest.TestCase):
             frame.scripting.engine = None
             frame.servers.active = conn
             frame.buffers.in_status_window.return_value = False
+            frame.several.take.return_value = []  # no lines kept with Control+Enter
             TypedCommands(frame).on_enter(None)  # pyright: ignore[reportArgumentType]
             self.assertEqual(conn.sent, ["PRIVMSG #test :hello all"])
             self.assertEqual(conn.frame.last().text, "You: hello all")

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.6: RELEASE NOTES
+SIMPLE IRC CLIENT 2.7: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,13 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.7
+
+- Control+Enter, or /addline, keeps the line you typed so you can type the
+  next; Enter sends them all.
+- Settings, both off at first: ask before sending several pasted lines (Window
+  tab), and say how many parts a long message was sent in (Speech tab).
 
 NEW IN 2.6
 

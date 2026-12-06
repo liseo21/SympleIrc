@@ -84,6 +84,8 @@ HELP = (
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
     "Slash join, a channel and its password, joins a channel that needs one, and offers to remember it. "
+    "Control Enter, or slash addline, keeps the line you typed and lets you type the next; "
+    "Enter sends them all, and Escape throws them away. "
     "Control E, or slash channelnoise, goes through showing all joins and leaves in the channel "
     "you are in, only those of people who talked recently, or none. "
     "Control M, or slash missed, lists every mention and private message, newest first; "
@@ -207,6 +209,7 @@ COMMANDS = (
     "info",
     "missed",
     "channelnoise",
+    "addline",
 )
 
 
@@ -222,6 +225,14 @@ class TypedCommands:
     def on_enter(self, event: wx.CommandEvent) -> None:
         frame = self.frame
         text = frame.input_box.GetValue().strip()
+        kept = frame.several.take()  # lines kept with Control+Enter (release 2.7)
+        if kept:
+            frame.input_box.Clear()
+            lines = [*kept, text] if text else kept
+            for line in lines:
+                frame.typing.history.add(line)
+            self.send_lines(lines)
+            return
         if not text:
             return
         conn = frame.servers.active
@@ -232,6 +243,25 @@ class TypedCommands:
         if text.startswith("/"):
             self.handle(text)
             return
+        self.send_text(text)
+
+    def send_lines(self, lines: list[str]) -> None:
+        """Send several lines as messages, one after another: pasted, or kept with
+        Control+Enter. None is run as a command, even one starting with /."""
+        frame = self.frame
+        conn = frame.servers.active
+        if conn is None:
+            self.say(NO_SERVER)
+            return
+        if not conn.channel or (not conn.connected and not conn.channel.startswith("=")):
+            self.say("Those lines were not sent: you are not connected and in a channel or conversation.")
+            return
+        for line in lines:
+            self.send_text(line)
+
+    def send_text(self, text: str) -> None:
+        """Send what you typed to the channel or conversation you are in, as a message."""
+        frame = self.frame
         conn = frame.servers.active
         if conn is None:
             self.say(NO_SERVER)
@@ -257,7 +287,8 @@ class TypedCommands:
         if not conn.connected and not (conn.channel or "").startswith("="):  # a direct chat needs no server
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
-            if not conn.send_chat(conn.channel, text):
+            parts = conn.send_chat(conn.channel, text)
+            if not parts:
                 return  # a direct chat that has ended, which it said
             logged = f"{conn.nick}: {text}"
             if private:
@@ -265,6 +296,8 @@ class TypedCommands:
                 conn.show_own("You to " + who + ": " + text, conn.channel, logged)
             else:
                 conn.show_own(conn.channel_label(conn.channel, "You: " + text), conn.channel, logged)
+            if parts > 1 and frame.settings.say_parts:
+                frame.review.speak_now(f"Sent in {parts} parts.")
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
@@ -617,6 +650,8 @@ class TypedCommands:
             frame.spelling.command(argument)
         elif command == "actions":
             actions_dialog.open_actions(frame, argument)
+        elif command == "addline":
+            frame.several.add_line()
         elif command == "channelnoise":
             self.channel_noise(argument)
         elif command == "missed":

@@ -97,6 +97,8 @@ And whatever the choice, a **netsplit** (a server dropping, and dozens leaving a
 
 ## Version 2.7: sending safely: long messages and pasted lines
 
+**Done**, 6 December 2026, waiting for your checklist. Both new settings are off at first. Control+Enter keeps a line rather than putting a new line in the box, and IRCv3 multiline is left for later: lines always go as separate messages.
+
 **What you get:**
 - **Long messages** are split at a space before the server's limit, instead of being cut off, and NVDA says "Sent in 3 parts".
 - **Pasting several lines** into the typing box asks first: "Send 12 lines to #python?", with Send, Send as one line, and Cancel. They go out at a pace that does not get you thrown off for flooding (send_pacer.py already does this).

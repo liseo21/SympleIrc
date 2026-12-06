@@ -748,20 +748,22 @@ class ServerConnection:
 
     # ---- sending -------------------------------------------------------------------
 
-    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> bool:
+    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> int:
         """Send a message, split into as many lines as it takes. A line to the
         server can only be 512 bytes, and the server adds your full address
         when passing it on, so each piece leaves room for that. A direct chat
-        (=name) goes straight to that person instead."""
+        (=name) goes straight to that person instead. Returns how many parts it
+        was sent in (release 2.7), or 0 if it could not be sent."""
         if is_direct(target):
             return self.dcc.send_chat(target, text, action)  # False if it is not open
         target, text = sendable(target), sendable(text)
         room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
         if action:
             room -= len("\x01ACTION \x01")
-        for piece in split_text(text, max(room, 100)):
+        pieces = split_text(text, max(room, 100))
+        for piece in pieces:
             self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
-        return True
+        return len(pieces)
 
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are

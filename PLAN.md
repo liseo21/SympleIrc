@@ -70,7 +70,7 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.5: what you missed (Control+M)
 
-**Done**, 6 December 2026, waiting for your checklist. The summary when you come back is a setting on the Away tab, off at first. Also in the File menu.
+**Done**, 6 December 2026, and confirmed by you with NVDA. The summary when you come back is a setting on the Away tab, off at first. Also in the File menu.
 
 **What you get:**
 - **Control+M, or /missed,** opens every mention and private message since the program started, newest first, each read as "bob in #python, 3 minutes ago: Apple, are you there?". Enter goes to that place, and to that line. Alt+C clears the list.

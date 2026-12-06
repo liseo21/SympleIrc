@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.0: USER GUIDE
+SIMPLE IRC CLIENT 2.1: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -11,7 +11,7 @@ for the heading.
 
 STARTING IT
 
-Run SimpleIRC-2.0-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-2.1-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -47,6 +47,13 @@ message to the channel or person you are talking to.
 New messages are spoken as they arrive. Alt+S turns that on and off, and it
 is remembered next time (it is also in settings, on the Speech tab).
 F1, or /help, says the most useful keys. /keys lists every key.
+
+Control+K, or /actions, finds anything the program can do. Type a few words,
+such as "sound louder" or "join", and the list below narrows to what matches,
+each with its key, such as "Make the sound pack louder, Control+F8". Down
+goes to the list; Enter does the one chosen (the first, until you choose
+another). One that needs more, such as joining a channel, is put in the
+typing box for you to finish. It is also in the File menu.
 
 
 HEARING MESSAGES AGAIN

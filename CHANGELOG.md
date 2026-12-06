@@ -1132,15 +1132,38 @@ You chose five of my suggestions: more sounds, hearing them before choosing, a v
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.1: find any action by name (Control+K)
+
+The first version of the plan to 3.0. The program has about 70 keys and 50 commands, and now none of them need remembering.
+
+- **Control+K, or /actions,** opens "Find an action": a search box (Alt+S), then the list of every action (Alt+A), 111 of them. Each is read as "Make the sound pack louder, Control+F8 (/soundvolume up)": what it does, its key if it has one, and the command to type.
+- **Typing narrows the list** to actions with every word you type, in what they do, their key or their command, so "louder", "control+k" and "/join" all work. The list's label says how many match.
+- **Enter does the chosen one,** from the search box or the list: the first match, until you arrow to another. Alt+D does it too, and Escape closes the window. An action that needs more, such as "Join a channel", is put in the typing box for you to finish, the same as its key.
+- **Your own keys show:** a key you gave a command with /bind is read with that action, or as "Your key" if it is something not in the list. A key you took away is not said. The repeat keys and the separate windows keys are only said when they are switched on.
+- **/actions and words** opens it already searched, such as /actions sound.
+- **In the File menu** too: Find an action (Control+K).
+- F1's help mentions Control+K near the start and at the end.
+- Version 2.1 in the window title, the version answer, and the release.
+- 880 automatic tests, 16 of them new. One checks that every command and every key the program comes with has an action in the list, so a new one can never be left out.
+
+**Your checklist**
+
+- [ ] Control+K: NVDA says "Find an action" and the search box. Type "louder": the list says 1 match. Enter: the sound pack gets louder.
+- [ ] Control+K, type "join", Down, arrow through the join actions, Enter on "Join a channel": the typing box has /join in it.
+- [ ] Control+K, type "control+f": you hear which actions use Control+F keys.
+- [ ] Alt+F for the File menu: "Find an action" is the first item.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.0. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.0. Release 2.1 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.0 you have.
 
-## Quick reference for version 2.0
+## Quick reference for version 2.1
 
 ### Keys
 
@@ -1171,6 +1194,7 @@ You chose five of my suggestions: more sounds, hearing them before choosing, a v
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
 - In the typing box: Up and Down for what you typed before, Tab to finish a name.
 - With separate windows on (settings, Window tab, Alt+B): Alt+N the Windows list, Control+Tab and Control+Shift+Tab the next and previous window, Alt+1 to 9 straight to one.
+- Control+K: find any action by name, and do it.
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
@@ -1218,6 +1242,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /readlog [channel]: read your chat logs in the program, or only one channel's
 - /spell [text]: the misspelt words in the typing box, or in that text
 - /update: whether a new version is out, once this copy has an address to ask
+- /actions [words]: find any action by name
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]

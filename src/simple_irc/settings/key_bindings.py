@@ -88,6 +88,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F7", "/soundvolume down", ""),
     ("Ctrl+F8", "/soundvolume up", ""),
     ("Ctrl+F6", "/channelsound next", ""),
+    # Release 2.1: finding any action by name.
+    ("Ctrl+K", "/actions", ""),
     # Version 42: IRCv3.
     ("F9", "/history", ""),
     # Separate windows, when they are on (buffers_support.py).

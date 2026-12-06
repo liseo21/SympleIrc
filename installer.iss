@@ -1,8 +1,8 @@
 ; The installer (release 2.0), built by build_exe.py with Inno Setup 6:
 ;
-;     ISCC.exe /DAppVersion=2.0 /DSourceDir=dist\SimpleIRC-2.0 /DOutputDir=dist installer.iss
+;     ISCC.exe /DAppVersion=2.1 /DSourceDir=dist\SimpleIRC-2.1 /DOutputDir=dist installer.iss
 ;
-; It makes dist\SimpleIRC-2.0-setup.exe. That asks whether to install for everyone
+; It makes dist\SimpleIRC-2.1-setup.exe. That asks whether to install for everyone
 ; (Program Files, which Windows asks you to allow) or only for you, adds the
 ; program and its user guide to the Start menu, and a desktop shortcut only if
 ; you tick it. Windows' installed apps list uninstalls it, and asks whether to

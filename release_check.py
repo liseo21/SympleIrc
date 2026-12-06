@@ -148,7 +148,7 @@ sys.excepthook = lambda *info: errors.append(repr(info[1]))
 
 # Commands that open a window and wait for you are left out; the hidden window
 # tests answer those. Everything else runs.
-WAITS = {"/links", "/people", "/find", "/settings", "/quit", "/list", "/readlog"}
+WAITS = {"/links", "/people", "/find", "/settings", "/quit", "/list", "/readlog", "/actions"}
 TYPED = [
     "/help",
     "/soundvolume up",

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.0: RELEASE NOTES
+SIMPLE IRC CLIENT 2.1: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,12 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.1
+
+- Control+K finds anything the program can do by name: type a few words, and
+  each match is read with its key. Enter does it. Also /actions, and in the
+  File menu.
 
 NEW IN 2.0
 

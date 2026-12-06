@@ -14,7 +14,7 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, SPEECH_MODES
-from simple_irc.ui import channel_list_dialog
+from simple_irc.ui import actions_dialog, channel_list_dialog
 from simple_irc.ui.links_support import copy_to_clipboard
 
 if TYPE_CHECKING:
@@ -26,6 +26,8 @@ NO_SERVER = "No server is set up. Press Control+comma to add one."
 HELP = (
     "Commands: /join channel, /part, /nick newname, /msg name message, "
     "/me action, /quit. Anything else you type is sent to the channel. "
+    "Control K, or slash actions, finds anything the program can do by name, with its key, "
+    "and does it. "
     "Every shortcut key does the same as a command you can type, so anything a key does can be typed. "
     "Control 1 to 9 repeat the latest messages. Control 0 repeats the last mention. "
     "Slash repeat number, or slash repeat mention, does the same. "
@@ -134,7 +136,7 @@ HELP = (
     "Slash notify add name puts someone on your friends list for the server you are on: "
     "you hear when they come online and go offline. Slash notify remove name takes them off. "
     "F4, or slash notify, says who on your list is online, and slash notify list says everyone on it. "
-    "Slash help says all this again."
+    "Slash help says all this again, and Control K finds any action by name."
 )
 
 
@@ -191,6 +193,7 @@ COMMANDS = (
     "readlog",
     "spell",
     "update",
+    "actions",
 )
 
 
@@ -566,6 +569,8 @@ class TypedCommands:
             frame.log_reader.open(argument)
         elif command == "spell":
             frame.spelling.command(argument)
+        elif command == "actions":
+            actions_dialog.open_actions(frame, argument)
         elif command == "update":
             frame.updates.command(argument)
         elif command in ("servers", "server", "connect", "disconnect"):

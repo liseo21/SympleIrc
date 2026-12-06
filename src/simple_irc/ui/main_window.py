@@ -353,6 +353,7 @@ class MainFrame(wx.Frame):
 
     def build_menu(self) -> None:
         menu = wx.Menu()
+        actions_item = menu.Append(wx.ID_ANY, "Find an &action... (Control+K)")
         settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
@@ -363,6 +364,7 @@ class MainFrame(wx.Frame):
         self.SetMenuBar(bar)
         # Like the shortcuts, each menu item runs a slash command (shortcuts.py).
         self.menu_commands = {
+            actions_item.GetId(): "/actions",
             settings_item.GetId(): "/settings",
             folder_item.GetId(): "/scriptsfolder",
             logs_item.GetId(): "/logs",

@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 2.0
+SIMPLE IRC CLIENT, version 2.1
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-2.0-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-2.1-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -158,6 +158,8 @@ ui: the window, and what you hear
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
     channel_list_dialog.py  The channel list window, F11 and /list.
+    actions.py           Every action the program can do, said in words.
+    actions_dialog.py    Control+K: finding an action by name, and doing it.
     notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
@@ -249,8 +251,8 @@ The .venv folder is only for these tools. The program itself does not need it.
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.0, its zip,
-                                                      and SimpleIRC-2.0-setup.exe
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-2.1, its zip,
+                                                      and SimpleIRC-2.1-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

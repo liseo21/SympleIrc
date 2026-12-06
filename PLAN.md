@@ -1,4 +1,198 @@
-# Plan: what comes after version 1.3
+# Plan: from 2.0 to a complete, simple IRC client (3.0)
+
+Written 6 December 2026, after every version up to 2.0 was confirmed. Simple IRC Client already does the everyday things well: talking, many servers, speech you can tune, sounds, links, logs, friends, DCC, scripts and an installer. What follows fills in what people expect from a full IRC client, while keeping it easy: each addition should make the program simpler to use, not only bigger.
+
+Twelve versions, in the order I would make them, and then 3.0. Each is made, tested and committed the same way as before, with a checklist in CHANGELOG.md for you to try with NVDA and "mark as past".
+
+The same rules hold for every version:
+
+- **Hotkeys over typing**: everything common gets a key.
+- **Every key has a command**, enforced by test_keys.
+- **New behaviour is off by default**, unless it only adds something that did nothing before.
+- **Safety first**: nothing from a server or another person can make the program open, run or send anything on its own.
+- **No new dependencies** unless a version says otherwise and you agree first.
+
+Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, Control+I, Control+G and Control+B. F2 and Control+Shift+Z stay free for your own /bind choices.
+
+---
+
+## Version 2.1: find any action by name (Control+K)
+
+**Done**, 6 December 2026, waiting for your checklist. Also in the File menu, and each action is read with the command to type as well as its key, so the list teaches both.
+
+**Why first:** the program has about 70 keys and 50 commands. Nobody remembers them all, and the help is one long paragraph. This makes everything findable, and teaches the keys as you go.
+
+**What you get:** Control+K, or /actions, opens a search box with a list below it. Type a few letters, such as "vol", and the list narrows to "Make the sound pack louder, Control+F8" and "Make the sound pack quieter, Control+F7". Enter does it. Every action is there, each with its key read after its name, and with your own /bind keys too.
+
+**How:** a new `ui/actions_dialog.py`, and a short description for every command, kept beside the command list. A test makes sure no command is missing one. F1 stays the spoken help, and its last sentence points to Control+K.
+
+**Your checklist:** Control+K, type "join", hear the join actions, Enter on one.
+
+---
+
+## Version 2.2: choosing a network, and a friendlier first start
+
+**What you get:**
+- **The first start** asks your nickname as now, then offers a list of well-known networks instead of always using Libera: Libera.Chat, OFTC, EFnet, IRCnet, Rizon, DALnet, Undernet, QuakeNet and hackint, each said with a few words about it. Then it offers a channel to start in (#libera on Libera, for example), or none.
+- **The Servers tab** gets "Add from the list of networks...", so nobody has to know addresses and ports. Secure connections (TLS) are used wherever the network offers them.
+- **Registering your nickname**: /register, or a button on the server's window, explains what registering is, then asks for an email address and a password, and sends them to NickServ for you. The password is kept as a saved password is today (locked), so signing in afterwards just works.
+
+**Needs care:** network addresses change now and then, so the list is one small file in the program, easy to update.
+
+**Your checklist:** a fresh start with no settings (I make a throwaway one for you): choose OFTC, and you are connected there.
+
+---
+
+## Version 2.3: when your nickname is taken, and commands on connect
+
+**What you get:**
+- **Second-choice nicknames** on each server, such as Apple_ and Apple2. Used one after another if your nickname is in use. If you sign in with a password and someone has your nickname, the program asks NickServ to give it back (REGAIN), and says so.
+- **Channel keys**: a channel that needs a password is written "#secret key" in the server's channel list, and joining with /join #secret key remembers it if you say so.
+- **Commands after connecting**, for each server: a box on the server's window for lines such as /msg ChanServ invite #private, sent in order once you are signed in, before the channels are joined. Nothing in them is ever run from a server or another person.
+
+**Your checklist:** connect twice to the same network with the same nickname: the second one becomes Apple_ and says so.
+
+---
+
+## Version 2.4: who someone is (Control+I)
+
+**What you get:** Control+I on a name in the people list, or Control+Shift+W and a name, opens a small window instead of lines in the messages: nickname, real name, the account they are signed in with, the channels you share, how long they have been idle, whether they are away and why, and whether their connection is secure. Each is one line in a list, read one at a time. Buttons: Talk privately, Ask their client (CTCP version), Add as a friend, Ignore. Escape closes it.
+
+**Your checklist:** Control+I on someone in a busy channel, arrow through, then Talk privately.
+
+---
+
+## Version 2.5: what you missed (Control+M)
+
+**What you get:**
+- **Control+M, or /missed,** opens every mention and private message since the program started, newest first, each read as "bob in #python, 3 minutes ago: Apple, are you there?". Enter goes to that place, and to that line. Alt+C clears the list.
+- **Coming back:** when auto-away or /back marks you back, NVDA says "While you were away: 3 mentions and 2 private messages. Control M to read them."
+
+**Your checklist:** have someone mention you while you are away, come back, hear the summary, Control+M, Enter.
+
+---
+
+## Version 2.6: busy channels made calm (Control+E)
+
+**What you get:** in a big channel, most lines are people joining, leaving and changing nicknames. For each channel, Control+E, or /channelnoise, goes through:
+- **show all** (as now);
+- **only people who talked recently** (in the last 10 minutes), the way HexChat's smart filter does;
+- **none**: joins, leaves and nickname changes are hidden.
+
+And whatever the choice, a **netsplit** (a server dropping, and dozens leaving at once) becomes one line, "Netsplit: 43 people left", and their coming back another. Hidden lines are still in the review buffer and the chat logs.
+
+**Your checklist:** a busy channel on Libera, Control+E until "only people who talked recently", and the joins stop.
+
+---
+
+## Version 2.7: sending safely: long messages and pasted lines
+
+**What you get:**
+- **Long messages** are split at a space before the server's limit, instead of being cut off, and NVDA says "Sent in 3 parts".
+- **Pasting several lines** into the typing box asks first: "Send 12 lines to #python?", with Send, Send as one line, and Cancel. They go out at a pace that does not get you thrown off for flooding (send_pacer.py already does this).
+- **Control+Enter** puts a new line in what you are typing, for a message of several lines on purpose. On servers that offer IRCv3 multiline, it is sent as one message; elsewhere, as separate lines.
+
+**Your checklist:** paste three lines into the typing box and hear the question; type a very long message and hear "sent in 2 parts".
+
+---
+
+## Version 2.8: tools for channel operators (Control+R)
+
+**What you get:** Control+R, or /channelsettings, opens a window for the channel you are in:
+- **The topic**, in a box you can change if you are allowed to.
+- **The modes** as checkboxes: invite only, moderated, no messages from outside, only operators change the topic, secret, a key and a limit on people.
+- **The ban list**, the exceptions and the invite list, with Remove buttons.
+
+The people list's menu gets Make operator, Give voice, Kick, and Ban, each only when you are an operator there. Ban and Kick ask first, and Kick asks the reason. Nothing changes until you press OK, and each change is sent as the MODE line /mode would send.
+
+**Your checklist:** in a channel of your own (join #apple-test-yourname to make one), Control+R, tick moderated, OK, and hear the mode change.
+
+---
+
+## Version 2.9: bouncers (ZNC and soju)
+
+**Why:** many people stay connected all the time through a bouncer, and read what they missed when they come back.
+
+**What you get:**
+- **The messages a bouncer plays back** when you connect are shown as history, not spoken one by one: "112 messages played back in #python", then F9 and the review keys read them.
+- **soju's network list** (IRCv3 bouncer-networks): each network on the bouncer appears as a server of its own, connected through the one bouncer.
+- **ZNC's *status** answers are said as server messages, not as a private conversation.
+
+**Needs you:** a bouncer to try it with. I test against a pretend one.
+
+---
+
+## Version 2.10: take your settings with you
+
+**What you get:**
+- **Back up and restore**: on the Servers tab, "Back up my settings..." makes one zip file of your settings, sounds, scripts and spelling words (chat logs if you tick them). "Restore..." puts one back, after asking. Saved passwords are locked to your Windows account, so they are left out, and the backup says so.
+- **Portable mode**: an empty file called portable.txt beside SimpleIRC.exe (from the zip) keeps everything in a SimpleIRC-data folder beside it, for running from a USB stick. The installer never does this.
+
+**Your checklist:** back up, change a setting, restore, and it is back.
+
+---
+
+## Version 2.11: other screen readers, and braille
+
+**Why:** the speech library already knows JAWS, Narrator, ZoomText, System Access and the Windows voices (SAPI and OneCore), not only NVDA. Today the program uses whichever it finds.
+
+**What you get:**
+- **On the Speech tab, "Speak with"**: automatic (as now), NVDA, JAWS, Narrator or a Windows voice. With a Windows voice, its speed and the voice itself can be chosen there too.
+- **Braille:** where the screen reader supports it, new messages also go to the braille display, with a checkbox to switch that off.
+
+**Needs you, or a friend:** I cannot run JAWS here. NVDA and the Windows voices I can test; JAWS needs someone who has it.
+
+---
+
+## Version 2.12: reading colours and formatting (Control+G and Control+B)
+
+**What you get:**
+- **Reading:** IRC messages can be bold, coloured or underlined. Today all of it is taken out. A choice on the Speech tab says it where it matters, such as "bold: important", or leaves it out (as now).
+- **Writing:** in the typing box, Control+B starts or ends bold, and Control+G opens a short list of colours to choose from. Each is said as you put it in, and other people see the formatting.
+
+**Your checklist:** Control+B, type a word, Control+B, Enter, and someone with HexChat sees it bold.
+
+---
+
+## Version 3.0: a complete simple IRC client
+
+**What you get:** everything above, installed by the installer, and:
+- **A new user guide** written as a tutorial first: "Your first five minutes", "Talking to someone privately", "Finding channels", "Making it quieter". The reference parts stay after it.
+- **A fresh review** of all the code by a separate reviewer for safety and mistakes, as before release 1.0, with everything it finds fixed first.
+- **Signing**, if you have a certificate by then, so Windows no longer warns about the installer.
+- **The update check**, switched on, if there is an address for it by then.
+
+**Your checklist:** a fresh install on a computer that has never had the program, following only the new guide.
+
+---
+
+## The order, and why
+
+| Version | What | Why there |
+|---|---|---|
+| 2.1 | Find any action (Control+K) | Makes everything that follows easy to find |
+| 2.2 | Networks, first start, registering | The first five minutes, for new people |
+| 2.3 | Second nicknames, keys, connect commands | Common annoyances on connecting |
+| 2.4 | Who someone is (Control+I) | Small, and makes the people list more useful |
+| 2.5 | What you missed (Control+M) | Builds on auto-away (1.8) |
+| 2.6 | Calm busy channels (Control+E) | Big channels are where speech gets too much |
+| 2.7 | Long messages, pasted lines | Stops lost text and flooding |
+| 2.8 | Channel operator tools (Control+R) | For running a channel of your own |
+| 2.9 | Bouncers | After 2.5, as it shares the "missed" idea |
+| 2.10 | Back up, portable | Separate, and needs nothing else |
+| 2.11 | Other screen readers, braille | Needs other people to test |
+| 2.12 | Colours and formatting | Least needed, so last |
+| 3.0 | Tutorial guide, review, signing | Last, so it covers everything above |
+
+**Needs you, before or during:** signing needs a certificate in your name; the update check needs an address; bouncers and JAWS need someone who has them. Everything else I can do and test here, with your NVDA checklist at the end of each.
+
+Say "start 2.1" to begin, or change the order, drop something, or add your own, and I will update this plan first.
+
+---
+
+# Earlier plan: versions 1.4 to 2.0 (all done and confirmed)
+
+## What came after version 1.3
 
 Written 6 December 2026. Eleven additions, in the order I would make them. Each is a version of its own, made, tested and committed the same way as before, with a checklist in CHANGELOG.md for you to try with NVDA and "mark as past".
 

@@ -1247,20 +1247,20 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 **Your checklist**
 
-- [ ] In a busy channel on Libera, Control+E: you hear "only people who talked there in the last 10 minutes". The joins and leaves of quiet people stop.
-- [ ] Control+E again: none. Control+E again: all, and they come back.
-- [ ] With none, Control+Up: the hidden joins are there in the review buffer.
-- [ ] Type /channelnoise on its own: it says which choice the channel has.
+- [x] In a busy channel on Libera, Control+E: you hear "only people who talked there in the last 10 minutes". The joins and leaves of quiet people stop.
+- [x] Control+E again: none. Control+E again: all, and they come back.
+- [x] With none, Control+Up: the hidden joins are there in the review buffer.
+- [x] Type /channelnoise on its own: it says which choice the channel has.
 
-- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.5. Release 2.6 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.6. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.5 you have.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.6 you have.
 
 ## Quick reference for version 2.6
 

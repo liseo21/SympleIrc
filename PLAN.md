@@ -82,7 +82,7 @@ Keys proposed below are free today: Control+K, Control+M, Control+E, Control+R, 
 
 ## Version 2.6: busy channels made calm (Control+E)
 
-**Done**, 6 December 2026, waiting for your checklist. Netsplits are one line only in channels on recent or none, so "all" stays exactly as before. Joins and leaves were never in the chat logs, and still are not.
+**Done**, 6 December 2026, and confirmed by you with NVDA. Netsplits are one line only in channels on recent or none, so "all" stays exactly as before. Joins and leaves were never in the chat logs, and still are not.
 
 **What you get:** in a big channel, most lines are people joining, leaving and changing nicknames. For each channel, Control+E, or /channelnoise, goes through:
 - **show all** (as now);

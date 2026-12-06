@@ -33,7 +33,9 @@ from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_cha
 from simple_irc.protocol.links import short_links
 from simple_irc.settings.settings_store import (
     ServerProfile,
+    Settings,
     clean_raw_allowed,
+    load_settings,
     read_settings,
     save_settings,
     with_notify,
@@ -49,6 +51,7 @@ from simple_irc.settings.sound_choices import (
 from simple_irc.ui import channel_settings_window, sounds, speech, whois_window
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
+from simple_irc.ui.backup_support import Backups
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.finding_support import Finding
@@ -101,6 +104,7 @@ class MainFrame(wx.Frame):
         self.people = PeopleList(self)
         self.missed = Missed(self)  # Control+M: mentions and private messages (release 2.5)
         self.several = SeveralLines(self)  # pasting lines, and Control+Enter (release 2.7)
+        self.backups = Backups(self)  # /backup and /restore (release 2.10)
         self.notify = NotifySupport(self)  # /notify, the friends list
         self.alerts = Alerts(self)  # notifications, the taskbar button, the tray
         self.auto_away = AutoAway(self)  # marking you away after a while unused
@@ -534,33 +538,53 @@ class MainFrame(wx.Frame):
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
         dialog = SettingsDialog(self, self.settings)
+        restore = False
         if dialog.ShowModal() == wx.ID_OK:
             old = self.settings
             friends_before = [(conn, conn.notify.names()) for conn in self.connections]
             self.settings = dialog.get_settings()
             saved = save_settings(self.settings)
-            self.shortcuts.apply()
-            self.buffers.apply_setting()
-            self.people.apply_setting()
-            self.alerts.apply_setting()
             if saved:
                 self.add_message("Settings saved.", speak=True)
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
-            self.servers.apply_changes(old)
-            for conn in self.connections:
-                conn.apply_settings()  # IRCv3 abilities that follow your settings
-            for conn, before in friends_before:
-                if conn in self.connections:
-                    conn.notify.changed(before)  # the Friends tab
-            if old.scripts != self.settings.scripts:
-                if self.settings.scripts:
-                    self.scripting.start()
-                else:
-                    self.scripting.stop()
-                    self.add_message("Scripts are switched off.", speak=True)
+            self.use_settings(old, friends_before)
+        else:
+            restore = dialog.restore_requested  # the Restore button (release 2.10)
         dialog.Destroy()
         self.input_box.SetFocus()
+        if restore:
+            self.backups.restore()
+
+    def use_settings(self, old: Settings, friends_before: list) -> None:
+        """Make settings just changed take effect."""
+        self.shortcuts.build()
+        self.buffers.apply_setting()
+        self.people.apply_setting()
+        self.alerts.apply_setting()
+        self.servers.apply_changes(old)
+        for conn in self.connections:
+            conn.apply_settings()  # IRCv3 abilities that follow your settings
+        for conn, before in friends_before:
+            if conn in self.connections:
+                conn.notify.changed(before)  # the Friends tab
+        if old.scripts != self.settings.scripts:
+            if self.settings.scripts:
+                self.scripting.start()
+            else:
+                self.scripting.stop()
+                self.add_message("Scripts are switched off.", speak=True)
+
+    def settings_restored(self) -> None:
+        """A backup was restored (release 2.10): read its settings, and use them."""
+        old = self.settings
+        friends_before = [(conn, conn.notify.names()) for conn in self.connections]
+        self.settings = load_settings()
+        self.spelling.own_words = None  # read again when next needed
+        self.use_settings(old, friends_before)
+        if self.settings.scripts and old.scripts:
+            self.scripting.stop()  # the backup's scripts
+            self.scripting.start()
 
     def choose_file(self, prompt: str) -> str:
         """Ask which file to send (/dcc send). "" if you changed your mind."""

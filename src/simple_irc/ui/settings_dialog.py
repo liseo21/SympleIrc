@@ -100,18 +100,27 @@ class SettingsDialog(wx.Dialog):
         self.add_network_button = wx.Button(page, label="Add from the list of net&works...")
         self.edit_button = wx.Button(page, label="&Edit server...")
         self.remove_button = wx.Button(page, label="Re&move server")
+        # Release 2.10: back up and restore. Restoring closes this window first.
+        self.backup_button = wx.Button(page, label="&Back up my settings...")
+        self.restore_button = wx.Button(page, label="&Restore settings from a backup...")
+        self.restore_requested = False
         self.server_list.Bind(wx.EVT_LISTBOX, self.on_select)
         self.server_list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_edit)
         self.add_button.Bind(wx.EVT_BUTTON, self.on_add)
         self.add_network_button.Bind(wx.EVT_BUTTON, self.on_add_network)
         self.edit_button.Bind(wx.EVT_BUTTON, self.on_edit)
         self.remove_button.Bind(wx.EVT_BUTTON, self.on_remove)
+        self.backup_button.Bind(wx.EVT_BUTTON, self.on_backup)
+        self.restore_button.Bind(wx.EVT_BUTTON, self.on_restore)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(self.add_button, 0, wx.RIGHT, 8)
         buttons.Add(self.add_network_button, 0, wx.RIGHT, 8)
         buttons.Add(self.edit_button, 0, wx.RIGHT, 8)
         buttons.Add(self.remove_button, 0)
-        self.lay_out(page, [servers_label, self.server_list, buttons])
+        backups = wx.BoxSizer(wx.HORIZONTAL)
+        backups.Add(self.backup_button, 0, wx.RIGHT, 8)
+        backups.Add(self.restore_button, 0)
+        self.lay_out(page, [servers_label, self.server_list, buttons, backups])
 
         # ---- Speech ----
         page = pages["Speech"]
@@ -651,6 +660,19 @@ class SettingsDialog(wx.Dialog):
             self.refresh_servers(len(self.servers) - 1)
         dialog.Destroy()
         self.server_list.SetFocus()
+
+    def on_backup(self, event: wx.CommandEvent | None) -> None:
+        """Back up the settings as last saved (release 2.10)."""
+        frame = self.GetParent()
+        backups = getattr(frame, "backups", None)
+        if backups is not None:
+            backups.back_up(parent=self)
+        self.backup_button.SetFocus()
+
+    def on_restore(self, event: wx.CommandEvent | None) -> None:
+        """Close this window without saving, then choose a backup to restore."""
+        self.restore_requested = True
+        self.EndModal(wx.ID_CANCEL)
 
     def on_add_network(self, event: wx.CommandEvent | None) -> None:
         """Choose a network from the list, then check its details in the server window.

@@ -140,6 +140,8 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 2.10: take your settings with you
 
+**Done**, 6 December 2026, waiting for your checklist. Also /backup and /restore, so the buttons have commands too. A server in both keeps the password saved now.
+
 **What you get:**
 - **Back up and restore**: on the Servers tab, "Back up my settings..." makes one zip file of your settings, sounds, scripts and spelling words (chat logs if you tick them). "Restore..." puts one back, after asking. Saved passwords are locked to your Windows account, so they are left out, and the backup says so.
 - **Portable mode**: an empty file called portable.txt beside SimpleIRC.exe (from the zip) keeps everything in a SimpleIRC-data folder beside it, for running from a USB stick. The installer never does this.

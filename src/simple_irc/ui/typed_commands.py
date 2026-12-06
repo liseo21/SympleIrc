@@ -44,6 +44,8 @@ HELP = (
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
     "Slash ban name bans them from the channel. "
+    "Slash backup makes one zip file of your settings, sounds, scripts and spelling words, "
+    "and slash restore puts one back, after asking; both are also on the Servers tab of settings. "
     "With Bouncers ticked in settings, a bouncer's played back messages are shown quietly as history, "
     "ZNC's star status answers as server messages, and slash bouncer lists the networks on a soju bouncer; "
     "slash bouncer add and a name adds one as a server of its own. "
@@ -222,6 +224,8 @@ COMMANDS = (
     "missed",
     "channelsettings",
     "bouncer",
+    "backup",
+    "restore",
     "channelnoise",
     "addline",
 )
@@ -706,6 +710,10 @@ class TypedCommands:
             self.channel_noise(argument)
         elif command == "missed":
             frame.missed.open()
+        elif command == "backup":
+            frame.backups.back_up(argument)
+        elif command == "restore":
+            frame.backups.restore(argument)
         elif command == "bouncer":
             self.bouncer(argument, connection)
         elif command == "channelsettings":

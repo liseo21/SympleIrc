@@ -1,14 +1,39 @@
 """Where the program keeps your files: the SimpleIRC folder inside AppData.
 
 Your settings, sounds, scripts and the connection log all live there, not in
-the program's own folder, so a new version keeps them."""
+the program's own folder, so a new version keeps them.
+
+Portable mode (release 2.10): an empty file called portable.txt beside
+SimpleIRC.exe keeps everything in a SimpleIRC-data folder beside it instead,
+for running from a USB stick. Only the built program looks for it, and the
+installer never makes one."""
 
 import os
+import sys
 from pathlib import Path
+
+PORTABLE_FILE = "portable.txt"
+PORTABLE_FOLDER = "SimpleIRC-data"
+
+
+def program_folder() -> Path | None:
+    """The folder SimpleIRC.exe is in, or None when run from the source code."""
+    return Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+
+
+def portable_folder() -> Path | None:
+    """The SimpleIRC-data folder beside SimpleIRC.exe, if portable.txt is there."""
+    folder = program_folder()
+    if folder is not None and (folder / PORTABLE_FILE).is_file():
+        return folder / PORTABLE_FOLDER
+    return None
 
 
 def data_folder() -> Path:
     """The SimpleIRC folder. Worked out each time, so tests can point APPDATA elsewhere."""
+    portable = portable_folder()
+    if portable is not None:
+        return portable
     base = os.environ.get("APPDATA")
     return (Path(base) if base else Path.home()) / "SimpleIRC"
 

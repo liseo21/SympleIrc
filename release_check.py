@@ -160,6 +160,8 @@ WAITS = {
     "/register",
     "/info",
     "/channelsettings",
+    "/backup",
+    "/restore",
     "/missed",
 }
 TYPED = [

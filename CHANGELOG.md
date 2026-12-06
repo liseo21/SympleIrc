@@ -1313,15 +1313,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 2.10: take your settings with you
+
+- **Back up:** on the Servers tab of settings, **"Back up my settings..."** (Alt+B), or **/backup** [file], makes one zip of your settings, sounds, scripts, script variables and spelling words. If you have chat logs, it asks whether to put them in too. Saved passwords are left out, as they are locked to your Windows account, and the backup's about.txt and the spoken answer say so. It backs up the settings as last saved, not unsaved changes in the window.
+- **Restore:** **"Restore settings from a backup..."** (Alt+R), or **/restore** [file], asks which backup, checks it, then asks before putting it back. The settings window closes without saving first. The backup's settings are used at once: servers, keys, scripts reloaded, spelling words read again. A server in both keeps the password saved now. Files the backup does not have are left alone. Only the files a backup can hold are taken from it, never outside your SimpleIRC folder.
+- A file named after /backup or /restore without a folder is in your Documents folder.
+- **Portable mode:** an empty **portable.txt** beside SimpleIRC.exe keeps everything in a **SimpleIRC-data** folder beside it. Only the built program looks for it, and the installer never makes one, so nothing changes unless you add the file.
+- Help (F1) and Control+K both have it.
+- Version 2.10 in the window title, the version answer, and the release. The update check compares versions as numbers, so 2.10 is newer than 2.9.
+- 1009 automatic tests, 10 of them new.
+
+**Your checklist**
+
+- [ ] Control+comma, Servers tab, "Back up my settings..." (Alt+B): save the backup. You hear how many files, and that passwords are not in it.
+- [ ] Change a setting, such as Speak your own messages (Speech tab), and press OK.
+- [ ] Type /restore and choose the backup: it asks first. Yes: you hear "Restored", and the setting is back as it was.
+- [ ] Control+comma, Servers tab, "Restore settings from a backup..." (Alt+R): the settings window closes and it asks which backup.
+
+- Status: not yet confirmed. It passed my own tests; its checklist is for you.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.9. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 2.9. Release 2.10 passed my own tests; its checklist is for you. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 2.9 you have.
 
-## Quick reference for version 2.9
+## Quick reference for version 2.10
 
 ### Keys
 
@@ -1398,6 +1417,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /channelsettings [#channel]: the channel's topic, modes and bans in a window
 - /ban name: ban someone from the channel you are in
 - /bouncer [add name]: the networks on a soju bouncer, or add one as a server
+- /backup [file]: back up your settings, sounds, scripts and spelling words
+- /restore [file]: put a backup back, after asking
 - /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words

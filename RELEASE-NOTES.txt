@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 2.9: RELEASE NOTES
+SIMPLE IRC CLIENT 2.10: RELEASE NOTES
 
 6 December 2026
 
@@ -26,6 +26,13 @@ WHAT IT DOES
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+NEW IN 2.10
+
+- Back up and restore your settings, sounds, scripts and spelling words:
+  /backup and /restore, or the Servers tab of settings.
+- Portable mode: an empty portable.txt beside SimpleIRC.exe keeps everything
+  in a SimpleIRC-data folder beside it, for a USB stick.
 
 NEW IN 2.9
 

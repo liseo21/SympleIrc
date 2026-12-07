@@ -2,7 +2,8 @@
 
 Release 2.3 added second-choice nicknames, asking NickServ for your nickname
 back (REGAIN), channel passwords (#secret password in the channels box), and
-lines to send after connecting."""
+lines to send after connecting. Release 3.2 added signing in without sending
+the password (SCRAM), and accepting a server's own certificate."""
 
 import wx
 
@@ -79,6 +80,17 @@ class ServerDialog(wx.Dialog):
             "and only once signing in worked)",
         )
         self.regain_box.SetValue(profile.regain)
+        self.scram_box = wx.CheckBox(
+            self,
+            label="Sign in wit&hout sending my password (SCRAM), where the server offers it",
+        )
+        self.scram_box.SetValue(profile.scram)
+        self.trust_box = wx.CheckBox(
+            self,
+            label="&Accept this server's own certificate if no authority vouches for it; "
+            "remember it the first time, and refuse if it ever changes",
+        )
+        self.trust_box.SetValue(profile.trust_own_certificate)
 
         grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=10)
         grid.AddGrowableCol(1)
@@ -120,6 +132,8 @@ class ServerDialog(wx.Dialog):
         sizer.Add(self.browse_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.auto_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.regain_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.scram_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        sizer.Add(self.trust_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
         self.name_box.SetFocus()
@@ -154,6 +168,8 @@ class ServerDialog(wx.Dialog):
                 "regain": self.regain_box.GetValue(),
                 "connect_commands": self.commands_box.GetValue(),
                 "bouncer_network": self.bouncer_box.GetValue(),
+                "scram": self.scram_box.GetValue(),
+                "trust_own_certificate": self.trust_box.GetValue(),
             },
             self.other_names,
         )

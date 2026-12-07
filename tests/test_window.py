@@ -569,6 +569,8 @@ class DialogTests(unittest.TestCase):
             regain=True,
             connect_commands="/msg ChanServ invite #a\n/mode Pear +i",
             bouncer_network="7",
+            scram=True,
+            trust_own_certificate=True,
         )
 
     def test_labels_in_every_dialog(self):

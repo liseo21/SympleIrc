@@ -132,10 +132,17 @@ class SecureConnectionTests(unittest.TestCase):
         self.assertGreaterEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
 
     def test_there_is_no_way_to_turn_checking_off(self):
-        source = inspect.getsource(server_connection)
+        # Release 3.2: only open_stream may skip the check, and only for a server with
+        # "Accept this server's own certificate" ticked (test_known_certificates.py).
+        whole = inspect.getsource(server_connection)
+        opener = inspect.getsource(server_connection.open_stream)
         for weakening in ("CERT_NONE", "check_hostname = False", "_create_unverified_context", "ssl=False"):
             with self.subTest(weakening):
-                self.assertNotIn(weakening, source)
+                self.assertNotIn(weakening, whole.replace(opener, ""))
+                self.assertNotIn("_create_unverified_context", opener)
+                self.assertNotIn("ssl=False", opener)
+        checked_first = opener.index("if not trust_own or error.verify_code not in OWN_CERTIFICATE")
+        self.assertLess(checked_first, opener.index("CERT_NONE"), "the checked way is always tried first")
 
 
 class ScriptPowerTests(unittest.TestCase):

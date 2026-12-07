@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from simple_irc.network import known_certificates
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 
 if TYPE_CHECKING:
@@ -43,10 +44,14 @@ CONNECTION_COMMANDS = (
     "ping",
     "time",
     "dcc",
+    "forgetcertificate",
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
-# which would connect again for ever, and /dcc, which can open a window.
-CONNECT_ALLOWED = tuple(name for name in CONNECTION_COMMANDS if name not in ("reconnect", "dcc"))
+# which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
+# which would make a remembered certificate worthless.
+CONNECT_ALLOWED = tuple(
+    name for name in CONNECTION_COMMANDS if name not in ("reconnect", "dcc", "forgetcertificate")
+)
 
 
 class ConnectionCommands:
@@ -381,6 +386,23 @@ class ConnectionCommands:
 
     def quote(self, argument: str) -> None:
         self.raw(argument)
+
+    def forgetcertificate(self, argument: str) -> None:
+        """/forgetcertificate: forget this server's own certificate (release 3.2), so
+        the next connection remembers the one it shows then."""
+        profile = self.conn.profile
+        if not profile.trust_own_certificate:
+            self.usage(
+                f"{profile.name} does not accept its own certificate, so nothing is remembered for it. "
+                'Tick "Accept this server\'s own certificate" in its settings to use that.'
+            )
+        elif known_certificates.forget(profile.server, profile.port):
+            self.usage(
+                f"Forgot the certificate remembered for {profile.name}. The next connection "
+                "remembers the one it shows then."
+            )
+        else:
+            self.usage(f"No certificate is remembered for {profile.name} yet.")
 
     def caps(self, argument: str) -> None:
         """/caps: which IRCv3 abilities are switched on for this server."""

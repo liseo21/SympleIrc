@@ -113,6 +113,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/reconnect ...", "Connect to this server again"),
     ("/caps", "Say which IRCv3 abilities the server has switched on"),
     ("/fingerprint", "Say your certificate's fingerprints, and copy one"),
+    ("/forgetcertificate", "Forget the server's own certificate remembered for it"),
     ("/raw ...", "Send a line to the server as it is"),
     ("/quote ...", "Send a line to the server as it is (the same as /raw)"),
     # Separate windows

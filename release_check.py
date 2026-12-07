@@ -238,6 +238,7 @@ TYPED = [
     "/sound leave off",
     "/soundsfolder",
     "/caps",
+    "/forgetcertificate",
     "/history 10",
     "/dcc",
     "/downloads",

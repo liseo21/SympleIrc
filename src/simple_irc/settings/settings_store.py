@@ -54,6 +54,10 @@ class ServerProfile:
     connect_commands: str = ""  # lines such as /msg ChanServ invite #private, sent after connecting
     # Release 2.9: the network on a soju bouncer this server binds to (bouncer.py), or blank.
     bouncer_network: str = ""
+    # Release 3.2, both off at first: prove the password instead of sending it (scram.py),
+    # and accept a server's own certificate, remembered the first time (known_certificates.py).
+    scram: bool = False
+    trust_own_certificate: bool = False
 
 
 @dataclass(frozen=True)
@@ -275,6 +279,8 @@ def validate_profile(
         regain=bool(boxes.get("regain", False)),
         connect_commands="\n".join(commands),
         bouncer_network=bouncer_network,
+        scram=bool(boxes.get("scram", False)),
+        trust_own_certificate=bool(boxes.get("trust_own_certificate", False)),
     )
     return profile, None, None
 
@@ -334,6 +340,8 @@ def clean_profile(
             ]
         ),
         bouncer_network="".join(pick("bouncer_network").split()),
+        scram=pick("scram"),
+        trust_own_certificate=pick("trust_own_certificate"),
     )
 
 

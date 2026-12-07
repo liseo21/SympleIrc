@@ -60,6 +60,8 @@ HELP = (
     "To sign in to a server, put your login name and password in its settings, "
     "or a certificate file to sign in without a password. "
     "Slash fingerprint says your certificate's fingerprints, and copies one. "
+    "Slash forgetcertificate forgets a server's own certificate, "
+    "remembered when you accept it in its settings. "
     "Control L, or slash links, lists the links people have posted, and you can copy one or open it. "
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "

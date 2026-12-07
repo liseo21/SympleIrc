@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.1: USER GUIDE
+SIMPLE IRC CLIENT 3.2: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.1-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.2-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -143,7 +143,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.1-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.2-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -486,6 +486,16 @@ sign in. It can also have:
   first: with a password saved, it asks NickServ (REGAIN) for your nickname,
   and says so. It only asks once the server has signed you in, so your
   password never goes to someone pretending to be NickServ.
+- Sign in without sending my password (Alt+H), off at first: see SIGNING IN
+  TO YOUR ACCOUNT.
+- Accept this server's own certificate (Alt+A), off at first. Some small
+  servers make their own security certificate, which nobody vouches for, so
+  the program refuses to connect. Ticked, it accepts that certificate the
+  first time, remembers it, and says the start of its fingerprint. After
+  that it refuses if the server ever shows a different one, as someone may be
+  pretending to be the server. If the server's owner says they changed it,
+  /forgetcertificate forgets the old one. Certificates that an authority
+  vouches for are checked as always.
     Control+Page Down and Up  the next and previous server
     /servers                  your servers and whether each is connected
     /connect name             connect one; /disconnect name to stop
@@ -507,6 +517,15 @@ nickname). It signs in as it
 connects. Windows locks the password before it is saved, and it is never
 shown, spoken or written to a log. Signing in with a certificate instead is
 also possible: see /fingerprint.
+
+"Sign in without sending my password" (Alt+H in the server's window), off at
+first, uses SCRAM where the server offers it: the program proves it knows your
+password, and the server proves it knows it too, but the password itself is
+never sent, not even to the server. It says "Signed in as ..., without sending
+your password". If the server does not offer SCRAM, or it does not work for
+your account, your password is sent the usual way, over the secure connection,
+and the program says so. If the server cannot prove it knows your password,
+the program stops signing in and sends nothing.
 
 
 SEPARATE WINDOWS

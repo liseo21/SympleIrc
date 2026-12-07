@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.1
+SIMPLE IRC CLIENT, version 3.2
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.1-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.2-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -74,6 +74,11 @@ SIGNING IN TO A SERVER
     The password is locked by Windows before it is saved, so only you, signed
     in to Windows on this computer, can read it. It is never shown, spoken or
     written to the log. After moving to a new computer, type it again.
+    "Sign in without sending my password" (Alt+H), off at first, uses SCRAM
+    where the server offers it, so the password is proved, never sent.
+    "Accept this server's own certificate" (Alt+A), off at first, lets you use
+    a server whose certificate nobody vouches for: it is remembered the first
+    time, and refused if it changes. /forgetcertificate forgets it.
 
 SEVERAL SERVERS
     Control+comma opens settings. The Servers list there has Add, Edit and Remove.
@@ -143,6 +148,8 @@ network: one server
     event_loop.py        The network thread, which looks after every server's connection.
     capabilities.py      Asking the server what it can do (IRCv3) as you connect.
     sasl_login.py        Signing in to your account while connecting.
+    scram.py             Signing in without sending your password (SCRAM).
+    known_certificates.py Servers' own certificates you accepted, remembered.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     whois_info.py        A /whois answer gathered into one record, and read as lines.
     channel_noise.py     Control+E: which joins and leaves a channel shows, and netsplits.
@@ -264,8 +271,8 @@ The .venv folder is only for these tools. The program itself does not need it.
 BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
-    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.1, its zip,
-                                                      and SimpleIRC-3.1-setup.exe
+    .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
+                                                      and SimpleIRC-3.2-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

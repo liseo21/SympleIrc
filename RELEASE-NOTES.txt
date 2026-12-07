@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.2
+
+Two safety choices for each server, both off at first, in the server's window:
+- "Sign in without sending my password" (Alt+H) uses SCRAM where the server
+  offers it: the program and the server each prove they know your password,
+  but it is never sent. Without SCRAM, it signs in the usual way and says so.
+- "Accept this server's own certificate" (Alt+A), for small servers whose
+  certificate nobody vouches for. It is remembered the first time, and the
+  program refuses if it ever changes. /forgetcertificate forgets it.
+
 NEW IN 3.1
 
 - The program is on GitHub, so "Tell me when a new version is out" (on the

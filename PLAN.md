@@ -198,6 +198,18 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ---
 
+## Version 3.2: two safety choices for each server
+
+**Done**, 8 December 2026, and confirmed by you with NVDA. You asked for IRC libraries with good security and privacy. None was worth adding: this program already does what they do, and the encryption add-ons are not shared standards. So two features were built in instead, using only Python's own tools. STS was left out: it upgrades unprotected connections, and this program never makes any.
+
+**What you get**, in each server's window, both off at first:
+- **Sign in without sending my password (Alt+H):** SCRAM, where the server offers it. The program and the server each prove they know the password, but it is never sent. If the server cannot prove it, signing in stops and nothing is sent. Without SCRAM, it signs in the usual way and says so.
+- **Accept this server's own certificate (Alt+A):** for servers whose certificate nobody vouches for. Remembered the first time; refused if it ever changes. /forgetcertificate forgets it.
+
+**Your checklist:** on Libera, with your password saved, tick Alt+H and connect: it says signed in without sending your password. Alt+A is there and off.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

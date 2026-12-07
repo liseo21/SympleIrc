@@ -30,7 +30,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
-from simple_irc.network import client_certificate, proxy
+from simple_irc.network import client_certificate, known_certificates, proxy
 from simple_irc.network.bouncer import Bouncer
 from simple_irc.network.capabilities import CHATHISTORY, READ_MARKER, Capabilities
 from simple_irc.network.channel_list import ChannelList
@@ -104,16 +104,39 @@ def server_time(value: str | None) -> datetime | None:
         return None
 
 
+# The certificate problems "Accept this server's own certificate" lets through
+# (release 3.2): made by the server itself, or by someone nobody vouches for.
+OWN_CERTIFICATE = (18, 19, 20, 21)
+
+
 async def open_stream(
-    host: str, port: int, certificate: str = "", through: str = ""
+    host: str, port: int, certificate: str = "", through: str = "", trust_own: bool = False
 ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
     """Open a secure connection to a server, showing it your certificate if you
     have one (for signing in without a password). through is the server's proxy,
     if it has one (proxy.py): the connection is made secure end to end, through it.
-    The tests swap this for a plain one."""
+    With trust_own, a certificate nobody vouches for is let through on a second
+    try, unchecked; ServerConnection.open then compares it with the remembered
+    one (known_certificates.py). The tests swap this for a plain one."""
     context = ssl.create_default_context()
     if certificate:
         client_certificate.load_into(context, certificate)
+    try:
+        return await open_secure(host, port, context, through)
+    except ssl.SSLCertVerificationError as error:
+        if not trust_own or error.verify_code not in OWN_CERTIFICATE:
+            raise
+    unchecked = ssl.create_default_context()
+    unchecked.check_hostname = False
+    unchecked.verify_mode = ssl.CERT_NONE
+    if certificate:
+        client_certificate.load_into(unchecked, certificate)
+    return await open_secure(host, port, unchecked, through)
+
+
+async def open_secure(
+    host: str, port: int, context: ssl.SSLContext, through: str
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
     chosen = proxy.parse_proxy(through)
     if chosen is None:
         return await asyncio.open_connection(host, port, ssl=context, server_hostname=host, limit=LINE_LIMIT)
@@ -1054,9 +1077,13 @@ class ServerConnection:
         """Reach the server. Returns None if that failed, or was called off by
         stop or request_reconnect while it was still going on."""
         profile = self.profile
-        self.connecting = asyncio.ensure_future(
-            open_stream(profile.server, profile.port, profile.certificate, profile.proxy)
-        )
+        if profile.trust_own_certificate:
+            opening = open_stream(
+                profile.server, profile.port, profile.certificate, profile.proxy, trust_own=True
+            )
+        else:
+            opening = open_stream(profile.server, profile.port, profile.certificate, profile.proxy)
+        self.connecting = asyncio.ensure_future(opening)
         try:
             reader, writer = await asyncio.wait_for(self.connecting, CONNECT_TIMEOUT)
         except asyncio.CancelledError:
@@ -1078,7 +1105,39 @@ class ServerConnection:
             # Called off just as the connection opened.
             writer.close()
             return None
+        problem = self.check_own_certificate(writer)
+        if problem:
+            self.log("Refused the server's own certificate")
+            self.connect_problem = problem
+            writer.close()
+            return None
         return reader, writer
+
+    def check_own_certificate(self, writer: asyncio.StreamWriter) -> str:
+        """With "Accept this server's own certificate" (release 3.2): a connection
+        let through unchecked must show the certificate remembered for the server,
+        or is remembered now, the first time. Returns why it is refused, or blank."""
+        secured = writer.get_extra_info("ssl_object")
+        if not isinstance(secured, ssl.SSLObject) or secured.context.check_hostname:
+            return ""  # checked the usual way, or not secure at all (only in the tests)
+        server, port = self.profile.server, self.profile.port
+        der = secured.getpeercert(binary_form=True)
+        if not der:
+            return f"Could not connect to {server} securely: it showed no certificate."
+        status, seen = known_certificates.check(server, port, der)
+        if status == "new":
+            self.add_message(
+                f"No authority vouches for {server}'s certificate, so it was accepted as you chose, "
+                f"and remembered. Its fingerprint starts {seen[:11]}.",
+                speak=True,
+            )
+        elif status == "changed":
+            return (
+                f"Could not connect to {server}: its certificate is not the one remembered the first time. "
+                "Someone may be pretending to be the server. If its owner says they changed it, "
+                "type /forgetcertificate and connect again."
+            )
+        return ""
 
     async def read_lines(self, reader: asyncio.StreamReader) -> str:
         """Handle lines until the connection ends. Returns why it ended."""

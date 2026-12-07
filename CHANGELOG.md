@@ -1413,15 +1413,34 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 7 December 2026, and every item passed.
 
+### Version 3.2: two safety choices for each server
+
+You asked for IRC libraries with good security and privacy features. None was worth adding: this program already does what they do (secure connections only, checked certificates, signing in with a password or certificate, proxies and Tor, privacy choices), and the encryption add-ons are not standards other people's programs share. Two features were built in instead, with only Python's own tools. STS was left out, as it only upgrades unprotected connections, which this program never makes.
+
+- **Sign in without sending my password** (Alt+H in a server's window), off at first: SCRAM-SHA-512 or SCRAM-SHA-256, where the server offers it (new network\scram.py). The program and the server each prove they know your password, and it is never sent. If the server cannot prove it, or asks for an unsafe number of rounds, signing in stops with nothing sent. If the server does not offer SCRAM, or it fails for your account, PLAIN is used as before, and you are told. It comes after a certificate and before PLAIN. Checked against RFC 7677's own example.
+- **Accept this server's own certificate** (Alt+A in a server's window), off at first: a certificate nobody vouches for (self-made, or from an unknown issuer) is let through on a second try, and its fingerprint remembered (new network\known_certificates.py, known_certificates.txt in the settings folder). After that, a different certificate is refused, with a warning that someone may be pretending to be the server. Other problems, such as a certificate for another name, expired or withdrawn, are still refused. Certificates an authority vouches for are checked as always.
+- **/forgetcertificate** forgets the remembered certificate, for when the server's owner changed it. In /help and Control+K. Not allowed in lines sent after connecting.
+- The security test that no connection skips checking now allows only that second try, only with the setting, and only after the checked way failed.
+- Version 3.2 in the window title, the version answer, and the release.
+- 1074 automatic tests, 22 of them new (test_scram.py, test_known_certificates.py).
+
+**Your checklist**
+
+- [x] Edit your Libera server: "Sign in without sending my password" (Alt+H) and "Accept this server's own certificate" (Alt+A) are there, and both off.
+- [x] Tick Alt+H, OK, and connect (or /reconnect): it says "Signed in as ..., without sending your password." If it says it sent it the usual way instead, tell me what it said.
+- [x] Type /forgetcertificate: it says Libera does not accept its own certificate, so nothing is remembered.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.1 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.2 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.1 you have, except braille.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.2 you have, except braille.
 
-## Quick reference for version 3.1
+## Quick reference for version 3.2
 
 ### Keys
 

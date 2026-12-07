@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.0: USER GUIDE
+SIMPLE IRC CLIENT 3.1: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.0-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.1-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -143,7 +143,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.0-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.1-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -545,10 +545,11 @@ tab you are on.
     Scripts                 scripts, and asking before they send raw lines
     Privacy                 what others learn about you: which client you use,
                             when you are typing, where you have read up to,
-                            whether chat logs are kept, and, in a copy that has
-                            somewhere to ask, "Tell me when a new version is
-                            out" (Alt+N), off at first. It asks once a day, and
-                            never downloads anything; /update asks now
+                            whether chat logs are kept, and "Tell me when a new
+                            version is out" (Alt+N), off at first. It asks the
+                            program's GitHub page once a day, and never
+                            downloads anything; it says where the new version
+                            is, for you to open. /update asks now
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
 Switches marked IRCv3 only work on servers that offer them, and are off until

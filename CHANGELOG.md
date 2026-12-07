@@ -1395,15 +1395,33 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item passed.
 
+### Version 3.1: the update check asks GitHub
+
+- **The update check has an address:** the program is now on GitHub (liseo21/SympleIrc), so app_info.py points the update check at latest-version.txt on the newest GitHub release, and says the release page as the place to get it. So "Tell me when a new version is out" (Privacy tab, Alt+N) now shows. It is still off at first, asks once a day, and never downloads or runs anything. /update asks straight away.
+- **build_exe.py** now also writes dist\latest-version.txt, holding just the version number. It goes on each GitHub release with the installer and zip; GitHub's "latest" address then always hands out the newest one.
+- Only https is ever asked, the answer may be at most 200 bytes, and nothing about you is sent beyond the program's name and version, as before.
+- **Until a release carries latest-version.txt**, /update says it could not check (GitHub answers "not found"). The 3.0 release on GitHub does not have it; the 3.1 release will.
+- **Tests never ask the internet:** tests/support.py gives every window's update check a pretend answer, there and then. Without it, tests that press every menu item ran /update for real, and its late answer reached windows already closed.
+- Version 3.1 in the window title, the version answer, and the release.
+- 1052 automatic tests, 2 of them new (test_update_check.py).
+
+**Your checklist**
+
+- [x] Control+comma (settings), Privacy tab: "Tell me when a new version is out" is there, Alt+N reaches it, and it is off.
+- [x] Type /update: it says it is checking. Until the 3.1 release is on GitHub with latest-version.txt, it then says it could not check (not found); after that, that you have the newest version.
+- [x] The user guide's Privacy line says the same.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 7 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.0 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.1 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.0 you have, except braille.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.1 you have, except braille.
 
-## Quick reference for version 3.0
+## Quick reference for version 3.1
 
 ### Keys
 

@@ -1,9 +1,10 @@
 """Shared helpers for the tests.
 
-Importing this module first does two things:
+Importing this module first does three things:
 - puts the program's src folder on the import path, so tests can import it;
 - points APPDATA at a throwaway folder, so no test ever touches your real
-  settings, scripts, sounds or connection log.
+  settings, scripts, sounds or connection log;
+- keeps the update check from ever asking the internet.
 
 Run every test from the project folder with:
     python -m unittest discover -s tests
@@ -31,6 +32,29 @@ from simple_irc.settings.settings_store import (  # noqa: E402
     DEFAULT_SETTINGS,
     ServerProfile,
 )
+from simple_irc.ui.update_check import UpdateCheck  # noqa: E402
+
+
+def keep_update_check_offline() -> None:
+    """Since release 3.1 the update check has a real address (GitHub). No test may
+    ask the internet, and nothing may answer late into a window already closed:
+    every window's update check gets a pretend answer, there and then. Tests of
+    the update check itself put in their own."""
+    first_init = UpdateCheck.__init__
+
+    def offline_init(self: UpdateCheck, frame) -> None:
+        first_init(self, frame)
+
+        def fetch(address: str) -> str:
+            raise OSError("tests never ask the internet")
+
+        self.fetch = fetch
+        self.run = lambda work: work()
+
+    UpdateCheck.__init__ = offline_init
+
+
+keep_update_check_offline()
 
 
 class Message:

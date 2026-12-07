@@ -190,6 +190,14 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ---
 
+## Version 3.1: the update check asks GitHub
+
+**Done**, 7 December 2026, and confirmed by you with NVDA. The program is now on GitHub, so the update check has somewhere to ask. Each release on GitHub carries a small file, latest-version.txt, holding just its version number. The update check asks for that file from the newest release, once a day, only if you switch on "Tell me when a new version is out" (off at first). /update asks straight away. It never downloads the program; it says the address of the release page, for you to open.
+
+**Your checklist:** Alt+N on the Privacy tab is there and off at first; /update says you have the newest version.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

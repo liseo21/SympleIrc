@@ -194,6 +194,26 @@ class PrivacyTabTests(unittest.TestCase):
         self.assertTrue(dialog.get_settings().check_updates)
 
 
+class GitHubAddressTests(unittest.TestCase):
+    """Release 3.1: the update check asks the newest GitHub release."""
+
+    def test_the_address_is_the_newest_release(self):
+        self.assertTrue(app_info.UPDATE_ADDRESS.startswith("https://github.com/"))
+        self.assertTrue(app_info.UPDATE_ADDRESS.endswith("/releases/latest/download/latest-version.txt"))
+        self.assertTrue(app_info.UPDATE_PAGE.startswith("https://github.com/"))
+        self.assertIn(app_info.UPDATE_PAGE, update_check.describe_new("9.9"))
+
+    def test_the_build_writes_the_version_file(self):
+        import build_exe
+
+        folder = Path(tempfile.mkdtemp(dir=support.TEST_APPDATA))
+        path = build_exe.write_latest_version(folder)
+        self.assertEqual(path.name, "latest-version.txt")
+        text = path.read_text(encoding="utf-8")
+        self.assertEqual(parse_version(text), parse_version(app_info.VERSION))
+        self.assertLessEqual(len(text.encode()), update_check.MAX_ANSWER)
+
+
 class InstallerScriptTests(unittest.TestCase):
     def setUp(self):
         self.script = (HERE / "installer.iss").read_text(encoding="utf-8")

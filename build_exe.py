@@ -8,10 +8,12 @@ It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
 the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-3.0\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-3.1\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-3.0.zip     the same, zipped, to run without installing
-    dist\\SimpleIRC-3.0-setup.exe   the installer (installer.iss)
+    dist\\SimpleIRC-3.1.zip     the same, zipped, to run without installing
+    dist\\SimpleIRC-3.1-setup.exe   the installer (installer.iss)
+    dist\\latest-version.txt   just the version number: put it on the GitHub
+                               release too, for the update check to find
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
 opens) to make sure the program inside can load wxPython, the speech library
@@ -141,6 +143,13 @@ def make_installer(folder: Path) -> Path | None:
     return setup
 
 
+def write_latest_version(folder: Path) -> Path:
+    """latest-version.txt: what the update check reads from the newest GitHub release."""
+    path = folder / "latest-version.txt"
+    path.write_text(VERSION + "\n", encoding="utf-8")
+    return path
+
+
 def main() -> None:
     exe = build()
     if RELEASE.exists():
@@ -153,6 +162,7 @@ def main() -> None:
     check(RELEASE / exe.name)
     archive = shutil.make_archive(str(RELEASE), "zip", RELEASE.parent, RELEASE.name)
     setup = make_installer(RELEASE)
+    write_latest_version(RELEASE.parent)
     print("Built", RELEASE, "and", archive, *(["and", setup] if setup else []))
 
 

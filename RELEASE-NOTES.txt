@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.1
+
+- The program is on GitHub, so "Tell me when a new version is out" (on the
+  Privacy tab, Alt+N) is now offered. It is off at first. Switched on, it
+  asks GitHub once a day and tells you when a newer version is out, with the
+  address of its page. It never downloads anything. /update asks now.
+
 NEW IN 3.0
 
 - The user guide now starts with four short lessons: your first five

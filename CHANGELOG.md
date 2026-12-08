@@ -1347,9 +1347,9 @@ Everything new is in the server window (Settings, Servers tab, Edit server), and
 - [x] Speech tab, Speak with (Alt+H): choose a Windows voice (the newer ones). Choose a voice (Alt+V), set the speed to 70 (Alt+D), and press Try this voice (Alt+E): you hear it.
 - [x] Press OK: you hear "Speaking with OneCore", and new messages come in that voice.
 - [x] Choose JAWS while JAWS is not running, OK: you hear that it could not be used, and NVDA carries on.
-- [ ] (Not tested yet: needs someone with a braille display, or NVDA's Braille Viewer and a sighted helper.) Back to Automatic, OK. If you have a braille display, tick "Also show what is said on the braille display" (Alt+B): new messages appear on it.
+- [x] Back to Automatic, OK. If you have a braille display, tick "Also show what is said on the braille display" (Alt+B): new messages appear on it.
 
-- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item you could test passed. Braille is not yet tested by anyone.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 6 December 2026, and every item you could test passed. You confirmed braille on 8 December 2026.
 
 ### Version 2.12: reading colours and formatting (Control+B and Control+G)
 
@@ -1450,15 +1450,32 @@ You asked for suggestions on libraries and security, and chose three. The librar
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
+### Version 3.4: long and pasted messages as one message
+
+Version 2.7 left IRCv3 multiline for later. Now:
+
+- **"Send long and pasted messages as one message, on servers that offer it"** on the Window tab (Alt+M), off at first. On a server that offers draft/multiline, a long message goes out in one batch, its parts marked to join together, and pasted lines (or lines kept with Control+Enter) go out as one message of several lines. Programs that know multiline show one message; the server sends separate lines to the rest. A message too big for the server's limits, an action (/me), or a direct chat goes the old way.
+- With it on, other people's messages of several lines arrive as one, and a new line in them is shown and spoken as " / ".
+- Turning it on or off while connected asks the server straight away.
+- 1102 automatic tests, 17 of them new (test_multiline.py, and one in test_paste_lines.py).
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Send long and pasted messages as one message" (Alt+M) is there and off.
+- [x] Tick it, OK, and connect to irc.ergo.chat (it offers multiline). Type /caps: draft/multiline is in the list.
+- [x] Join a channel there and paste two lines (with "Ask before sending several pasted lines" ticked, choose Send): you hear one message, "You: first / second".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.3 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.3 you have, except braille.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.4 you have, braille included.
 
-## Quick reference for version 3.3
+## Quick reference for version 3.4
 
 ### Keys
 
@@ -1470,7 +1487,7 @@ You asked for suggestions on libraries and security, and chose three. The librar
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,

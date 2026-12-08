@@ -11,6 +11,7 @@ import wx
 
 from simple_irc.network import client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
+from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
@@ -281,6 +282,9 @@ class TypedCommands:
         if not conn.channel or (not conn.connected and not conn.channel.startswith("=")):
             self.say("Those lines were not sent: you are not connected and in a channel or conversation.")
             return
+        if len(lines) > 1 and conn.multiline.usable() and not conn.channel.startswith("="):
+            self.send_text("\n".join(lines))  # as one message (release 3.4, multiline.py)
+            return
         for line in lines:
             self.send_text(line)
 
@@ -315,6 +319,7 @@ class TypedCommands:
             parts = conn.send_chat(conn.channel, text)
             if not parts:
                 return  # a direct chat that has ended, which it said
+            text = text.replace("\n", LINE_BREAK)  # pasted lines sent as one (release 3.4)
             logged = f"{conn.nick}: {text}"
             if private:
                 who = conn.channel[1:] + ", directly" if conn.channel.startswith("=") else conn.channel

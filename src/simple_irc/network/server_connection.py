@@ -42,6 +42,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
+from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
@@ -336,6 +337,7 @@ class ServerConnection:
         # The helpers.
         self.events = EventHandler(self)
         self.caps = Capabilities(self)
+        self.multiline = Multiline(self)  # messages of several lines as one (release 3.4)
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
         self.dcc = Dcc(self)
@@ -653,6 +655,13 @@ class ServerConnection:
             self.line_time, self.line_stamp = None, ""
             self.replaying = None
 
+    def handle_combined(self, message: Message) -> None:
+        """A message put back together from a multiline batch (release 3.4), handled
+        as if it had come as one line, at the time it was sent."""
+        self.line_stamp = message.tags.get("time", "") or self.line_stamp
+        self.line_time = server_time(self.line_stamp)
+        self.events.handle(message)
+
     def handle_line_safely(self, line: str) -> None:
         """Handle one line, without letting a mistake in this program end the connection.
         A line that cannot be handled is written to the log and skipped."""
@@ -802,17 +811,28 @@ class ServerConnection:
         server can only be 512 bytes, and the server adds your full address
         when passing it on, so each piece leaves room for that. A direct chat
         (=name) goes straight to that person instead. Returns how many parts it
-        was sent in (release 2.7), or 0 if it could not be sent."""
+        was sent in (release 2.7), or 0 if it could not be sent.
+
+        Text may hold new lines (pasted lines, release 3.4). With multiline
+        (multiline.py) it all goes as one message, and 1 is returned; otherwise
+        each line is sent as above, one after another."""
         if is_direct(target):
-            return self.dcc.send_chat(target, text, action)  # False if it is not open
-        target, text = sendable(target), sendable(text)
+            return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
+        target = sendable(target)
+        lines = [sendable(line) for line in text.split("\n")]
         room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
         if action:
             room -= len("\x01ACTION \x01")
-        pieces = split_text(text, max(room, 100))
-        for piece in pieces:
-            self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
-        return len(pieces)
+        room = max(room, 100)
+        split = [split_text(line, room) for line in lines]
+        if not action and (len(split) > 1 or len(split[0]) > 1):
+            kept = [split_keeping_spaces(pieces, line) for pieces, line in zip(split, lines, strict=True)]
+            if self.multiline.send(target, kind, kept):
+                return 1
+        for pieces in split:
+            for piece in pieces:
+                self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
+        return sum(len(pieces) for pieces in split)
 
     def send_raw(self, line: str) -> None:
         """Send one line to the server. Safe to call from any thread: lines are

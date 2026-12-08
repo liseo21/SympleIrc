@@ -22,7 +22,9 @@ Asked for only if you switched them on in settings:
   read-marker    where you have read up to, shared with your other devices
                  (Settings.read_markers)
   soju.im/bouncer-networks  the networks on a soju bouncer (Settings.bouncers,
-                 or a server added from that list, bouncer.py)"""
+                 or a server added from that list, bouncer.py)
+  draft/multiline  long and pasted messages as one message (Settings.multiline,
+                 multiline.py, release 3.4)"""
 
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ import time
 from typing import TYPE_CHECKING
 
 from simple_irc.network.bouncer import NETWORKS_CAP
+from simple_irc.network.multiline import CAP as MULTILINE_CAP
 from simple_irc.network.sasl_login import SignInStage
 
 if TYPE_CHECKING:
@@ -40,6 +43,7 @@ CORE = ("cap-notify", "server-time", "multi-prefix", "away-notify", "chghost", "
 CHATHISTORY = ("chathistory", "draft/chathistory")  # the finished name first, then the draft one
 READ_MARKER = ("read-marker", "draft/read-marker")
 ECHO = ("echo-message",)
+MULTILINE = (MULTILINE_CAP,)
 
 
 class Capabilities:
@@ -69,6 +73,8 @@ class Capabilities:
             groups.append(ECHO)
         if settings.read_markers:
             groups.append(READ_MARKER)
+        if settings.multiline:
+            groups.append(MULTILINE)
         if self.conn.bouncer.wants_networks_cap():
             groups.append((NETWORKS_CAP,))  # soju's networks (release 2.9)
         chosen = [self.choose(group) for group in groups]
@@ -88,6 +94,7 @@ class Capabilities:
         self.listed = False
         self.waiting = 0
         self.started = time.time()
+        self.conn.multiline.forget()
         self.conn.sign_in.start()
         self.conn.send_raw("CAP LS 302")
 
@@ -172,7 +179,11 @@ class Capabilities:
         if not self.conn.registered:
             return
         settings = self.conn.frame.settings
-        for group, on in ((ECHO, settings.echo_messages), (READ_MARKER, settings.read_markers)):
+        for group, on in (
+            (ECHO, settings.echo_messages),
+            (READ_MARKER, settings.read_markers),
+            (MULTILINE, settings.multiline),
+        ):
             name = self.choose(group)
             if name is None:
                 continue

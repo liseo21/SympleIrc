@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.4
+
+- "Send long and pasted messages as one message, on servers that offer it"
+  (Window tab, Alt+M), off at first. On servers with IRCv3 multiline, a long
+  message or several pasted lines go out as one message, instead of
+  several. Other people's messages of several lines come as one too, with
+  a slash where each new line starts.
+
 NEW IN 3.3
 
 Three more safety choices:

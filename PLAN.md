@@ -152,7 +152,7 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Version 2.11: other screen readers, and braille
 
-**Done**, 6 December 2026, and confirmed by you with NVDA, except braille, which needs someone with a display. ZoomText and System Access are offered too. Braille is off at first, so nothing changes until you tick it. JAWS still needs someone who has it.
+**Done**, 6 December 2026, and confirmed by you with NVDA, braille included (8 December 2026). ZoomText and System Access are offered too. Braille is off at first, so nothing changes until you tick it. JAWS still needs someone who has it.
 
 **Why:** the speech library already knows JAWS, Narrator, ZoomText, System Access and the Windows voices (SAPI and OneCore), not only NVDA. Today the program uses whichever it finds.
 
@@ -218,6 +218,14 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 - **A checksums file with each release,** so people can check the installer is the real one. The user guide says how.
 
 **Your checklist:** in the CHANGELOG, version 3.3.
+
+## Version 3.4: long and pasted messages as one message
+
+**Done**, 8 December 2026, and confirmed by you with NVDA. Version 2.7 left IRCv3 multiline for later.
+
+**What you get:** "Send long and pasted messages as one message, on servers that offer it" (Window tab, Alt+M), off at first. A long message, pasted lines and lines kept with Control+Enter go out as one message where the server offers multiline, and other people's messages of several lines come in as one. Elsewhere, everything works as before.
+
+**Your checklist:** in the CHANGELOG, version 3.4.
 
 ---
 
@@ -428,7 +436,9 @@ You said the first version was rudimentary, so this one starts with a question t
 
 ## Alongside: the rare test crash
 
-Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens. While working on the versions above, I run the whole test suite 200 times in the background now and then. If it crashes again, the record names the test and line, and I fix it before the version it turned up in is committed.
+Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
+
+**Found, 8 December 2026: not the program.** The record always pointed inside Python's own code (dataclasses.fields), never the program's. A 40-line script with no project code at all crashes or goes wrong within a second, nearly every run, on Python 3.15.2 and 3.14.3, on the fast cores and the efficiency cores alike. Python 3.13 never failed the same script. It goes wrong at a different moment each run, even with Python's random seed fixed, which a bug in Python would not do, and nobody else reports anything like it. The computer has an Intel Core i9-14900KF, a processor family known to become unstable; Intel's fix (microcode 0x12F) is loaded, but it cannot undo damage done before it. So the likely cause is the processor, and the program needs no change. Until it is sorted out, a rare crash in the tests is not a reason to hold back a version.
 
 ---
 

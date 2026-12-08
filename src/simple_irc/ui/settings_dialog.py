@@ -252,6 +252,11 @@ class SettingsDialog(wx.Dialog):
             "As&k before sending several pasted lines (otherwise only the first is pasted)",
             settings.ask_paste,
         )
+        self.multiline_box = self.check(
+            page,
+            "Send long and pasted messages as one &message, on servers that offer it (multiline, IRCv3)",
+            settings.multiline,
+        )
         self.whois_window_box = self.check(
             page,
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
@@ -271,6 +276,7 @@ class SettingsDialog(wx.Dialog):
                 self.echo_box,
                 self.whois_window_box,
                 self.paste_box,
+                self.multiline_box,
                 self.bouncers_box,
             ],
         )
@@ -886,6 +892,7 @@ class SettingsDialog(wx.Dialog):
             whois_window=self.whois_window_box.GetValue(),
             chat_history=self.history_box.GetValue(),
             echo_messages=self.echo_box.GetValue(),
+            multiline=self.multiline_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),

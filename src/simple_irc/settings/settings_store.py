@@ -156,6 +156,8 @@ class Settings:
     # Release 3.3, Privacy tab: lock each server's commands sent after connecting, and
     # channel passwords, the way server passwords are (a backup then leaves them out).
     lock_more: bool = False
+    # Release 3.4, Window tab: long and pasted messages as one message (multiline.py, IRCv3).
+    multiline: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()

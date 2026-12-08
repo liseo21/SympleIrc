@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_settings import LISTS
+from simple_irc.network.multiline import CAP as MULTILINE_CAP
 from simple_irc.network.sasl_login import SignInStage
 from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
@@ -121,6 +122,8 @@ class EventHandler:
         # A name with a dot in it is a server (nicknames cannot have dots), and is never ignored.
         if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
+        if self.conn.multiline.collect(message):
+            return  # part of a message of several lines, handled whole when it ends (release 3.4)
         batch = self.batches.get(message.tags.get("batch", ""))
         if batch is not None and batch[0] in self.replay_kinds():
             # History the server is replaying: shown, but not spoken or answered.
@@ -734,7 +737,13 @@ class EventHandler:
         """BATCH +id kind [about]: lines that belong together start. BATCH -id: they end.
         History says how many messages it brought, once it ends."""
         tag = message.param(0)
-        if tag.startswith("+") and len(tag) > 1:
+        if tag.startswith("+") and len(tag) > 1 and message.param(1).lower() == MULTILINE_CAP:
+            self.conn.multiline.started(tag[1:], message)
+        elif tag.startswith("-") and tag[1:] in self.conn.multiline.arriving:
+            whole = self.conn.multiline.ended(tag[1:])
+            if whole is not None:
+                self.conn.handle_combined(whole)
+        elif tag.startswith("+") and len(tag) > 1:
             self.batches[tag[1:]] = (message.param(1).lower(), message.param(2), 0)
             if len(self.batches) > 50:  # a server that never ends its batches
                 self.batches.pop(next(iter(self.batches)))

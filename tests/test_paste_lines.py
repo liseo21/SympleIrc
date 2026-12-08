@@ -2,12 +2,14 @@
 asking before sending pasted lines, and Control+Enter (/addline)."""
 
 import unittest
+from dataclasses import replace
 from unittest import mock
 
 import wx
 
 import support  # noqa: F401  (finds the program)
 
+from simple_irc.network.multiline import CAP, LINE_BREAK
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, parse_key
 from simple_irc.ui import paste_lines
 from simple_irc.ui.paste_lines import PasteDialog, lines_of
@@ -101,6 +103,18 @@ class AskOnTests(SendingTestCase):
         self.press_in_paste = ""
         self.paste("one\ntwo")
         self.assertEqual(conn.sent, [])
+
+    def test_as_one_message_with_multiline(self):
+        """Release 3.4: on a server that offers multiline, with it switched on."""
+        conn = self.signed_in()
+        self.frame.settings = replace(self.frame.settings, multiline=True)
+        conn.caps.offered = {"batch": "", CAP: "max-bytes=4096"}
+        conn.caps.enabled = {"batch", CAP}
+        self.paste("one\ntwo")
+        self.assertTrue(conn.sent[0].startswith("BATCH +"))
+        self.assertEqual([line.split(" :", 1)[1] for line in conn.sent[1:-1]], ["one", "two"])
+        self.assertTrue(conn.sent[-1].startswith("BATCH -"))
+        self.assertTrue(any(f"You: one{LINE_BREAK}two" in said for said in self.lines()))
 
     def test_one_line_pastes_as_usual(self):
         self.signed_in()

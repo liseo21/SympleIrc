@@ -60,6 +60,7 @@ from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.formatting import Formatting
 from simple_irc.ui.links_support import LinkList
 from simple_irc.ui.log_reader import LogReader
+from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.paste_lines import SeveralLines
@@ -78,6 +79,7 @@ from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
     from simple_irc.network.channel_settings import ChannelState
+    from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.network.whois_info import WhoisInfo
 
@@ -117,7 +119,9 @@ class MainFrame(wx.Frame):
         self.log_reader = LogReader(self)  # Control+O: reading the chat logs
         self.spelling = Spelling(self)  # Control+D: spelling in the typing box
         self.updates = UpdateCheck(self)  # telling you when a new version is out
+        self.message_choice = MessageChoice(self)  # replying, reacting, deleting (releases 3.5 to 3.7)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
+        self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
         self.waiting_lock = threading.Lock()
 
@@ -135,6 +139,7 @@ class MainFrame(wx.Frame):
         # Alt+M jumps to the message list.
         messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
+        self.messages.Bind(wx.EVT_CONTEXT_MENU, self.message_choice.on_menu)
 
         # Alt+P jumps to the people list, shown only if you switched it on.
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")
@@ -239,6 +244,7 @@ class MainFrame(wx.Frame):
         place: str | None = None,
         when: datetime | None = None,
         hidden: bool = False,
+        ref: MessageRef | None = None,
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -250,7 +256,8 @@ class MainFrame(wx.Frame):
         skippable: quiet mode does not speak it (ordinary chat, other people joining).
         place: the channel or conversation it belongs to, for its window (buffers_support.py).
         when: when it was sent, if the server said (IRCv3 server-time); otherwise now.
-        hidden: only kept in the review buffer (a join or leave /channelnoise hides)."""
+        hidden: only kept in the review buffer (a join or leave /channelnoise hides).
+        ref: which message it is, for replying, reacting and deleting (message_refs.py)."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
         # The time is taken now, as it arrives, not when the window gets round to it.
@@ -260,7 +267,7 @@ class MainFrame(wx.Frame):
         with self.waiting_lock:
             self.waiting_lines += 1
         wx.CallAfter(
-            self.show_waiting, text, speak, chat, mention, sound, skippable, when, source, place, hidden
+            self.show_waiting, text, speak, chat, mention, sound, skippable, when, source, place, hidden, ref
         )
 
     def wait_for_window(self) -> None:
@@ -309,6 +316,7 @@ class MainFrame(wx.Frame):
         source: ServerConnection | None = None,
         place: str | None = None,
         hidden: bool = False,
+        ref: MessageRef | None = None,
     ) -> None:
         when = when or datetime.now()
         if hidden:
@@ -317,7 +325,7 @@ class MainFrame(wx.Frame):
         self.buffers.follow()  # first, so a line about where you just went is shown there
         self.people.moved()
         key = self.buffers.key_for(source, place)
-        self.append_line(text, when, key, place, chat, mention)
+        self.append_line(text, when, key, place, chat, mention, ref)
         self.review.record(text, chat, mention, when)
         if chat and mention:
             self.alerts.message(text, source, place)
@@ -340,6 +348,7 @@ class MainFrame(wx.Frame):
         place: str | None = None,
         chat: bool = False,
         mention: bool = False,
+        ref: MessageRef | None = None,
     ) -> None:
         """Add a line to the message list, with its time in front if you chose that
         in settings. Only the list shows the time: it is not spoken. The list is
@@ -347,11 +356,25 @@ class MainFrame(wx.Frame):
         belongs to (buffers_support.py), or the one you are in if None; it goes in
         the list only if that window is showing."""
         when = when or datetime.now()
-        shown = f"{when:%H:%M} {text}" if self.settings.show_times else text
-        if self.buffers.add(key or self.buffers.shown, place, shown, when, chat, mention):
+        shown = self.with_time(text, when)
+        if self.buffers.add(key or self.buffers.shown, place, shown, when, chat, mention, ref):
             self.messages.Append(shown)
             self.line_times.append(when)
+            self.line_refs.append(ref)
             self.trim_messages()
+
+    def with_time(self, text: str, when: datetime) -> str:
+        return f"{when:%H:%M} {text}" if self.settings.show_times else text
+
+    def replace_message(self, server: str, msgid: str, text: str) -> None:
+        """Put text in place of a message wherever it is shown: in the message list
+        and in every window. Used when a message is deleted (release 3.6)."""
+        for buffer in [self.buffers.all, *self.buffers.others.values()]:
+            buffer.replace(server, msgid, lambda when: self.with_time(text, when))
+        for index, ref in enumerate(self.line_refs):
+            if ref is not None and ref.server == server and ref.msgid == msgid:
+                self.messages.SetString(index, self.with_time(text, self.line_times[index]))
+                self.line_refs[index] = None
 
     def show_people_list(self, on: bool) -> None:
         self.people_column.ShowItems(on)
@@ -390,6 +413,7 @@ class MainFrame(wx.Frame):
         finally:
             listbox.Thaw()
         del self.line_times[:TRIM_BY]
+        del self.line_refs[:TRIM_BY]
         if chosen_text is None:
             return
         # Put the choice back on the same line, if it is still there and moved.

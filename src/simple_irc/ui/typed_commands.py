@@ -167,6 +167,13 @@ HELP = (
     "Slash notify add name puts someone on your friends list for the server you are on: "
     "you hear when they come online and go offline. Slash notify remove name takes them off. "
     "F4, or slash notify, says who on your list is online, and slash notify list says everyone on it. "
+    "With replies ticked in settings, F2, or slash reply, replies to the message you are on in the "
+    "message list, or the newest one where you are typing: type your reply and press Enter. "
+    "Slash reply and text replies at once, and slash reply off stops replying. "
+    "With reactions ticked, Shift F2, or slash react, offers reactions to choose from, "
+    "and slash react and a reaction sends it. "
+    "With deleting ticked, Control Shift Delete, or slash deletemessage, deletes your message, "
+    "after asking. The Applications key in the message list gives a menu of these. "
     "Slash help says all this again, and Control K finds any action by name."
 )
 
@@ -236,6 +243,9 @@ COMMANDS = (
     "restore",
     "channelnoise",
     "addline",
+    "reply",
+    "react",
+    "deletemessage",
 )
 
 
@@ -316,16 +326,22 @@ class TypedCommands:
         if not conn.connected and not (conn.channel or "").startswith("="):  # a direct chat needs no server
             conn.add_message("Not connected, so that was not sent.", speak=True)
         elif conn.channel:
-            parts = conn.send_chat(conn.channel, text)
+            reply = frame.message_choice.take_reply(conn)  # release 3.5
+            if reply is not None:
+                parts = conn.message_actions.send_reply(reply, text)
+                note = ", replying to you" if reply.own else f", replying to {reply.nick}"
+            else:
+                parts = conn.send_chat(conn.channel, text)
+                note = ""
             if not parts:
                 return  # a direct chat that has ended, which it said
             text = text.replace("\n", LINE_BREAK)  # pasted lines sent as one (release 3.4)
-            logged = f"{conn.nick}: {text}"
+            logged = f"{conn.nick}{note}: {text}"
             if private:
                 who = conn.channel[1:] + ", directly" if conn.channel.startswith("=") else conn.channel
-                conn.show_own("You to " + who + ": " + text, conn.channel, logged)
+                conn.show_own("You to " + who + note + ": " + text, conn.channel, logged)
             else:
-                conn.show_own(conn.channel_label(conn.channel, "You: " + text), conn.channel, logged)
+                conn.show_own(conn.channel_label(conn.channel, f"You{note}: {text}"), conn.channel, logged)
             if parts > 1 and frame.settings.say_parts:
                 frame.review.speak_now(f"Sent in {parts} parts.")
         else:
@@ -718,6 +734,12 @@ class TypedCommands:
             actions_dialog.open_actions(frame, argument)
         elif command == "addline":
             frame.several.add_line()
+        elif command == "reply":
+            frame.message_choice.reply(argument)
+        elif command == "react":
+            frame.message_choice.react(argument)
+        elif command == "deletemessage":
+            frame.message_choice.delete(argument)
         elif command == "channelnoise":
             self.channel_noise(argument)
         elif command == "missed":

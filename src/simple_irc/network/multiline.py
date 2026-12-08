@@ -74,9 +74,10 @@ class Multiline:
 
     # ---- sending ------------------------------------------------------------------
 
-    def send(self, target: str, kind: str, lines: list[list[str]]) -> bool:
+    def send(self, target: str, kind: str, lines: list[list[str]], tags: str = "") -> bool:
         """Send lines, each in parts that join together, as one message. False,
-        sending nothing, if it cannot be used or does not fit the server's limits."""
+        sending nothing, if it cannot be used or does not fit the server's limits.
+        tags, such as a reply's (release 3.5), go on the batch, so on the whole message."""
         if not self.usable():
             return False
         most_bytes, most_lines = limits(self.conn.caps.offered.get(CAP, ""))
@@ -87,7 +88,7 @@ class Multiline:
         if any(join and not piece for join, piece in parts):
             return False  # a joined part cannot be empty
         ident = secrets.token_hex(4)
-        self.conn.send_raw(f"BATCH +{ident} {CAP} {target}")
+        self.conn.send_raw((f"@{tags} " if tags else "") + f"BATCH +{ident} {CAP} {target}")
         for join, piece in parts:
             tags = f"@batch={ident}" + (f";{CONCAT}" if join else "")
             self.conn.send_raw(f"{tags} {kind} {target} :{piece}")

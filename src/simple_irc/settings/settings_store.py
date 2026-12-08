@@ -158,6 +158,11 @@ class Settings:
     lock_more: bool = False
     # Release 3.4, Window tab: long and pasted messages as one message (multiline.py, IRCv3).
     multiline: bool = False
+    # Releases 3.5 to 3.7, Window tab (message_actions.py, IRCv3): replies, deleting your
+    # messages and hearing others deleted, and reactions.
+    replies: bool = False
+    redaction: bool = False
+    reactions: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()

@@ -16,7 +16,7 @@ FINISH = " ..."  # a command ending in this is put in the typing box, not run
 MODIFIERS = ("Ctrl", "Alt", "Shift")  # in the order they are written
 MODIFIER_WORDS = {"ctrl": "Ctrl", "control": "Ctrl", "ctl": "Ctrl", "alt": "Alt", "shift": "Shift"}
 NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgdn": "PageDown", "tab": "Tab"}
-NAMED_KEYS |= {"enter": "Enter", "return": "Enter"}
+NAMED_KEYS |= {"enter": "Enter", "return": "Enter", "delete": "Delete", "del": "Delete"}
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
 
 MAX_BINDINGS = 200  # most of your own key choices kept
@@ -106,6 +106,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+K", "/actions", ""),
     # Version 42: IRCv3.
     ("F9", "/history", ""),
+    # Releases 3.5 to 3.7: replying to a message, reacting to one, deleting yours.
+    ("F2", "/reply", ""),
+    ("Shift+F2", "/react", ""),
+    ("Ctrl+Shift+Delete", "/deletemessage", ""),
     # Separate windows, when they are on (buffers_support.py).
     ("Ctrl+Tab", "/window next", "window"),
     ("Ctrl+Shift+Tab", "/window previous", "window"),

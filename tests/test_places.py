@@ -441,6 +441,7 @@ class TypedLineTests(unittest.TestCase):
         frame.scripting.engine = None
         frame.buffers.in_status_window.return_value = False
         frame.several.take.return_value = []  # no lines kept with Control+Enter
+        frame.message_choice.take_reply.return_value = None  # not replying (release 3.5)
         TypedCommands(frame).on_enter(mock.Mock())
         frame.typing.history.add.assert_called_once_with(text)
         return frame

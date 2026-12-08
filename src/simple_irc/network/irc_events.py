@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 # What an ignored person sends that is hidden: messages, actions, notices,
 # CTCP requests (which are not answered either), and invites. Joining, leaving
 # and nickname changes are still shown, so you know who is in the channel.
-IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG"})
+IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG", "REDACT"})
 HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
@@ -92,6 +92,8 @@ class EventHandler:
             "CHGHOST": self.on_chghost,
             "TAGMSG": self.on_tagmsg,
             "MARKREAD": self.on_markread,
+            "REDACT": lambda message: self.conn.message_actions.on_redact(message),  # release 3.6
+            "FAIL": lambda message: self.conn.message_actions.on_fail(message),  # REDACT's (release 3.6)
             "352": self.on_who_reply,
             # The channel list (channel_list.py)
             "321": lambda message: self.conn.channel_list.on_start(),
@@ -621,7 +623,7 @@ class EventHandler:
             return
         if self.is_me(nick) and (conn.echoing() or conn.replaying):
             if not is_ctcp_request(text) or text.startswith("\x01ACTION "):
-                conn.show_echo("PRIVMSG", target, text)
+                conn.show_echo("PRIVMSG", target, text, message)
             return  # your own message, back from the server
         if is_ctcp_request(text):
             # CTCP requests are answered quietly. They are not chat. Old ones in history are not.
@@ -634,11 +636,12 @@ class EventHandler:
             conn.noise.talked(target, nick)  # for /channelnoise recent
         mention = private or conn.is_mention(text)
         is_action = text.startswith("\x01ACTION ")
+        note = conn.message_actions.reply_note(message)  # release 3.5
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
-            short = "* " + nick + " " + text
+            short = "* " + nick + note + " " + text
         else:
-            short = nick + ": " + text
+            short = nick + note + ": " + text
         line = "Private message from " + short if private else conn.channel_label(target, short)
         if private:
             sound = "private"
@@ -652,8 +655,16 @@ class EventHandler:
             place = conn.open_query(nick)
         elif channel:
             place = target
+        ref = conn.message_actions.ref(message, nick, place, text) if place else None
         conn.add_message(
-            line, speak=True, chat=True, mention=mention, sound=sound, skippable=not mention, place=place
+            line,
+            speak=True,
+            chat=True,
+            mention=mention,
+            sound=sound,
+            skippable=not mention,
+            place=place,
+            ref=ref,
         )
         if place:
             conn.note_time(place)
@@ -681,7 +692,7 @@ class EventHandler:
             return
         if self.is_me(nick) and (conn.echoing() or conn.replaying):
             if not text.startswith("\x01"):
-                conn.show_echo("NOTICE", target, text)
+                conn.show_echo("NOTICE", target, text, message)
             return  # your own notice, or your answer to a CTCP request, back from the server
         if text.startswith("\x01DCC "):
             conn.dcc.on_notice(nick, text.strip("\x01")[4:])
@@ -764,8 +775,10 @@ class EventHandler:
 
     def on_tagmsg(self, message: Message) -> None:
         """A message with only tags. Used for someone typing to you privately, which
-        is said if you switched that on."""
+        is said if you switched that on, and for reactions (release 3.7)."""
         conn = self.conn
+        if conn.message_actions.on_reaction(message):
+            return
         state = next((message.tags[t] for t in TYPING_TAGS if t in message.tags), "")
         nick = message.nick
         if not state or conn.replaying or not self.is_me(message.param(0)) or self.is_me(nick):

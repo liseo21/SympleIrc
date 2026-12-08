@@ -15,6 +15,7 @@ the same server's, and otherwise to that server's status window."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -22,6 +23,7 @@ from typing import TYPE_CHECKING
 from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
+    from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
 
@@ -37,15 +39,27 @@ class Buffer:
     place: str = ""  # the channel or conversation as written, or "" for a status window
     lines: list[str] = field(default_factory=list)  # as shown, with the time if you chose it
     times: list[datetime] = field(default_factory=list)
+    refs: list[MessageRef | None] = field(
+        default_factory=list
+    )  # which message each line is (message_refs.py)
     new: int = 0  # messages from other people since you were last here
     mentions: int = 0  # how many of those mention you
 
-    def add(self, text: str, when: datetime) -> None:
+    def add(self, text: str, when: datetime, ref: MessageRef | None = None) -> None:
         self.lines.append(text)
         self.times.append(when)
+        self.refs.append(ref)
         if len(self.lines) > MAX_LINES:
             del self.lines[:TRIM_BY]
             del self.times[:TRIM_BY]
+            del self.refs[:TRIM_BY]
+
+    def replace(self, server: str, msgid: str, shown: Callable[[datetime], str]) -> None:
+        """Put new words in place of a message (one that was deleted, release 3.6)."""
+        for index, ref in enumerate(self.refs):
+            if ref is not None and ref.server == server and ref.msgid == msgid:
+                self.lines[index] = shown(self.times[index])
+                self.refs[index] = None
 
 
 class Buffers:
@@ -90,14 +104,23 @@ class Buffers:
             found.place = place
         return found
 
-    def add(self, key: Key, place: str | None, text: str, when: datetime, chat: bool, mention: bool) -> bool:
+    def add(
+        self,
+        key: Key,
+        place: str | None,
+        text: str,
+        when: datetime,
+        chat: bool,
+        mention: bool,
+        ref: MessageRef | None = None,
+    ) -> bool:
         """Keep a line, in All messages and in its own window. True if it belongs
         in the message list now."""
-        self.all.add(text, when)
+        self.all.add(text, when, ref)
         if key == ALL:
             return True
         buffer = self.buffer(key, place or "")
-        buffer.add(text, when)
+        buffer.add(text, when, ref)
         if key != self.shown and self.shown != ALL and chat:
             buffer.new += 1
             buffer.mentions += mention
@@ -169,6 +192,7 @@ class Buffers:
         self.shown = key
         frame.messages.Set(buffer.lines)
         frame.line_times = list(buffer.times)
+        frame.line_refs = list(buffer.refs)
         if take_typing and key != ALL:
             conn = self.connection(key[0])
             if conn is not None:

@@ -1467,6 +1467,59 @@ Version 2.7 left IRCv3 multiline for later. Now:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
+### Version 3.5: replying to a message
+
+You asked for replies, typing notices, deleting and reactions. Typing notices were already there (hearing them is on the Speech tab, sharing yours on the Privacy tab), so 3.5 to 3.7 are the other three. They are built together, as one release, 3.7, but each has its own checklist.
+
+- **Which message is which.** On servers that give messages IDs (IRCv3 message-tags), each message in the list now remembers its ID, who wrote it and where. You choose a message by being on it in the message list (Alt+M); from the typing box it is the newest one where you are typing. In the message list, the Applications key gives a menu of reply, react and delete, with their keys.
+- **"Show which message a message replies to, and let me reply to one"** on the Window tab (Alt+R), off at first. A reply says whose message it answers: "bob, replying to carol: yes", "replying to you", or "replying to an earlier message" when that one is not known.
+- **F2, or /reply**, says "Replying to bob's message: tea anyone?", and the next message you send is a reply to it. Only that one: after it, messages are ordinary again. **/reply off** stops, and **/reply and text** replies at once. Replying to a message somewhere else moves your typing there.
+- A reply carries the +draft/reply tag. Programs that do not know it show an ordinary message.
+- 1136 automatic tests, 34 of them new (test_message_actions.py), for all three versions.
+
+**Your checklist**
+
+- [ ] Control+comma, Window tab: "Show which message a message replies to" (Alt+R) is there and off. Tick it, OK.
+- [ ] Connect to irc.ergo.chat and join a channel where someone talks (or have a second program there). When someone says something, press F2: you hear "Replying to" their name and message.
+- [ ] Type a reply and press Enter: you hear "You, replying to" their name, and your words. The next message you send is ordinary.
+- [ ] Alt+M, go to an older message, press the Applications key: the menu has "Reply to this message, F2". Choose it, type, Enter: it replies to that message.
+- [ ] Type /reply off after F2: you hear "No longer replying".
+
+- Status: built and tested by me; waiting for your checklist.
+
+### Version 3.6: deleting a message
+
+- **"Let me delete my messages, and say when someone deletes one"** on the Window tab (Alt+D), off at first. With it on, the program asks servers for message-redaction.
+- **Control+Shift+Delete, or /deletemessage**, deletes your message: the one you are on in the message list, or your newest where you are typing. It asks first, Yes or No, saying that programs that do not know about deleting will still show it. **/deletemessage and a reason** gives one.
+- Your own messages only have IDs when "Show your messages as the server sends them back" (echo, Alt+H) is ticked too, as the ID comes with the echo.
+- When someone deletes a message, it is replaced in the list (and in every window) by "bob deleted this message", and you hear "bob deleted their message", or "bob deleted carol's message (reason: spam)" when an operator does it.
+- If the server will not delete it, you hear why.
+
+**Your checklist**
+
+- [ ] Control+comma, Window tab: tick "Let me delete my messages" (Alt+D) and "Show your messages as the server sends them back" (Alt+H). OK.
+- [ ] On irc.ergo.chat, type /caps: draft/message-redaction is in the list.
+- [ ] Send a message, then press Control+Shift+Delete: a window asks "Delete your message". Choose Yes: you hear "Asked the server to delete your message", then, when the server has done it, "You deleted your message", and your line in the message list now says "You deleted this message."
+- [ ] Press Control+Shift+Delete again, and choose No: nothing is deleted.
+
+- Status: built and tested by me; waiting for your checklist.
+
+### Version 3.7: reacting to a message
+
+- **"Show reactions to messages, and let me react to one"** on the Window tab (Alt+A), off at first.
+- Someone reacting is said: "bob reacted 👍 to your message: hello". NVDA reads the emoji by its name.
+- **Shift+F2, or /react**, offers a list: thumbs up, heart, laughing, party, surprised, sad, eyes, done and thank you, each name read first. **/react and a reaction**, such as /react 👍 or /react nice, sends it at once.
+- A reaction is a +draft/react tag on a TAGMSG. Programs that do not know it show nothing.
+
+**Your checklist**
+
+- [ ] Control+comma, Window tab: tick "Show reactions to messages" (Alt+A). OK.
+- [ ] On irc.ergo.chat, when someone says something, press Shift+F2: a list of reactions opens, read as "thumbs up", "heart" and so on. Choose one: you hear "Reacted" and the message.
+- [ ] Someone reacts to your message (from a second program, or ask someone): you hear who reacted, with what, to your message.
+- [ ] Untick the three new boxes, OK, and press F2: you hear that replies are off, and where to switch them on.
+
+- Status: built and tested by me; waiting for your checklist.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -1475,7 +1528,7 @@ Version 2.7 left IRCv3 multiline for later. Now:
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.4 you have, braille included.
 
-## Quick reference for version 3.4
+## Quick reference for version 3.7
 
 ### Keys
 
@@ -1487,7 +1540,7 @@ Version 2.7 left IRCv3 multiline for later. Now:
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
@@ -1518,6 +1571,7 @@ Version 2.7 left IRCv3 multiline for later. Now:
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
+- F2: reply to the message you are on, or the newest here. Shift+F2: react to it. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
 - F4: who on your friends list is online.
@@ -1583,6 +1637,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /soundvolume [up, down or 10 to 200]: the volume of the pack in use
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
+- /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /deletemessage [reason]: delete yours
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)

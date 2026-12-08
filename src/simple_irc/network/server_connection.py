@@ -42,6 +42,7 @@ from simple_irc.network.ctcp import CtcpResponder
 from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
+from simple_irc.network.message_actions import MessageActions
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.sasl_login import SignIn
@@ -66,6 +67,7 @@ from simple_irc.settings.settings_store import command_lines
 
 if TYPE_CHECKING:
     from simple_irc.network.channel_settings import ChannelState
+    from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.whois_info import WhoisInfo
     from simple_irc.settings.settings_store import ServerProfile, Settings
 
@@ -238,7 +240,12 @@ class Window(Protocol):
         place: str | None = None,
         when: datetime | None = None,
         hidden: bool = False,
+        ref: MessageRef | None = None,
     ) -> None: ...
+
+    def replace_message(self, server: str, msgid: str, text: str) -> None:
+        """Put text in place of a deleted message, wherever it is shown (release 3.6)."""
+        ...
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
 
@@ -338,6 +345,7 @@ class ServerConnection:
         self.events = EventHandler(self)
         self.caps = Capabilities(self)
         self.multiline = Multiline(self)  # messages of several lines as one (release 3.4)
+        self.message_actions = MessageActions(self)  # replies, deleting, reactions (releases 3.5 to 3.7)
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
         self.dcc = Dcc(self)
@@ -371,6 +379,7 @@ class ServerConnection:
         where: str | None = None,
         when: datetime | None = None,
         hidden: bool = False,
+        ref: MessageRef | None = None,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
@@ -381,7 +390,8 @@ class ServerConnection:
         /speak does not silence them. when is when it was sent: the server's time
         for the line being handled, if it gave one, or else now. History is shown
         but not spoken, and plays no sound. hidden (release 2.6, /channelnoise): it
-        goes only in the review buffer, not the messages, and is not spoken."""
+        goes only in the review buffer, not the messages, and is not spoken. ref: which
+        message it is, for replying, reacting and deleting (message_refs.py)."""
         if self.replaying:
             speak, sound, mention = False, None, False
         if place:
@@ -401,6 +411,7 @@ class ServerConnection:
             place=window,
             when=when or self.line_time,
             hidden=hidden,
+            ref=ref,
         )
 
     def through(self) -> str:
@@ -450,10 +461,12 @@ class ServerConnection:
         """Whether the server sends your own messages back (IRCv3 echo-message)."""
         return self.frame.settings.echo_messages and self.caps.has("echo-message")
 
-    def show_echo(self, kind: str, target: str, text: str) -> None:
+    def show_echo(self, kind: str, target: str, text: str, message: Message | None = None) -> None:
         """One of your own messages, as the server sent it back (or from history,
-        or from another of your devices). kind is PRIVMSG or NOTICE."""
+        or from another of your devices). kind is PRIVMSG or NOTICE. message is the
+        line it came in, for its ID and what it replies to (releases 3.5 to 3.7)."""
         own = self.frame.settings
+        note = self.message_actions.reply_note(message) if message else ""
         action = text.startswith("\x01ACTION ")
         if action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
@@ -462,13 +475,16 @@ class ServerConnection:
         if kind == "NOTICE":
             shown, logged = f"Notice to {target}: {text}", f"Notice from {self.nick}: {text}"
         elif action:
-            shown = logged = f"* {self.nick} {text}"
+            shown = logged = f"* {self.nick}{note} {text}"
             shown = self.channel_label(target, shown) if channel else shown
         elif channel:
-            shown, logged = self.channel_label(target, "You: " + text), f"{self.nick}: {text}"
+            shown, logged = self.channel_label(target, f"You{note}: {text}"), f"{self.nick}{note}: {text}"
         else:
-            shown, logged = f"You to {target}: {text}", f"{self.nick}: {text}"
-        self.add_message(shown, speak=own.speak_own, skippable=own.quiet_own, where=place, sound="sent")
+            shown, logged = f"You to {target}{note}: {text}", f"{self.nick}{note}: {text}"
+        ref = self.message_actions.ref(message, self.nick, place, text, own=True) if message else None
+        self.add_message(
+            shown, speak=own.speak_own, skippable=own.quiet_own, where=place, sound="sent", ref=ref
+        )
         self.note_time(place)
         if not self.replaying:
             self.log_chat(place, logged)
@@ -806,7 +822,9 @@ class ServerConnection:
 
     # ---- sending -------------------------------------------------------------------
 
-    def send_chat(self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False) -> int:
+    def send_chat(
+        self, target: str, text: str, kind: str = "PRIVMSG", action: bool = False, tags: str = ""
+    ) -> int:
         """Send a message, split into as many lines as it takes. A line to the
         server can only be 512 bytes, and the server adds your full address
         when passing it on, so each piece leaves room for that. A direct chat
@@ -815,7 +833,9 @@ class ServerConnection:
 
         Text may hold new lines (pasted lines, release 3.4). With multiline
         (multiline.py) it all goes as one message, and 1 is returned; otherwise
-        each line is sent as above, one after another."""
+        each line is sent as above, one after another.
+
+        tags (IRCv3) go on every line, such as "+draft/reply=..." on a reply (release 3.5)."""
         if is_direct(target):
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
         target = sendable(target)
@@ -827,11 +847,12 @@ class ServerConnection:
         split = [split_text(line, room) for line in lines]
         if not action and (len(split) > 1 or len(split[0]) > 1):
             kept = [split_keeping_spaces(pieces, line) for pieces, line in zip(split, lines, strict=True)]
-            if self.multiline.send(target, kind, kept):
+            if self.multiline.send(target, kind, kept, tags):
                 return 1
+        start = f"@{tags} " if tags else ""
         for pieces in split:
             for piece in pieces:
-                self.send_raw(f"{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
+                self.send_raw(f"{start}{kind} {target} :" + (f"\x01ACTION {piece}\x01" if action else piece))
         return sum(len(pieces) for pieces in split)
 
     def send_raw(self, line: str) -> None:

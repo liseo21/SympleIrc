@@ -15,6 +15,7 @@ import sys
 import tempfile
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = str(ROOT / "src")
@@ -71,6 +72,7 @@ class Message:
         self.place: str | None = None
         self.when = None
         self.hidden = False
+        self.ref: Any = None  # a MessageRef, or None (releases 3.5 to 3.7)
 
     def __repr__(self):
         return f"Message({self.text!r})"
@@ -99,6 +101,7 @@ class FakeFrame:
         place=None,
         when=None,
         hidden=False,
+        ref=None,
     ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
@@ -106,7 +109,11 @@ class FakeFrame:
         message.place = place  # the channel or conversation whose window it goes in
         message.when = when  # the server's time for it (IRCv3 server-time), or None for now
         message.hidden = hidden  # kept only in the review buffer (/channelnoise)
+        message.ref = ref  # which message it is (message_refs.py, releases 3.5 to 3.7)
         self.messages.append(message)
+
+    def replace_message(self, server, msgid, text):
+        self.replaced = [*getattr(self, "replaced", []), (server, msgid, text)]
 
     def add_links(self, urls, nick, where, server):
         self.links.append((urls, nick, where, server))

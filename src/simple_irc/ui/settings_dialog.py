@@ -257,6 +257,21 @@ class SettingsDialog(wx.Dialog):
             "Send long and pasted messages as one &message, on servers that offer it (multiline, IRCv3)",
             settings.multiline,
         )
+        self.replies_box = self.check(
+            page,
+            "Show which message a message &replies to, and let me reply to one (F2, IRCv3)",
+            settings.replies,
+        )
+        self.reactions_box = self.check(
+            page,
+            "Show re&actions to messages, and let me react to one (Shift+F2, IRCv3)",
+            settings.reactions,
+        )
+        self.redaction_box = self.check(
+            page,
+            "Let me &delete my messages, and say when someone deletes one (Control+Shift+Delete, IRCv3)",
+            settings.redaction,
+        )
         self.whois_window_box = self.check(
             page,
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
@@ -277,6 +292,9 @@ class SettingsDialog(wx.Dialog):
                 self.whois_window_box,
                 self.paste_box,
                 self.multiline_box,
+                self.replies_box,
+                self.reactions_box,
+                self.redaction_box,
                 self.bouncers_box,
             ],
         )
@@ -893,6 +911,9 @@ class SettingsDialog(wx.Dialog):
             chat_history=self.history_box.GetValue(),
             echo_messages=self.echo_box.GetValue(),
             multiline=self.multiline_box.GetValue(),
+            replies=self.replies_box.GetValue(),
+            reactions=self.reactions_box.GetValue(),
+            redaction=self.redaction_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),

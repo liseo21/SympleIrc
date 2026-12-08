@@ -27,6 +27,19 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.7
+
+Replying, reacting and deleting, on servers that give messages IDs (IRCv3).
+Each is off at first, with its own box on the Window tab of settings:
+- Replies (Alt+R): a reply says whose message it answers. F2, or /reply,
+  replies to the message you are on, or the newest one where you are typing.
+- Reactions (Alt+A): someone reacting is said. Shift+F2, or /react, offers a
+  list of reactions to choose from.
+- Deleting (Alt+D): Control+Shift+Delete, or /deletemessage, deletes your
+  message after asking, and a message someone deletes is replaced by
+  "bob deleted this message".
+In the message list, the Applications key gives a menu of the three.
+
 NEW IN 3.4
 
 - "Send long and pasted messages as one message, on servers that offer it"

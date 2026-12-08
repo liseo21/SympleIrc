@@ -38,6 +38,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/channels", "List the channels you are in"),
     ("/list", "Open the server's channel list, to find channels to join"),
     ("/history", "Ask the server for the latest messages where you are talking"),
+    ("/reply", "Reply to the message you are on, or the newest one here"),
+    ("/reply off", "Stop replying to a message"),
+    ("/react", "React to the message you are on, or the newest one here"),
+    ("/deletemessage", "Delete your message, the one you are on or your newest here"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

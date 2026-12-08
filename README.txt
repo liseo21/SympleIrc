@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.4
+SIMPLE IRC CLIENT, version 3.7
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.4-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.7-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -44,11 +44,12 @@ IRCV3
     list shows everyone's ranks and who is away, and someone's address
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
-    messages where you are talking. In settings there are six IRCv3
+    messages where you are talking. In settings there are nine IRCv3
     choices, each off until you switch it on and each on the tab it belongs
     with: fetch history when you join, show your messages as the server
-    sends them back, and send long and pasted messages as one message
-    (Window), say when someone is typing to you (Speech),
+    sends them back, send long and pasted messages as one message, replies
+    (F2), reactions (Shift+F2) and deleting your messages
+    (Control+Shift+Delete) (Window), say when someone is typing to you (Speech),
     and let people see when you type and share where you have read up to
     with your other devices (Privacy).
 
@@ -154,6 +155,8 @@ network: one server
     sasl_login.py        Signing in to your account while connecting.
     scram.py             Signing in without sending your password (SCRAM).
     multiline.py         Long and pasted messages as one message (IRCv3 multiline).
+    message_refs.py      Which message is which: each message's ID (IRCv3).
+    message_actions.py   Replies, reactions and deleting messages, on the server.
     known_certificates.py Servers' own certificates you accepted, remembered.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     whois_info.py        A /whois answer gathered into one record, and read as lines.
@@ -188,6 +191,8 @@ ui: the window, and what you hear
     log_reader.py        Control+O: reading and searching the chat logs in the program.
     missed.py            Control+M: the mentions and private messages you missed.
     paste_lines.py       Pasting several lines, and Control+Enter to keep a line.
+    message_choice.py    F2, Shift+F2, Control+Shift+Delete: the message to reply
+                         to, react to or delete, and the message list's menu.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.
     channel_settings_window.py  Control+R: the channel settings window.
@@ -277,7 +282,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.4-setup.exe
+                                                      and SimpleIRC-3.7-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

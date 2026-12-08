@@ -227,6 +227,18 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 **Your checklist:** in the CHANGELOG, version 3.4.
 
+## Versions 3.5 to 3.7: replying, deleting and reacting
+
+**Built**, 8 December 2026, as one release (3.7), and waiting for your checklists. You asked for replies, typing notices, deleting and reactions; typing notices were already there, from version 42.
+
+**What you get:** three boxes on the Window tab, each off at first, for servers that give messages IDs (IRCv3).
+- 3.5, replies (Alt+R): a reply says whose message it answers, and F2 or /reply replies to the message you are on, or the newest one where you are typing.
+- 3.6, deleting (Alt+D): Control+Shift+Delete or /deletemessage deletes your message after asking, and a message someone deletes is replaced by "bob deleted this message".
+- 3.7, reactions (Alt+A): someone reacting is said, and Shift+F2 or /react offers reactions to choose from.
+In the message list, the Applications key gives a menu of the three.
+
+**Your checklists:** in the CHANGELOG, versions 3.5, 3.6 and 3.7.
+
 ---
 
 ## The order, and why

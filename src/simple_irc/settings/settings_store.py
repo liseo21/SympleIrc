@@ -6,7 +6,13 @@ version still load.
 
 Server passwords are locked by Windows before they are saved (see secret.py),
 as "password_locked". A plain "password" from an earlier version still loads,
-and is locked the next time the settings are saved."""
+and is locked the next time the settings are saved.
+
+Release 3.3: with "Lock commands sent after connecting, and channel passwords"
+ticked (lock_more, off at first), those are locked too. A server's commands are
+saved as "connect_commands_locked", leaving "connect_commands" blank, and its
+channels, if any has a password, as "channels_locked", leaving the channel names
+without passwords in "channels". Whichever is locked is read first."""
 
 import json
 import shutil
@@ -147,6 +153,9 @@ class Settings:
     say_parts: bool = False  # say "Sent in 3 parts" when a long message is split
     ask_paste: bool = False  # pasting several lines asks whether to send them (paste_lines.py)
     missed_summary: bool = False  # coming back says what you missed while away (missed.py, release 2.5)
+    # Release 3.3, Privacy tab: lock each server's commands sent after connecting, and
+    # channel passwords, the way server passwords are (a backup then leaves them out).
+    lock_more: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -326,7 +335,7 @@ def clean_profile(
         server=server,
         port=port,
         nick=nick,
-        channels=tidy_channels(pick("channels")),
+        channels=tidy_channels(read_locked(raw, "channels", name, locked_out) or pick("channels")),
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
         password=read_password(raw, name, locked_out),
@@ -335,9 +344,13 @@ def clean_profile(
         alt_nicks=", ".join([n for n in nick_list(pick("alt_nicks")) if not nick_problem(n)][:MAX_ALT_NICKS]),
         regain=pick("regain"),
         connect_commands="\n".join(
-            [line for line in command_lines(pick("connect_commands")) if line.startswith("/")][
-                :MAX_CONNECT_COMMANDS
-            ]
+            [
+                line
+                for line in command_lines(
+                    read_locked(raw, "connect_commands", name, locked_out) or pick("connect_commands")
+                )
+                if line.startswith("/")
+            ][:MAX_CONNECT_COMMANDS]
         ),
         bouncer_network="".join(pick("bouncer_network").split()),
         scram=pick("scram"),
@@ -357,6 +370,38 @@ def read_password(raw: dict[str, Any], name: str, locked_out: list[str] | None) 
         return ""
     plain = raw.get("password", "")
     return plain if isinstance(plain, str) else ""
+
+
+def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] | None) -> str:
+    """A server's channels or commands saved locked (release 3.3), unlocked; blank
+    if there are none, or they cannot be unlocked, which is said like a password."""
+    saved = raw.get(key + "_locked")
+    if not isinstance(saved, str) or not saved:
+        return ""
+    text = secret.unlock(saved)
+    if text is None or "\0" in text:
+        if locked_out is not None and name not in locked_out:
+            locked_out.append(name)
+        return ""
+    return text
+
+
+def lock_more(server: dict[str, Any]) -> None:
+    """Lock one server's commands, and its channels if any has a password (release 3.3).
+    Whatever Windows cannot lock is saved as it is, so connecting keeps working."""
+    commands = server.get("connect_commands", "")
+    if commands:
+        locked = secret.lock(commands)
+        if locked is not None:
+            server["connect_commands_locked"] = locked
+            server["connect_commands"] = ""
+    channels = server.get("channels", "")
+    keys = parse_channel_keys(channels)
+    if any(key for _channel, key in keys):
+        locked = secret.lock(channels)
+        if locked is not None:
+            server["channels_locked"] = locked
+            server["channels"] = ", ".join(channel for channel, _key in keys)
 
 
 def read_settings() -> tuple[Settings, str]:
@@ -641,6 +686,8 @@ def save_settings(settings: Settings) -> bool:
                 server["password"] = password  # Windows could not lock it; keep signing in working
             else:
                 server["password_locked"] = locked
+        if settings.lock_more:
+            lock_more(server)
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))
         return True

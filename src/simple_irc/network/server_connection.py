@@ -1139,6 +1139,25 @@ class ServerConnection:
             )
         return ""
 
+    def server_certificate(self) -> str:
+        """/servercertificate (release 3.3): the whole fingerprint of the certificate
+        the server showed on this connection, and whether an authority vouches for it."""
+        name = self.profile.name
+        writer = self.writer
+        extra = getattr(writer, "get_extra_info", None)  # a test's pretend connection has none
+        secured = extra("ssl_object") if extra is not None else None
+        if not isinstance(secured, ssl.SSLObject):
+            return f"Not connected to {name}, so there is no certificate to show."
+        der = secured.getpeercert(binary_form=True)
+        if not der:
+            return f"{name} showed no certificate."
+        seen = known_certificates.fingerprint(der)
+        if secured.context.check_hostname:
+            who = "An authority your computer trusts vouches for it."
+        else:
+            who = "No authority vouches for it: it is the one you accepted and remembered."
+        return f"The fingerprint of {name}'s certificate (SHA-256) is {seen}. {who}"
+
     async def read_lines(self, reader: asyncio.StreamReader) -> str:
         """Handle lines until the connection ends. Returns why it ended."""
         last_heard = time.monotonic()

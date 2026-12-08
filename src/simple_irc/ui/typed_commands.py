@@ -62,6 +62,7 @@ HELP = (
     "Slash fingerprint says your certificate's fingerprints, and copies one. "
     "Slash forgetcertificate forgets a server's own certificate, "
     "remembered when you accept it in its settings. "
+    "Slash servercertificate says the fingerprint of the server's certificate, to check with its owner. "
     "Control L, or slash links, lists the links people have posted, and you can copy one or open it. "
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "

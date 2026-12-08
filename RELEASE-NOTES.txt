@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.3
+
+Three more safety choices:
+- "Lock each server's commands sent after connecting, and channel passwords"
+  (Privacy tab, Alt+O), off at first. Windows locks them before they are
+  saved, as it already does server passwords. A backup leaves them out.
+- /servercertificate says the whole fingerprint of the server's certificate,
+  to check with its owner, and whether an authority vouches for it.
+- Each release now has a checksums file. "CHECKING WHAT YOU DOWNLOADED" in
+  the user guide says how to check the installer is the real one.
+
 NEW IN 3.2
 
 Two safety choices for each server, both off at first, in the server's window:

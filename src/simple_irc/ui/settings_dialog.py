@@ -14,6 +14,7 @@ from one tab to the next:
   Away      marking you away after a while, and saying what you missed when you are back
   Scripts   mIRC-style scripts, and asking before they send raw lines
   Privacy   what other people and servers learn: CTCP replies, typing, read markers, chat logs,
+            locking commands sent after connecting and channel passwords (release 3.3),
             and the update check, where this copy has an address to check at
   DCC       file transfers and direct chats: on or off, the folder, ports and address
 
@@ -460,9 +461,16 @@ class SettingsDialog(wx.Dialog):
             "Share where you have &read up to with your other devices (read markers, IRCv3)",
             settings.read_markers,
         )
+        self.lock_more_box = self.check(
+            page,
+            "L&ock each server's commands sent after connecting, and channel passwords, "
+            "like its password (a backup then leaves them out)",
+            settings.lock_more,
+        )
         # Only offered where there is somewhere to ask (app_info.UPDATE_ADDRESS).
         self.updates_box: wx.CheckBox | None = None
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
+        privacy.append(self.lock_more_box)
         if app_info.UPDATE_ADDRESS:
             self.updates_box = self.check(
                 page, "Tell me when a &new version is out (asks once a day)", settings.check_updates
@@ -881,6 +889,7 @@ class SettingsDialog(wx.Dialog):
             hear_typing=self.hear_typing_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),
+            lock_more=self.lock_more_box.GetValue(),
             check_updates=(self.updates_box.GetValue() if self.updates_box else self.original.check_updates),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.chosen_sounds,

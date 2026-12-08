@@ -1432,15 +1432,33 @@ You asked for IRC libraries with good security and privacy features. None was wo
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
+### Version 3.3: three more safety choices
+
+You asked for suggestions on libraries and security, and chose three. The libraries needed no change: wxPython 4.3.2 and prismatoid 0.18.4 are the newest, and Python 3.15.2's OpenSSL is 3.5.9.
+
+- **"Lock each server's commands sent after connecting, and channel passwords"** on the Privacy tab (Alt+O), off at first. Windows locks the commands, and the channels if one has a password, as it already does server passwords. The channel names stay readable. If they cannot be unlocked (another computer or Windows account), the commands are dropped, the channels are joined without passwords, and you are told. A backup leaves them out.
+- **/servercertificate** says the whole fingerprint of the server's certificate (SHA-256) and whether an authority vouches for it, to check with its owner. In /help and Control+K.
+- **Checksums:** the build writes SimpleIRC-3.3-checksums.txt, with the SHA-256 of the zip and the installer, as PowerShell's Get-FileHash says it. It goes on each GitHub release. The guide's "CHECKING WHAT YOU DOWNLOADED" says how to check.
+- 1085 automatic tests, 11 of them new (test_lock_more.py).
+
+**Your checklist**
+
+- [x] Control+comma, Privacy tab: "Lock each server's commands sent after connecting, and channel passwords" (Alt+O) is there and off.
+- [x] Tick it, press OK, close the program and start it again: your channels are joined and your commands sent after connecting still run.
+- [x] While connected to Libera, type /servercertificate: it says the fingerprint, and that an authority vouches for it.
+- [x] Control+K, type "certificate": "Say the fingerprint of the server's certificate" is listed.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.2 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.3 (2.11's braille not yet tested). Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.2 you have, except braille.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.3 you have, except braille.
 
-## Quick reference for version 3.2
+## Quick reference for version 3.3
 
 ### Keys
 
@@ -1461,7 +1479,7 @@ You asked for IRC libraries with good security and privacy features. None was wo
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
   Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.
   Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+L: let people see you typing.
-  Alt+R: share read markers. Alt+K: keep chat logs.
+  Alt+R: share read markers. Alt+K: keep chat logs. Alt+O: lock commands and channel passwords.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).

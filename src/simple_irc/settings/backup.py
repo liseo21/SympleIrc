@@ -3,7 +3,8 @@
 A backup is one zip file of your settings, sounds, scripts, script variables
 and spelling words, and your chat logs if you want them too. Saved passwords
 are locked to your Windows account, so they would not work anywhere else:
-they are left out, and the backup's about.txt says so.
+they are left out, and the backup's about.txt says so. So are commands sent
+after connecting, and channel passwords, when they are locked too (release 3.3).
 
 Restoring puts every file of a backup back in your SimpleIRC folder, over
 the ones there. Files the backup does not have are left alone. A server that
@@ -30,8 +31,10 @@ ABOUT_TEXT = (
     "Restore it from the Servers tab of settings, or with /restore.\n"
     "Saved passwords are not in it: they are locked to the Windows account that\n"
     "saved them, so type them again in each server's window after restoring\n"
-    "on another computer.\n"
+    "on another computer. If commands sent after connecting and channel\n"
+    "passwords were locked too, type those again as well.\n"
 )
+LOCKED = ("password", "password_locked", "connect_commands_locked", "channels_locked")
 MAX_FILES = 20000
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
 
@@ -41,8 +44,8 @@ def without_passwords(text: str) -> str:
     data = json.loads(text)
     for server in data.get("servers", []):
         if isinstance(server, dict):
-            server.pop("password", None)
-            server.pop("password_locked", None)
+            for key in LOCKED:
+                server.pop(key, None)
     return json.dumps(data, indent=2)
 
 
@@ -157,11 +160,11 @@ def merged_settings(text: str, current: Path) -> str:
     for server in servers if isinstance(servers, list) else []:
         if not isinstance(server, dict):
             continue
-        for key in ("password", "password_locked"):
+        for key in LOCKED:
             server.pop(key, None)  # a backup never has them; one that does is not ours
         match = next((old for old in saved if same_server(server, old)), None)
         if match is not None:
-            for key in ("password", "password_locked"):
+            for key in LOCKED:
                 if key in match:
                     server[key] = match[key]
     return json.dumps(data, indent=2)

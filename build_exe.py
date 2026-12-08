@@ -8,12 +8,15 @@ It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
 the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-3.2\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-3.3\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-3.2.zip     the same, zipped, to run without installing
-    dist\\SimpleIRC-3.2-setup.exe   the installer (installer.iss)
+    dist\\SimpleIRC-3.3.zip     the same, zipped, to run without installing
+    dist\\SimpleIRC-3.3-setup.exe   the installer (installer.iss)
     dist\\latest-version.txt   just the version number: put it on the GitHub
                                release too, for the update check to find
+    dist\\SimpleIRC-3.3-checksums.txt   the SHA-256 checksum of the zip and the
+                               installer (release 3.3): put it on the release
+                               too, so people can check what they downloaded
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
 opens) to make sure the program inside can load wxPython, the speech library
@@ -21,6 +24,7 @@ and secure connections."""
 
 from __future__ import annotations
 
+import hashlib
 import importlib.metadata
 import importlib.util
 import os
@@ -150,6 +154,15 @@ def write_latest_version(folder: Path) -> Path:
     return path
 
 
+def write_checksums(files: list[Path]) -> Path:
+    """SimpleIRC-<version>-checksums.txt beside the files (release 3.3): each file's
+    SHA-256 checksum and name, as PowerShell's Get-FileHash says it, one to a line."""
+    path = files[0].parent / f"SimpleIRC-{VERSION}-checksums.txt"
+    lines = [f"{hashlib.sha256(file.read_bytes()).hexdigest().upper()}  {file.name}\n" for file in files]
+    path.write_text("".join(lines), encoding="utf-8")
+    return path
+
+
 def main() -> None:
     exe = build()
     if RELEASE.exists():
@@ -163,6 +176,8 @@ def main() -> None:
     archive = shutil.make_archive(str(RELEASE), "zip", RELEASE.parent, RELEASE.name)
     setup = make_installer(RELEASE)
     write_latest_version(RELEASE.parent)
+    sums = write_checksums([Path(archive), *([Path(setup)] if setup else [])])
+    print(sums.read_text(encoding="utf-8"), end="")
     print("Built", RELEASE, "and", archive, *(["and", setup] if setup else []))
 
 

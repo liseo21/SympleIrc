@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.2: USER GUIDE
+SIMPLE IRC CLIENT 3.3: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.2-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.3-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -143,7 +143,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.2-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.3-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -346,7 +346,8 @@ TAKING YOUR SETTINGS WITH YOU
 On the Servers tab of settings, "Back up my settings..." (Alt+B), or
 /backup, makes one zip file of your settings, sounds, scripts and spelling
 words. If you have chat logs, it asks whether to put them in too. Saved
-passwords are left out, as they only work on your Windows account.
+passwords are left out, as they only work on your Windows account, and so are
+commands and channel passwords if you chose to lock them too.
 
 "Restore settings from a backup..." (Alt+R there), or /restore, asks which
 backup, then asks before putting it back. Your settings, sounds, scripts and
@@ -494,8 +495,9 @@ sign in. It can also have:
   first time, remembers it, and says the start of its fingerprint. After
   that it refuses if the server ever shows a different one, as someone may be
   pretending to be the server. If the server's owner says they changed it,
-  /forgetcertificate forgets the old one. Certificates that an authority
-  vouches for are checked as always.
+  /forgetcertificate forgets the old one. /servercertificate says the whole
+  fingerprint, to check with the server's owner. Certificates that an
+  authority vouches for are checked as always.
     Control+Page Down and Up  the next and previous server
     /servers                  your servers and whether each is connected
     /connect name             connect one; /disconnect name to stop
@@ -568,7 +570,10 @@ tab you are on.
                             version is out" (Alt+N), off at first. It asks the
                             program's GitHub page once a day, and never
                             downloads anything; it says where the new version
-                            is, for you to open. /update asks now
+                            is, for you to open. /update asks now.
+                            "Lock each server's commands sent after
+                            connecting, and channel passwords" (Alt+O), off at
+                            first: see PRIVACY
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
 Switches marked IRCv3 only work on servers that offer them, and are off until
@@ -595,6 +600,30 @@ PRIVACY
 - File transfers and direct chats (DCC) are off until you switch them on.
 - Each server can go through a proxy, such as Tor: edit the server and fill in
   the proxy (tor, socks5://host:port or http://host:port).
+- Server passwords are always locked by Windows before they are saved. With
+  "Lock each server's commands sent after connecting, and channel passwords"
+  (Privacy tab, Alt+O) ticked, those are locked the same way, as they can hold
+  a password too, such as /msg NickServ identify. A backup then leaves them
+  out, like passwords: type them again after restoring on another computer.
+
+CHECKING WHAT YOU DOWNLOADED
+
+Each release on GitHub has a checksums file, such as SimpleIRC-3.3-checksums.txt,
+with a long code for the installer and the zip. If you got the program from
+somewhere else, you can check it is the real one. In PowerShell, in the folder
+with the file, type:
+    Get-FileHash SimpleIRC-3.3-setup.exe
+It says a Hash. If it is the same as the one in the checksums file, the file
+is exactly the one released. If not, do not run it.
+
+CHECKING A SERVER'S CERTIFICATE
+
+/servercertificate says the whole fingerprint of the certificate the server
+showed when you connected, and whether an authority vouches for it. With
+"Accept this server's own certificate" ticked, check it with the server's
+owner after the first connection: if it is not the same, type
+/forgetcertificate, untick the setting, and do not connect again until you
+know why.
 
 
 IF SOMETHING GOES WRONG

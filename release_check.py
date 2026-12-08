@@ -239,6 +239,7 @@ TYPED = [
     "/soundsfolder",
     "/caps",
     "/forgetcertificate",
+    "/servercertificate",
     "/history 10",
     "/dcc",
     "/downloads",

@@ -45,6 +45,7 @@ CONNECTION_COMMANDS = (
     "time",
     "dcc",
     "forgetcertificate",
+    "servercertificate",
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
 # which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
@@ -403,6 +404,11 @@ class ConnectionCommands:
             )
         else:
             self.usage(f"No certificate is remembered for {profile.name} yet.")
+
+    def servercertificate(self, argument: str) -> None:
+        """/servercertificate: the fingerprint of the certificate this server showed
+        (release 3.3), to check with its owner, and whether an authority vouches for it."""
+        self.usage(self.conn.server_certificate())
 
     def caps(self, argument: str) -> None:
         """/caps: which IRCv3 abilities are switched on for this server."""

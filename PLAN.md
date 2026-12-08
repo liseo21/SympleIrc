@@ -208,6 +208,17 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 **Your checklist:** on Libera, with your password saved, tick Alt+H and connect: it says signed in without sending your password. Alt+A is there and off.
 
+## Version 3.3: three more safety choices
+
+**Done**, 8 December 2026, and confirmed by you with NVDA. You chose three of my security suggestions. The libraries needed no update: wxPython and the speech library are the newest, and Python's secure connections are up to date.
+
+**What you get:**
+- **Lock commands and channel passwords (Privacy tab, Alt+O),** off at first. Windows locks each server's commands sent after connecting, and its channels if one has a password, as it already does server passwords. A backup leaves them out.
+- **/servercertificate** says the whole fingerprint of the server's certificate, and whether an authority vouches for it. In /help and Control+K.
+- **A checksums file with each release,** so people can check the installer is the real one. The user guide says how.
+
+**Your checklist:** in the CHANGELOG, version 3.3.
+
 ---
 
 ## The order, and why

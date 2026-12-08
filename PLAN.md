@@ -229,7 +229,7 @@ The people list's menu gets Make operator, Give voice, Kick, and Ban, each only 
 
 ## Versions 3.5 to 3.7: replying, deleting and reacting
 
-**Built**, 8 December 2026, as one release (3.7), and waiting for your checklists. You asked for replies, typing notices, deleting and reactions; typing notices were already there, from version 42.
+**Done**, 8 December 2026, as one release (3.7), and confirmed by you with NVDA. You asked for replies, typing notices, deleting and reactions; typing notices were already there, from version 42.
 
 **What you get:** three boxes on the Window tab, each off at first, for servers that give messages IDs (IRCv3).
 - 3.5, replies (Alt+R): a reply says whose message it answers, and F2 or /reply replies to the message you are on, or the newest one where you are typing.

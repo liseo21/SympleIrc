@@ -1479,13 +1479,13 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 
 **Your checklist**
 
-- [ ] Control+comma, Window tab: "Show which message a message replies to" (Alt+R) is there and off. Tick it, OK.
-- [ ] Connect to irc.ergo.chat and join a channel where someone talks (or have a second program there). When someone says something, press F2: you hear "Replying to" their name and message.
-- [ ] Type a reply and press Enter: you hear "You, replying to" their name, and your words. The next message you send is ordinary.
-- [ ] Alt+M, go to an older message, press the Applications key: the menu has "Reply to this message, F2". Choose it, type, Enter: it replies to that message.
-- [ ] Type /reply off after F2: you hear "No longer replying".
+- [x] Control+comma, Window tab: "Show which message a message replies to" (Alt+R) is there and off. Tick it, OK.
+- [x] Connect to irc.ergo.chat and join a channel where someone talks (or have a second program there). When someone says something, press F2: you hear "Replying to" their name and message.
+- [x] Type a reply and press Enter: you hear "You, replying to" their name, and your words. The next message you send is ordinary.
+- [x] Alt+M, go to an older message, press the Applications key: the menu has "Reply to this message, F2". Choose it, type, Enter: it replies to that message.
+- [x] Type /reply off after F2: you hear "No longer replying".
 
-- Status: built and tested by me; waiting for your checklist.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
 ### Version 3.6: deleting a message
 
@@ -1497,12 +1497,12 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 
 **Your checklist**
 
-- [ ] Control+comma, Window tab: tick "Let me delete my messages" (Alt+D) and "Show your messages as the server sends them back" (Alt+H). OK.
-- [ ] On irc.ergo.chat, type /caps: draft/message-redaction is in the list.
-- [ ] Send a message, then press Control+Shift+Delete: a window asks "Delete your message". Choose Yes: you hear "Asked the server to delete your message", then, when the server has done it, "You deleted your message", and your line in the message list now says "You deleted this message."
-- [ ] Press Control+Shift+Delete again, and choose No: nothing is deleted.
+- [x] Control+comma, Window tab: tick "Let me delete my messages" (Alt+D) and "Show your messages as the server sends them back" (Alt+H). OK.
+- [x] On irc.ergo.chat, type /caps: draft/message-redaction is in the list.
+- [x] Send a message, then press Control+Shift+Delete: a window asks "Delete your message". Choose Yes: you hear "Asked the server to delete your message", then, when the server has done it, "You deleted your message", and your line in the message list now says "You deleted this message."
+- [x] Press Control+Shift+Delete again, and choose No: nothing is deleted.
 
-- Status: built and tested by me; waiting for your checklist.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
 ### Version 3.7: reacting to a message
 
@@ -1513,20 +1513,20 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 
 **Your checklist**
 
-- [ ] Control+comma, Window tab: tick "Show reactions to messages" (Alt+A). OK.
-- [ ] On irc.ergo.chat, when someone says something, press Shift+F2: a list of reactions opens, read as "thumbs up", "heart" and so on. Choose one: you hear "Reacted" and the message.
-- [ ] Someone reacts to your message (from a second program, or ask someone): you hear who reacted, with what, to your message.
-- [ ] Untick the three new boxes, OK, and press F2: you hear that replies are off, and where to switch them on.
+- [x] Control+comma, Window tab: tick "Show reactions to messages" (Alt+A). OK.
+- [x] On irc.ergo.chat, when someone says something, press Shift+F2: a list of reactions opens, read as "thumbs up", "heart" and so on. Choose one: you hear "Reacted" and the message.
+- [x] Someone reacts to your message (from a second program, or ask someone): you hear who reacted, with what, to your message.
+- [x] Untick the three new boxes, OK, and press F2: you hear that replies are off, and where to switch them on.
 
-- Status: built and tested by me; waiting for your checklist.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.7, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.4 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.7 you have, braille included.
 
 ## Quick reference for version 3.7
 

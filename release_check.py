@@ -149,6 +149,7 @@ sys.excepthook = lambda *info: errors.append(repr(info[1]))
 # Commands that open a window and wait for you are left out; the hidden window
 # tests answer those. Everything else runs.
 WAITS = {
+    "/exportsaved",
     "/links",
     "/people",
     "/find",
@@ -261,6 +262,11 @@ TYPED = [
     "/reminders",
     "/reminders cancel all",
     "/channelwords",
+    "/tell bob see you",
+    "/tell",
+    "/tell cancel all",
+    "/channelvoice",
+    "/channelvoice off",
     "/history 10",
     "/dcc",
     "/downloads",

@@ -48,6 +48,7 @@ from simple_irc.network.notify import Notify
 from simple_irc.network.profiles import Profiles
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
+from simple_irc.network.tells import Tells
 from simple_irc.protocol.irc_protocol import (
     decode_line,
     irc_lower,
@@ -64,7 +65,7 @@ from simple_irc.protocol.irc_protocol import (
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 from simple_irc.settings import chat_logs
-from simple_irc.settings.settings_store import command_lines, place_words
+from simple_irc.settings.settings_store import command_lines, place_voice, place_words
 
 if TYPE_CHECKING:
     from simple_irc.network.channel_settings import ChannelState
@@ -358,6 +359,7 @@ class ServerConnection:
         self.dcc = Dcc(self)
         self.channel_list = ChannelList(self)  # the server's channels, for /list
         self.notify = Notify(self)  # who on your friends list is online
+        self.tells = Tells(self)  # /tell: messages for when someone is next seen (release 3.28)
         # Away (auto_away.py): marked by /away, marked by auto-away, and auto-away's
         # coming back not yet answered. The server forgets all of it on reconnecting.
         self.away_by_hand = False
@@ -436,6 +438,10 @@ class ServerConnection:
             if (server, where) == key:
                 return mode
         return "all"
+
+    def voice_for(self, place: str) -> tuple[str, int] | None:
+        """The Windows voice and speed you chose with /channelvoice for a place (release 3.29)."""
+        return place_voice(self.frame.settings.place_voices, self.profile.id, place)
 
     def is_mention(self, text: str, place: str = "") -> bool:
         """Whether text mentions you: your nickname, one of the words you chose in settings,

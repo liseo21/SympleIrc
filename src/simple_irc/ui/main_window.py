@@ -355,7 +355,11 @@ class MainFrame(wx.Frame):
         quiet = self.settings.quiet_mode and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
-                speech.say(self.spoken(text), interrupt=False, braille=self.settings.braille)
+                voice = source.voice_for(place) if source is not None and place else None
+                if voice is not None:
+                    speech.say_with(*voice, self.spoken(text))  # its own voice (release 3.29)
+                else:
+                    speech.say(self.spoken(text), interrupt=False, braille=self.settings.braille)
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
 

@@ -20,8 +20,10 @@ from simple_irc.ui import (
     actions_dialog,
     channel_list_dialog,
     channel_settings_window,
+    channel_voice,
     channel_words,
     register_dialog,
+    tell_support,
     whois_window,
 )
 from simple_irc.ui.links_support import copy_to_clipboard
@@ -197,6 +199,12 @@ HELP = (
     "Control Shift F6, or slash channelwords and words, adds words that count as mentions "
     "only in the channel you are in. Slash channelwords says them, "
     "slash channelwords remove and a word takes one away, and slash channelwords off all of them. "
+    "Control Shift F8, or slash tell and a nickname, then a message, "
+    "sends it to them when they are next seen. "
+    "Slash tell lists them, and slash tell cancel and a number cancels one. "
+    "Control Shift F7, or slash channelvoice, gives the channel you are in a Windows voice of its own: "
+    "slash channelvoice list says the voices, and slash channelvoice off goes back. "
+    "Slash exportsaved writes your saved messages to a text file. "
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
@@ -282,6 +290,9 @@ COMMANDS = (
     "later",
     "reminders",
     "channelwords",  # release 3.24
+    "tell",  # release 3.28
+    "channelvoice",  # release 3.29
+    "exportsaved",  # release 3.30
 )
 
 
@@ -847,6 +858,12 @@ class TypedCommands:
             frame.reminders.command(argument)
         elif command == "channelwords":
             channel_words.command(frame, argument)
+        elif command == "tell":
+            tell_support.command(frame, argument)
+        elif command == "channelvoice":
+            channel_voice.command(frame, argument)
+        elif command == "exportsaved":
+            frame.saved.export(argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

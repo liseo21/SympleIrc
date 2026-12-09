@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.30
+
+- Control+Shift+F8, or /tell bob and a message, sends it to bob privately
+  when they are next seen: joining, speaking, or changing to that nickname.
+  /tell lists them, to cancel.
+- Control+Shift+F7, or /channelvoice, gives the channel you are in a Windows
+  voice of its own, and a speed: /channelvoice list says the voices, and
+  /channelvoice off goes back.
+- Export (Alt+X) in Shift+F11's saved messages, or /exportsaved, writes them,
+  with your notes, to a text file.
+
 NEW IN 3.27
 
 - "Keep reminders and messages for later saved when the program closes"

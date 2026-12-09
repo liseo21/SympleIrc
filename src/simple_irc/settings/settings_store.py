@@ -191,6 +191,9 @@ class Settings:
     # Release 3.24, /channelwords: words that count as mentions in one channel only,
     # (server id, channel in irc_lower, words separated by ", ") each.
     place_mentions: tuple[tuple[str, str, str], ...] = ()
+    # Release 3.29, /channelvoice: a Windows voice for one channel's messages,
+    # (server id, place in irc_lower, "speed|voice name") each.
+    place_voices: tuple[tuple[str, str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -533,6 +536,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "voice_rate",
             "say_as",
             "place_mentions",
+            "place_voices",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -556,6 +560,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches.update(clean_speech_choice(data))
     switches["say_as"] = say_as.clean(data.get("say_as"))
     switches["place_mentions"] = clean_place_mentions(data.get("place_mentions"))
+    switches["place_voices"] = clean_place_voices(data.get("place_voices"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -671,6 +676,51 @@ def with_place_words(
     return (*kept, (*key, ", ".join(words)))[-MAX_PLACE_SPEECH:] if words else kept
 
 
+def voice_value(voice: str, rate: int) -> str:
+    """How one channel's voice is kept: "speed|voice name" (release 3.29)."""
+    return f"{max(0, min(100, rate))}|{voice[:MAX_VOICE_NAME]}"
+
+
+def parse_voice(value: str) -> tuple[str, int] | None:
+    """(voice name, speed) from "speed|voice name", or None if it is not one."""
+    rate, bar, voice = value.partition("|")
+    if not bar or not voice.strip() or not rate.isdigit() or int(rate) > 100:
+        return None
+    return voice, int(rate)
+
+
+def clean_place_voices(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """/channelvoice from the settings file: [server id, place, "speed|voice"] each (release 3.29)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if (
+            isinstance(item, list | tuple)
+            and len(item) == 3
+            and all(isinstance(part, str) and part for part in item)
+        ):
+            found = parse_voice(item[2])
+            if found:
+                kept[(item[0], irc_lower(item[1]))] = voice_value(*found)
+    return tuple((server, place, value) for (server, place), value in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def place_voice(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, int] | None:
+    """One place's voice and speed, or None if it is spoken as everything else is."""
+    key = (server, irc_lower(place))
+    return next((parse_voice(value) for s, p, value in table if (s, p) == key), None)
+
+
+def with_place_voice(
+    table: tuple[tuple[str, str, str], ...], server: str, place: str, voice: str, rate: int
+) -> tuple[tuple[str, str, str], ...]:
+    """table with one place's voice changed; an empty voice takes it out."""
+    key = (server, irc_lower(place))
+    kept = tuple(item for item in table if (item[0], item[1]) != key)
+    return (*kept, (*key, voice_value(voice, rate)))[-MAX_PLACE_SPEECH:] if voice else kept
+
+
 # What can speak (release 2.11). ui/speech.py has what each one is called.
 SPEAK_WITH = ("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi")
 MAX_VOICE_NAME = 200
@@ -768,6 +818,7 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
         place_sounds=moved(settings.place_sounds),
         channel_noise=moved(settings.channel_noise),
         place_mentions=moved(settings.place_mentions),  # release 3.24
+        place_voices=moved(settings.place_voices),  # release 3.29
     )
 
 

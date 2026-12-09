@@ -67,3 +67,23 @@ def store(items: list[SavedMessage]) -> bool:
         log.exception("Could not save the saved messages")
         return False
     return True
+
+
+def as_text(items: list[SavedMessage]) -> str:
+    """The messages as a text file (release 3.30): each with its note, where and when,
+    and a blank line after it."""
+    parts = []
+    for item in items:
+        lines = [item.text]
+        if item.note:
+            lines.append(f"Note: {item.note}")
+        about = ", ".join(part for part in (item.where, f"saved {item.saved}" if item.saved else "") if part)
+        if about:
+            lines.append(about[:1].upper() + about[1:])
+        parts.append("\n".join(lines))
+    return "\n\n".join(parts) + "\n"
+
+
+def export(items: list[SavedMessage], target: Path) -> None:
+    """Write them to target. Raises OSError if it could not be written."""
+    target.write_text(as_text(items), encoding="utf-8-sig")  # so Notepad knows it is UTF-8

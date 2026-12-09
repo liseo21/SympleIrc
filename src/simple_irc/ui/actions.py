@@ -60,6 +60,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/reminders", "Say the reminders and messages waiting, to cancel"),
     ("/channelwords", "Say this channel's own mention words"),
     ("/channelwords ...", "Add words that count as mentions in this channel only"),
+    ("/tell ...", "Send someone a message when they are next seen, such as bob see you at 8"),
+    ("/tell", "Say the messages waiting for people, to cancel"),
+    ("/channelvoice ...", "Give this channel a Windows voice of its own: list, a number, speed, or off"),
+    ("/exportsaved", "Export your saved messages to a text file"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

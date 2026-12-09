@@ -321,6 +321,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.28 to 3.30: /tell, a voice for one channel, exporting saved messages
+
+**Done**, 9 December 2026, as one release (3.30), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.28: Control+Shift+F8, or /tell bob and a message: sent to bob when they are next seen.
+- 3.29: Control+Shift+F7, or /channelvoice: a Windows voice and speed of its own for one channel.
+- 3.30: Export (Alt+X) in the saved messages, or /exportsaved: a text file of them, with notes.
+
+**Your checklists:** in the CHANGELOG, versions 3.28 to 3.30.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

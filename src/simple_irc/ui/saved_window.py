@@ -10,12 +10,17 @@ saving twice from the typing box saves the same line, not the word "Saved".
 
 Release 3.21: Note (Alt+N) gives the message you are on a note of your own, read
 with it in the list, and Find (Alt+F), after the list, shows only the messages
-whose words, note or place have what you type."""
+whose words, note or place have what you type.
+
+Release 3.30: Export (Alt+X), or /exportsaved, writes the messages the list
+shows, with their notes, to a text file you choose. /exportsaved and a file
+name writes all of them there; a name without a folder is in Documents."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import wx
@@ -70,17 +75,19 @@ class SavedDialog(wx.Dialog):
         self.copy_button = wx.Button(self, label="&Copy")
         self.note_button = wx.Button(self, label="&Note...")
         self.remove_button = wx.Button(self, label="&Remove")
+        self.export_button = wx.Button(self, label="E&xport...")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         self.copy_button.SetDefault()  # Enter copies the message you are on
         self.copy_button.Bind(wx.EVT_BUTTON, lambda event: self.copy())
         self.note_button.Bind(wx.EVT_BUTTON, lambda event: self.edit_note())
         self.remove_button.Bind(wx.EVT_BUTTON, lambda event: self.remove())
+        self.export_button.Bind(wx.EVT_BUTTON, lambda event: self.export())
         self.saved_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.copy())
         self.saved_list.Bind(wx.EVT_KEY_DOWN, self.on_key)
         self.find_box.Bind(wx.EVT_TEXT, lambda event: self.fill())
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        for button in (self.copy_button, self.note_button, self.remove_button):
+        for button in (self.copy_button, self.note_button, self.remove_button, self.export_button):
             buttons.Add(button, 0, wx.RIGHT, 8)
         buttons.Add(self.close_button, 0)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -169,6 +176,48 @@ class SavedDialog(wx.Dialog):
             self.fill(index)
         self.saved_list.SetFocus()
 
+    def choose_file(self) -> str:
+        """Asks where to write them. "" if cancelled."""
+        with wx.FileDialog(
+            self,
+            "Export the saved messages to",
+            defaultDir=str(Path.home() / "Documents"),
+            defaultFile=EXPORT_NAME,
+            wildcard="Text files (*.txt)|*.txt",
+            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+        ) as dialog:
+            return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else ""
+
+    def export(self) -> None:
+        """Export... (Alt+X): the messages the list shows, newest first, to a text file."""
+        chosen = [self.items[index] for index in self.shown]
+        if not chosen:
+            wx.MessageBox("There are no messages in the list to export.", "Saved messages", wx.OK, self)
+            return
+        path = self.choose_file()
+        if path:
+            told = write_export(chosen, path)
+            wx.MessageBox(told, "Saved messages", wx.OK, self)
+        self.saved_list.SetFocus()
+
+
+EXPORT_NAME = "Saved messages.txt"
+
+
+def write_export(items: list[SavedMessage], path: str) -> str:
+    """Write the export, and say what happened."""
+    target = Path(path)
+    try:
+        if target.suffix.lower() != ".txt":
+            target = target.with_name(target.name + ".txt")
+        saved_messages.export(items, target)
+    except OSError as error:
+        return f"The messages could not be written to {target}: {error.strerror or error}"
+    except ValueError:
+        return f"{path} is not a file name that can be used."
+    count = f"{len(items)} message{'' if len(items) == 1 else 's'}"
+    return f"Exported {count} to {target}."
+
 
 class SavedMessages:
     """Control+F11 and Shift+F11."""
@@ -225,6 +274,30 @@ class SavedMessages:
             self.say(f"Saved: {short(text)}")
         else:
             self.say("The message could not be saved.")
+
+    def export(self, argument: str) -> None:
+        """/exportsaved [file]: all your saved messages, newest first, to a text file."""
+        items = list(reversed(saved_messages.load()))
+        if not items:
+            self.say("You have no saved messages. Control+F11 saves the message you are on.")
+            return
+        text = argument.strip().strip('"')
+        if text:
+            path = Path(text)
+            path = path if path.is_absolute() else Path.home() / "Documents" / path
+        else:
+            with wx.FileDialog(
+                self.frame,
+                "Export the saved messages to",
+                defaultDir=str(Path.home() / "Documents"),
+                defaultFile=EXPORT_NAME,
+                wildcard="Text files (*.txt)|*.txt",
+                style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            ) as dialog:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+        self.say(write_export(items, str(path)))
 
     def open(self) -> None:
         """/saved (Shift+F11)."""

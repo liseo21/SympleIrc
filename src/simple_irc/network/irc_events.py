@@ -318,6 +318,8 @@ class EventHandler:
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:
+            if not conn.replaying:
+                conn.tells.seen(who)  # /tell (release 3.28)
             hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who)
             conn.add_message(
                 who + " joined " + where + ".",
@@ -630,6 +632,8 @@ class EventHandler:
                 nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
             )
         conn.noise.renamed(nick, new_nick)
+        if not self.is_me(nick):
+            conn.tells.seen(new_nick)  # /tell (release 3.28)
         conn.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
     def on_away_notify(self, message: Message) -> None:
@@ -681,6 +685,8 @@ class EventHandler:
                 conn.ctcp.on_request(nick, text)
             return
         self.typing.pop(irc_lower(nick), None)  # they finished typing
+        if not conn.replaying and not self.is_me(nick):
+            conn.tells.seen(nick)  # /tell (release 3.28)
         private = self.is_me(target)
         if not private and not conn.replaying:
             conn.noise.talked(target, nick)  # for /channelnoise recent

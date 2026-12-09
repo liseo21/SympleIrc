@@ -1817,15 +1817,60 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.28: a message for someone when they are next seen
+
+You asked for all three of the next ideas. They are built together, as one release, 3.30, each with its own checklist.
+
+- **Control+Shift+F8, or /tell bob see you at 8**: waits until bob is next seen on the server you are on, then sends it to them privately. You hear "bob was just seen, so your message was sent to them."
+- Seen means joining one of your channels, saying something where you can see it, or changing nickname to bob. Old messages fetched from history do not count.
+- **/tell** says what is waiting, numbered; **/tell cancel 2** cancels one, and **/tell cancel all** all of them. Kept only while the program runs.
+- Nothing changes until you use it, so it needs no setting.
+- 1266 automatic tests, 14 of them new (in test_tell_voice_export.py), for all three versions.
+
+**Your checklist**
+
+- [x] On a server, press Control+Shift+F8: "/tell " is in the typing box. Type the nickname of someone not there now (or a friend, or your own second copy of the program), a space, and hello, then Enter: you hear "When ... is next seen".
+- [x] Type /tell: you hear it waiting, numbered.
+- [x] When that person joins or speaks in one of your channels: you hear they were just seen, and the message is sent to them privately.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.29: a voice of its own for one channel
+
+- **Control+Shift+F7, or /channelvoice**: **/channelvoice list** says the Windows voices on your computer, numbered. **/channelvoice 2** has the second speak the new messages in the channel or conversation you are in; **/channelvoice 2 70** at speed 70 (0 to 100, 50 is its own speed); **/channelvoice speed 70** changes only the speed.
+- **/channelvoice** says which voice it has; **/channelvoice off** goes back to your usual speech.
+- Everything else is still spoken by NVDA, and the two can speak at the same time. Kept for each server and channel; follows a renamed channel. Nothing changes until you choose one.
+
+**Your checklist**
+
+- [x] In a channel, press Control+Shift+F7, type list and Enter: you hear the Windows voices, numbered.
+- [x] Type /channelvoice 1 and Enter: you hear it is now spoken by that voice. The next message there is spoken by that voice, not NVDA; messages elsewhere are still NVDA.
+- [x] Type /channelvoice speed 80: it is faster. Type /channelvoice off: that channel is NVDA again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.30: exporting saved messages
+
+- **Export (Alt+X)** in Shift+F11's saved messages writes the ones the list shows, newest first, with their notes, where and when, to a text file you choose; "Saved messages.txt" in Documents is offered. With Find, only the ones it shows.
+- **/exportsaved** does the same for all of them; **/exportsaved and a file name** writes them there without asking (a name without a folder goes in Documents).
+
+**Your checklist**
+
+- [x] Shift+F11, then Alt+X: a save box offers "Saved messages.txt". Press Enter: you are told how many were exported, and where.
+- [x] Open that file in Notepad: each message, with its note and where it was, and a blank line between them.
+- [x] Type /exportsaved test: it is written to test.txt in Documents.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.27, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.30, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.27 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.30 you have, braille included.
 
-## Quick reference for version 3.27
+## Quick reference for version 3.30
 
 ### Keys
 

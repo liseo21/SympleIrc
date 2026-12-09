@@ -137,6 +137,34 @@ def preview(choice: str, voice: str, rate: int, text: str) -> str:
     return ""
 
 
+# Release 3.29: Windows voices for one channel's messages, made once each.
+CHANNEL_VOICES: dict[tuple[str, int], Backend] = {}
+
+
+def all_voices() -> list[str]:
+    """Every Windows voice, the newer ones first, each once."""
+    names: list[str] = []
+    for choice in ENGINES:
+        names += [name for name in voice_names(choice) if name not in names]
+    return names
+
+
+def say_with(voice: str, rate: int, text: str) -> None:
+    """Say text with a Windows voice of its own, not what speaks everything else.
+    Raises if that voice cannot be used."""
+    backend = CHANNEL_VOICES.get((voice, rate))
+    if backend is None:
+        for choice in ENGINES:
+            made = create(choice)
+            if voice in voices_of(made):
+                set_voice(made, voice, rate)
+                backend = CHANNEL_VOICES[(voice, rate)] = made
+                break
+        else:
+            raise RuntimeError(f"the voice {voice} was not found")
+    backend.speak(text, interrupt=False)
+
+
 def say(text: str, interrupt: bool, braille: bool = False) -> None:
     """Say text, and show it on the braille display too if asked. Raises on a
     speech error; does nothing if nothing can speak."""

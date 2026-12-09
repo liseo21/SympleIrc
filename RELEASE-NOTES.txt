@@ -27,6 +27,21 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.50
+
+- /snooze 30m speaks only mentions in the channel you are in for 30
+  minutes, then speaks as before by itself.
+- Up and Down can bring back only what you typed in the channel you are in:
+  a setting on the Keys tab, off at first.
+- Alt+Shift+L, or /length, says how long the message you are typing is.
+
+NEW IN 3.47
+
+- /seen bob says when bob was last around, what they did, and where they
+  are now.
+- /stats says how busy the channel you are in has been, and who said the
+  most.
+
 NEW IN 3.45
 
 - /last bob says what bob last said, where, and how long ago.

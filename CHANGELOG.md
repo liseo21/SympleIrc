@@ -2069,15 +2069,80 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.46: when someone was last around
+
+You asked for all three of the next ideas: these two, and finding the test that failed now and then (see 3.47).
+
+- **/seen bob** says when bob was last around and what they did: joined, left, quit, spoke, sent you a private message, or changed nickname; and which of your channels bob is in now. "bob quit 20 minutes ago." The server you are on is looked at first. From when the program started.
+- Nothing changes until you use it.
+- 1315 automatic tests, 4 of them new (in test_seen_stats.py), for both versions.
+
+**Your checklist**
+
+- [x] Type /seen and the name of someone in your channel who has spoken: you hear they spoke, how long ago, and that they are in it now.
+- [x] After someone leaves or quits, /seen and their name: you hear they left or quit, and how long ago.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.47: how busy a channel has been
+
+- **/stats** in a channel says how many messages since the program started, from how many people, and the three who said the most: "#python: 120 messages since 14:05, from 15 people. Most: bob 40, carol 22, dave 10."
+
+**Your checklist**
+
+- [x] In a busy channel, type /stats: you hear how many messages, from how many people, and who said the most.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.48: snoozing a channel
+
+You asked for all three of the next ideas. They are built together, as one release, 3.50, each with its own checklist.
+
+- **/snooze 30m** speaks only messages that mention you, in the channel or conversation you are in, for 30 minutes (up to a day). Then it speaks as before by itself. **/snooze** says whether it is snoozed and until when; **/snooze off** wakes it now. Not kept when the program closes.
+- Nothing changes until you use it.
+- 1321 automatic tests, 6 of them new (in test_snooze_history_length.py), for all three versions.
+
+**Your checklist**
+
+- [x] In a busy channel, type /snooze 1m: you hear it is snoozed, and messages stop being spoken, but one that mentions you is.
+- [x] After a minute, messages are spoken again.
+- [x] Type /snooze 30m, then /snooze off: you hear it is awake.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.49: typing history for each channel
+
+- A setting on the Keys tab, off at first: **"Up and Down in the typing box bring back only what I typed in the channel I am in"** (Alt+T). With it on, each channel and conversation keeps its own list. Off keeps one list for everywhere, as before.
+
+**Your checklist**
+
+- [x] Turn the setting on. Type something in one channel, then something else in another.
+- [x] In each channel, press Up: you hear only what you typed there.
+- [x] Turn it off: Up brings back everything again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.50: how long is my message
+
+- **Alt+Shift+L**, or **/length**, says how many characters are in the typing box, and how many more fit before it is sent in two parts: "42 characters. 380 more fit in one message." A longer one says how many parts it will be sent in.
+- The test that failed now and then: running the tests 12 times showed a crash, once, inside a test of settings, caused by leftover windows from earlier tests being cleaned up at a bad moment. The tests now clean them up straight after each window test, which should stop it. Because it happened only once in 12 runs, I cannot be sure yet. Only the tests changed; the program did not.
+
+**Your checklist**
+
+- [x] Type a short message and press Alt+Shift+L: you hear how many characters, and how many more fit.
+- [x] Paste a very long message and press Alt+Shift+L: you hear how many parts it will be sent in.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.45, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.50, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.45 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.50 you have, braille included.
 
-## Quick reference for version 3.45
+## Quick reference for version 3.50
 
 ### Keys
 

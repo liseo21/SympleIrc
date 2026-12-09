@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.45
+SIMPLE IRC CLIENT, version 3.50
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.45-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.50-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -223,6 +223,9 @@ ui: the window, and what you hear
     topic_on_move.py     A channel's topic said when you go to it, if you choose.
     person_sounds.py     /personsound: a sound of their own for one person.
     last_said.py         /last: what someone last said, and where.
+    seen_stats.py        /seen and /stats: when someone was last around, how busy a channel is.
+    snooze.py            /snooze: only mentions spoken in a channel for a while.
+    message_length.py    /length and Alt+Shift+L: how long the message you are typing is.
     channel_notes.py     /channelnote: a note of your own for a channel.
     drafts.py            half-typed text kept for each channel, if you choose.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
@@ -316,7 +319,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.45-setup.exe
+                                                      and SimpleIRC-3.50-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

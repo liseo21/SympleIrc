@@ -324,6 +324,7 @@ class EventHandler:
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:
+            conn.saw(who, f"joined {where}")  # /seen (release 3.46)
             if not conn.replaying:
                 conn.tells.seen(who)  # /tell (release 3.28)
             hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who)
@@ -347,6 +348,7 @@ class EventHandler:
             conn.members.forget(where)
         else:
             conn.members.left(where, nick)
+            conn.saw(nick, f"left {where}")  # /seen (release 3.46)
             conn.add_message(
                 nick + " left " + where + ".",
                 speak=True,
@@ -655,6 +657,8 @@ class EventHandler:
             )
         conn.noise.renamed(nick, new_nick)
         if not self.is_me(nick):
+            conn.saw(nick, f"changed nickname to {new_nick}")  # /seen (release 3.46)
+            conn.saw(new_nick, f"changed nickname from {nick}")
             conn.tells.seen(new_nick)  # /tell (release 3.28)
             if conn.last_private and irc_lower(conn.last_private[1]) == irc_lower(nick):
                 conn.last_private = (conn.last_private[0], new_nick)  # /answer follows them
@@ -683,6 +687,7 @@ class EventHandler:
         nick = message.nick
         conn = self.conn
         were_in = conn.members.quit(nick)
+        conn.saw(nick, "quit")  # /seen (release 3.46)
         hidden = conn.noise.split_quit(nick, message.param(0), were_in) or conn.noise.hides_everywhere(
             were_in, nick
         )
@@ -754,6 +759,10 @@ class EventHandler:
         ref = conn.message_actions.ref(message, nick, place, text) if place else None
         if place and not conn.replaying and not hidden:
             conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
+        if place and not self.is_me(nick):
+            conn.saw(nick, f"spoke in {place}" if channel else "sent you a private message")  # /seen
+            if channel:
+                conn.count_message(place, nick)  # /stats (release 3.47)
         conn.add_message(
             line,
             hidden=hidden,

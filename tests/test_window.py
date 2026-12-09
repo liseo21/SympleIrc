@@ -7,6 +7,7 @@ they would send), nothing is spoken, no sound plays, the clipboard, browser
 and Explorer are left alone, and a window that would wait for you is answered
 straight away. Anything that raises, or writes an error to the log, fails."""
 
+import gc
 import logging
 import os
 import sys
@@ -177,6 +178,10 @@ class WindowTestCase(unittest.TestCase):
         if not self.closed:
             self.frame.Close()
             settle()
+        # Clean up the closed window's leftovers now, while it is safe, rather than
+        # at a random moment in a later test: that once crashed the tests (release 3.50).
+        gc.collect()
+        settle()
         self.assertEqual(self.raised, [], "something raised inside the window")
         self.assertEqual(self.errors.records, [], "something wrote an error to the log")
 

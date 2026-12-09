@@ -399,6 +399,31 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.46 and 3.47: /seen and /stats, and the test that failed now and then
+
+**Done**, 9 December 2026, as one release (3.47), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.46: /seen bob: when bob was last around, and what they did.
+- 3.47: /stats: how busy the channel you are in has been.
+
+**Your checklists:** in the CHANGELOG, versions 3.46 and 3.47.
+
+---
+
+## Versions 3.48 to 3.50: /snooze, typing history for each channel, /length
+
+**Done**, 9 December 2026, as one release (3.50), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.48: /snooze 30m: only mentions spoken in a channel for a while.
+- 3.49: a Keys tab setting: Up and Down bring back only what you typed in that channel.
+- 3.50: Alt+Shift+L or /length: how long the message you are typing is.
+
+**Your checklists:** in the CHANGELOG, versions 3.48 to 3.50.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.45: USER GUIDE
+SIMPLE IRC CLIENT 3.50: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.45-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.50-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -160,7 +160,23 @@ are not shown or spoken. A message that mentions you, and a private message,
 still are. /hidewords says the words, and /hidewords off stops.
 
 /last bob says what bob last said, where, and how long ago, looking on the
-server you are on first.
+server you are on first. /seen bob says when bob was last around and what
+they did: joined, left, quit, spoke, or changed nickname; and which of your
+channels they are in now. /stats says how busy the channel you are in has
+been since the program started: how many messages, from how many people, and
+the three who said the most.
+
+To quieten a channel for a while, /snooze 30m speaks only messages that
+mention you in the channel you are in, for 30 minutes (up to a day); then it
+speaks as before by itself. /snooze says whether it is snoozed and until
+when, and /snooze off wakes it now. Unlike /speak, it is not kept.
+
+Alt+Shift+L, or /length, says how many characters are in the typing box and
+how many more fit before the message is sent in two parts.
+
+Up and Down in the typing box bring back what you typed before. On the Keys
+tab of Settings, "Up and Down in the typing box bring back only what I typed
+in the channel I am in" (Alt+T) keeps a list for each channel instead.
 
 That is all you need to start. Part two explains each of these in more
 detail, and everything else the program can do.
@@ -171,7 +187,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.45-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.50-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -923,11 +939,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-3.45-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-3.50-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-3.45-setup.exe
+    Get-FileHash SimpleIRC-3.50-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

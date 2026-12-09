@@ -217,6 +217,9 @@ class Settings:
     hidden_words: tuple[str, ...] = ()
     # Release 3.45, /channelnote: (server id, place in irc_lower, your note) each.
     place_notes: tuple[tuple[str, str, str], ...] = ()
+    # Release 3.49, Keys tab, off at first: Up and Down bring back only what you typed in
+    # the channel you are in (typing_helpers.py).
+    history_per_place: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()

@@ -410,7 +410,12 @@ class SettingsDialog(wx.Dialog):
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
         self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
         self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
-        self.lay_out(page, [self.review_box, self.chat_box, self.repeat_box])
+        self.typed_history_box = self.check(
+            page,
+            "Up and Down in the typing box bring back only what I &typed in the channel I am in",
+            settings.history_per_place,
+        )
+        self.lay_out(page, [self.review_box, self.chat_box, self.repeat_box, self.typed_history_box])
 
         # ---- Sounds: the sound pack, and the sounds for people joining and leaving (sound_choices.py) ----
         page = pages["Sounds"]
@@ -1041,6 +1046,7 @@ class SettingsDialog(wx.Dialog):
             channel_context=self.context_box.GetValue(),
             join_count=self.join_count_box.GetValue(),
             topic_on_move=self.topic_on_move_box.GetValue(),
+            history_per_place=self.typed_history_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

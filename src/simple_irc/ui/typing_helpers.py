@@ -76,12 +76,25 @@ class TypingHelpers:
 
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
-        self.history = TypedHistory()
+        self.shared = TypedHistory()
+        self.per_place: dict[tuple[str, str], TypedHistory] = {}  # release 3.49
         # Pressing Tab again goes on to the next name: (the choices, which one, the text after).
         self.choices: list[str] = []
         self.choice = 0
         self.after = ""
         self.filled = ""  # what Tab last put in the box
+
+    @property
+    def history(self) -> TypedHistory:
+        """What Up and Down step through: everything you typed, or, if you chose it
+        on the Keys tab (release 3.49), only what you typed where you are now."""
+        if not self.frame.settings.history_per_place:
+            return self.shared
+        key = self.frame.buffers.typing_key() or ("", "")
+        found = self.per_place.get(key)
+        if found is None:
+            found = self.per_place[key] = TypedHistory()
+        return found
 
     def on_text(self, event: wx.CommandEvent) -> None:
         """What is in the typing box changed: tell whoever you are typing to, if you

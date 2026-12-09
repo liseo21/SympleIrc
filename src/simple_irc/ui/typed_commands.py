@@ -32,10 +32,13 @@ from simple_irc.ui import (
     channel_voice,
     channel_words,
     last_said,
+    message_length,
     person_sounds,
     phrases,
     quiet_hours,
     register_dialog,
+    seen_stats,
+    snooze,
     tell_support,
     whois_window,
 )
@@ -226,7 +229,10 @@ HELP = (
     "Slash hush and a name: their messages are shown but not spoken. Slash unhush undoes it. "
     "Slash speakwords 40 says at most 40 words of a long new message, and slash speakwords off all of it. "
     "Slash personsound and a name, then a sound such as join, plays that sound when they speak. "
-    "Slash last and a name says what they last said. "
+    "Slash last and a name says what they last said, and slash seen and a name when they were last around. "
+    "Slash stats says how busy the channel you are in has been. "
+    "Slash snooze 30m speaks only mentions in the channel you are in for 30 minutes. "
+    "Alt Shift L, or slash length, says how long the message you are typing is. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -329,6 +335,10 @@ COMMANDS = (
     "last",  # release 3.43
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
+    "seen",  # release 3.46
+    "stats",  # release 3.47
+    "snooze",  # release 3.48
+    "length",  # release 3.50
 )
 
 
@@ -1002,6 +1012,14 @@ class TypedCommands:
             self.hide_words(argument)
         elif command == "channelnote":
             channel_notes.command(frame, argument)
+        elif command == "seen":
+            seen_stats.seen(frame, argument)
+        elif command == "stats":
+            seen_stats.stats(frame, argument)
+        elif command == "snooze":
+            snooze.command(frame, argument)
+        elif command == "length":
+            message_length.command(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

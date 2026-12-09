@@ -119,6 +119,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+F8", "/tell ...", ""),  # release 3.28
     ("Ctrl+Shift+F9", "/answer ...", ""),  # release 3.31
     ("Ctrl+Shift+F12", "/peek ...", ""),  # release 3.32
+    ("Alt+Shift+L", "/length", ""),  # release 3.50
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

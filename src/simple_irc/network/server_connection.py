@@ -26,6 +26,7 @@ import contextlib
 import logging
 import ssl
 import time
+from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
@@ -372,6 +373,12 @@ class ServerConnection:
         self.away_reason = ""
         # nick (irc_lower) -> (when, nick as written, place, text), for /last (release 3.43)
         self.last_said: dict[str, tuple[float, str, str, str]] = {}
+        # nick (irc_lower) -> (when, nick as written, what they did), for /seen (release 3.46)
+        self.seen: dict[str, tuple[float, str, str]] = {}
+        # channel (irc_lower) -> messages from each person, and since when, for /stats (release 3.47)
+        self.stats: dict[str, Counter[str]] = {}
+        self.stats_since: dict[str, float] = {}
+        self.snoozed: dict[str, float] = {}  # place (irc_lower) -> when it wakes (release 3.48)
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)
@@ -440,8 +447,38 @@ class ServerConnection:
             return ""  # what is wrong is said when connecting fails
         return f", through {chosen}" if chosen else ""
 
+    def room_for(self, target: str, action: bool = False, kind: str = "PRIVMSG") -> int:
+        """Bytes of text that fit in one message to target: the server's line can be
+        512 bytes, with room left for your full address. /length uses it too (release 3.50)."""
+        room = SEND_LIMIT - len(f"{kind} {sendable(target)} :".encode()) - len(self.nick) - ADDRESS_ROOM
+        if action:
+            room -= len("\x01ACTION \x01")
+        return max(room, 100)
+
+    def snooze(self, place: str, seconds: int) -> None:
+        """/snooze (release 3.48): only mentions spoken in place for seconds; 0 wakes it."""
+        if seconds:
+            self.snoozed[irc_lower(place)] = time.time() + seconds
+        else:
+            self.snoozed.pop(irc_lower(place), None)
+
+    def snoozed_until(self, place: str) -> float:
+        """When place wakes, or 0 if it is not snoozed."""
+        until = self.snoozed.get(irc_lower(place), 0.0)
+        if until and until <= time.time():
+            self.snoozed.pop(irc_lower(place), None)
+            return 0.0
+        return until
+
     def speech_mode(self, place: str) -> str:
-        """What you chose with /speak for a channel or conversation: "all", "mentions" or "off"."""
+        """What you chose with /speak for a channel or conversation: "all", "mentions" or "off".
+        A snoozed one (/snooze, release 3.48) speaks only mentions until it wakes."""
+        if self.snoozed and self.snoozed_until(place):
+            chosen = self.chosen_speech_mode(place)
+            return "off" if chosen == "off" else "mentions"
+        return self.chosen_speech_mode(place)
+
+    def chosen_speech_mode(self, place: str) -> str:
         key = (self.profile.id, irc_lower(place))
         for server, where, mode in self.frame.settings.place_speech:
             if (server, where) == key:
@@ -477,6 +514,21 @@ class ServerConnection:
         """Whether nick is on your ignore list (/ignore)."""
         key = irc_lower(nick)
         return any(irc_lower(name) == key for name in self.frame.settings.ignored)
+
+    def saw(self, nick: str, what: str) -> None:
+        """Remember what someone last did, for /seen (release 3.46). Not old history."""
+        if nick and not self.replaying and irc_lower(nick) != irc_lower(self.nick):
+            self.seen[irc_lower(nick)] = (time.time(), nick, what)
+
+    def count_message(self, place: str, nick: str) -> None:
+        """One more message in a channel, for /stats (release 3.47)."""
+        if self.replaying:
+            return
+        key = irc_lower(place)
+        if key not in self.stats:
+            self.stats[key] = Counter()
+            self.stats_since[key] = time.time()
+        self.stats[key][nick] += 1
 
     def is_hushed(self, nick: str) -> bool:
         """Whether nick is hushed (/hush, release 3.37): shown, but not spoken."""
@@ -884,10 +936,7 @@ class ServerConnection:
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
         target = sendable(target)
         lines = [sendable(line) for line in text.split("\n")]
-        room = SEND_LIMIT - len(f"{kind} {target} :".encode()) - len(self.nick) - ADDRESS_ROOM
-        if action:
-            room -= len("\x01ACTION \x01")
-        room = max(room, 100)
+        room = self.room_for(target, action, kind)
         split = [split_text(line, room) for line in lines]
         if not action and (len(split) > 1 or len(split[0]) > 1):
             kept = [split_keeping_spaces(pieces, line) for pieces, line in zip(split, lines, strict=True)]

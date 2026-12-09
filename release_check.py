@@ -311,6 +311,10 @@ TYPED = [
     "/roll",
     "/roll 2d6+1",
     "/pick pizza, pasta or salad",
+    "/typing",
+    "/faster",
+    "/slower",
+    "/catchup",
     "/hidewords spoiler",
     "/hidewords",
     "/hidewords off",
@@ -408,24 +412,31 @@ def drive(frame: MainFrame) -> None:
     wx.CallLater(800, finish, frame, start)
 
 
-def finish(frame: MainFrame, start: int) -> None:
+EXPECTED = (
+    "JOIN #other",
+    "PART #other",
+    "NICK Pear",
+    "PRIVMSG bob :hello",
+    "PRIVMSG #test :plain chat line",
+    "KICK #test bob :bye",
+    "PING :fromscript",
+    "TOPIC #test",
+    "WHOIS bob",
+)
+WAIT_TRIES = 40  # a quarter of a second each: the program spaces out what it sends
+
+
+def finish(frame: MainFrame, start: int, tries: int = 0) -> None:
+    if tries < WAIT_TRIES and not all(line in set(received) for line in EXPECTED):
+        wx.CallLater(250, finish, frame, start, tries + 1)  # not all there yet: wait, not fail
+        return
     shown = texts(frame)[start:]
     unknown = [t for t in shown if "Unknown command" in t]
     check("only /nosuchcommand was unknown", len(unknown) == 1, unknown)
     check("a script alias ran", any(t.endswith("script alias works") for t in shown))
     check("the script asked before its raw line", asked == [("hi.mrc", "PING :fromscript")], asked)
     sent = set(received)
-    for line in (
-        "JOIN #other",
-        "PART #other",
-        "NICK Pear",
-        "PRIVMSG bob :hello",
-        "PRIVMSG #test :plain chat line",
-        "KICK #test bob :bye",
-        "PING :fromscript",
-        "TOPIC #test",
-        "WHOIS bob",
-    ):
+    for line in EXPECTED:
         check(f"the server got {line}", line in sent)
     check("nothing sent carried a NUL", not any("\0" in r for r in received))
     check(
@@ -452,7 +463,7 @@ original_init = MainFrame.__init__
 def init_and_drive(self, *args, **kwargs):
     original_init(self, *args, **kwargs)
     wx.CallLater(100, drive, self)
-    wx.CallLater(20000, self.Close)  # in case something hangs
+    wx.CallLater(40000, self.Close)  # in case something hangs
 
 
 MainFrame.__init__ = init_and_drive

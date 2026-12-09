@@ -60,6 +60,8 @@ class EventHandler:
         # IRCv3 batches, by their id: (kind, the channel or person it is about, lines so far).
         self.batches: dict[str, tuple[str, str, int]] = {}
         self.typing: dict[str, float] = {}  # person (irc_lower) -> when they were said to be typing
+        # channel (irc_lower) -> person (irc_lower) -> (when, nick), for /typing (release 3.60)
+        self.channel_typing: dict[str, dict[str, tuple[float, str]]] = {}
         self.table: dict[str, Callable[[Message], None]] = {
             "PING": self.on_ping,
             "PONG": self.on_pong,  # release 3.57
@@ -733,6 +735,7 @@ class EventHandler:
                 conn.ctcp.on_request(nick, text)
             return
         self.typing.pop(irc_lower(nick), None)  # they finished typing
+        self.channel_typing.get(irc_lower(target), {}).pop(irc_lower(nick), None)
         if not conn.replaying and not self.is_me(nick):
             conn.tells.seen(nick)  # /tell (release 3.28)
         private = self.is_me(target)
@@ -781,7 +784,7 @@ class EventHandler:
         if place and not self.is_me(nick):
             conn.saw(nick, f"spoke in {place}" if channel else "sent you a private message")  # /seen
             if channel:
-                conn.count_message(place, nick)  # /stats (release 3.47)
+                conn.count_message(place, nick, mention)  # /stats, /active and /catchup
         conn.add_message(
             line,
             hidden=hidden,
@@ -912,7 +915,15 @@ class EventHandler:
             return
         state = next((message.tags[t] for t in TYPING_TAGS if t in message.tags), "")
         nick = message.nick
-        if not state or conn.replaying or not self.is_me(message.param(0)) or self.is_me(nick):
+        target = message.param(0)
+        if state and not conn.replaying and target[:1] in ("#", "&") and nick and not self.is_me(nick):
+            people = self.channel_typing.setdefault(irc_lower(target), {})  # /typing (release 3.60)
+            if state == "active":
+                people[irc_lower(nick)] = (time.monotonic(), nick)
+            else:
+                people.pop(irc_lower(nick), None)
+            return
+        if not state or conn.replaying or not self.is_me(target) or self.is_me(nick):
             return
         key = irc_lower(nick)
         if state != "active":

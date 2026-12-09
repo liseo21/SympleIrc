@@ -82,6 +82,7 @@ from simple_irc.ui.spelling import Spelling
 from simple_irc.ui.topic_on_move import TopicOnMove
 from simple_irc.ui.typed_commands import TypedCommands
 from simple_irc.ui.typing_helpers import TypingHelpers
+from simple_irc.ui.typing_speed_catchup import Catchup
 from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
@@ -132,6 +133,7 @@ class MainFrame(wx.Frame):
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
+        self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -196,6 +198,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.Bind(wx.EVT_IDLE, self.drafts.on_idle)
         self.Bind(wx.EVT_IDLE, self.topic_on_move.on_idle)
+        self.Bind(wx.EVT_IDLE, self.catchup.on_idle)
 
         if self.chose_speech(self.settings):
             self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
@@ -682,12 +685,10 @@ class MainFrame(wx.Frame):
     def use_settings(self, old: Settings, friends_before: list) -> None:
         """Make settings just changed take effect."""
         new = self.settings
-        if (old.speak_with, old.voice_name, old.voice_rate) != (
-            new.speak_with,
-            new.voice_name,
-            new.voice_rate,
-        ):
+        if (old.speak_with, old.voice_name) != (new.speak_with, new.voice_name):
             self.add_message(speech.use(new), speak=True)
+        elif old.voice_rate != new.voice_rate:
+            speech.use(new)  # only the speed (/faster and /slower, release 3.61): said by them
         self.shortcuts.build()
         self.buffers.apply_setting()
         self.people.apply_setting()

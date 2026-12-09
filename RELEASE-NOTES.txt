@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.62
+
+- /typing says who is typing in the channel you are in.
+- Alt+Shift+F and Alt+Shift+S, or /faster and /slower, change the speed of
+  the program's own voice.
+- /catchup says what was said in a channel while you were away from it.
+
 NEW IN 3.59
 
 - /lag says how long the server takes to answer.

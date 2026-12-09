@@ -123,6 +123,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+Q", "/cite", ""),  # release 3.53
     ("Alt+Shift+W", "/where", ""),  # release 3.54
     ("Alt+Shift+P", "/pinned next", ""),  # release 3.56
+    ("Alt+Shift+F", "/faster", ""),  # release 3.61
+    ("Alt+Shift+S", "/slower", ""),
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

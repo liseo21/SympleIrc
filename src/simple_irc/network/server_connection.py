@@ -386,6 +386,7 @@ class ServerConnection:
         self.last_sent: dict[str, str] = {}  # place (irc_lower) -> your last message there, for /fix
         # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
         self.spoken: dict[str, deque[tuple[float, str]]] = {}
+        self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
         self.snoozed: dict[str, float] = {}  # place (irc_lower) -> when it wakes (release 3.48)
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
@@ -528,7 +529,7 @@ class ServerConnection:
         if nick and not self.replaying and irc_lower(nick) != irc_lower(self.nick):
             self.seen[irc_lower(nick)] = (time.time(), nick, what)
 
-    def count_message(self, place: str, nick: str) -> None:
+    def count_message(self, place: str, nick: str, mention: bool = False) -> None:
         """One more message in a channel, for /stats (release 3.47)."""
         if self.replaying:
             return
@@ -541,6 +542,8 @@ class ServerConnection:
         if recent is None:
             recent = self.spoken[key] = deque(maxlen=SPOKEN_KEPT)
         recent.append((time.time(), nick))
+        if mention:  # for /catchup (release 3.62)
+            self.mentioned.setdefault(key, deque(maxlen=SPOKEN_KEPT)).append(time.time())
 
     def is_hushed(self, nick: str) -> bool:
         """Whether nick is hushed (/hush, release 3.37): shown, but not spoken."""

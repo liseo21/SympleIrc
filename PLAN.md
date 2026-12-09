@@ -463,6 +463,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.60 to 3.62: /typing, /faster and /slower, /catchup
+
+**Done**, 9 December 2026, as one release (3.62), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.60: /typing: who is typing where you are.
+- 3.61: Alt+Shift+F and Alt+Shift+S, or /faster and /slower: the program's own voice faster or slower.
+- 3.62: /catchup: what was said in a channel while you were away.
+
+**Your checklists:** in the CHANGELOG, versions 3.60 to 3.62.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

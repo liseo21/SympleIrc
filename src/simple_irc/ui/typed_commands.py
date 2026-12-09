@@ -42,6 +42,7 @@ from simple_irc.ui import (
     seen_stats,
     snooze,
     tell_support,
+    typing_speed_catchup,
     where_pins,
     whois_window,
 )
@@ -244,6 +245,8 @@ HELP = (
     "and Alt Shift P goes to the next favourite. "
     "Slash lag says how long the server takes to answer. Slash calc and a sum says the answer. "
     "Slash roll 2d6 rolls dice, and slash pick and choices picks one; add send to send it. "
+    "Slash typing says who is typing here. Alt Shift F and Alt Shift S, or slash faster and slash slower, "
+    "change the speed of the program's own voice. Slash catchup says what was said here while you were away. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -362,6 +365,10 @@ COMMANDS = (
     "calc",  # release 3.58
     "roll",  # release 3.59
     "pick",
+    "typing",  # release 3.60
+    "faster",  # release 3.61
+    "slower",
+    "catchup",  # release 3.62
 )
 
 
@@ -1064,6 +1071,14 @@ class TypedCommands:
             lag_calc_dice.roll(frame, argument)
         elif command == "pick":
             lag_calc_dice.pick(frame, argument)
+        elif command == "typing":
+            typing_speed_catchup.typing(frame)
+        elif command in ("faster", "slower"):
+            typing_speed_catchup.change_speed(
+                frame, typing_speed_catchup.RATE_STEP * (1 if command == "faster" else -1)
+            )
+        elif command == "catchup":
+            frame.catchup.command()
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

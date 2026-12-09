@@ -2247,15 +2247,54 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.60: who is typing
+
+You asked for all three of the next ideas. They are built together, as one release, 3.62, each with its own checklist.
+
+- **/typing** says who is typing in the channel or conversation you are in right now: "bob and carol are typing in #python." Only servers that share typing (IRCv3) say so; others always say no one is.
+- Nothing changes until you use it.
+- 1341 automatic tests, 5 of them new (in test_typing_speed_catchup.py), for all three versions.
+
+**Your checklist**
+
+- [x] In a quiet channel, type /typing: you hear no one is typing.
+- [x] On a server that shares typing, while someone is typing, type /typing: you hear their name.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.61: a faster or slower voice
+
+- **Alt+Shift+F**, or **/faster**, makes the program's own Windows voice a step faster (10 of 100); **Alt+Shift+S**, or **/slower**, a step slower. It says the new speed, and keeps it, as the Speech tab does. When the program speaks through your screen reader, it says the screen reader keeps its own speed.
+
+**Your checklist**
+
+- [x] With Speak with set to a Windows voice on the Speech tab, press Alt+Shift+F: the voice is faster, and you hear the speed.
+- [x] Press Alt+Shift+S twice: it is slower.
+- [x] With Speak with set to your screen reader, press Alt+Shift+F: you hear the screen reader keeps its own speed.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.62: catching up on a channel
+
+- **/catchup** says what was said in the channel you are in while you were last away from it: how long you were away, how many messages, from whom, busiest first, and how many mentioned you. From when the program started.
+- The release check failed once in 22 runs: it gave the pretend server a fixed 0.8 seconds to receive everything, and the program spaces out what it sends. It now waits until the lines arrive, up to 10 seconds. Only the check changed; the program did not.
+
+**Your checklist**
+
+- [x] Go to another channel for a while, then come back and type /catchup: you hear how long you were away, how many messages, and who sent them.
+- [x] In a channel you have not left, type /catchup: you hear you have not been away.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.59, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.62, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.59 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.62 you have, braille included.
 
-## Quick reference for version 3.59
+## Quick reference for version 3.62
 
 ### Keys
 

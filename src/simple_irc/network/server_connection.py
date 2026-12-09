@@ -64,7 +64,7 @@ from simple_irc.protocol.irc_protocol import (
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 from simple_irc.settings import chat_logs
-from simple_irc.settings.settings_store import command_lines
+from simple_irc.settings.settings_store import command_lines, place_words
 
 if TYPE_CHECKING:
     from simple_irc.network.channel_settings import ChannelState
@@ -437,9 +437,14 @@ class ServerConnection:
                 return mode
         return "all"
 
-    def is_mention(self, text: str) -> bool:
-        """Whether text mentions you: your nickname, or one of the words you chose in settings."""
-        return any(mentions(word, text) for word in (self.nick, *self.frame.settings.mention_words))
+    def is_mention(self, text: str, place: str = "") -> bool:
+        """Whether text mentions you: your nickname, one of the words you chose in settings,
+        or one of the words you chose for this channel only (release 3.24, /channelwords)."""
+        settings = self.frame.settings
+        words = (self.nick, *settings.mention_words)
+        if place:
+            words += place_words(settings.place_mentions, self.profile.id, place)
+        return any(mentions(word, text) for word in words)
 
     def is_ignored(self, nick: str) -> bool:
         """Whether nick is on your ignore list (/ignore)."""

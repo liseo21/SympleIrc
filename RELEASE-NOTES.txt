@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.24
+
+- Words and names said another way: "ty = thank you" or "xX_dragon_Xx =
+  dragon", on the Speech tab (Alt+Y) or with /sayas. Only speech changes;
+  the messages keep the words as written. Empty at first.
+- /remind 10m check the oven reminds you then. /later 5m and a message sends
+  it then, where you are now. /reminders lists them, to cancel.
+- Control+Shift+F6, or /channelwords and words, adds words that count as
+  mentions only in the channel you are in.
+
 NEW IN 3.21
 
 - "Say (bot) after a bot's name" (Speech tab, Alt+O), off at first: on

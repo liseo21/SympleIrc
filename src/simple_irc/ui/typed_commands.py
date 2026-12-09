@@ -13,12 +13,14 @@ from simple_irc.network import client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.settings import say_as
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
 from simple_irc.ui import (
     actions_dialog,
     channel_list_dialog,
     channel_settings_window,
+    channel_words,
     register_dialog,
     whois_window,
 )
@@ -184,6 +186,15 @@ HELP = (
     "With Show people's profiles ticked, Control F12, or slash profile and a name, says their profile, "
     "such as pronouns and status. Slash myprofile says yours, and slash myprofile pronouns and words "
     "sets one: status, name and homepage too. "
+    "Slash sayas word equals how to say it changes how a word or name is spoken, "
+    "such as slash sayas ty = thank you; slash sayas remove word takes it away, "
+    "and the Speech tab has the whole list. "
+    "Slash remind and a time, such as 10m, then words, reminds you then. "
+    "Slash later and a time, then a message, sends it then, where you are now. "
+    "Slash reminders says what is waiting, and slash reminders cancel and a number cancels one. "
+    "Control Shift F6, or slash channelwords and words, adds words that count as mentions "
+    "only in the channel you are in. Slash channelwords says them, "
+    "slash channelwords remove and a word takes one away, and slash channelwords off all of them. "
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
@@ -264,6 +275,11 @@ COMMANDS = (
     "savemessage",
     "saved",
     "profile",  # release 3.18
+    "sayas",  # release 3.22
+    "remind",  # release 3.23
+    "later",
+    "reminders",
+    "channelwords",  # release 3.24
 )
 
 
@@ -584,6 +600,39 @@ class TypedCommands:
             + ("" if saved else " This could not be saved.")
         )
 
+    def say_as(self, argument: str) -> None:
+        """/sayas word = said as, /sayas remove word, or /sayas to list them (release 3.22).
+        Its answers are spoken as written, so you hear the word itself."""
+        frame = self.frame
+
+        def say(text: str) -> None:
+            frame.review.speak_now(text, as_written=True)
+
+        pairs = frame.settings.say_as
+        text = argument.strip()
+        if not text:
+            if not pairs:
+                say("No words are said another way. /sayas word = how to say it adds one.")
+            else:
+                listed = "; ".join(f"{word} as {said or 'nothing'}" for word, said in pairs)
+                say(f"{len(pairs)} said another way: {listed}.")
+            return
+        if text.lower().startswith("remove "):
+            word = " ".join(text[len("remove ") :].split())
+            if not any(w.lower() == word.lower() for w, _ in pairs):
+                say(f"{word} is not on the list. /sayas lists them.")
+                return
+            saved = frame.change_settings(say_as=say_as.with_pair(pairs, word, None))
+            done = f"{word} is said as written again."
+        else:
+            pair = say_as.parse_line(text)
+            if pair is None:
+                say(say_as.USAGE)
+                return
+            saved = frame.change_settings(say_as=say_as.with_pair(pairs, *pair))
+            done = f"{pair[0]} is now said as {pair[1] or 'nothing'}."
+        say(done if saved else done + " This could not be saved.")
+
     def speak_place(self, argument: str) -> None:
         """/speak all|mentions|off: what is spoken in the channel or conversation you are in.
         /speak on its own says which it is, and /speak next goes on to the next."""
@@ -786,6 +835,16 @@ class TypedCommands:
             whois_window.command(frame, argument, connection)
         elif command == "profile":
             whois_window.profile_command(frame, argument, connection)
+        elif command == "sayas":
+            self.say_as(argument)
+        elif command == "remind":
+            frame.reminders.remind(argument)
+        elif command == "later":
+            frame.reminders.later(argument)
+        elif command == "reminders":
+            frame.reminders.command(argument)
+        elif command == "channelwords":
+            channel_words.command(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

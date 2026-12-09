@@ -253,6 +253,12 @@ TYPED = [
     "/myprofile",
     "/setname Lisa",
     "/verify 123456",
+    "/sayas",  # releases 3.22 to 3.24
+    "/remind 1h the release check",
+    "/later 1h hello",
+    "/reminders",
+    "/reminders cancel all",
+    "/channelwords",
     "/history 10",
     "/dcc",
     "/downloads",

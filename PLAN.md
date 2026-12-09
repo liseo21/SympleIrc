@@ -295,6 +295,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.22 to 3.24: words said another way, reminders, channel mention words
+
+**Done**, 9 December 2026, as one release (3.24), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.22: words and names said another way, on the Speech tab (Alt+Y) or with /sayas, such as "ty = thank you". Only speech changes.
+- 3.23: /remind 10m words reminds you then; /later 5m message sends it then, where you are now; /reminders lists and cancels them.
+- 3.24: Control+Shift+F6, or /channelwords, adds words that count as mentions only in the channel you are in.
+
+**Your checklists:** in the CHANGELOG, versions 3.22 to 3.24.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

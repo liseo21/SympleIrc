@@ -56,13 +56,15 @@ class ReviewBuffer:
             self.mentions.append(text)
             self.mentions = self.mentions[-MAX_MENTIONS:]
 
-    def speak_now(self, text: str) -> None:
-        """Speak right away, even if automatic speaking is switched off."""
+    def speak_now(self, text: str, as_written: bool = False) -> None:
+        """Speak right away, even if automatic speaking is switched off. as_written: not
+        changed by the words you chose to say another way (release 3.22), for /sayas itself."""
         if speech.SPEAKER is None:
             self.frame.append_line("Speech is not available.")
             return
         try:
-            speech.say(self.frame.spoken(text), interrupt=True, braille=self.frame.settings.braille)
+            said = text if as_written else self.frame.spoken(text)
+            speech.say(said, interrupt=True, braille=self.frame.settings.braille)
         except Exception as error:
             self.frame.append_line("Speech error: " + str(error))
 

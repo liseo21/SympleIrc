@@ -114,6 +114,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F11", "/savemessage", ""),  # release 3.14
     ("Shift+F11", "/saved", ""),
     ("Ctrl+F12", "/profile", ""),  # release 3.18
+    ("Ctrl+Shift+F6", "/channelwords ...", ""),  # release 3.24, beside Control+F6's channel sounds
     # Separate windows, when they are on (buffers_support.py).
     ("Ctrl+Tab", "/window next", "window"),
     ("Ctrl+Shift+Tab", "/window previous", "window"),

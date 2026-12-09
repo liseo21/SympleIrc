@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.21: USER GUIDE
+SIMPLE IRC CLIENT 3.24: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.21-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.24-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -118,6 +118,13 @@ to the biggest:
   every join, leave and nickname change; only those of people who talked
   recently; or none.
 
+- Words that matter in one channel. Control+Shift+F6, or /channelwords and
+  words separated by commas, adds words that count as mentions only in the
+  channel you are in, such as your project's name in #work. They are heard in
+  quiet mode and when a channel speaks only mentions. /channelwords says them,
+  /channelwords remove and a word takes one away, and /channelwords off takes
+  them all away.
+
 - Quieten one channel. Control+Shift+B, in that channel, goes through: speak
   everything, only times someone says your name, or nothing. The messages are
   still there to read with Alt+M.
@@ -143,7 +150,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.21-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.24-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -465,6 +472,29 @@ Tick "Also show what is said on the braille display" (Alt+B there) and what
 the program says also goes to your braille display, through the screen reader.
 A Windows voice has no braille.
 
+Words and names said another way: some nicknames and short words sound wrong,
+or are long to listen to. On the Speech tab, "Words and names said another
+way" (Alt+Y) has one to a line, such as  ty = thank you  or
+xX_dragon_Xx = dragon. Nothing after the = means it is not said at all. Or type
+/sayas ty = thank you, /sayas remove ty to take one away, and /sayas alone to
+hear the list. Only what is spoken changes (and the braille display, which
+shows what is said): the messages, logs and anything you copy keep the words as
+they were written. A word is matched whole, in any case, so "ty" does not
+change "type".
+
+
+REMINDERS, AND SENDING LATER
+
+/remind and a time, then words, reminds you then: /remind 10m check the oven
+says "Reminder: check the oven" in 10 minutes, with the mention sound, and
+puts it in Control+M's list. /later and a time, then a message, sends it then,
+to the channel or conversation you are in now: /later 5m see you soon. If you
+have left that channel or the server by then, it is not sent, and you are
+told. A time is minutes, hours or seconds, such as 10m, 1h, 1h30m or 90s, or
+just a number for minutes, at most a day. /reminders says what is waiting,
+numbered; /reminders cancel 2 cancels the second, and /reminders cancel all
+cancels them all. They are kept only while the program runs.
+
 
 BOLD AND COLOURS
 
@@ -693,7 +723,8 @@ tab you are on.
     Servers                 your servers
     Speech                  what is spoken: new messages, your own, quiet mode,
                             someone typing to you, short links, spell checking,
-                            mention words, people signing in to and out of
+                            mention words, words said another way, people
+                            signing in to and out of
                             their accounts, invites to other people, bots,
                             and which channel a private message is about
     Window                  what is shown: separate windows, the people list,
@@ -758,11 +789,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-3.21-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-3.24-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-3.21-setup.exe
+    Get-FileHash SimpleIRC-3.24-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

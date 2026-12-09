@@ -23,7 +23,7 @@ from typing import Any
 
 from simple_irc.network import client_certificate, proxy
 from simple_irc.protocol.irc_protocol import channels_text, irc_lower, nick_problem, parse_channel_keys
-from simple_irc.settings import secret
+from simple_irc.settings import say_as, secret
 from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
 from simple_irc.settings.paths import data_folder, write_safely
@@ -181,6 +181,11 @@ class Settings:
     # name, and the channel a private message is about, when the sender's program says.
     mark_bots: bool = False
     channel_context: bool = False
+    # Release 3.22, Speech tab: words said another way, (word, said as) each (say_as.py).
+    say_as: tuple[tuple[str, str], ...] = ()
+    # Release 3.24, /channelwords: words that count as mentions in one channel only,
+    # (server id, channel in irc_lower, words separated by ", ") each.
+    place_mentions: tuple[tuple[str, str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -521,6 +526,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "speak_with",
             "voice_name",
             "voice_rate",
+            "say_as",
+            "place_mentions",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -542,6 +549,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["away_minutes"] = clean_away_minutes(data.get("away_minutes"))
     switches["away_message"] = clean_away_message(data.get("away_message"))
     switches.update(clean_speech_choice(data))
+    switches["say_as"] = say_as.clean(data.get("say_as"))
+    switches["place_mentions"] = clean_place_mentions(data.get("place_mentions"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -627,6 +636,34 @@ def clean_place_speech(
             kept[(item[0], irc_lower(item[1]))] = item[2]
     # The newest choices are kept, as they are added at the end.
     return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def clean_place_mentions(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """/channelwords from the settings file: [server id, channel, words] each (release 3.24)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(part, str) for part in item):
+            words = clean_mention_words(item[2])
+            if item[0] and item[1] and words:
+                kept[(item[0], irc_lower(item[1]))] = ", ".join(words)
+    return tuple((server, place, words) for (server, place), words in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def place_words(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, ...]:
+    """The mention words of one channel (release 3.24)."""
+    key = (server, irc_lower(place))
+    return next((clean_mention_words(words) for s, p, words in table if (s, p) == key), ())
+
+
+def with_place_words(
+    table: tuple[tuple[str, str, str], ...], server: str, place: str, words: tuple[str, ...]
+) -> tuple[tuple[str, str, str], ...]:
+    """table with one channel's mention words changed; none takes it out."""
+    key = (server, irc_lower(place))
+    kept = tuple(item for item in table if (item[0], item[1]) != key)
+    return (*kept, (*key, ", ".join(words)))[-MAX_PLACE_SPEECH:] if words else kept
 
 
 # What can speak (release 2.11). ui/speech.py has what each one is called.
@@ -725,6 +762,7 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
         place_speech=moved(settings.place_speech),
         place_sounds=moved(settings.place_sounds),
         channel_noise=moved(settings.channel_noise),
+        place_mentions=moved(settings.place_mentions),  # release 3.24
     )
 
 

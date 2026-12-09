@@ -33,6 +33,7 @@ from simple_irc.app_info import TITLE
 from simple_irc.network import dcc
 from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
 from simple_irc.protocol.links import short_links
+from simple_irc.settings import say_as
 from simple_irc.settings.settings_store import (
     ServerProfile,
     Settings,
@@ -67,6 +68,7 @@ from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
+from simple_irc.ui.reminders import Reminders
 from simple_irc.ui.review_buffer import ReviewBuffer
 from simple_irc.ui.saved_window import SavedMessages
 from simple_irc.ui.scripts_support import Scripting
@@ -123,6 +125,7 @@ class MainFrame(wx.Frame):
         self.updates = UpdateCheck(self)  # telling you when a new version is out
         self.message_choice = MessageChoice(self)  # replying, reacting, deleting (releases 3.5 to 3.7)
         self.saved = SavedMessages(self)  # Control+F11 and Shift+F11 (release 3.14)
+        self.reminders = Reminders(self)  # /remind, /later and /reminders (release 3.23)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -288,8 +291,10 @@ class MainFrame(wx.Frame):
     # ---- showing messages ---------------------------------------------------------
 
     def spoken(self, text: str) -> str:
-        """How text is said: with web addresses as just their site, if you chose that."""
-        return short_links(text) if self.settings.short_links else text
+        """How text is said: with web addresses as just their site, if you chose that, and
+        words said the way you chose (release 3.22, say_as.py)."""
+        text = short_links(text) if self.settings.short_links else text
+        return say_as.apply(self.settings.say_as, text)
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:
         """Play the sound for an event, at its pack's volume. place, a channel or conversation
@@ -523,6 +528,11 @@ class MainFrame(wx.Frame):
         self.settings = replace(self.settings, place_speech=speech)
         return save_settings(self.settings)
 
+    def change_settings(self, **changes: object) -> bool:
+        """Change some settings from a command, and save them. True if they were saved."""
+        self.settings = replace(self.settings, **changes)  # pyright: ignore[reportArgumentType]
+        return save_settings(self.settings)
+
     def set_channel_noise(self, server: str, place: str, mode: str) -> bool:
         """Choose which joins, leaves and nickname changes one channel shows (release 2.6),
         and save it. Returns True if it was saved."""
@@ -693,6 +703,7 @@ class MainFrame(wx.Frame):
         self.alerts.stop()
         self.auto_away.stop()
         self.updates.stop()
+        self.reminders.stop_all()
         for conn in self.servers.connections:
             conn.dcc.close_all()
         self.people.stop()

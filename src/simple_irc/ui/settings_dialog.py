@@ -29,6 +29,7 @@ import wx
 
 from simple_irc import app_info
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
+from simple_irc.settings import say_as
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import (
     DEFAULT_PROFILE,
@@ -132,6 +133,17 @@ class SettingsDialog(wx.Dialog):
         self.words_box = wx.TextCtrl(
             page, value=", ".join(settings.mention_words), name="Other words that count as mentions"
         )
+        # Release 3.22: words said another way (say_as.py).
+        say_as_label = wx.StaticText(
+            page, label="Words and names said another wa&y, one to a line, such as: ty = thank you"
+        )
+        self.say_as_box = wx.TextCtrl(
+            page,
+            value=say_as.as_text(settings.say_as),
+            style=wx.TE_MULTILINE | wx.TE_DONTWRAP,
+            size=(-1, 80),
+            name="Words and names said another way, one to a line",
+        )
         self.quiet_box = self.check(
             page,
             "&Quiet mode: speak only mentions, private messages and important notices",
@@ -226,6 +238,8 @@ class SettingsDialog(wx.Dialog):
                 self.spell_box,
                 words_label,
                 self.words_box,
+                say_as_label,
+                self.say_as_box,
                 with_label,
                 self.speak_with,
                 voice_label,
@@ -959,6 +973,7 @@ class SettingsDialog(wx.Dialog):
             dcc_ports=clean_ports(self.ports_box.GetValue()) or self.ports_box.GetValue().strip(),
             dcc_address=self.address_box.GetValue().strip(),
             mention_words=clean_mention_words(self.words_box.GetValue()),
+            say_as=say_as.clean(self.say_as_box.GetValue()),
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),
             scripts_ask_raw=self.raw_box.GetValue(),

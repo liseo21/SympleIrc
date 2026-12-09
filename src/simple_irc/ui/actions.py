@@ -50,6 +50,13 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/myprofile", "Say your own profile"),
     ("/myprofile ...", "Set or clear your pronouns, status, name or homepage"),
     ("/setname ...", "Change your real name while connected"),
+    ("/sayas", "List the words and names said another way"),
+    ("/sayas ...", "Change how a word or name is spoken, such as ty = thank you"),
+    ("/remind ...", "Remind me of something later, such as 10m check the oven"),
+    ("/later ...", "Send a message here later, such as 5m see you soon"),
+    ("/reminders", "Say the reminders and messages waiting, to cancel"),
+    ("/channelwords", "Say this channel's own mention words"),
+    ("/channelwords ...", "Add words that count as mentions in this channel only"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

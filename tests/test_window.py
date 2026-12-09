@@ -628,6 +628,8 @@ class DialogTests(unittest.TestCase):
             ignored=("bob", "eve"),
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa", "pear"),
+            say_as=(("ty", "thank you"), ("xX_dragon_Xx", "dragon"), ("brb", "")),
+            place_mentions=(("m1", "#a", "tea, cake"),),
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

@@ -65,6 +65,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "notify_list": "/notify",
         "key_bindings": "/bind",
         "mention_words": "the settings window",
+        "place_mentions": "/channelwords",
     }
 
     def test_every_setting(self):

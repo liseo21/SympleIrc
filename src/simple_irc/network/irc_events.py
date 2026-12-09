@@ -685,7 +685,8 @@ class EventHandler:
         if not private and not conn.replaying:
             conn.noise.talked(target, nick)  # for /channelnoise recent
         # A reply to your message counts too, if you chose that (release 3.8).
-        mention = private or conn.is_mention(text) or conn.message_actions.counts_as_mention(message)
+        mention = private or conn.is_mention(text, "" if private else target)
+        mention = mention or conn.message_actions.counts_as_mention(message)
         is_action = text.startswith("\x01ACTION ")
         note = conn.message_actions.reply_note(message)  # release 3.5
         if private:

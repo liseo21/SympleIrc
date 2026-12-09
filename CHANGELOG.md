@@ -1725,15 +1725,62 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.22: words and names said another way
+
+You asked for all three of the next ideas. They are built together, as one release, 3.24, each with its own checklist.
+
+- **"Words and names said another way"** on the Speech tab (Alt+Y): one to a line, such as "ty = thank you" or "xX_dragon_Xx = dragon". Nothing after the = says nothing for it. Empty at first, so nothing changes until you add one.
+- **/sayas ty = thank you** adds one, **/sayas remove ty** takes it away, and **/sayas** on its own lists them. Its answers are spoken as written, so you hear the word itself.
+- Only what is spoken changes (and the braille display, which shows what is said). The message list, logs and copying keep the words as written. A word is matched whole, in any case: "ty" does not change "type".
+- 1237 automatic tests, 22 of them new (in test_sayas_reminders_words.py), for all three versions.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab, Alt+Y: an empty box for words said another way, one to a line, so Enter there starts a new line. Type  ty = thank you, then Tab to OK and press it.
+- [x] Type ty in a channel: you hear "thank you" in your own message (with your own messages spoken), and Alt+M shows "ty".
+- [x] Type /sayas: you hear "1 said another way: ty as thank you". Type /sayas remove ty: you hear it is said as written again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.23: reminders, and sending later
+
+- **/remind 10m check the oven**: in 10 minutes you hear "Reminder: check the oven", with the mention sound, and it is in Control+M's list.
+- **/later 5m see you soon**: sends "see you soon" in 5 minutes, to the channel or conversation you are in now. If you have left it, or the server, by then, it is not sent, and you are told.
+- A time is 10m, 1h, 1h30m, 90s, or just a number for minutes, at most a day.
+- **/reminders** says what is waiting, numbered, with how long is left. **/reminders cancel 2** cancels the second, and **/reminders cancel all** all of them. They are kept only while the program runs.
+
+**Your checklist**
+
+- [x] Type /remind 1m tea: you hear "In 1 minute, I will remind you: tea". A minute later you hear "Reminder: tea".
+- [x] In a channel, type /later 1m hello: a minute later "hello" is sent there, and you hear "Sent your message for later".
+- [x] Type /remind 10m one, then /reminders: you hear it, with how long is left. /reminders cancel 1: you hear "Cancelled".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.24: mention words for one channel
+
+- **Control+Shift+F6, or /channelwords and words**, separated by commas, adds words that count as mentions only in the channel you are in, as well as your nickname and the Speech tab's words that count everywhere. They are heard in quiet mode, play the mention sound, and go in Control+M's list.
+- **/channelwords** says them, **/channelwords remove and a word** takes one away, and **/channelwords off** takes them all away.
+- They are kept for each server and channel, and follow a channel the server renames (3.13).
+- Nothing changes until you add some, so it needs no setting.
+
+**Your checklist**
+
+- [x] In a channel, press Control+Shift+F6: "/channelwords " is put in the typing box. Type tea and Enter: you hear "In" the channel, "these also count as mentions: tea".
+- [x] Switch quiet mode on (settings, Speech tab, Alt+Q). Someone says "tea" in that channel: you hear it. In another channel, "tea" is not spoken.
+- [x] Type /channelwords off: you hear the channel has no mention words of its own now.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.21, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.21 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.24 you have, braille included.
 
-## Quick reference for version 3.21
+## Quick reference for version 3.24
 
 ### Keys
 
@@ -1744,7 +1791,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
@@ -1778,6 +1825,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F2: reply to the message you are on, or the newest here. Shift+F2: react to it, or take your reaction back. Control+F2: its conversation, with every reply. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
 - Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy, add a note to (Alt+N), find in (Alt+F) or remove.
+- Control+Shift+F6: words that count as mentions in this channel only (/channelwords).
 - Control+F12: someone's profile: pronouns, status and the like (needs "Show people's profiles" ticked on the Window tab).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
@@ -1848,6 +1896,9 @@ Every key above has a command that does the same; these are the ones for keys:
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
 - /setname words: change your real name while connected
+- /sayas word = how to say it, /sayas remove word, /sayas: words and names said another way
+- /remind time words, /later time message, /reminders [cancel number or all]: reminders, and sending later
+- /channelwords [words | remove word | off]: this channel's own mention words
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)

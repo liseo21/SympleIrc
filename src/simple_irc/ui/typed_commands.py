@@ -32,6 +32,7 @@ from simple_irc.ui import (
     channel_voice,
     channel_words,
     fix_quote_active,
+    lag_calc_dice,
     last_said,
     message_length,
     person_sounds,
@@ -241,6 +242,8 @@ HELP = (
     "Alt Shift W, or slash where, says where you are. Slash oldtopic says the topic before it changed. "
     "Slash pin makes this channel a favourite, slash unpin stops, slash pinned lists them, "
     "and Alt Shift P goes to the next favourite. "
+    "Slash lag says how long the server takes to answer. Slash calc and a sum says the answer. "
+    "Slash roll 2d6 rolls dice, and slash pick and choices picks one; add send to send it. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -355,6 +358,10 @@ COMMANDS = (
     "pin",  # release 3.56
     "unpin",
     "pinned",
+    "lag",  # release 3.57
+    "calc",  # release 3.58
+    "roll",  # release 3.59
+    "pick",
 )
 
 
@@ -1049,6 +1056,14 @@ class TypedCommands:
             where_pins.old_topic(frame)
         elif command in ("pin", "unpin", "pinned"):
             where_pins.pin(frame, command, argument)
+        elif command == "lag":
+            lag_calc_dice.lag(frame)
+        elif command == "calc":
+            lag_calc_dice.calc(frame, argument)
+        elif command == "roll":
+            lag_calc_dice.roll(frame, argument)
+        elif command == "pick":
+            lag_calc_dice.pick(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

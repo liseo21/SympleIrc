@@ -2209,15 +2209,53 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.57: is the server slow
+
+You asked for all three of the next ideas. They are built together, as one release, 3.59, each with its own checklist.
+
+- **/lag** asks the server for an answer (a PING) and says how long it took, in milliseconds, and how long you have been connected: "The server answered in 85 milliseconds. Connected for 2 hours."
+- Nothing changes until you use it.
+- 1336 automatic tests, 6 of them new (in test_lag_calc_dice.py), for all three versions.
+
+**Your checklist**
+
+- [x] On a connected server, type /lag: you hear "Asking the server", then how many milliseconds it took and how long you have been connected.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.58: a quick calculator
+
+- **/calc 12*7+3** says the answer. + - * /, x for times, ^ for powers, % and brackets all work. **/calc send 12*7** puts "12*7 = 84" in the typing box, to send or change. It works the sum out itself, safely: nothing typed is run as a program.
+
+**Your checklist**
+
+- [x] Type /calc 12*7+3: you hear 87.
+- [x] Type /calc 1/0: you hear it divides by zero.
+- [x] Type /calc send 2^10: the typing box has "2^10 = 1024".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.59: dice and picking at random
+
+- **/roll 2d6** rolls two six-sided dice and says each and the total; **/roll** rolls one; **/roll d20+3** adds 3. **/pick pizza, pasta or salad** picks one at random. Nothing is sent unless you put **send** after the command, such as /roll send 2d6, which sends the result to the channel.
+
+**Your checklist**
+
+- [x] Type /roll 2d6: you hear two numbers and the total.
+- [x] Type /pick tea or coffee: you hear which was picked.
+- [x] In a channel, type /roll send d20: the result is sent there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.56, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.59, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.56 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.59 you have, braille included.
 
-## Quick reference for version 3.56
+## Quick reference for version 3.59
 
 ### Keys
 

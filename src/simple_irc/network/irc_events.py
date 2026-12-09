@@ -62,6 +62,7 @@ class EventHandler:
         self.typing: dict[str, float] = {}  # person (irc_lower) -> when they were said to be typing
         self.table: dict[str, Callable[[Message], None]] = {
             "PING": self.on_ping,
+            "PONG": self.on_pong,  # release 3.57
             "001": self.on_welcome,
             "433": self.on_nick_taken,
             "437": self.on_nick_taken,  # nickname unavailable for now
@@ -198,8 +199,23 @@ class EventHandler:
     def on_ping(self, message: Message) -> None:
         self.conn.send_raw("PONG :" + message.param(0))
 
+    def on_pong(self, message: Message) -> None:
+        """The server's answer to a PING. If it answers /lag (release 3.57), say how long it took."""
+        conn = self.conn
+        token = message.params[-1] if message.params else ""
+        if conn.lag_asked is None or conn.lag_asked[0] != token:
+            return
+        took = round((time.monotonic() - conn.lag_asked[1]) * 1000)
+        conn.lag_asked = None
+        since = (
+            f" Connected for {how_long(int(time.time() - conn.connected_at))}." if conn.connected_at else ""
+        )
+        ms = "1 millisecond" if took == 1 else f"{took} milliseconds"
+        conn.add_message(f"The server answered in {ms}.{since}", speak=True)
+
     def on_welcome(self, message: Message) -> None:
         conn = self.conn
+        conn.connected_at = time.time()  # for /lag (release 3.57)
         conn.registered = True
         conn.connected = True
         conn.sign_in.stage = SignInStage.DONE

@@ -381,6 +381,8 @@ class ServerConnection:
         self.stats_since: dict[str, float] = {}
         # channel (irc_lower) -> (when, who, the topic before), for /oldtopic (release 3.55)
         self.topic_changes: dict[str, tuple[float, str, str]] = {}
+        self.lag_asked: tuple[str, float] | None = None  # /lag (release 3.57): token, when asked
+        self.connected_at = 0.0  # when the server welcomed you, for /lag
         self.last_sent: dict[str, str] = {}  # place (irc_lower) -> your last message there, for /fix
         # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
         self.spoken: dict[str, deque[tuple[float, str]]] = {}

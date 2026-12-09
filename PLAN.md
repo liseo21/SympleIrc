@@ -450,6 +450,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.57 to 3.59: /lag, /calc, /roll and /pick
+
+**Done**, 9 December 2026, as one release (3.59), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.57: /lag: how long the server takes to answer.
+- 3.58: /calc 12*7+3: the answer to a sum.
+- 3.59: /roll 2d6 and /pick a, b or c; add send to send the result.
+
+**Your checklists:** in the CHANGELOG, versions 3.57 to 3.59.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

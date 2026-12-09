@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.59
+
+- /lag says how long the server takes to answer.
+- /calc 12*7+3 says the answer to a sum.
+- /roll 2d6 rolls dice and /pick a, b or c picks one at random; add send to
+  send the result to the channel.
+
 NEW IN 3.56
 
 - Alt+Shift+W, or /where, says where you are, and your choices for it.

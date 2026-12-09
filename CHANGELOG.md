@@ -2028,15 +2028,56 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.43: what someone last said
+
+You asked for all three of the next ideas. They are built together, as one release, 3.45, each with its own checklist.
+
+- **/last bob** says bob's latest message, where, and how long ago: "bob, 5 minutes ago in #python: see you there", or "privately". The server you are on is looked at first, then the others. From when the program started.
+- Nothing changes until you use it.
+- 1311 automatic tests, 7 of them new (in test_last_hide_notes.py), for all three versions.
+
+**Your checklist**
+
+- [x] After someone has spoken in a channel, type /last and their name: you hear what they said, how long ago, and where.
+- [x] Type /last and a name nobody uses: you hear they have not said anything you saw.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.44: hiding messages with some words
+
+- **/hidewords spoiler, crypto** hides channel messages with any of those words, matched whole, in any case: not shown, not spoken. A message that mentions you, and a private message, still are.
+- **/hidewords** says the words; **/hidewords off** stops. Kept in your settings.
+
+**Your checklist**
+
+- [x] Type /hidewords and a word: you hear messages with it are hidden.
+- [x] When someone says that word in a channel: nothing is said, and Alt+M does not show it.
+- [x] Type /hidewords off: messages with it are back.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.45: a note of your own for a channel
+
+- **/channelnote ask about the meetup** saves a note for the channel or conversation you are in. It is said when you join it, and when you move to it ("Your note:"), until **/channelnote off** takes it away. **/channelnote** says it.
+- Kept for each server and channel; follows a channel the server renames.
+
+**Your checklist**
+
+- [x] In a channel, type /channelnote and some words: you hear it is saved.
+- [x] Move to another channel and back: you hear "Your note:" and your words.
+- [x] Type /channelnote off: moving back no longer says it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.45, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.42 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.45 you have, braille included.
 
-## Quick reference for version 3.42
+## Quick reference for version 3.45
 
 ### Keys
 

@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.45
+
+- /last bob says what bob last said, where, and how long ago.
+- /hidewords spoiler, crypto hides channel messages with those words.
+  /hidewords off stops.
+- /channelnote and words saves a note for a channel, said when you join or
+  go there. /channelnote off takes it away.
+
 NEW IN 3.42
 
 - /speakwords 40 says at most 40 words of a long new message, then "and

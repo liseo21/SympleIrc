@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.42: USER GUIDE
+SIMPLE IRC CLIENT 3.45: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.42-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.45-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -154,6 +154,14 @@ them quiet, /hush bob still shows bob's messages but does not speak them or
 play their sound, unless bob mentions you; private messages from bob are
 still spoken. /hush on its own says who is hushed, and /unhush bob undoes it.
 
+To keep out a subject instead of a person, /hidewords spoiler, crypto hides
+channel messages with any of those words, matched whole, in any case: they
+are not shown or spoken. A message that mentions you, and a private message,
+still are. /hidewords says the words, and /hidewords off stops.
+
+/last bob says what bob last said, where, and how long ago, looking on the
+server you are on first.
+
 That is all you need to start. Part two explains each of these in more
 detail, and everything else the program can do.
 
@@ -163,7 +171,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.42-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.45-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -478,6 +486,11 @@ message from bob, about #python: did you see that?".
 
 
 JOINING AND MOVING BETWEEN CHANNELS
+
+A note of your own for a channel: /channelnote ask about the meetup saves a
+note for the channel or conversation you are in. It is said when you join
+that channel, and when you move to it, until /channelnote off takes it away.
+/channelnote on its own says it. It follows a channel the server renames.
 
 Two choices on the Speech tab of settings, both off at first. "Say how many
 people are in a channel when I join it" (Alt+J there): joining says, for
@@ -910,11 +923,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-3.42-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-3.45-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-3.42-setup.exe
+    Get-FileHash SimpleIRC-3.45-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

@@ -79,6 +79,11 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/speakwords ...", "Say at most this many words of a new message, such as 40, or off"),
     ("/personsound", "Say who has a sound of their own"),
     ("/personsound ...", "Give someone a sound of their own, such as bob join, or bob off"),
+    ("/last ...", "Say what someone last said, and where"),
+    ("/hidewords", "Say the words that hide messages"),
+    ("/hidewords ...", "Hide channel messages with these words, or off"),
+    ("/channelnote", "Say your note for this channel"),
+    ("/channelnote ...", "Save a note for this channel, said when you go there, or off"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

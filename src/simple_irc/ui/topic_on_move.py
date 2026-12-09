@@ -1,4 +1,5 @@
-"""Hearing a channel's topic when you go to it (release 3.39).
+"""Hearing a channel's topic when you go to it (release 3.39), and your own note
+for it (release 3.45, channel_notes.py).
 
 If you chose it (Speech tab), moving to a channel you were already in says its
 topic once, after what moving says, so you know what is going on there. Joining
@@ -12,6 +13,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.settings.settings_store import place_note
 from simple_irc.ui import speech
 from simple_irc.ui.buffers_support import Key
 
@@ -31,7 +33,7 @@ class TopicOnMove:
 
     def check(self) -> None:
         frame = self.frame
-        if not frame.settings.topic_on_move:
+        if not frame.settings.topic_on_move and not frame.settings.place_notes:
             self.where = None
             return
         conn = frame.servers.active
@@ -43,10 +45,16 @@ class TopicOnMove:
             return  # nothing to say, or a channel just joined, whose topic is said anyway
         if conn is None or not conn.channel:
             return
-        topic = conn.channel_settings.topics.get(irc_lower(conn.channel), "")
-        said = f"Topic: {topic}" if topic else "No topic."
-        if speech.SPEAKER is None:
+        parts = []
+        if frame.settings.topic_on_move and conn.channel[:1] in ("#", "&"):
+            topic = conn.channel_settings.topics.get(irc_lower(conn.channel), "")
+            parts.append(f"Topic: {topic}" if topic else "No topic.")
+        note = place_note(frame.settings.place_notes, conn.profile.id, conn.channel)
+        if note:
+            parts.append(f"Your note: {note}")  # release 3.45
+        if not parts or speech.SPEAKER is None:
             return
+        said = " ".join(parts)
         try:
             speech.say(frame.spoken(said), interrupt=False, braille=frame.settings.braille)
         except Exception as error:

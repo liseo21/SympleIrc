@@ -213,6 +213,10 @@ class Settings:
     person_sounds: tuple[tuple[str, str], ...] = ()
     # Release 3.42, Privacy tab, off at first: say the titles of web pages people link to.
     link_titles: bool = False
+    # Release 3.44, /hidewords: channel messages with any of these words are hidden.
+    hidden_words: tuple[str, ...] = ()
+    # Release 3.45, /channelnote: (server id, place in irc_lower, your note) each.
+    place_notes: tuple[tuple[str, str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -561,6 +565,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "hushed",
             "speak_words",
             "person_sounds",
+            "hidden_words",
+            "place_notes",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -590,6 +596,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["hushed"] = clean_ignored(data.get("hushed"))  # nicknames, as the ignore list
     switches["speak_words"] = clean_speak_words(data.get("speak_words"))
     switches["person_sounds"] = clean_person_sounds(data.get("person_sounds"))
+    switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
+    switches["place_notes"] = clean_place_notes(data.get("place_notes"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -703,6 +711,37 @@ def with_place_words(
     key = (server, irc_lower(place))
     kept = tuple(item for item in table if (item[0], item[1]) != key)
     return (*kept, (*key, ", ".join(words)))[-MAX_PLACE_SPEECH:] if words else kept
+
+
+MAX_PLACE_NOTE = 300
+
+
+def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """/channelnote from the settings file: [server id, place, note] each (release 3.45)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(p, str) for p in item):
+            note = " ".join(item[2].split())[:MAX_PLACE_NOTE]
+            if item[0] and item[1] and note:
+                kept[(item[0], irc_lower(item[1]))] = note
+    return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+def place_note(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> str:
+    """Your note for one place, or ""."""
+    key = (server, irc_lower(place))
+    return next((note for s, p, note in table if (s, p) == key), "")
+
+
+def with_place_note(
+    table: tuple[tuple[str, str, str], ...], server: str, place: str, note: str
+) -> tuple[tuple[str, str, str], ...]:
+    """table with one place's note changed; an empty note takes it out."""
+    key = (server, irc_lower(place))
+    kept = tuple(item for item in table if (item[0], item[1]) != key)
+    return (*kept, (*key, note))[-MAX_PLACE_SPEECH:] if note else kept
 
 
 MIN_SPEAK_WORDS = 5
@@ -911,6 +950,7 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
         channel_noise=moved(settings.channel_noise),
         place_mentions=moved(settings.place_mentions),  # release 3.24
         place_voices=moved(settings.place_voices),  # release 3.29
+        place_notes=moved(settings.place_notes),  # release 3.45
     )
 
 

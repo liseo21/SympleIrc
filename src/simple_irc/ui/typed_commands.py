@@ -21,14 +21,17 @@ from simple_irc.settings.settings_store import (
     MIN_SPEAK_WORDS,
     NOISE_MODES,
     SPEECH_MODES,
+    clean_mention_words,
 )
 from simple_irc.ui import (
     actions_dialog,
     answer,
     channel_list_dialog,
+    channel_notes,
     channel_settings_window,
     channel_voice,
     channel_words,
+    last_said,
     person_sounds,
     phrases,
     quiet_hours,
@@ -223,6 +226,10 @@ HELP = (
     "Slash hush and a name: their messages are shown but not spoken. Slash unhush undoes it. "
     "Slash speakwords 40 says at most 40 words of a long new message, and slash speakwords off all of it. "
     "Slash personsound and a name, then a sound such as join, plays that sound when they speak. "
+    "Slash last and a name says what they last said. "
+    "Slash hidewords and words separated by commas hides channel messages with them; "
+    "slash hidewords off stops. "
+    "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
@@ -319,6 +326,9 @@ COMMANDS = (
     "unhush",
     "speakwords",  # release 3.40
     "personsound",  # release 3.41
+    "last",  # release 3.43
+    "hidewords",  # release 3.44
+    "channelnote",  # release 3.45
 )
 
 
@@ -464,6 +474,35 @@ class TypedCommands:
         what += "" if saved else " This could not be saved."
         self.frame.add_message(what)
         self.frame.review.speak_now(what)  # heard even when speaking was just switched off
+
+    def hide_words(self, argument: str) -> None:
+        """/hidewords words, off, or nothing to say them (release 3.44)."""
+        say = self.frame.review.speak_now
+        text = argument.strip()
+        current = self.frame.settings.hidden_words
+        if not text:
+            if current:
+                say(
+                    "Channel messages with these words are hidden: " + ", ".join(current) + ".",
+                    as_written=True,
+                )
+            else:
+                say(
+                    "No words hide messages. "
+                    "/hidewords and words separated by commas hides messages with them."
+                )
+            return
+        if text.lower() == "off":
+            words: tuple[str, ...] = ()
+            told = "No words hide messages now."
+        else:
+            words = clean_mention_words(text)
+            if not words:
+                say("Usage: /hidewords and words separated by commas, or /hidewords off.")
+                return
+            told = "Channel messages with these words are hidden: " + ", ".join(words) + "."
+        saved = self.frame.change_settings(hidden_words=words)
+        say(told if saved else told + " This could not be saved.", as_written=True)
 
     def speak_words(self, argument: str) -> None:
         """/speakwords number, off, or nothing to say it (release 3.40)."""
@@ -957,6 +996,12 @@ class TypedCommands:
             self.speak_words(argument)
         elif command == "personsound":
             person_sounds.command(frame, argument)
+        elif command == "last":
+            last_said.command(frame, argument)
+        elif command == "hidewords":
+            self.hide_words(argument)
+        elif command == "channelnote":
+            channel_notes.command(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

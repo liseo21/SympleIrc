@@ -386,6 +386,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.43 to 3.45: /last, /hidewords, /channelnote
+
+**Done**, 9 December 2026, as one release (3.45), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.43: /last bob: what bob last said, where, and how long ago.
+- 3.44: /hidewords spoiler, crypto: channel messages with those words hidden.
+- 3.45: /channelnote and words: your note for a channel, said when you go there.
+
+**Your checklists:** in the CHANGELOG, versions 3.43 to 3.45.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -636,6 +636,8 @@ class DialogTests(unittest.TestCase):
             hushed=("bob", "eve"),
             speak_words=40,
             person_sounds=(("bob", "join"),),
+            hidden_words=("spoiler", "crypto"),
+            place_notes=(("m1", "#a", "ask about Friday"),),
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

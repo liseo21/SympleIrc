@@ -22,7 +22,8 @@ from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
-from simple_irc.settings.settings_store import nick_list, person_sound
+from simple_irc.settings import say_as
+from simple_irc.settings.settings_store import nick_list, person_sound, place_note
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -314,6 +315,9 @@ class EventHandler:
                 conn.channel = where
             conn.add_message("You joined " + where + ".", speak=True, where=where)
             conn.just_joined.add(irc_lower(where))  # its people are counted at the end of NAMES
+            note = place_note(conn.frame.settings.place_notes, conn.profile.id, where)
+            if note:
+                conn.add_message(f"Your note for {where}: {note}", speak=True, where=where)  # release 3.45
             key = conn.offer_keys.pop(irc_lower(where), "")
             if key and conn.saved_keys().get(irc_lower(where)) != key:
                 conn.frame.offer_channel_key(conn, where, key)  # asks whether to save it
@@ -714,6 +718,8 @@ class EventHandler:
         mention = private or conn.is_mention(text, "" if private else target)
         mention = mention or conn.message_actions.counts_as_mention(message)
         hushed = not private and not mention and conn.is_hushed(nick)  # shown, not spoken (release 3.37)
+        # Hidden for its words, if you chose them with /hidewords (release 3.44).
+        hidden = not private and not mention and say_as.has_any(conn.frame.settings.hidden_words, text)
         is_action = text.startswith("\x01ACTION ")
         note = conn.message_actions.reply_note(message)  # release 3.5
         if private:
@@ -746,8 +752,11 @@ class EventHandler:
         elif channel:
             place = target
         ref = conn.message_actions.ref(message, nick, place, text) if place else None
+        if place and not conn.replaying and not hidden:
+            conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
         conn.add_message(
             line,
+            hidden=hidden,
             speak=not hushed,
             chat=True,
             mention=mention,

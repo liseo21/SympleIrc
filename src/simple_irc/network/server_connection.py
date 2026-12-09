@@ -370,6 +370,8 @@ class ServerConnection:
         # has had the away reply since.
         self.marked_away = False
         self.away_reason = ""
+        # nick (irc_lower) -> (when, nick as written, place, text), for /last (release 3.43)
+        self.last_said: dict[str, tuple[float, str, str, str]] = {}
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)

@@ -87,3 +87,9 @@ def shortened(text: str, words: int) -> str:
     if words <= 0 or len(parts) <= words:
         return text
     return " ".join(parts[:words]) + ", and more"
+
+
+def has_any(words: tuple[str, ...], text: str) -> bool:
+    """Whether text has any of words, each matched whole and in any case (release 3.44)."""
+    found = pattern(tuple((word, "") for word in words)) if words else None
+    return found is not None and found[0].search(text) is not None

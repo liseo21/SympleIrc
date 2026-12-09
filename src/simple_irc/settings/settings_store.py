@@ -220,6 +220,8 @@ class Settings:
     # Release 3.49, Keys tab, off at first: Up and Down bring back only what you typed in
     # the channel you are in (typing_helpers.py).
     history_per_place: bool = False
+    # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
+    pinned: tuple[tuple[str, str, str], ...] = ()
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -570,6 +572,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "person_sounds",
             "hidden_words",
             "place_notes",
+            "pinned",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -601,6 +604,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["person_sounds"] = clean_person_sounds(data.get("person_sounds"))
     switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
     switches["place_notes"] = clean_place_notes(data.get("place_notes"))
+    switches["pinned"] = clean_pinned(data.get("pinned"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -730,6 +734,21 @@ def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
             if item[0] and item[1] and note:
                 kept[(item[0], irc_lower(item[1]))] = note
     return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+MAX_PINNED = 30
+
+
+def clean_pinned(raw: object) -> tuple[tuple[str, str, str], ...]:
+    """/pin from the settings file: [server id, place, "pin"] each (release 3.56)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], None] = {}
+    for item in raw:
+        usable = isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(p, str) for p in item)
+        if usable and item[0] and item[1].strip():
+            kept[(item[0], irc_lower(item[1].strip()))] = None
+    return tuple((server, place, "pin") for server, place in list(kept)[:MAX_PINNED])
 
 
 def place_note(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> str:
@@ -954,6 +973,7 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
         place_mentions=moved(settings.place_mentions),  # release 3.24
         place_voices=moved(settings.place_voices),  # release 3.29
         place_notes=moved(settings.place_notes),  # release 3.45
+        pinned=moved(settings.pinned),  # release 3.56
     )
 
 

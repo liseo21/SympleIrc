@@ -26,7 +26,7 @@ import contextlib
 import logging
 import ssl
 import time
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
@@ -91,6 +91,7 @@ LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are 
 SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
 MAX_QUERIES = 200  # private conversations open at once; a flood of new names closes the oldest
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
+SPOKEN_KEPT = 500  # recent messages kept for each channel, for /active (release 3.52)
 SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
 SEND_GAP = GAP  # then one line every this many seconds
 UNREAD_KEPT = 5  # missed messages kept for each place, which Control+J reads
@@ -378,6 +379,11 @@ class ServerConnection:
         # channel (irc_lower) -> messages from each person, and since when, for /stats (release 3.47)
         self.stats: dict[str, Counter[str]] = {}
         self.stats_since: dict[str, float] = {}
+        # channel (irc_lower) -> (when, who, the topic before), for /oldtopic (release 3.55)
+        self.topic_changes: dict[str, tuple[float, str, str]] = {}
+        self.last_sent: dict[str, str] = {}  # place (irc_lower) -> your last message there, for /fix
+        # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
+        self.spoken: dict[str, deque[tuple[float, str]]] = {}
         self.snoozed: dict[str, float] = {}  # place (irc_lower) -> when it wakes (release 3.48)
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
@@ -529,6 +535,10 @@ class ServerConnection:
             self.stats[key] = Counter()
             self.stats_since[key] = time.time()
         self.stats[key][nick] += 1
+        recent = self.spoken.get(key)
+        if recent is None:
+            recent = self.spoken[key] = deque(maxlen=SPOKEN_KEPT)
+        recent.append((time.time(), nick))
 
     def is_hushed(self, nick: str) -> bool:
         """Whether nick is hushed (/hush, release 3.37): shown, but not spoken."""

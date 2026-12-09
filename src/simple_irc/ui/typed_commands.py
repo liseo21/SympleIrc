@@ -31,6 +31,7 @@ from simple_irc.ui import (
     channel_settings_window,
     channel_voice,
     channel_words,
+    fix_quote_active,
     last_said,
     message_length,
     person_sounds,
@@ -40,6 +41,7 @@ from simple_irc.ui import (
     seen_stats,
     snooze,
     tell_support,
+    where_pins,
     whois_window,
 )
 from simple_irc.ui.links_support import copy_to_clipboard
@@ -233,6 +235,12 @@ HELP = (
     "Slash stats says how busy the channel you are in has been. "
     "Slash snooze 30m speaks only mentions in the channel you are in for 30 minutes. "
     "Alt Shift L, or slash length, says how long the message you are typing is. "
+    "Slash fix teh the corrects a word in what you just sent, sending star the. "
+    "Slash active says who has spoken in this channel in the last 10 minutes. "
+    "Alt Shift Q, or slash cite, puts the message you are on in the typing box, in quotes. "
+    "Alt Shift W, or slash where, says where you are. Slash oldtopic says the topic before it changed. "
+    "Slash pin makes this channel a favourite, slash unpin stops, slash pinned lists them, "
+    "and Alt Shift P goes to the next favourite. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -339,6 +347,14 @@ COMMANDS = (
     "stats",  # release 3.47
     "snooze",  # release 3.48
     "length",  # release 3.50
+    "fix",  # release 3.51
+    "active",  # release 3.52
+    "cite",  # release 3.53
+    "where",  # release 3.54
+    "oldtopic",  # release 3.55
+    "pin",  # release 3.56
+    "unpin",
+    "pinned",
 )
 
 
@@ -428,6 +444,7 @@ class TypedCommands:
                 note = ""
             if not parts:
                 return  # a direct chat that has ended, which it said
+            conn.last_sent[irc_lower(conn.channel)] = text  # for /fix (release 3.51)
             text = text.replace("\n", LINE_BREAK)  # pasted lines sent as one (release 3.4)
             logged = f"{conn.nick}{note}: {text}"
             if private:
@@ -1020,6 +1037,18 @@ class TypedCommands:
             snooze.command(frame, argument)
         elif command == "length":
             message_length.command(frame)
+        elif command == "fix":
+            fix_quote_active.fix(frame, argument)
+        elif command == "active":
+            fix_quote_active.active(frame, argument)
+        elif command == "cite":
+            fix_quote_active.quote(frame)
+        elif command == "where":
+            where_pins.where(frame)
+        elif command == "oldtopic":
+            where_pins.old_topic(frame)
+        elif command in ("pin", "unpin", "pinned"):
+            where_pins.pin(frame, command, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

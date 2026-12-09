@@ -643,6 +643,7 @@ class DialogTests(unittest.TestCase):
             person_sounds=(("bob", "join"),),
             hidden_words=("spoiler", "crypto"),
             place_notes=(("m1", "#a", "ask about Friday"),),
+            pinned=(("m1", "#a", "pin"),),
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

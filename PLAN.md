@@ -424,6 +424,32 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.51 to 3.53: /fix, /active, /cite
+
+**Done**, 9 December 2026, as one release (3.53), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.51: /fix teh the: a word corrected in what you just sent.
+- 3.52: /active: who has spoken in the channel lately.
+- 3.53: Alt+Shift+Q or /cite: the message you are on, in quotes, in the typing box.
+
+**Your checklists:** in the CHANGELOG, versions 3.51 to 3.53.
+
+---
+
+## Versions 3.54 to 3.56: /where, /oldtopic, favourite channels
+
+**Done**, 9 December 2026, as one release (3.56), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.54: Alt+Shift+W or /where: where you are, and your choices for it.
+- 3.55: /oldtopic: the topic before it last changed.
+- 3.56: /pin, /unpin, /pinned, and Alt+Shift+P to go from one favourite to the next.
+
+**Your checklists:** in the CHANGELOG, versions 3.54 to 3.56.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -74,6 +74,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "person_sounds": "/personsound",
         "hidden_words": "/hidewords",
         "place_notes": "/channelnote",
+        "pinned": "/pin",
     }
 
     def test_every_setting(self):

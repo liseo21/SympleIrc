@@ -27,6 +27,21 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.56
+
+- Alt+Shift+W, or /where, says where you are, and your choices for it.
+- /oldtopic says the topic of the channel before it last changed.
+- /pin makes a channel a favourite; Alt+Shift+P goes from one favourite to
+  the next.
+
+NEW IN 3.53
+
+- /fix teh the corrects a word in what you just sent, by sending "*the".
+- /active says who has spoken in the channel you are in, in the last 10
+  minutes.
+- Alt+Shift+Q, or /cite, puts the message you are on in the typing box, in
+  quotes, to answer it.
+
 NEW IN 3.50
 
 - /snooze 30m speaks only mentions in the channel you are in for 30

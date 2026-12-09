@@ -2134,15 +2134,90 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.51: fixing a typo in what you just sent
+
+You asked for all three of the next ideas. They are built together, as one release, 3.53, each with its own checklist.
+
+- **/fix teh the** sends "*the" to the channel or conversation you are in, the usual way to correct a word on IRC. It first checks your last message there had "teh" in it (in any case). **/fix the** sends "*the" without checking.
+- Nothing changes until you use it.
+- 1325 automatic tests, 4 of them new (in test_fix_active_quote.py), for all three versions.
+
+**Your checklist**
+
+- [x] In a channel, send a message with a typo, then type /fix, the typo and the right word: "*" and the right word is sent.
+- [x] Type /fix with a word that was not in your message: you hear it was not there, and nothing is sent.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.52: who is talking now
+
+- **/active** says who has spoken in the channel you are in during the last 10 minutes, and how many messages each, busiest first: "3 people spoke in #python in the last 10 minutes: bob 5, carol 2, dave 1." **/active 1h** looks back an hour. From when the program started.
+
+**Your checklist**
+
+- [x] In a busy channel, type /active: you hear who has spoken lately, busiest first.
+- [x] Type /active 1h: you hear the last hour instead.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.53: quoting a message
+
+- **Alt+Shift+Q**, or **/cite**, puts the message you are on in the message list (Alt+M), or else the newest one where you are typing, into the typing box in quotes, with the cursor after it, so you can answer with its words in front. It says what it quoted.
+
+**Your checklist**
+
+- [x] In the message list, go to a message and press Alt+Shift+Q: you are in the typing box, with that message in quotes.
+- [x] In the typing box, press Alt+Shift+Q: the newest message is quoted.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.54: where am I
+
+You asked for all three of the next ideas. They are built together, as one release, 3.56, each with its own checklist.
+
+- **Alt+Shift+W**, or **/where**, says the channel or conversation you are in, its server, how many people are in it, and anything you set for it: snoozed, only mentions or nothing spoken, a note, a favourite. In a server's status window, it says which server and whether it is connected.
+- Nothing changes until you use it.
+- 1330 automatic tests, 5 of them new (in test_where_topic_pins.py), for all three versions.
+
+**Your checklist**
+
+- [x] In a channel, press Alt+Shift+W: you hear the channel, the server and how many people.
+- [x] Type /snooze 30m, then press Alt+Shift+W again: you also hear it is snoozed, and until when.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.55: the old topic
+
+- **/oldtopic** says what the topic of the channel you are in was before it last changed, who changed it, and how long ago. From when you joined.
+
+**Your checklist**
+
+- [x] In a channel whose topic has not changed, type /oldtopic: you hear it has not changed since you joined.
+- [x] After someone changes the topic (or you do, with /topic), type /oldtopic: you hear the topic before, who changed it, and when.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.56: favourite channels
+
+- **/pin** makes the channel or conversation you are in a favourite; **/unpin** stops; **/pinned** lists them. **Alt+Shift+P**, or **/pinned next**, goes to your next favourite that is open, skipping the rest. Kept for each server, and they follow a channel the server renames.
+
+**Your checklist**
+
+- [x] In two channels, type /pin in each.
+- [x] From a third channel, press Alt+Shift+P: you go to a favourite. Press it again: you go to the other one.
+- [x] Type /pinned: you hear your favourites. Type /unpin: you hear it is no longer one.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.50, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.56, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.50 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.56 you have, braille included.
 
-## Quick reference for version 3.50
+## Quick reference for version 3.56
 
 ### Keys
 

@@ -449,6 +449,9 @@ class EventHandler:
             return
         conn = self.conn
         channel, topic = message.params[0], message.param(1)
+        before = conn.channel_settings.topics.get(irc_lower(channel), "")
+        if before != topic and not conn.replaying:  # for /oldtopic (release 3.55)
+            conn.topic_changes[irc_lower(channel)] = (time.time(), message.nick, before)
         conn.channel_settings.topic(channel, topic)
         who = "You" if self.is_me(message.nick) else message.nick
         if topic:

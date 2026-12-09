@@ -242,6 +242,15 @@ class SavedMessages:
             index = count - 1
         return index if 0 <= index < count else None
 
+    def on_message_list(self) -> bool:
+        """Whether you are on a line of the message list, or its menu is open (for /cite)."""
+        return self.frame.message_choice.menu_line is not None or wx.Window.FindFocus() is self.frame.messages
+
+    def chosen_text(self) -> str:
+        """The text of the line line_index() picks, or "" (for /cite, release 3.53)."""
+        index = self.line_index()
+        return self.frame.messages.GetString(index).strip() if index is not None else ""
+
     def where(self, index: int) -> str:
         """Where the line came from, if that is known."""
         frame = self.frame

@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.71
+
+- /busiest says which of your channels are busiest right now.
+- /whoami says your nickname, server, whether you are away, and your
+  channels.
+- /nicks bob says the nicknames bob has used.
+
 NEW IN 3.68
 
 - /letters bob_99 spells a nickname letter by letter.

@@ -2361,15 +2361,50 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.69: the busiest channels
+
+You asked for all three of the next ideas. They are built together, as one release, 3.71, each with its own checklist.
+
+- **/busiest** says which of your channels, on every server, have had the most messages in the last 10 minutes, busiest first (up to 5): "Busiest in the last 10 minutes: #python 30, #help 12." **/busiest 1h** looks back an hour.
+- Nothing changes until you use it.
+- 1354 automatic tests, 3 of them new (in test_busiest_whoami_nicks.py), for all three versions.
+
+**Your checklist**
+
+- [x] In two or more channels, type /busiest: you hear the busiest first, with how many messages.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.70: who am I
+
+- **/whoami** says your nickname, which server you are on, whether you are marked away (and why), and your channels; and your nickname on each other connected server: "You are Apple on Libera, marked away: lunch, in 2 channels: #python, #help."
+
+**Your checklist**
+
+- [x] Type /whoami: you hear your nickname, the server and your channels.
+- [x] Type /away lunch, then /whoami: you also hear you are marked away, and why.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.71: someone's other nicknames
+
+- **/nicks bob** says the nicknames bob has used since the program started, in order: "Nicknames: bob, then bob_away, then bobby." It works with any of those names.
+
+**Your checklist**
+
+- [x] After someone changes nickname, type /nicks and either name: you hear both, in order.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.68, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.71, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.68 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.71 you have, braille included.
 
-## Quick reference for version 3.68
+## Quick reference for version 3.71
 
 ### Keys
 

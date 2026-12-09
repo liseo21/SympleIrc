@@ -391,6 +391,8 @@ class ServerConnection:
         self.ignored_until: dict[str, tuple[float, str]] = {}  # /ignore bob 1h (release 3.67)
         # channel (irc_lower) -> (when, nick, "joined", "left" or "quit"), for /joined (release 3.68)
         self.comings: dict[str, deque[tuple[float, str, str]]] = {}
+        # nick (irc_lower) -> the nicknames that person has used, in order, for /nicks (release 3.71)
+        self.nick_trail: dict[str, list[str]] = {}
         self.all_snoozed = 0.0  # /snoozeall (release 3.63): when every channel wakes
         # place (irc_lower) -> (nick, text) of recent messages, for /from (release 3.64)
         self.said_lines: dict[

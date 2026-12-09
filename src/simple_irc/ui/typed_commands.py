@@ -28,6 +28,7 @@ from simple_irc.settings.settings_store import (
 from simple_irc.ui import (
     actions_dialog,
     answer,
+    busiest_whoami_nicks,
     channel_list_dialog,
     channel_notes,
     channel_settings_window,
@@ -256,6 +257,8 @@ HELP = (
     "Alt Shift C, or slash copylast, copies the newest message here; slash copylast 3 the last three. "
     "Slash letters and a name spells it. Slash ignore bob 1h ignores bob for an hour. "
     "Slash joined says who joined or left this channel in the last 10 minutes. "
+    "Slash busiest says which channels are busiest. Slash whoami says your nickname, server and channels. "
+    "Slash nicks and a name says the nicknames they have used. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -383,6 +386,9 @@ COMMANDS = (
     "copylast",  # release 3.65
     "letters",  # release 3.66
     "joined",  # release 3.68
+    "busiest",  # release 3.69
+    "whoami",  # release 3.70
+    "nicks",  # release 3.71
 )
 
 
@@ -1136,6 +1142,12 @@ class TypedCommands:
             letters_comings.letters(frame, argument)
         elif command == "joined":
             letters_comings.joined(frame, argument)
+        elif command == "busiest":
+            busiest_whoami_nicks.busiest(frame, argument)
+        elif command == "whoami":
+            busiest_whoami_nicks.whoami(frame)
+        elif command == "nicks":
+            busiest_whoami_nicks.nicks(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

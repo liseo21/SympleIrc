@@ -38,6 +38,7 @@ HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
 BOT_TAGS = ("bot", "draft/bot")  # the server marks a bot's messages (release 3.19)
 CONTEXT_TAGS = ("+draft/channel-context", "+channel-context")  # release 3.20
+NICKS_KEPT = 20  # nicknames kept for each person, for /nicks (release 3.71)
 SAID_KEPT = 200  # messages kept for each place, for /from (release 3.64)
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
@@ -684,6 +685,12 @@ class EventHandler:
         if not self.is_me(nick):
             conn.saw(nick, f"changed nickname to {new_nick}")  # /seen (release 3.46)
             conn.saw(new_nick, f"changed nickname from {nick}")
+            if not conn.replaying:  # /nicks (release 3.71)
+                trail = conn.nick_trail.get(irc_lower(nick)) or [nick]
+                if irc_lower(trail[-1]) != irc_lower(new_nick):
+                    trail.append(new_nick)
+                del trail[:-NICKS_KEPT]
+                conn.nick_trail[irc_lower(nick)] = conn.nick_trail[irc_lower(new_nick)] = trail
             conn.tells.seen(new_nick)  # /tell (release 3.28)
             if conn.last_private and irc_lower(conn.last_private[1]) == irc_lower(nick):
                 conn.last_private = (conn.last_private[0], new_nick)  # /answer follows them

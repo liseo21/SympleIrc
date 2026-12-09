@@ -502,6 +502,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.69 to 3.71: /busiest, /whoami, /nicks
+
+**Done**, 9 December 2026, as one release (3.71), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.69: /busiest: which channels are busiest now.
+- 3.70: /whoami: your nickname, server, away and channels.
+- 3.71: /nicks bob: the nicknames bob has used.
+
+**Your checklists:** in the CHANGELOG, versions 3.69 to 3.71.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

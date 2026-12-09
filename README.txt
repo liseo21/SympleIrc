@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.24
+SIMPLE IRC CLIENT, version 3.27
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.24-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.27-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -208,8 +208,10 @@ ui: the window, and what you hear
                          to, react to or delete, and the message list's menu.
     thread_window.py     Control+F2 and /thread: a message and its replies, in a window.
     saved_window.py      Control+F11 and Shift+F11: saving messages, and the saved list.
-    reminders.py         /remind, /later and /reminders: reminders, and sending later.
+    reminders.py         /remind, /later and /reminders: reminders, and sending later,
+                         at a time of day or repeating, and kept if you choose.
     channel_words.py     Control+Shift+F6 and /channelwords: mention words for one channel.
+    drafts.py            half-typed text kept for each channel, if you choose.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.
     channel_settings_window.py  Control+R: the channel settings window.
@@ -301,7 +303,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.24-setup.exe
+                                                      and SimpleIRC-3.27-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

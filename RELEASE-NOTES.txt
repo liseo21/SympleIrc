@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.27
+
+- "Keep reminders and messages for later saved when the program closes"
+  (Window tab, Alt+V), off at first. One that came due while it was closed is
+  said when it starts; a message is not sent late.
+- /remind at 15:30 call mum, at a time of day; /remind every 1h stretch,
+  repeating until cancelled; /later at 9:00 and a message.
+- "Keep half-typed text for each channel" (Window tab, Alt+X), off at first:
+  move to another channel and your unfinished words stay with the one you
+  left, and come back when you return.
+
 NEW IN 3.24
 
 - Words and names said another way: "ty = thank you" or "xX_dragon_Xx =

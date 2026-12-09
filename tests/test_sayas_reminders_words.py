@@ -175,7 +175,7 @@ class ReminderWindowTests(WindowTestCase):
     def test_the_due_time_is_said(self):
         self.frame.commands.handle("/remind 90s tea")
         item = self.frame.reminders.waiting[0]
-        self.assertLessEqual(item.due - time.monotonic(), 90)
+        self.assertLessEqual(item.due - time.time(), 90)
         self.assertEqual(item.describe(), "reminder in 1 minute and 30 seconds: tea")
 
 

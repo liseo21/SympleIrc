@@ -58,6 +58,7 @@ from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
+from simple_irc.ui.drafts import Drafts
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.formatting import Formatting
 from simple_irc.ui.links_support import LinkList
@@ -126,6 +127,7 @@ class MainFrame(wx.Frame):
         self.message_choice = MessageChoice(self)  # replying, reacting, deleting (releases 3.5 to 3.7)
         self.saved = SavedMessages(self)  # Control+F11 and Shift+F11 (release 3.14)
         self.reminders = Reminders(self)  # /remind, /later and /reminders (release 3.23)
+        self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -188,6 +190,7 @@ class MainFrame(wx.Frame):
         self.shortcuts = Shortcuts(self)
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)
+        self.Bind(wx.EVT_IDLE, self.drafts.on_idle)
 
         if self.chose_speech(self.settings):
             self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
@@ -207,6 +210,7 @@ class MainFrame(wx.Frame):
         self.people.apply_setting()
         self.alerts.apply_setting()
         self.tidy_parts()
+        self.reminders.load_kept()  # if you chose to keep them (release 3.25)
 
     def tidy_parts(self) -> None:
         """Delete files that stopped arriving more than a week ago (DCC resuming, dcc.py)."""
@@ -670,6 +674,7 @@ class MainFrame(wx.Frame):
         self.people.apply_setting()
         self.alerts.apply_setting()
         self.servers.apply_changes(old)
+        self.reminders.setting_changed(old)
         for conn in self.connections:
             conn.apply_settings()  # IRCv3 abilities that follow your settings
         for conn, before in friends_before:

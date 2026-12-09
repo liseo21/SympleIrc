@@ -347,6 +347,16 @@ class SettingsDialog(wx.Dialog):
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
             settings.whois_window,
         )
+        self.keep_reminders_box = self.check(
+            page,
+            "Keep reminders and messages for later sa&ved when the program closes (/remind, /later)",
+            settings.keep_reminders,
+        )
+        self.keep_drafts_box = self.check(
+            page,
+            "Keep half-typed te&xt for each channel, and bring it back when you return",
+            settings.keep_drafts,
+        )
         self.lay_out(
             page,
             [
@@ -371,6 +381,8 @@ class SettingsDialog(wx.Dialog):
                 self.real_names_box,
                 self.profiles_box,
                 self.bouncers_box,
+                self.keep_reminders_box,
+                self.keep_drafts_box,
             ],
         )
 
@@ -994,6 +1006,8 @@ class SettingsDialog(wx.Dialog):
             channel_renames=self.renames_box.GetValue(),
             account_registration=self.registration_box.GetValue(),
             real_names=self.real_names_box.GetValue(),
+            keep_reminders=self.keep_reminders_box.GetValue(),
+            keep_drafts=self.keep_drafts_box.GetValue(),
             profiles=self.profiles_box.GetValue(),
             account_notices=self.account_notices_box.GetValue(),
             invite_notices=self.invite_notices_box.GetValue(),

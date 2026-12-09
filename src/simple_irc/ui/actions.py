@@ -52,8 +52,11 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/setname ...", "Change your real name while connected"),
     ("/sayas", "List the words and names said another way"),
     ("/sayas ...", "Change how a word or name is spoken, such as ty = thank you"),
-    ("/remind ...", "Remind me of something later, such as 10m check the oven"),
-    ("/later ...", "Send a message here later, such as 5m see you soon"),
+    (
+        "/remind ...",
+        "Remind me of something later, such as 10m check the oven, at 15:30 call mum, or every 1h stretch",
+    ),
+    ("/later ...", "Send a message here later, such as 5m see you soon, or at 9:00 good morning"),
     ("/reminders", "Say the reminders and messages waiting, to cancel"),
     ("/channelwords", "Say this channel's own mention words"),
     ("/channelwords ...", "Add words that count as mentions in this channel only"),

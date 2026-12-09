@@ -183,6 +183,11 @@ class Settings:
     channel_context: bool = False
     # Release 3.22, Speech tab: words said another way, (word, said as) each (say_as.py).
     say_as: tuple[tuple[str, str], ...] = ()
+    # Releases 3.25 and 3.27, Window tab, off at first: keep reminders and messages for
+    # later when the program closes (reminders.py), and keep half-typed text for each
+    # channel (drafts.py).
+    keep_reminders: bool = False
+    keep_drafts: bool = False
     # Release 3.24, /channelwords: words that count as mentions in one channel only,
     # (server id, channel in irc_lower, words separated by ", ") each.
     place_mentions: tuple[tuple[str, str, str], ...] = ()

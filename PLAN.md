@@ -308,6 +308,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.25 to 3.27: kept reminders, reminders at a time and repeating, half-typed text
+
+**Done**, 9 December 2026, as one release (3.27), and confirmed by you with NVDA. You asked for all three ideas. The two new settings are off at first.
+
+**What you get:**
+- 3.25: "Keep reminders and messages for later saved when the program closes" (Window tab, Alt+V). Missed reminders are said on starting; missed messages are not sent late.
+- 3.26: /remind at 15:30 words, /remind every 1h words, and /later at 9:00 message.
+- 3.27: "Keep half-typed text for each channel" (Window tab, Alt+X).
+
+**Your checklists:** in the CHANGELOG, versions 3.25 to 3.27.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

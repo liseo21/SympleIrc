@@ -256,6 +256,8 @@ TYPED = [
     "/sayas",  # releases 3.22 to 3.24
     "/remind 1h the release check",
     "/later 1h hello",
+    "/remind at 23:59 the clock",
+    "/remind every 2h stretch",
     "/reminders",
     "/reminders cancel all",
     "/channelwords",

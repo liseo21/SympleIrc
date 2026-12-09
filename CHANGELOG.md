@@ -1772,15 +1772,60 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.25: keeping reminders when the program closes
+
+You asked for all three of the next ideas. They are built together, as one release, 3.27, each with its own checklist.
+
+- **"Keep reminders and messages for later saved when the program closes"** on the Window tab (Alt+V), off at first, so nothing changes until you tick it.
+- They are kept in reminders.json in the settings folder. When the program starts, a reminder that came due while it was closed is said at once ("Reminder, due while the program was closed: ..."), with the mention sound.
+- A message for later that came due while it was closed is **not** sent late; you are told instead. One still to come is sent as usual, if you are connected and in that channel then.
+- Untick it and nothing more is kept: the file is deleted.
+- 1252 automatic tests, 15 of them new (in test_kept_reminders_drafts.py), for all three versions.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab, Alt+V: the box is not ticked. Tick it, and OK.
+- [x] Type /remind 1m tea, then close the program completely (Alt+F4; with the system tray on, quit from its menu). Wait two minutes and start it: you hear "Reminder, due while the program was closed: tea".
+- [x] Type /remind 1h cake, close and start the program, then /reminders: cake is still waiting.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.26: reminders at a time of day, and repeating ones
+
+- **/remind at 15:30 call mum**: at that time today, or tomorrow if it has passed. 3pm, 3:30pm, 3:30 pm and 9:05 work too. You hear "At 15:30, in 2 hours and 5 minutes, I will remind you: call mum".
+- **/later at 9:00 good morning** sends a message at that time of day.
+- **/remind every 1h stretch** reminds you every hour until you cancel it; from every minute to once a day. /reminders says "every 1 hour, next in ...". Messages for later do not repeat.
+
+**Your checklist**
+
+- [x] Look at the clock, and type /remind at and the next minute, such as /remind at 14:31 tea: you hear "At 14:31, in ..." and then, at that minute, "Reminder: tea".
+- [x] Type /remind every 1m stretch: you hear "Reminder: stretch" each minute. /reminders, then /reminders cancel and its number: it stops.
+- [x] Type /remind every 30s too often: you are told it must be from a minute to a day.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.27: half-typed text kept for each channel
+
+- **"Keep half-typed text for each channel, and bring it back when you return"** on the Window tab (Alt+X), off at first: what is in the typing box stays where it is today, going with you to the next channel.
+- With it ticked, moving to another channel, conversation or server (any way: keys, the windows list, /join, going to a mention) keeps your unfinished words with the place you left. The new place's box is empty, or has what you left there. Kept only while the program runs.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab, Alt+X: tick it, and OK.
+- [x] In one channel, type some words but do not press Enter. Move to another channel: the typing box is empty. Move back: your words are there, with the cursor at the end.
+- [x] Untick it: words in the box go with you to the next channel, as before.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.27, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.24 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.27 you have, braille included.
 
-## Quick reference for version 3.24
+## Quick reference for version 3.27
 
 ### Keys
 
@@ -1792,7 +1837,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.30: USER GUIDE
+SIMPLE IRC CLIENT 3.36: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.30-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.36-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -133,6 +133,12 @@ to the biggest:
   tick "Quiet mode" (Alt+Q there). Then only your name, private messages and
   important notices are spoken.
 
+- Quiet hours. /quiethours 22:00 7:00 makes it quiet by itself every day
+  between those times: as quiet mode, and the sounds of ordinary messages and
+  joins do not play either. Your name and private messages still get through.
+  Times can be like 10pm and 7am too. /quiethours says the hours and whether
+  it is quiet now, and /quiethours off takes them away.
+
 - Stop speaking. Alt+S switches all speaking off, and on again.
 
 - Fewer sounds. On the Sounds tab of settings you can switch sounds off, and
@@ -150,7 +156,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.30-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.36-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -508,8 +514,8 @@ you every hour until you cancel it with /reminders cancel; from every minute
 to once a day. Only reminders repeat, not messages.
 
 They are kept only while the program runs, unless you tick, on the Window
-tab of settings, "Keep reminders and messages for later saved when the
-program closes" (Alt+V there). Then a reminder that came due while the
+tab of settings, "Keep reminders, messages for later and /tell messages
+saved when the program closes" (Alt+V there). Then a reminder that came due while the
 program was closed is said when it starts. A message for later that came due
 then is not sent late: you are told instead.
 
@@ -532,7 +538,35 @@ you at 8" privately, and you hear that it went. Someone is seen when they
 join one of your channels, say something where you can see it, or change
 their nickname to the one you gave. /tell on its own says what is waiting,
 numbered; /tell cancel 2 cancels the second, and /tell cancel all all of
-them. They are kept only while the program runs.
+them. They are kept only while the program runs, unless you ticked "Keep
+reminders, messages for later and /tell messages saved when the program
+closes" on the Window tab (Alt+V there): then they wait again when it starts.
+
+
+ANSWERING YOUR LAST PRIVATE MESSAGE
+
+Control+Shift+F9 puts "/answer " in the typing box. Type your words and
+Enter: they go privately to whoever last sent you a private message, on any
+server, and you stay where you are. /answer on its own says who that is.
+
+
+SAVED PHRASES
+
+/phrase add Hello everyone, welcome! saves a phrase; /phrase add hi = Hello
+everyone saves one with a name, hi. You can have 9. Alt+Shift+1 to Alt+Shift+9
+put phrases 1 to 9 in the typing box, and you hear it: change it if you like,
+then Enter sends it. /phrase 2 or /phrase hi does the same. /phrase on its own
+says them, numbered, and /phrase remove 2 takes one away. They are kept in
+your settings.
+
+
+HEARING ANOTHER CHANNEL
+
+Control+Shift+F12 puts "/peek " in the typing box. /peek #python says the
+last 3 messages in #python, on the server you are on, without going there;
+the # can be left out, and /peek python 5 says the last 5 (at most 10).
+/peek and a nickname does the same for your conversation with them. Only
+messages from people count, from when the program started.
 
 
 A VOICE OF ITS OWN FOR ONE CHANNEL
@@ -796,7 +830,11 @@ tab you are on.
     Friends                 your friends list for each server, and whether you hear
                             friends come and go, and who is on when you connect
     Away                    marking you away after some minutes without using
-                            the computer (0, never, at first), and the away message
+                            the computer (0, never, at first), the away message,
+                            and "While I am away, answer each private message
+                            once with my away message" (Alt+R), off at first:
+                            each person gets "I am away:" and your message, as a
+                            notice, once until you are back
     Scripts                 scripts, and asking before they send raw lines
     Privacy                 what others learn about you: which client you use,
                             when you are typing, where you have read up to,
@@ -842,11 +880,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-3.30-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-3.36-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-3.30-setup.exe
+    Get-FileHash SimpleIRC-3.36-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

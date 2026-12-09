@@ -18,10 +18,13 @@ from simple_irc.settings.key_bindings import key_table, parse_key, refused, spok
 from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
 from simple_irc.ui import (
     actions_dialog,
+    answer,
     channel_list_dialog,
     channel_settings_window,
     channel_voice,
     channel_words,
+    phrases,
+    quiet_hours,
     register_dialog,
     tell_support,
     whois_window,
@@ -205,6 +208,11 @@ HELP = (
     "Control Shift F7, or slash channelvoice, gives the channel you are in a Windows voice of its own: "
     "slash channelvoice list says the voices, and slash channelvoice off goes back. "
     "Slash exportsaved writes your saved messages to a text file. "
+    "Control Shift F9, or slash answer and words, sends them to whoever last sent you a private message. "
+    "Control Shift F12, or slash peek and a channel, says its last 3 messages while you stay where you are. "
+    "Slash phrase add and words saves a phrase, and Alt Shift and a number, or slash phrase and its number, "
+    "puts it in the typing box. Slash quiethours and two times, such as 22:00 7:00, "
+    "makes it quiet between them every day. "
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
@@ -293,6 +301,10 @@ COMMANDS = (
     "tell",  # release 3.28
     "channelvoice",  # release 3.29
     "exportsaved",  # release 3.30
+    "answer",  # release 3.31
+    "peek",  # release 3.32
+    "phrase",  # release 3.35
+    "quiethours",  # release 3.36
 )
 
 
@@ -864,6 +876,14 @@ class TypedCommands:
             channel_voice.command(frame, argument)
         elif command == "exportsaved":
             frame.saved.export(argument)
+        elif command == "answer":
+            answer.command(frame, argument)
+        elif command == "peek":
+            frame.peek.command(argument)
+        elif command == "phrase":
+            phrases.command(frame, argument)
+        elif command == "quiethours":
+            quiet_hours.command(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

@@ -52,7 +52,7 @@ from simple_irc.settings.sound_choices import (
     volume_of,
     with_place_sound,
 )
-from simple_irc.ui import channel_settings_window, sounds, speech, whois_window
+from simple_irc.ui import channel_settings_window, quiet_hours, sounds, speech, whois_window
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
@@ -67,6 +67,7 @@ from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.paste_lines import SeveralLines
+from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.reminders import Reminders
@@ -128,6 +129,7 @@ class MainFrame(wx.Frame):
         self.saved = SavedMessages(self)  # Control+F11 and Shift+F11 (release 3.14)
         self.reminders = Reminders(self)  # /remind, /later and /reminders (release 3.23)
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
+        self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -294,6 +296,12 @@ class MainFrame(wx.Frame):
 
     # ---- showing messages ---------------------------------------------------------
 
+    def quiet_now(self) -> bool:
+        """Whether it is within the quiet hours you chose with /quiethours (release 3.36)."""
+        return bool(self.settings.quiet_hours) and quiet_hours.is_quiet(
+            self.settings.quiet_hours, datetime.now()
+        )
+
     def spoken(self, text: str) -> str:
         """How text is said: with web addresses as just their site, if you chose that, and
         words said the way you chose (release 3.22, say_as.py)."""
@@ -346,13 +354,15 @@ class MainFrame(wx.Frame):
         key = self.buffers.key_for(source, place)
         self.append_line(text, when, key, place, chat, mention, ref)
         self.review.record(text, chat, mention, when)
+        if chat:
+            self.peek.record(source, place, text)
         if chat and mention:
             self.alerts.message(text, source, place)
             self.missed.record(text, when, source, place)
-        if sound:
+        if sound and not (skippable and self.quiet_now()):
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)
-        quiet = self.settings.quiet_mode and skippable
+        quiet = (self.settings.quiet_mode or self.quiet_now()) and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
                 voice = source.voice_for(place) if source is not None and place else None

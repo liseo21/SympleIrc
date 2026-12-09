@@ -311,6 +311,7 @@ class ConnectionCommands:
         """/away reason marks you away. /away on its own marks you back. Either way,
         auto-away (auto_away.py) leaves this server alone until /away on its own."""
         self.conn.away_by_hand = bool(argument)
+        self.conn.away_reason = argument  # for the away reply (release 3.34)
         self.conn.auto_away = self.conn.auto_back = False
         self.conn.send_raw("AWAY :" + argument if argument else "AWAY")
 

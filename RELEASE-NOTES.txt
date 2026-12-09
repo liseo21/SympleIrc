@@ -27,6 +27,24 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.36
+
+- "While I am away, answer each private message once with my away message"
+  (Away tab, Alt+R), off at first.
+- Saved phrases: /phrase add and words, then Alt+Shift+1 to 9 put them in the
+  typing box.
+- /quiethours 22:00 7:00: quiet by itself every day between those times.
+  Your name and private messages still get through.
+
+NEW IN 3.33
+
+- Control+Shift+F9, or /answer and words, sends them to whoever last sent
+  you a private message, from anywhere.
+- Control+Shift+F12, or /peek #python, says the last 3 messages there while
+  you stay where you are.
+- With "Keep reminders..." ticked (Window tab, Alt+V), /tell messages are
+  kept when the program closes too.
+
 NEW IN 3.30
 
 - Control+Shift+F8, or /tell bob and a message, sends it to bob privately

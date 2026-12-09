@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.network import tells
 from simple_irc.settings.paths import data_folder, write_safely
 
 if TYPE_CHECKING:
@@ -216,11 +217,14 @@ class Reminders:
     def setting_changed(self, old: Settings) -> None:
         if old.keep_reminders != self.frame.settings.keep_reminders:
             self.save()
+            tells.save_all(self.frame)  # /tell too (release 3.33)
 
     def load_kept(self) -> None:
         """The program has started: bring back what was kept, if you chose to keep it."""
         if not self.frame.settings.keep_reminders:
             return
+        if tells.load_all(self.frame.connections):  # /tell too (release 3.33)
+            self.frame.add_message("Your /tell messages are waiting again. /tell lists them.", speak=True)
         now = time.time()
         for item in load():
             if item.due > now:

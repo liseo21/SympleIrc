@@ -349,7 +349,7 @@ class SettingsDialog(wx.Dialog):
         )
         self.keep_reminders_box = self.check(
             page,
-            "Keep reminders and messages for later sa&ved when the program closes (/remind, /later)",
+            "Keep reminders, messages for later and /tell messages sa&ved when the program closes",
             settings.keep_reminders,
         )
         self.keep_drafts_box = self.check(
@@ -537,9 +537,21 @@ class SettingsDialog(wx.Dialog):
             "When I am marked &back, say how many mentions and private messages I missed",
             settings.missed_summary,
         )
+        self.away_reply_box = self.check(
+            page,
+            "While I am away, answer each private message once with my away message (&reply)",
+            settings.away_reply,
+        )
         self.lay_out(
             page,
-            [minutes_label, self.away_minutes_box, message_label, self.away_message_box, self.missed_box],
+            [
+                minutes_label,
+                self.away_minutes_box,
+                message_label,
+                self.away_message_box,
+                self.missed_box,
+                self.away_reply_box,
+            ],
         )
 
         # ---- Scripts ----
@@ -1033,6 +1045,7 @@ class SettingsDialog(wx.Dialog):
             tray=self.tray_box.GetValue(),
             away_minutes=self.away_minutes_box.GetValue(),
             missed_summary=self.missed_box.GetValue(),
+            away_reply=self.away_reply_box.GetValue(),
             away_message=clean_away_message(self.away_message_box.GetValue()),
         )
 

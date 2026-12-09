@@ -334,6 +334,32 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.31 to 3.33: /answer, /peek, and /tell kept when closing
+
+**Done**, 9 December 2026, as one release (3.33), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.31: Control+Shift+F9, or /answer and words: to whoever last sent you a private message, from anywhere.
+- 3.32: Control+Shift+F12, or /peek and a channel: its last 3 messages, without going there.
+- 3.33: /tell messages kept when the program closes, with the Window tab's Alt+V ticked.
+
+**Your checklists:** in the CHANGELOG, versions 3.31 to 3.33.
+
+---
+
+## Versions 3.34 to 3.36: the away reply, saved phrases, quiet hours
+
+**Done**, 9 December 2026, as one release (3.36), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.34: "While I am away, answer each private message once with my away message" (Away tab, Alt+R).
+- 3.35: /phrase add, and Alt+Shift+1 to 9 to put a phrase in the typing box.
+- 3.36: /quiethours 22:00 7:00: quiet by itself between those times.
+
+**Your checklists:** in the CHANGELOG, versions 3.34 to 3.36.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

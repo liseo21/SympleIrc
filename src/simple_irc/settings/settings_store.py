@@ -15,6 +15,7 @@ channels, if any has a password, as "channels_locked", leaving the channel names
 without passwords in "channels". Whichever is locked is read first."""
 
 import json
+import re
 import shutil
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
@@ -194,6 +195,12 @@ class Settings:
     # Release 3.29, /channelvoice: a Windows voice for one channel's messages,
     # (server id, place in irc_lower, "speed|voice name") each.
     place_voices: tuple[tuple[str, str, str], ...] = ()
+    # Release 3.34, Away tab, off at first: answer each private message once while away.
+    away_reply: bool = False
+    # Release 3.35, /phrase: saved phrases, (name or "", text) each, Alt+Shift+1 to 9.
+    phrases: tuple[tuple[str, str], ...] = ()
+    # Release 3.36, /quiethours: quiet mode by itself between two times, "22:00-07:00".
+    quiet_hours: str = ""
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -537,6 +544,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "say_as",
             "place_mentions",
             "place_voices",
+            "phrases",
+            "quiet_hours",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -561,6 +570,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["say_as"] = say_as.clean(data.get("say_as"))
     switches["place_mentions"] = clean_place_mentions(data.get("place_mentions"))
     switches["place_voices"] = clean_place_voices(data.get("place_voices"))
+    switches["phrases"] = clean_phrases(data.get("phrases"))
+    switches["quiet_hours"] = clean_quiet_hours(data.get("quiet_hours"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -674,6 +685,38 @@ def with_place_words(
     key = (server, irc_lower(place))
     kept = tuple(item for item in table if (item[0], item[1]) != key)
     return (*kept, (*key, ", ".join(words)))[-MAX_PLACE_SPEECH:] if words else kept
+
+
+MAX_PHRASES = 9
+MAX_PHRASE_TEXT = 400
+QUIET_HOURS = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
+
+
+def clean_phrases(raw: object) -> tuple[tuple[str, str], ...]:
+    """/phrase from the settings file: [name, text] each, at most MAX_PHRASES (release 3.35)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: list[tuple[str, str]] = []
+    names: set[str] = set()
+    for item in raw:
+        if not (isinstance(item, list | tuple) and len(item) == 2 and all(isinstance(p, str) for p in item)):
+            continue
+        name, text = " ".join(item[0].split()), " ".join(item[1].split())[:MAX_PHRASE_TEXT]
+        if not text or " " in name or (name and name.lower() in names):
+            continue
+        names.add(name.lower())
+        kept.append((name, text))
+    return tuple(kept[:MAX_PHRASES])
+
+
+def clean_quiet_hours(raw: object) -> str:
+    """/quiethours from the settings file: "22:00-07:00", or "" for none (release 3.36)."""
+    if not isinstance(raw, str):
+        return ""
+    found = QUIET_HOURS.match(raw)
+    if found is None or raw[:5] == raw[6:]:
+        return ""
+    return raw
 
 
 def voice_value(voice: str, rate: int) -> str:

@@ -631,6 +631,8 @@ class DialogTests(unittest.TestCase):
             say_as=(("ty", "thank you"), ("xX_dragon_Xx", "dragon"), ("brb", "")),
             place_mentions=(("m1", "#a", "tea, cake"),),
             place_voices=(("m1", "#a", "70|Microsoft Zira"),),
+            phrases=(("hi", "Hello everyone"), ("", "Back soon")),
+            quiet_hours="22:00-07:00",
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

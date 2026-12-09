@@ -67,6 +67,8 @@ class EverySettingReachableTests(unittest.TestCase):
         "mention_words": "the settings window",
         "place_mentions": "/channelwords",
         "place_voices": "/channelvoice",
+        "phrases": "/phrase",
+        "quiet_hours": "/quiethours",
     }
 
     def test_every_setting(self):

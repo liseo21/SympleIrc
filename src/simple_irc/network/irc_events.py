@@ -548,6 +548,8 @@ class EventHandler:
         self.conn.add_message(f"{nick} is away: {text}", speak=new)
 
     def on_back(self, message: Message) -> None:
+        self.conn.marked_away = False
+        self.conn.away_answered.clear()
         self.conn.frame.away_changed(self.conn, False)  # what you missed (release 2.5)
         if self.conn.auto_back:  # auto-away: shown, not said
             self.conn.auto_back = False
@@ -556,6 +558,7 @@ class EventHandler:
         self.conn.add_message("You are no longer marked as away.", speak=True)
 
     def on_away(self, message: Message) -> None:
+        self.conn.marked_away = True
         self.conn.frame.away_changed(self.conn, True)
         if self.conn.auto_away:  # auto-away: shown, not said
             minutes = self.conn.frame.settings.away_minutes
@@ -634,6 +637,8 @@ class EventHandler:
         conn.noise.renamed(nick, new_nick)
         if not self.is_me(nick):
             conn.tells.seen(new_nick)  # /tell (release 3.28)
+            if conn.last_private and irc_lower(conn.last_private[1]) == irc_lower(nick):
+                conn.last_private = (conn.last_private[0], new_nick)  # /answer follows them
         conn.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
     def on_away_notify(self, message: Message) -> None:
@@ -716,6 +721,10 @@ class EventHandler:
         place = None
         if private and nick and "." not in nick:
             place = conn.open_query(nick)
+            if not conn.replaying:
+                conn.last_private = (time.time(), nick)  # for /answer (release 3.31)
+                if conn.marked_away and conn.frame.settings.away_reply:
+                    conn.answer_away(nick)  # release 3.34
         elif channel:
             place = target
         ref = conn.message_actions.ref(message, nick, place, text) if place else None

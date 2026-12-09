@@ -1862,15 +1862,99 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.31: answering your last private message from anywhere
+
+You asked for all three of the next ideas. They are built together, as one release, 3.33, each with its own checklist.
+
+- **Control+Shift+F9** puts "/answer " in the typing box. **/answer and words** sends them privately to whoever last sent you a private message, on any server, and you stay where you are. You hear "Sent to bob."
+- **/answer** on its own says who that is, and on which server. It follows them if they change nickname.
+- Nothing changes until you use it.
+- 1275 automatic tests, 9 of them new (in test_answer_peek_kept_tells.py), for all three versions.
+
+**Your checklist**
+
+- [x] Have someone send you a private message (or use your own second copy of the program). Stay in a channel.
+- [x] Press Control+Shift+F9, type thanks and Enter: you hear "Sent to" them, and you are still in the channel.
+- [x] Type /answer: you hear who your last private message was from.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.32: hearing another channel without going there
+
+- **Control+Shift+F12** puts "/peek " in the typing box. **/peek #python** says the last 3 messages in #python, on the server you are on; the # can be left out. **/peek python 5** says the last 5 (at most 10). **/peek bob** does the same for your conversation with bob.
+- Only messages from people count, not joins and leaves; from when the program started.
+
+**Your checklist**
+
+- [x] Join two channels. Stay in one, and press Control+Shift+F12, type the other's name and Enter: you hear "Last 3 in" it, and its messages. You are still where you were.
+- [x] Type /peek and the other channel, then 1: you hear only its newest message.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.33: /tell messages kept when the program closes
+
+- With **"Keep reminders, messages for later and /tell messages saved when the program closes"** ticked (Window tab, Alt+V, renamed from 3.25's), /tell messages are kept in tells.json in the settings folder, and wait again when the program starts. You hear "Your /tell messages are waiting again."
+- Not ticked, nothing is kept, as before.
+
+**Your checklist**
+
+- [x] With Alt+V on the Window tab ticked, type /tell and someone not there, then a message.
+- [x] Close the program completely and start it: you hear your /tell messages are waiting again, and /tell lists it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.34: answering private messages while you are away
+
+You asked for all three of the next ideas. They are built together, as one release, 3.36, each with its own checklist.
+
+- **"While I am away, answer each private message once with my away message"** on the Away tab (Alt+R), off at first.
+- While a server says you are away (by /away, or by being away from the computer), each person who sends you a private message gets one notice, "I am away:" and your away message. You see "Told bob you are away" in the messages, not spoken. They get it again only after you have been back.
+- 1286 automatic tests, 11 of them new (in test_away_phrases_quiet.py), for all three versions.
+
+**Your checklist**
+
+- [x] Control+comma, Away tab, Alt+R: the box is not ticked. Tick it, and OK.
+- [x] Type /away Gone fishing. Have someone (or your second copy of the program) send you two private messages: they get "I am away: Gone fishing" once.
+- [x] Type /away on its own to come back: no more answers.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.35: saved phrases
+
+- **/phrase add Hello everyone, welcome!** saves a phrase; **/phrase add hi = Hello everyone** saves one named hi. At most 9.
+- **Alt+Shift+1 to Alt+Shift+9**, or **/phrase 2** or **/phrase hi**, put that phrase in the typing box, and you hear it. Change it if you like; Enter sends it.
+- **/phrase** says them, numbered; **/phrase remove 2** takes one away. Kept in your settings.
+
+**Your checklist**
+
+- [x] Type /phrase add hi = Hello everyone: you hear "Saved as phrase 1, hi".
+- [x] Press Alt+Shift+1: you hear "Hello everyone", and it is in the typing box. Enter sends it.
+- [x] Type /phrase, then /phrase remove 1: you hear them, then that it was taken away.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.36: quiet hours
+
+- **/quiethours 22:00 7:00** (or 10pm 7am): every day between those times it is quiet by itself, as quiet mode, and the sounds of ordinary messages and joins do not play either. Your name, private messages and important notices still get through.
+- **/quiethours** says the hours and whether it is quiet now; **/quiethours off** takes them away. Kept in your settings.
+
+**Your checklist**
+
+- [x] Look at the clock, and type /quiethours with the minute just past and an hour from now, such as /quiethours 14:00 15:00: you hear "Quiet hours are now from".
+- [x] Type /quiethours: you hear it is quiet now. Ordinary messages in a channel are not spoken and make no sound; your name still is.
+- [x] Type /quiethours off: messages are spoken again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.30, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.36, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.30 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.36 you have, braille included.
 
-## Quick reference for version 3.30
+## Quick reference for version 3.36
 
 ### Keys
 
@@ -1882,9 +1966,9 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders when closing. Alt+X: keep half-typed text for each channel.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
-  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
+  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,

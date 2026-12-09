@@ -74,6 +74,7 @@ class AutoAway:
         """Mark one server away, unless it is not connected, or you marked it yourself."""
         if conn.registered and not conn.auto_away and not conn.away_by_hand:
             conn.auto_away = True
+            conn.away_reason = self.message()  # for the away reply (release 3.34)
             conn.send_raw("AWAY :" + self.message())
 
     def come_back(self) -> None:

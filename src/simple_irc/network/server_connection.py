@@ -360,11 +360,17 @@ class ServerConnection:
         self.channel_list = ChannelList(self)  # the server's channels, for /list
         self.notify = Notify(self)  # who on your friends list is online
         self.tells = Tells(self)  # /tell: messages for when someone is next seen (release 3.28)
+        self.last_private: tuple[float, str] | None = None  # (when, who) for /answer (release 3.31)
         # Away (auto_away.py): marked by /away, marked by auto-away, and auto-away's
         # coming back not yet answered. The server forgets all of it on reconnecting.
         self.away_by_hand = False
         self.auto_away = False
         self.auto_back = False
+        # Release 3.34: whether the server says you are away, what you said, and who
+        # has had the away reply since.
+        self.marked_away = False
+        self.away_reason = ""
+        self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)
 
     @property
@@ -438,6 +444,18 @@ class ServerConnection:
             if (server, where) == key:
                 return mode
         return "all"
+
+    def answer_away(self, nick: str) -> None:
+        """Someone sent you a private message while you are away, and you chose to answer
+        those (release 3.34): tell them, once until you are back. A notice, so programs
+        that answer by themselves do not answer back."""
+        key = irc_lower(nick)
+        if key in self.away_answered:
+            return
+        self.away_answered.add(key)
+        reason = self.away_reason or "Away from the computer"
+        self.send_raw(f"NOTICE {nick} :I am away: {reason}")
+        self.add_message(f"Told {nick} you are away: {reason}")
 
     def voice_for(self, place: str) -> tuple[str, int] | None:
         """The Windows voice and speed you chose with /channelvoice for a place (release 3.29)."""
@@ -1120,7 +1138,8 @@ class ServerConnection:
             self.writer = None
             self.channel_list.stopped()
             self.notify.stop()
-            self.away_by_hand = self.auto_away = self.auto_back = False
+            self.away_by_hand = self.auto_away = self.auto_back = self.marked_away = False
+            self.away_answered.clear()
             self.drop_waiting()
             writer.close()
             with contextlib.suppress(Exception):

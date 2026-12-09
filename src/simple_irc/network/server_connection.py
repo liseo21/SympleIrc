@@ -388,6 +388,9 @@ class ServerConnection:
         self.spoken: dict[str, deque[tuple[float, str]]] = {}
         self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
         self.snoozed: dict[str, float] = {}
+        self.ignored_until: dict[str, tuple[float, str]] = {}  # /ignore bob 1h (release 3.67)
+        # channel (irc_lower) -> (when, nick, "joined", "left" or "quit"), for /joined (release 3.68)
+        self.comings: dict[str, deque[tuple[float, str, str]]] = {}
         self.all_snoozed = 0.0  # /snoozeall (release 3.63): when every channel wakes
         # place (irc_lower) -> (nick, text) of recent messages, for /from (release 3.64)
         self.said_lines: dict[
@@ -540,7 +543,20 @@ class ServerConnection:
     def is_ignored(self, nick: str) -> bool:
         """Whether nick is on your ignore list (/ignore)."""
         key = irc_lower(nick)
+        if self.ignored_until:
+            for who, (until, _) in list(self.ignored_until.items()):
+                if until <= time.time():
+                    del self.ignored_until[who]  # the time is up: no longer ignored
+            if key in self.ignored_until:
+                return True
         return any(irc_lower(name) == key for name in self.frame.settings.ignored)
+
+    def came_or_went(self, channel: str, nick: str, what: str) -> None:
+        """Someone joined, left or quit a channel, for /joined (release 3.68). Not old history."""
+        if not self.replaying and irc_lower(nick) != irc_lower(self.nick):
+            self.comings.setdefault(irc_lower(channel), deque(maxlen=SPOKEN_KEPT)).append(
+                (time.time(), nick, what)
+            )
 
     def saw(self, nick: str, what: str) -> None:
         """Remember what someone last did, for /seen (release 3.46). Not old history."""

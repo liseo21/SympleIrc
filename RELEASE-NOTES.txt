@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.68
+
+- /letters bob_99 spells a nickname letter by letter.
+- /ignore bob 1h ignores bob for an hour, then stops by itself.
+- /joined says who joined or left the channel in the last 10 minutes.
+
 NEW IN 3.65
 
 - /snoozeall 30m speaks only mentions and private messages, in every

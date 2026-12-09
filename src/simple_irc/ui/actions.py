@@ -107,6 +107,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/from ...", "Say someone's last messages here, such as bob"),
     ("/copylast", "Copy the newest message here"),
     ("/copylast ...", "Copy the last few messages here, such as 3"),
+    ("/letters ...", "Spell a nickname or word letter by letter"),
+    ("/joined", "Say who joined or left this channel in the last 10 minutes"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

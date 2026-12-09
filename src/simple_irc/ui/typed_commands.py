@@ -5,6 +5,8 @@ nick ...) are in connection_commands.py."""
 from __future__ import annotations
 
 import os
+import time
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 import wx
@@ -34,6 +36,7 @@ from simple_irc.ui import (
     fix_quote_active,
     lag_calc_dice,
     last_said,
+    letters_comings,
     message_length,
     person_sounds,
     phrases,
@@ -48,6 +51,7 @@ from simple_irc.ui import (
     whois_window,
 )
 from simple_irc.ui.links_support import copy_to_clipboard
+from simple_irc.ui.reminders import TIME_HELP, how_long, parse_time
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -250,6 +254,8 @@ HELP = (
     "change the speed of the program's own voice. Slash catchup says what was said here while you were away. "
     "Slash snoozeall 30m snoozes every channel. Slash from and a name says their last messages here. "
     "Alt Shift C, or slash copylast, copies the newest message here; slash copylast 3 the last three. "
+    "Slash letters and a name spells it. Slash ignore bob 1h ignores bob for an hour. "
+    "Slash joined says who joined or left this channel in the last 10 minutes. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -375,6 +381,8 @@ COMMANDS = (
     "snoozeall",  # release 3.63
     "from",  # release 3.64
     "copylast",  # release 3.65
+    "letters",  # release 3.66
+    "joined",  # release 3.68
 )
 
 
@@ -607,13 +615,20 @@ class TypedCommands:
     def ignore(self, argument: str) -> None:
         """/ignore lists who you ignore. /ignore name adds someone."""
         ignored = self.frame.settings.ignored
+        timed = self.timed_ignores()
         if not argument:
-            if ignored:
-                self.say("You are ignoring: " + ", ".join(ignored) + ".")
+            names = [*ignored, *(f"{nick} for {how_long(until - time.time())} more" for nick, until in timed)]
+            if names:
+                self.say("You are ignoring: " + ", ".join(names) + ".")
             else:
                 self.say("You are not ignoring anyone. Type /ignore and a name to start.")
             return
-        nick = argument.split()[0].lstrip("@+%&~")
+        words = argument.split()
+        nick = words[0].lstrip("@+%&~")
+        seconds = parse_time(words[1]) if len(words) > 1 else None  # /ignore bob 1h (release 3.67)
+        if len(words) > 1 and seconds is None:
+            self.say("Usage: /ignore name, or /ignore name and a time such as 1h. " + TIME_HELP)
+            return
         if not nick:
             self.say("Usage: /ignore name")
             return
@@ -631,6 +646,18 @@ class TypedCommands:
         if any(irc_lower(name) == key for name in ignored):
             self.say(f"{nick} is already ignored.")
             return
+        if seconds is not None:
+            until = time.time() + seconds
+            for each in self.frame.connections:
+                each.ignored_until[key] = (until, nick)
+            at = datetime.fromtimestamp(until).strftime("%H:%M")
+            self.say(
+                f"Ignoring {nick} for {how_long(seconds)}, until {at}, or until you close the program. "
+                f"/unignore {nick} undoes it sooner."
+            )
+            return
+        for each in self.frame.connections:
+            each.ignored_until.pop(key, None)  # for good now, not for a while
         if len(ignored) >= MAX_IGNORED:
             self.say(f"Your ignore list is full, at {MAX_IGNORED} names. Use /unignore to make room.")
             return
@@ -641,6 +668,15 @@ class TypedCommands:
             f"/unignore {nick} undoes it.{note}"
         )
 
+    def timed_ignores(self) -> list[tuple[str, float]]:
+        """Who is ignored for a while (release 3.67): (nick, until), soonest first."""
+        found: dict[str, tuple[str, float]] = {}
+        for each in self.frame.connections:
+            each.is_ignored("")  # forgets those whose time is up
+            for key, (until, nick) in each.ignored_until.items():
+                found[key] = (nick, until)
+        return sorted(found.values(), key=lambda item: item[1])
+
     def unignore(self, argument: str) -> None:
         """/unignore name takes someone off the ignore list."""
         if not argument:
@@ -650,6 +686,11 @@ class TypedCommands:
         key = irc_lower(nick)
         ignored = self.frame.settings.ignored
         kept = tuple(name for name in ignored if irc_lower(name) != key)
+        if any(key in each.ignored_until for each in self.frame.connections) and len(kept) == len(ignored):
+            for each in self.frame.connections:
+                each.ignored_until.pop(key, None)
+            self.say(f"No longer ignoring {nick}.")
+            return
         if len(kept) == len(ignored):
             self.say(f"{nick} is not on your ignore list.")
             return
@@ -1091,6 +1132,10 @@ class TypedCommands:
             snooze_from_copy.from_person(frame, argument)
         elif command == "copylast":
             snooze_from_copy.copy_last(frame, argument)
+        elif command == "letters":
+            letters_comings.letters(frame, argument)
+        elif command == "joined":
+            letters_comings.joined(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

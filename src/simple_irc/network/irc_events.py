@@ -345,6 +345,7 @@ class EventHandler:
                 conn.ask_history(where)
         else:
             conn.saw(who, f"joined {where}")  # /seen (release 3.46)
+            conn.came_or_went(where, who, "joined")  # /joined (release 3.68)
             if not conn.replaying:
                 conn.tells.seen(who)  # /tell (release 3.28)
             hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who)
@@ -369,6 +370,7 @@ class EventHandler:
         else:
             conn.members.left(where, nick)
             conn.saw(nick, f"left {where}")  # /seen (release 3.46)
+            conn.came_or_went(where, nick, "left")  # /joined (release 3.68)
             conn.add_message(
                 nick + " left " + where + ".",
                 speak=True,
@@ -711,6 +713,8 @@ class EventHandler:
         conn = self.conn
         were_in = conn.members.quit(nick)
         conn.saw(nick, "quit")  # /seen (release 3.46)
+        for channel in were_in:
+            conn.came_or_went(channel, nick, "quit")  # /joined (release 3.68)
         hidden = conn.noise.split_quit(nick, message.param(0), were_in) or conn.noise.hides_everywhere(
             were_in, nick
         )

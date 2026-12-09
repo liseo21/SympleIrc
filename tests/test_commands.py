@@ -181,6 +181,7 @@ class IgnoreCommandTests(unittest.TestCase):
         frame.settings = replace(FakeFrame().settings, ignored=ignored)
         frame.servers.active.nick = "Apple"
         frame.set_ignored.return_value = True
+        frame.connections = []  # the window always has its servers (timed ignoring, release 3.67)
         TypedCommands(frame).handle(text)
         return frame
 
@@ -238,6 +239,7 @@ class IgnoreCommandTests(unittest.TestCase):
         frame = mock.Mock()
         frame.settings = FakeFrame().settings
         frame.set_ignored.return_value = False
+        frame.connections = []
         TypedCommands(frame).handle("/ignore bob")
         self.assertIn("could not be saved", self.said(frame))
 

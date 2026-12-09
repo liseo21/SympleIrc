@@ -79,6 +79,7 @@ from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
 from simple_irc.ui.sound_support import SoundChoices
 from simple_irc.ui.spelling import Spelling
+from simple_irc.ui.topic_on_move import TopicOnMove
 from simple_irc.ui.typed_commands import TypedCommands
 from simple_irc.ui.typing_helpers import TypingHelpers
 from simple_irc.ui.update_check import UpdateCheck
@@ -130,6 +131,7 @@ class MainFrame(wx.Frame):
         self.reminders = Reminders(self)  # /remind, /later and /reminders (release 3.23)
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
+        self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -193,6 +195,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self.review.on_key)
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.Bind(wx.EVT_IDLE, self.drafts.on_idle)
+        self.Bind(wx.EVT_IDLE, self.topic_on_move.on_idle)
 
         if self.chose_speech(self.settings):
             self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
@@ -365,6 +368,8 @@ class MainFrame(wx.Frame):
         quiet = (self.settings.quiet_mode or self.quiet_now()) and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
+                if chat and self.settings.speak_words:
+                    text = say_as.shortened(text, self.settings.speak_words)  # release 3.40
                 voice = source.voice_for(place) if source is not None and place else None
                 if voice is not None:
                     speech.say_with(*voice, self.spoken(text))  # its own voice (release 3.29)

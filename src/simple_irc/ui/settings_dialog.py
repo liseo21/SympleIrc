@@ -187,6 +187,12 @@ class SettingsDialog(wx.Dialog):
             "Say which channel a private message is abo&ut, when the sender's program says (IRCv3)",
             settings.channel_context,
         )
+        self.join_count_box = self.check(
+            page, "Say how many people are in a channel when I &join it", settings.join_count
+        )
+        self.topic_on_move_box = self.check(
+            page, "Say a channel's topic when I &move to it", settings.topic_on_move
+        )
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
@@ -233,6 +239,8 @@ class SettingsDialog(wx.Dialog):
                 self.invite_notices_box,
                 self.bots_box,
                 self.context_box,
+                self.join_count_box,
+                self.topic_on_move_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -584,6 +592,11 @@ class SettingsDialog(wx.Dialog):
             "Share where you have &read up to with your other devices (read markers, IRCv3)",
             settings.read_markers,
         )
+        self.link_titles_box = self.check(
+            page,
+            "Say the title of &web pages people link to (this asks each site for the page)",
+            settings.link_titles,
+        )
         self.lock_more_box = self.check(
             page,
             "L&ock each server's commands sent after connecting, and channel passwords, "
@@ -594,6 +607,7 @@ class SettingsDialog(wx.Dialog):
         self.updates_box: wx.CheckBox | None = None
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
         privacy.append(self.lock_more_box)
+        privacy.append(self.link_titles_box)
         if app_info.UPDATE_ADDRESS:
             self.updates_box = self.check(
                 page, "Tell me when a &new version is out (asks once a day)", settings.check_updates
@@ -1025,6 +1039,9 @@ class SettingsDialog(wx.Dialog):
             invite_notices=self.invite_notices_box.GetValue(),
             mark_bots=self.bots_box.GetValue(),
             channel_context=self.context_box.GetValue(),
+            join_count=self.join_count_box.GetValue(),
+            topic_on_move=self.topic_on_move_box.GetValue(),
+            link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),

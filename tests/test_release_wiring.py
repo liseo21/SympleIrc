@@ -69,6 +69,9 @@ class EverySettingReachableTests(unittest.TestCase):
         "place_voices": "/channelvoice",
         "phrases": "/phrase",
         "quiet_hours": "/quiethours",
+        "hushed": "/hush",
+        "speak_words": "/speakwords",
+        "person_sounds": "/personsound",
     }
 
     def test_every_setting(self):

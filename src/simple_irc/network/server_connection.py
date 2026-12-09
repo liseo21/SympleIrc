@@ -370,6 +370,7 @@ class ServerConnection:
         # has had the away reply since.
         self.marked_away = False
         self.away_reason = ""
+        self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)
 
@@ -474,6 +475,11 @@ class ServerConnection:
         """Whether nick is on your ignore list (/ignore)."""
         key = irc_lower(nick)
         return any(irc_lower(name) == key for name in self.frame.settings.ignored)
+
+    def is_hushed(self, nick: str) -> bool:
+        """Whether nick is hushed (/hush, release 3.37): shown, but not spoken."""
+        key = irc_lower(nick)
+        return any(irc_lower(name) == key for name in self.frame.settings.hushed)
 
     def show_own(self, text: str, place: str | None = None, logged: str = "") -> None:
         """Show a message you sent. It is spoken only if you chose that, with

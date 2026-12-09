@@ -201,6 +201,18 @@ class Settings:
     phrases: tuple[tuple[str, str], ...] = ()
     # Release 3.36, /quiethours: quiet mode by itself between two times, "22:00-07:00".
     quiet_hours: str = ""
+    # Release 3.37, /hush: people whose channel messages are shown but not spoken.
+    hushed: tuple[str, ...] = ()
+    # Releases 3.38 and 3.39, Speech tab, off at first: say how many people are in a
+    # channel when you join it, and a channel's topic when you go to it.
+    join_count: bool = False
+    topic_on_move: bool = False
+    # Release 3.40, /speakwords: say at most this many words of a new message (0, all).
+    speak_words: int = 0
+    # Release 3.41, /personsound: (nickname, sound) each.
+    person_sounds: tuple[tuple[str, str], ...] = ()
+    # Release 3.42, Privacy tab, off at first: say the titles of web pages people link to.
+    link_titles: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -546,6 +558,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "place_voices",
             "phrases",
             "quiet_hours",
+            "hushed",
+            "speak_words",
+            "person_sounds",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -572,6 +587,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["place_voices"] = clean_place_voices(data.get("place_voices"))
     switches["phrases"] = clean_phrases(data.get("phrases"))
     switches["quiet_hours"] = clean_quiet_hours(data.get("quiet_hours"))
+    switches["hushed"] = clean_ignored(data.get("hushed"))  # nicknames, as the ignore list
+    switches["speak_words"] = clean_speak_words(data.get("speak_words"))
+    switches["person_sounds"] = clean_person_sounds(data.get("person_sounds"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -685,6 +703,37 @@ def with_place_words(
     key = (server, irc_lower(place))
     kept = tuple(item for item in table if (item[0], item[1]) != key)
     return (*kept, (*key, ", ".join(words)))[-MAX_PLACE_SPEECH:] if words else kept
+
+
+MIN_SPEAK_WORDS = 5
+MAX_SPEAK_WORDS = 500
+PERSON_SOUNDS = ("mention", "private", "join", "leave", "connect", "disconnect", "notify")
+
+
+def clean_speak_words(raw: object) -> int:
+    """/speakwords from the settings file: 0 for all, or MIN_SPEAK_WORDS to MAX_SPEAK_WORDS."""
+    if not isinstance(raw, int) or isinstance(raw, bool):
+        return 0
+    return raw if MIN_SPEAK_WORDS <= raw <= MAX_SPEAK_WORDS else 0
+
+
+def clean_person_sounds(raw: object) -> tuple[tuple[str, str], ...]:
+    """/personsound from the settings file: [nickname, sound] each (release 3.41)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[str, tuple[str, str]] = {}
+    for item in raw:
+        if isinstance(item, list | tuple) and len(item) == 2 and all(isinstance(p, str) for p in item):
+            nick, sound = item[0].strip(), item[1]
+            if nick and " " not in nick and sound in PERSON_SOUNDS:
+                kept[irc_lower(nick)] = (nick, sound)
+    return tuple(kept.values())[-MAX_IGNORED:]
+
+
+def person_sound(table: tuple[tuple[str, str], ...], nick: str) -> str:
+    """The sound chosen for nick, or ""."""
+    key = irc_lower(nick)
+    return next((sound for name, sound in table if irc_lower(name) == key), "")
 
 
 MAX_PHRASES = 9

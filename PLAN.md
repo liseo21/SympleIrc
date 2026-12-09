@@ -360,6 +360,32 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.37 to 3.39: hushing someone, people on joining, the topic on moving
+
+**Done**, 9 December 2026, as one release (3.39), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.37: /hush bob: shown, but not spoken. /unhush bob undoes it.
+- 3.38: "Say how many people are in a channel when I join it" (Speech tab, Alt+J).
+- 3.39: "Say a channel's topic when I move to it" (Speech tab, Alt+M).
+
+**Your checklists:** in the CHANGELOG, versions 3.37 to 3.39.
+
+---
+
+## Versions 3.40 to 3.42: less of long messages, a sound for one person, link titles
+
+**Done**, 9 December 2026, as one release (3.42), and confirmed by you with NVDA. You asked for all three ideas. None changes anything until you use it.
+
+**What you get:**
+- 3.40: /speakwords 40: at most 40 words of a new message said.
+- 3.41: /personsound bob join: a sound of bob's own.
+- 3.42: "Say the title of web pages people link to" (Privacy tab, Alt+W).
+
+**Your checklists:** in the CHANGELOG, versions 3.40 to 3.42.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

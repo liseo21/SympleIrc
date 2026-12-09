@@ -72,6 +72,13 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     *((f"/phrase {n}", f"Put saved phrase {n} in the typing box") for n in range(1, 10)),
     ("/quiethours", "Say your quiet hours"),
     ("/quiethours ...", "Set quiet hours, such as 22:00 7:00, or off"),
+    ("/hush", "Say who is hushed"),
+    ("/hush ...", "Hush someone: their messages are shown but not spoken"),
+    ("/unhush ...", "Have someone's messages spoken again"),
+    ("/speakwords", "Say how much of a long new message is said"),
+    ("/speakwords ...", "Say at most this many words of a new message, such as 40, or off"),
+    ("/personsound", "Say who has a sound of their own"),
+    ("/personsound ...", "Give someone a sound of their own, such as bob join, or bob off"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

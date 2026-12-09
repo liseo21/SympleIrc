@@ -1946,15 +1946,97 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.37: hushing someone
+
+You asked for all three of the next ideas. They are built together, as one release, 3.39, each with its own checklist.
+
+- **/hush bob**: bob's channel messages are still shown, but not spoken, and play no sound, unless bob mentions you. Private messages from bob are still spoken. Unlike /ignore, nothing is hidden.
+- **/hush** on its own says who is hushed; **/unhush bob** undoes it. Kept in your settings.
+- 1294 automatic tests, 8 of them new (in test_hush_count_topic.py), for all three versions.
+
+**Your checklist**
+
+- [x] In a channel, type /hush and someone who talks there: you hear they are hushed.
+- [x] When they speak: nothing is said, but Alt+M shows the message.
+- [x] Type /unhush and their name: their messages are spoken again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.38: how many people, when you join
+
+- **"Say how many people are in a channel when I join it"** on the Speech tab (Alt+J), off at first. Joining then says, for example, "214 people in #python." after "You joined".
+- Only when you join, not on /names.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab, Alt+J: tick it, and OK.
+- [x] Join a channel: you hear how many people are in it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.39: a channel's topic, when you move to it
+
+- **"Say a channel's topic when I move to it"** on the Speech tab (Alt+M), off at first. Going to a channel you are already in says "Topic:" and its topic, once, after what moving says; or "No topic."
+- Joining a channel says its topic anyway, so it is not said twice then.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab, Alt+M: tick it, and OK.
+- [x] Be in two channels. Move to the other: after its name, you hear its topic.
+- [x] Untick it: moving says only where you are, as before.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.40: saying less of a long message
+
+You asked for all three of the next ideas. They are built together, as one release, 3.42, each with its own checklist.
+
+- **/speakwords 40** says at most the first 40 words of a new message, then "and more" (from 5 to 500). The message list has all of it, and Control+1 reads the latest in full. **/speakwords off** says all of it again; **/speakwords** says which it is. Kept in your settings.
+- 1304 automatic tests, 10 of them new (in test_words_sounds_titles.py), for all three versions.
+
+**Your checklist**
+
+- [x] Type /speakwords 5: you hear "At most 5 words".
+- [x] When someone sends a long message: you hear its first 5 words, then "and more". Control+1 reads all of it.
+- [x] Type /speakwords off: whole messages are said again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.41: a sound for one person
+
+- **/personsound bob join**: bob's channel messages play the join sound, so you know who it is before the name; you hear the sound as you choose it. The sounds are mention, private, join, leave, connect, disconnect and notify.
+- A message that mentions you, and a private message, keep their own sounds. **/personsound bob off** takes it away; **/personsound** says who has one. Kept in your settings.
+
+**Your checklist**
+
+- [x] Type /personsound and the name of someone who talks, then notify: you hear the notify sound, and that it is chosen.
+- [x] When they speak in a channel: the notify sound plays, not the message tick.
+- [x] Type /personsound and their name, then off: the usual sound again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.42: saying what a link is
+
+- **"Say the title of web pages people link to"** on the Privacy tab (Alt+W), off at first. When someone posts a link in a channel or a private message, the program asks that site for the page, and says its title: "Link: Python 3.15 released".
+- Only the first link in a message, only web pages, at most 6 seconds; nothing is said if it cannot be had. The site learns your computer's address, which is why it is off at first. Not for hushed people.
+
+**Your checklist**
+
+- [x] Control+comma, Privacy tab, Alt+W: tick it, and OK.
+- [x] Have someone post a link to a web page, such as https://www.python.org: a moment later you hear "Link:" and the page's title.
+- [x] Untick it: links are not looked up.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.36, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.36 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.42 you have, braille included.
 
-## Quick reference for version 3.36
+## Quick reference for version 3.42
 
 ### Keys
 
@@ -1965,7 +2047,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away.
@@ -1974,7 +2056,7 @@ You asked for all three of the next ideas. They are built together, as one relea
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
   Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.
-  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+L: let people see you typing.
+  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+L: let people see you typing. Alt+W: say the title of web pages people link to.
   Alt+R: share read markers. Alt+K: keep chat logs. Alt+O: lock commands and channel passwords.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.

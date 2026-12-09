@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from simple_irc.network import account_registration
+from simple_irc.network import account_registration, link_titles
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_rename import rename_channel
 from simple_irc.network.channel_settings import LISTS
@@ -20,8 +20,9 @@ from simple_irc.network.server_notes import KINDS as NOTE_KINDS
 from simple_irc.network.server_notes import describe as describe_note
 from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
+from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
-from simple_irc.settings.settings_store import nick_list
+from simple_irc.settings.settings_store import nick_list, person_sound
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -312,6 +313,7 @@ class EventHandler:
                 # Nothing chosen yet, so use this one for now.
                 conn.channel = where
             conn.add_message("You joined " + where + ".", speak=True, where=where)
+            conn.just_joined.add(irc_lower(where))  # its people are counted at the end of NAMES
             key = conn.offer_keys.pop(irc_lower(where), "")
             if key and conn.saved_keys().get(irc_lower(where)) != key:
                 conn.frame.offer_channel_key(conn, where, key)  # asks whether to save it
@@ -473,11 +475,24 @@ class EventHandler:
     def on_names_end(self, message: Message) -> None:
         if len(message.params) >= 2:
             self.conn.members.end_names(message.params[1])
+            self.count_people(message.params[1])
             bots = self.conn.frame.settings.mark_bots and self.conn.members.bot_flag
             if (self.conn.caps.has("away-notify") or bots) and in_channel(message.params[1]):
                 # Who is away already; away-notify tells of changes from now on. And who
                 # is a bot, if you chose to hear that (release 3.19).
                 self.conn.send_raw("WHO " + message.params[1])
+
+    def count_people(self, channel: str) -> None:
+        """Say how many people are in a channel you just joined, if you chose that (release 3.38)."""
+        conn = self.conn
+        key = irc_lower(channel)
+        if key not in conn.just_joined:
+            return
+        conn.just_joined.discard(key)
+        if conn.frame.settings.join_count and in_channel(channel):
+            count = len(conn.members.names(channel))
+            people = "1 person" if count == 1 else f"{count} people"
+            conn.add_message(f"{people} in {channel}.", speak=True, where=channel)
 
     def on_mode(self, message: Message) -> None:
         if len(message.params) < 2:
@@ -698,6 +713,7 @@ class EventHandler:
         # A reply to your message counts too, if you chose that (release 3.8).
         mention = private or conn.is_mention(text, "" if private else target)
         mention = mention or conn.message_actions.counts_as_mention(message)
+        hushed = not private and not mention and conn.is_hushed(nick)  # shown, not spoken (release 3.37)
         is_action = text.startswith("\x01ACTION ")
         note = conn.message_actions.reply_note(message)  # release 3.5
         if private:
@@ -717,6 +733,8 @@ class EventHandler:
             sound = "message"
         if conn.message_actions.to_you(message):
             sound = "reply|" + sound  # the reply sound, if you chose one (release 3.9)
+        elif not private and not mention:
+            sound = person_sound(conn.frame.settings.person_sounds, nick) or sound  # release 3.41
         channel = in_channel(target)
         place = None
         if private and nick and "." not in nick:
@@ -730,10 +748,10 @@ class EventHandler:
         ref = conn.message_actions.ref(message, nick, place, text) if place else None
         conn.add_message(
             line,
-            speak=True,
+            speak=not hushed,
             chat=True,
             mention=mention,
-            sound=sound,
+            sound=None if hushed else sound,
             skippable=not mention,
             place=place,
             ref=ref,
@@ -746,6 +764,10 @@ class EventHandler:
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
+        if conn.frame.settings.link_titles and not hushed:
+            urls = find_links(text)
+            if urls:
+                link_titles.say_title(conn, urls[0], place)  # release 3.42
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
             nick=nick,

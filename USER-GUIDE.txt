@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 3.36: USER GUIDE
+SIMPLE IRC CLIENT 3.42: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-3.36-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-3.42-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -133,6 +133,10 @@ to the biggest:
   tick "Quiet mode" (Alt+Q there). Then only your name, private messages and
   important notices are spoken.
 
+- Say less of long messages. /speakwords 40 says at most the first 40 words
+  of a new message, then "and more". The message list has all of it, and
+  Control+1 reads the latest in full. /speakwords off says all of it again.
+
 - Quiet hours. /quiethours 22:00 7:00 makes it quiet by itself every day
   between those times: as quiet mode, and the sounds of ordinary messages and
   joins do not play either. Your name and private messages still get through.
@@ -145,7 +149,10 @@ to the biggest:
   Control+F7 and Control+F8 make them quieter and louder.
 
 If someone is unkind, type /ignore and their nickname, such as /ignore bob.
-You no longer hear or see them. /unignore bob undoes it.
+You no longer hear or see them. /unignore bob undoes it. If you only want
+them quiet, /hush bob still shows bob's messages but does not speak them or
+play their sound, unless bob mentions you; private messages from bob are
+still spoken. /hush on its own says who is hushed, and /unhush bob undoes it.
 
 That is all you need to start. Part two explains each of these in more
 detail, and everything else the program can do.
@@ -156,7 +163,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-3.36-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-3.42-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -291,6 +298,7 @@ Their answers are spoken. In a private conversation, you can leave out the
 name. Other people's programs can ask yours the same things; that can be
 switched off in settings, on the Privacy tab.
     /ignore name            hide someone's messages; /unignore name to stop
+    /hush name              show someone's messages without speaking them; /unhush name to stop
     /notify add name        your friends list: hear when they come online and go offline
     F4                      who on your friends list is online (/notify)
 In settings, on the Window tab, you can have the people list beside the
@@ -467,6 +475,15 @@ Which channel a private message is about: on the Speech tab, "Say which
 channel a private message is about" (Alt+U). Some programs say which channel
 someone was in when they wrote to you privately; you then hear "Private
 message from bob, about #python: did you see that?".
+
+
+JOINING AND MOVING BETWEEN CHANNELS
+
+Two choices on the Speech tab of settings, both off at first. "Say how many
+people are in a channel when I join it" (Alt+J there): joining says, for
+example, "214 people in #python." "Say a channel's topic when I move to it"
+(Alt+M there): going back to a channel you are in says its topic once, after
+where you moved, or "No topic." Joining a channel says its topic anyway.
 
 
 WHAT SPEAKS, AND BRAILLE
@@ -674,6 +691,13 @@ There are sounds for messages, mentions, private messages, people joining and
 leaving, connecting, and friends coming and going. Turn them on or off in
 settings, on the Sounds tab.
 
+A sound for one person: /personsound bob join plays the join sound when bob
+says something in a channel, so you know who it is before the name. The
+sounds to choose are mention, private, join, leave, connect, disconnect and
+notify. A message that mentions you, and a private message, keep their own
+sounds. /personsound bob off takes it away, and /personsound on its own says
+who has one.
+
 NOTIFICATIONS AND THE SYSTEM TRAY
 
 On the Notifications tab of settings, each off until you switch it on:
@@ -846,6 +870,12 @@ tab you are on.
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at
                             first: see PRIVACY
+                            "Say the title of web pages people link to" (Alt+W),
+                            off at first: when someone posts a link in a
+                            channel or a private message, the program asks that
+                            site for the page and says its title, such as
+                            "Link: Python 3.15 released". The site learns your
+                            computer's address, which is why it is off at first
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
 Switches marked IRCv3 only work on servers that offer them, and are off until
@@ -880,11 +910,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-3.36-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-3.42-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-3.36-setup.exe
+    Get-FileHash SimpleIRC-3.42-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

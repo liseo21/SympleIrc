@@ -27,6 +27,23 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.42
+
+- /speakwords 40 says at most 40 words of a long new message, then "and
+  more". /speakwords off says all of it.
+- /personsound bob join: bob's channel messages play the join sound.
+- "Say the title of web pages people link to" (Privacy tab, Alt+W), off at
+  first. It asks each site for the page.
+
+NEW IN 3.39
+
+- /hush bob: bob's messages are shown but not spoken, unless bob mentions
+  you. /unhush bob undoes it.
+- "Say how many people are in a channel when I join it" (Speech tab, Alt+J),
+  off at first.
+- "Say a channel's topic when I move to it" (Speech tab, Alt+M), off at
+  first.
+
 NEW IN 3.36
 
 - "While I am away, answer each private message once with my away message"

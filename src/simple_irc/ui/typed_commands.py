@@ -15,7 +15,13 @@ from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings import say_as
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
-from simple_irc.settings.settings_store import MAX_IGNORED, NOISE_MODES, SPEECH_MODES
+from simple_irc.settings.settings_store import (
+    MAX_IGNORED,
+    MAX_SPEAK_WORDS,
+    MIN_SPEAK_WORDS,
+    NOISE_MODES,
+    SPEECH_MODES,
+)
 from simple_irc.ui import (
     actions_dialog,
     answer,
@@ -23,6 +29,7 @@ from simple_irc.ui import (
     channel_settings_window,
     channel_voice,
     channel_words,
+    person_sounds,
     phrases,
     quiet_hours,
     register_dialog,
@@ -213,6 +220,9 @@ HELP = (
     "Slash phrase add and words saves a phrase, and Alt Shift and a number, or slash phrase and its number, "
     "puts it in the typing box. Slash quiethours and two times, such as 22:00 7:00, "
     "makes it quiet between them every day. "
+    "Slash hush and a name: their messages are shown but not spoken. Slash unhush undoes it. "
+    "Slash speakwords 40 says at most 40 words of a long new message, and slash speakwords off all of it. "
+    "Slash personsound and a name, then a sound such as join, plays that sound when they speak. "
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
@@ -305,6 +315,10 @@ COMMANDS = (
     "peek",  # release 3.32
     "phrase",  # release 3.35
     "quiethours",  # release 3.36
+    "hush",  # release 3.37
+    "unhush",
+    "speakwords",  # release 3.40
+    "personsound",  # release 3.41
 )
 
 
@@ -450,6 +464,59 @@ class TypedCommands:
         what += "" if saved else " This could not be saved."
         self.frame.add_message(what)
         self.frame.review.speak_now(what)  # heard even when speaking was just switched off
+
+    def speak_words(self, argument: str) -> None:
+        """/speakwords number, off, or nothing to say it (release 3.40)."""
+        say = self.frame.review.speak_now
+        word = argument.strip().lower()
+        current = self.frame.settings.speak_words
+        if not word:
+            if current:
+                say(f"At most {current} words of a new message are said. /speakwords off says all of it.")
+            else:
+                say("All of each new message is said. /speakwords and a number, such as 40, says less.")
+            return
+        if word in ("off", "all", "0"):
+            value, told = 0, "All of each new message is said again."
+        elif word.isdigit() and MIN_SPEAK_WORDS <= int(word) <= MAX_SPEAK_WORDS:
+            value = int(word)
+            told = f"At most {value} words of a new message are said. Control+1 reads the latest in full."
+        else:
+            say(f"Give a number from {MIN_SPEAK_WORDS} to {MAX_SPEAK_WORDS}, such as /speakwords 40, or off.")
+            return
+        saved = self.frame.change_settings(speak_words=value)
+        say(told if saved else told + " This could not be saved.")
+
+    def hush(self, argument: str, add: bool) -> None:
+        """/hush lists who is hushed, /hush name hushes someone, /unhush name undoes it
+        (release 3.37): their channel messages are shown, but not spoken, unless they
+        mention you. Private messages from them are still spoken."""
+        hushed = self.frame.settings.hushed
+        say = self.frame.review.speak_now
+        nick = argument.split()[0].lstrip("@+%&~") if argument.split() else ""
+        if not nick:
+            if not add:
+                say("Usage: /unhush name")
+            elif hushed:
+                say("Hushed: " + ", ".join(hushed) + ". /unhush and a name undoes one.")
+            else:
+                say("No one is hushed. /hush and a name keeps their messages quiet.")
+            return
+        if any(c in nick for c in "!@*?.#"):
+            say("Type just the nickname, like /hush bob.")
+            return
+        key = irc_lower(nick)
+        kept = tuple(name for name in hushed if irc_lower(name) != key)
+        if add:
+            saved = self.frame.change_settings(hushed=(*kept, nick)[-MAX_IGNORED:])
+            told = f"{nick} is hushed: their messages are shown, but not spoken unless they mention you."
+        elif len(kept) == len(hushed):
+            say(f"{nick} is not hushed.")
+            return
+        else:
+            saved = self.frame.change_settings(hushed=kept)
+            told = f"{nick} is spoken again."
+        say(told if saved else told + " This could not be saved.")
 
     def ignore(self, argument: str) -> None:
         """/ignore lists who you ignore. /ignore name adds someone."""
@@ -884,6 +951,12 @@ class TypedCommands:
             phrases.command(frame, argument)
         elif command == "quiethours":
             quiet_hours.command(frame, argument)
+        elif command in ("hush", "unhush"):
+            self.hush(argument, command == "hush")
+        elif command == "speakwords":
+            self.speak_words(argument)
+        elif command == "personsound":
+            person_sounds.command(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

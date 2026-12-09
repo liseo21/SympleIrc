@@ -79,3 +79,11 @@ def apply(pairs: tuple[tuple[str, str], ...], text: str) -> str:
         return text
     regex, said = found
     return regex.sub(lambda match: said.get(match.group(0).lower(), match.group(0)), text)
+
+
+def shortened(text: str, words: int) -> str:
+    """At most words words of text, then "and more" (release 3.40, /speakwords)."""
+    parts = text.split()
+    if words <= 0 or len(parts) <= words:
+        return text
+    return " ".join(parts[:words]) + ", and more"

@@ -476,6 +476,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.63 to 3.65: /snoozeall, /from, /copylast
+
+**Done**, 9 December 2026, as one release (3.65), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.63: /snoozeall 30m: every channel snoozed at once.
+- 3.64: /from bob: bob's last messages where you are.
+- 3.65: Alt+Shift+C or /copylast: the newest messages copied.
+
+**Your checklists:** in the CHANGELOG, versions 3.63 to 3.65.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

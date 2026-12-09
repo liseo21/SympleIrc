@@ -44,6 +44,9 @@ def command(frame: MainFrame, argument: str) -> None:
             say(f"{place} is not snoozed.")
             return
         conn.snooze(place, 0)
+        if conn.snoozed_until(place):
+            say(f"{place} is still snoozed, with every channel. /snoozeall off wakes them all.")
+            return
         say(f"{place} is awake: it speaks as before.")
         return
     seconds = parse_time(word)

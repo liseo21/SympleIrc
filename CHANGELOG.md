@@ -2286,15 +2286,53 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.63: snoozing every channel
+
+You asked for all three of the next ideas. They are built together, as one release, 3.65, each with its own checklist.
+
+- **/snoozeall 30m** snoozes every channel, on every server, at once: only messages that mention you, and private messages, are spoken until the time is up (up to a day). **/snoozeall** says until when; **/snoozeall off** wakes them all. /where says a channel is snoozed, as with /snooze. Not kept when the program closes.
+- Nothing changes until you use it.
+- 1346 automatic tests, 5 of them new (in test_snoozeall_from_copy.py), for all three versions.
+
+**Your checklist**
+
+- [x] Type /snoozeall 1m: channel messages stop being spoken, but a mention or private message is.
+- [x] After a minute, channel messages are spoken again.
+- [x] Type /snoozeall 30m, then /snoozeall off: you hear every channel is awake.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.64: what one person said
+
+- **/from bob** says bob's last 5 messages in the channel or conversation you are in, oldest first; **/from bob 10** says more, up to 20. From when the program started.
+
+**Your checklist**
+
+- [x] After someone has said a few things, type /from and their name: you hear their last messages, oldest first.
+- [x] Type /from and a name nobody uses: you hear they have not said anything there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.65: copying the latest messages
+
+- **Alt+Shift+C**, or **/copylast**, copies the newest message where you are to the clipboard and says it; **/copylast 3** copies the last three (up to 10), one to a line.
+
+**Your checklist**
+
+- [x] In a channel, press Alt+Shift+C, then paste somewhere: the newest message is there.
+- [x] Type /copylast 3 and paste: the last three are there, one to a line.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.62, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.65, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.62 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.65 you have, braille included.
 
-## Quick reference for version 3.62
+## Quick reference for version 3.65
 
 ### Keys
 

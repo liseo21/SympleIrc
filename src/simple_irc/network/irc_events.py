@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import random
 import time
+from collections import deque
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -37,6 +38,7 @@ HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
 BOT_TAGS = ("bot", "draft/bot")  # the server marks a bot's messages (release 3.19)
 CONTEXT_TAGS = ("+draft/channel-context", "+channel-context")  # release 3.20
+SAID_KEPT = 200  # messages kept for each place, for /from (release 3.64)
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
 
@@ -781,6 +783,9 @@ class EventHandler:
         ref = conn.message_actions.ref(message, nick, place, text) if place else None
         if place and not conn.replaying and not hidden:
             conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
+            conn.said_lines.setdefault(irc_lower(place), deque(maxlen=SAID_KEPT)).append(
+                (nick, text)
+            )  # /from
         if place and not self.is_me(nick):
             conn.saw(nick, f"spoke in {place}" if channel else "sent you a private message")  # /seen
             if channel:

@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.65
+
+- /snoozeall 30m speaks only mentions and private messages, in every
+  channel, for 30 minutes.
+- /from bob says bob's last 5 messages where you are.
+- Alt+Shift+C, or /copylast, copies the newest message where you are.
+
 NEW IN 3.62
 
 - /typing says who is typing in the channel you are in.

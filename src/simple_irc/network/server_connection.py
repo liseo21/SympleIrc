@@ -387,7 +387,12 @@ class ServerConnection:
         # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
         self.spoken: dict[str, deque[tuple[float, str]]] = {}
         self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
-        self.snoozed: dict[str, float] = {}  # place (irc_lower) -> when it wakes (release 3.48)
+        self.snoozed: dict[str, float] = {}
+        self.all_snoozed = 0.0  # /snoozeall (release 3.63): when every channel wakes
+        # place (irc_lower) -> (nick, text) of recent messages, for /from (release 3.64)
+        self.said_lines: dict[
+            str, deque[tuple[str, str]]
+        ] = {}  # place (irc_lower) -> when it wakes (release 3.48)
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)
@@ -471,8 +476,21 @@ class ServerConnection:
         else:
             self.snoozed.pop(irc_lower(place), None)
 
+    def all_snoozed_until(self) -> float:
+        """When /snoozeall (release 3.63) wakes every channel, or 0."""
+        if self.all_snoozed and self.all_snoozed <= time.time():
+            self.all_snoozed = 0.0
+        return self.all_snoozed
+
     def snoozed_until(self, place: str) -> float:
-        """When place wakes, or 0 if it is not snoozed."""
+        """When place wakes, or 0 if it is not snoozed. A channel is snoozed by
+        /snooze, or with every channel by /snoozeall; a conversation only by /snooze."""
+        if place[:1] in ("#", "&") and self.all_snoozed_until():
+            return max(self.all_snoozed, self.place_snoozed_until(place))
+        return self.place_snoozed_until(place)
+
+    def place_snoozed_until(self, place: str) -> float:
+        """When /snooze wakes place, or 0."""
         until = self.snoozed.get(irc_lower(place), 0.0)
         if until and until <= time.time():
             self.snoozed.pop(irc_lower(place), None)
@@ -482,7 +500,7 @@ class ServerConnection:
     def speech_mode(self, place: str) -> str:
         """What you chose with /speak for a channel or conversation: "all", "mentions" or "off".
         A snoozed one (/snooze, release 3.48) speaks only mentions until it wakes."""
-        if self.snoozed and self.snoozed_until(place):
+        if (self.snoozed or self.all_snoozed) and self.snoozed_until(place):
             chosen = self.chosen_speech_mode(place)
             return "off" if chosen == "off" else "mentions"
         return self.chosen_speech_mode(place)

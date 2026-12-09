@@ -41,6 +41,7 @@ from simple_irc.ui import (
     register_dialog,
     seen_stats,
     snooze,
+    snooze_from_copy,
     tell_support,
     typing_speed_catchup,
     where_pins,
@@ -247,6 +248,8 @@ HELP = (
     "Slash roll 2d6 rolls dice, and slash pick and choices picks one; add send to send it. "
     "Slash typing says who is typing here. Alt Shift F and Alt Shift S, or slash faster and slash slower, "
     "change the speed of the program's own voice. Slash catchup says what was said here while you were away. "
+    "Slash snoozeall 30m snoozes every channel. Slash from and a name says their last messages here. "
+    "Alt Shift C, or slash copylast, copies the newest message here; slash copylast 3 the last three. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -369,6 +372,9 @@ COMMANDS = (
     "faster",  # release 3.61
     "slower",
     "catchup",  # release 3.62
+    "snoozeall",  # release 3.63
+    "from",  # release 3.64
+    "copylast",  # release 3.65
 )
 
 
@@ -1079,6 +1085,12 @@ class TypedCommands:
             )
         elif command == "catchup":
             frame.catchup.command()
+        elif command == "snoozeall":
+            snooze_from_copy.snooze_all(frame, argument)
+        elif command == "from":
+            snooze_from_copy.from_person(frame, argument)
+        elif command == "copylast":
+            snooze_from_copy.copy_last(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

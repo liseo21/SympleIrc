@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from simple_irc.network import known_certificates
+from simple_irc.network import account_registration, known_certificates
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
 
 if TYPE_CHECKING:
@@ -46,6 +46,9 @@ CONNECTION_COMMANDS = (
     "dcc",
     "forgetcertificate",
     "servercertificate",
+    "setname",  # release 3.16
+    "verify",  # release 3.15
+    "myprofile",  # release 3.18
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
 # which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
@@ -409,6 +412,35 @@ class ConnectionCommands:
         """/servercertificate: the fingerprint of the certificate this server showed
         (release 3.3), to check with its owner, and whether an authority vouches for it."""
         self.usage(self.conn.server_certificate())
+
+    def setname(self, argument: str) -> None:
+        """/setname words: your real name, changed while connected (IRCv3 setname, release 3.16)."""
+        conn = self.conn
+        if not conn.frame.settings.real_names:
+            self.usage(
+                "Changing your real name while connected is off. Switch it on in settings, "
+                "Window tab: Let me change my real name (Alt+N)."
+            )
+        elif not conn.caps.has("setname"):
+            self.usage("This server cannot change your real name while you are connected.")
+        elif not argument:
+            self.usage("Usage: /setname and your new real name.")
+        else:
+            conn.send_raw("SETNAME :" + argument)
+
+    def verify(self, argument: str) -> None:
+        """/verify code: finish registering, with the code the server sent (release 3.15)."""
+        conn = self.conn
+        if not conn.verifying:
+            self.usage(account_registration.NOTHING_TO_VERIFY)
+        elif not argument or len(argument.split()) != 1:
+            self.usage(account_registration.VERIFY_USAGE)
+        else:
+            conn.send_raw(f"VERIFY {conn.verifying} {argument}")
+
+    def myprofile(self, argument: str) -> None:
+        """/myprofile: say, set or clear your profile (release 3.18, profiles.py)."""
+        self.conn.profiles.mine(argument)
 
     def caps(self, argument: str) -> None:
         """/caps: which IRCv3 abilities are switched on for this server."""

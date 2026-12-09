@@ -51,6 +51,7 @@ class PeopleList:
             ("Send a private &message\tCtrl+P", "/msg {nick} "),
             ("&Who is this?", "/whois {nick}"),
             ("&Show who they are in a window\tCtrl+I", "/info {nick}"),
+            ("Their profi&le\tCtrl+F12", "/profile {nick}"),  # release 3.18
             ("Ask which &client they use", "/version {nick}"),
             ("&Ping them", "/ping {nick}"),
             ("Send them a &file", "/dcc send {nick}"),
@@ -253,6 +254,8 @@ class PeopleList:
         for item_id, (label, command) in zip(self.action_ids, self.actions, strict=True):
             if hide_operator and self.is_operator_choice(command):
                 continue  # you are not an operator here (release 2.8)
+            if command.startswith("/profile") and not self.frame.settings.profiles:
+                continue  # profiles are off (release 3.18)
             menu.Append(item_id, label)
             if label.startswith("&Insert"):
                 menu.AppendSeparator()

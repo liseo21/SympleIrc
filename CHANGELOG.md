@@ -1625,15 +1625,74 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.15: registering the server's own way
+
+You asked for all four of the next ideas. They are built together, as one release, 3.18, each with its own checklist.
+
+- **"Register nicknames the server's own way"** on the Window tab (Alt+G), off at first. On a server that offers IRCv3 account registration, /register sends your email and password to the server itself (REGISTER), instead of to NickServ. Elsewhere it still uses NickServ.
+- The server's answer is said in plain words. If it sends a code, usually by email, **/verify and the code** finishes. A failure is always said, such as "Could not register: Password too weak."
+- The password is still saved with the server, locked, and never shown or spoken.
+- 1202 automatic tests, 28 of them new (in test_accounts_profiles.py), for all four versions.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Register nicknames the server's own way" (Alt+G) is there and off. Tick it, OK.
+- [x] On irc.ergo.chat, with a new nickname nobody has (/nick and a new name), type /register and fill in the window: you hear "Asked the server to register", then the server's answer in plain words.
+- [x] If it asks for a code, type /verify and the code from your email: you hear that the account is registered. (If you would rather not make an account there, check only that /verify 123 says no registration is waiting.)
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.16: changing your real name
+
+- **"Let me change my real name"** on the Window tab (Alt+N), off at first. The program then asks the server for setname (IRCv3).
+- **/setname and words** changes your real name while you are connected, and you hear "Your real name is now: ...". When someone in your channels changes theirs, you hear it, like a nickname change.
+- Off, /setname says where to switch it on. Next time you connect, your real name is your nickname again, as always.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Let me change my real name" (Alt+N) is there and off. Type /setname Lisa: you hear it is off, and where to switch it on.
+- [x] Tick it, OK. On irc.ergo.chat, type /setname Lisa: you hear "Your real name is now: Lisa". Control+Shift+W and your own nickname: the who-is answer shows the new real name.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.17: people signing in, and invites to others
+
+- **"Say when people sign in to or out of their accounts"** on the Speech tab (Alt+G), off at first: "bob signed in to their account", "bob signed out of their account" (IRCv3 account-notify).
+- **"Say when someone invites another person to a channel you are in"** on the Speech tab (Alt+I), off at first: "bob invited ann to #channel" (IRCv3 invite-notify). Invites to you are said as before, either way.
+- Both are skipped by quiet mode and by a channel's joins and leaves choice (Control+E), like nickname changes.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab: both boxes are there and off. Tick them, OK.
+- [x] On irc.ergo.chat, with a second program or a friend in a channel with you: when they sign in to their account, you hear it. If they invite someone else to that channel, you hear who invited whom.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.18: people's profiles
+
+- **"Show people's profiles"** on the Window tab (Alt+P), off at first. The program then asks the server for IRCv3 metadata, on servers that have it.
+- **Control+F12, or /profile and a name**, says someone's profile in one line: their display name, pronouns, status and homepage, where set. On the people list it uses the name you are on, and in a private conversation the person you are talking to; otherwise it asks whose. The people list's menu has "Their profile" too, only with the box ticked.
+- **/myprofile** says yours. **/myprofile pronouns she/her** sets one; status, name and homepage too. A key with nothing after it clears it.
+- When someone in your channels changes theirs, you hear it. What the server sends as you join a channel is kept quietly, not read out.
+- Not every server has profiles yet; on one that does not, Control+F12 says so.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Show people's profiles" (Alt+P) is there and off. Press Control+F12: you hear profiles are off, and where to switch them on.
+- [x] Tick it, OK. On irc.ergo.chat, type /caps: if draft/metadata-2 is in the list, type /myprofile pronouns she/her, and you hear "Your pronouns are now: she/her". Then /myprofile: you hear your profile. (If it is not in the list, Control+F12 says the server has no profiles.)
+- [x] With the people list on, go to someone, Applications key: "Their profile" is there. Choose it: you hear their profile, or that they have none set.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.18, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.14 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.18 you have, braille included.
 
-## Quick reference for version 3.14
+## Quick reference for version 3.18
 
 ### Keys
 
@@ -1644,8 +1703,8 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
@@ -1678,6 +1737,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F2: reply to the message you are on, or the newest here. Shift+F2: react to it, or take your reaction back. Control+F2: its conversation, with every reply. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
 - Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy or remove.
+- Control+F12: someone's profile: pronouns, status and the like (needs "Show people's profiles" ticked on the Window tab).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
 - F4: who on your friends list is online.
@@ -1733,7 +1793,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /spell [text]: the misspelt words in the typing box, or in that text
 - /update: whether a new version is out, once this copy has an address to ask
 - /actions [words]: find any action by name
-- /register: register your nickname with NickServ, and save the password
+- /register: register your nickname with NickServ, or the server itself if you ticked that, and save the password. /verify code: finish registering with the server's code
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]
 - /links, /copylink [n], /openlink [n]
@@ -1745,6 +1805,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
 - /savemessage: save the message you are on. /saved: your saved messages
+- /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
+- /setname words: change your real name while connected
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)

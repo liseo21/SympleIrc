@@ -268,6 +268,20 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.15 to 3.18: registering, real names, accounts and profiles
+
+**Done**, 9 December 2026, as one release (3.18), and confirmed by you with NVDA. You asked for all four ideas. Each is off at first, and works only on servers that offer it (IRCv3).
+
+**What you get:**
+- 3.15: "Register nicknames the server's own way" (Window tab, Alt+G). /register asks the server itself, where it can, instead of NickServ; /verify and the code finishes.
+- 3.16: "Let me change my real name" (Window tab, Alt+N). /setname changes it while connected, and you hear when others change theirs.
+- 3.17: "Say when people sign in to or out of their accounts" (Speech tab, Alt+G) and "Say when someone invites another person to a channel you are in" (Speech tab, Alt+I).
+- 3.18: "Show people's profiles" (Window tab, Alt+P). Control+F12, or /profile, says someone's pronouns, status, display name and homepage; /myprofile says or sets yours.
+
+**Your checklists:** in the CHANGELOG, versions 3.15 to 3.18.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

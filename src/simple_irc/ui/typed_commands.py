@@ -181,6 +181,12 @@ HELP = (
     "quiet mode and listed by Control M. The reply and reaction sounds can be chosen on the Sounds tab. "
     "Control F11, or slash savemessage, saves the message you are on in the message list, or the newest, "
     "to keep. Shift F11, or slash saved, lists your saved messages, to copy or remove. "
+    "With Show people's profiles ticked, Control F12, or slash profile and a name, says their profile, "
+    "such as pronouns and status. Slash myprofile says yours, and slash myprofile pronouns and words "
+    "sets one: status, name and homepage too. "
+    "With Let me change my real name ticked, slash setname and words changes your real name. "
+    "With Register nicknames the server's own way ticked, slash register asks the server itself, "
+    "and slash verify and the code finishes. "
     "Slash help says all this again, and Control K finds any action by name."
 )
 
@@ -257,6 +263,7 @@ COMMANDS = (
     "unreact",
     "savemessage",
     "saved",
+    "profile",  # release 3.18
 )
 
 
@@ -777,6 +784,8 @@ class TypedCommands:
             channel_settings_window.command(frame, argument, connection)
         elif command == "info":
             whois_window.command(frame, argument, connection)
+        elif command == "profile":
+            whois_window.profile_command(frame, argument, connection)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

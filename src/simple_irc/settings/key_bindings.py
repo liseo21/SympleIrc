@@ -113,6 +113,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F2", "/thread", ""),  # release 3.10
     ("Ctrl+F11", "/savemessage", ""),  # release 3.14
     ("Shift+F11", "/saved", ""),
+    ("Ctrl+F12", "/profile", ""),  # release 3.18
     # Separate windows, when they are on (buffers_support.py).
     ("Ctrl+Tab", "/window next", "window"),
     ("Ctrl+Shift+Tab", "/window previous", "window"),

@@ -102,6 +102,32 @@ def command(frame: MainFrame, argument: str, connection: ServerConnection | None
     ask(frame, conn, nick)
 
 
+def profile_command(frame: MainFrame, argument: str, connection: ServerConnection | None = None) -> None:
+    """/profile name says someone's profile (release 3.18, profiles.py). /profile alone
+    (Control+F12) uses the name chosen in the people list, the person you are talking
+    to privately, or asks whose name."""
+    nick = argument.split()[0] if argument.split() else ""
+    conn = connection or frame.servers.active
+    if not nick:
+        found = frame.people.focused_choice()
+        if found is not None:
+            conn, nick = found
+        elif conn is not None and conn.channel and conn.channel[:1] not in ("#", "&"):
+            nick = conn.channel
+    if conn is None or not conn.connected:
+        frame.add_message("Not connected right now.", speak=True)
+        return
+    problem = conn.profiles.problem()
+    if problem:
+        frame.add_message(problem, speak=True)
+        return
+    if not nick:
+        nick = ask_name(frame)
+        if not nick:
+            return
+    conn.profiles.ask(nick)
+
+
 def show(frame: MainFrame, conn: ServerConnection, info: WhoisInfo) -> None:
     """Open the window for an answer that has come, then do what was chosen."""
     if conn not in frame.connections:

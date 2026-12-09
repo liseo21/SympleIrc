@@ -46,6 +46,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/unreact", "Take back your reaction to a message"),
     ("/savemessage", "Save the message you are on, or the newest, to keep"),
     ("/saved", "List your saved messages, to copy or remove"),
+    ("/profile", "Say someone's profile, such as their pronouns and status"),
+    ("/myprofile", "Say your own profile"),
+    ("/myprofile ...", "Set or clear your pronouns, status, name or homepage"),
+    ("/setname ...", "Change your real name while connected"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),
@@ -147,7 +151,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/unbind ...", "Put a key back as it came"),
     ("/help", "Say the help"),
     ("/update", "Check whether a new version is out"),
-    ("/register", "Register your nickname with NickServ"),
+    ("/register", "Register your nickname with NickServ, or the server itself"),
+    ("/verify ...", "Finish registering, with the code the server sent"),
     ("/quit", "Quit the program"),
 )
 

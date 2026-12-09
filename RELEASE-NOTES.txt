@@ -27,6 +27,22 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.18
+
+Four more IRCv3 choices, each off at first:
+- "Register nicknames the server's own way" (Window tab, Alt+G): /register
+  asks the server itself, on servers that can, instead of NickServ. If it
+  sends a code, /verify and the code finishes.
+- "Let me change my real name" (Window tab, Alt+N): /setname changes your
+  real name while connected, and you hear when others change theirs.
+- "Say when people sign in to or out of their accounts" (Speech tab, Alt+G)
+  and "Say when someone invites another person to a channel you are in"
+  (Speech tab, Alt+I).
+- "Show people's profiles" (Window tab, Alt+P): Control+F12, or /profile and
+  a name, says someone's pronouns, status, display name and homepage, and
+  you hear when they change one. /myprofile says or sets yours. Also in the
+  people list's menu.
+
 NEW IN 3.14
 
 - Control+F11, or /savemessage, saves the message you are on to keep.

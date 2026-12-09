@@ -155,6 +155,15 @@ class SettingsDialog(wx.Dialog):
             "&Replies and reactions to my messages count as mentions (IRCv3, needs echo on the Window tab)",
             settings.reply_mentions,
         )
+        # Release 3.17: people's accounts, and invites to others (IRCv3).
+        self.account_notices_box = self.check(
+            page, "Say when people si&gn in to or out of their accounts (IRCv3)", settings.account_notices
+        )
+        self.invite_notices_box = self.check(
+            page,
+            "Say when someone &invites another person to a channel you are in (IRCv3)",
+            settings.invite_notices,
+        )
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
@@ -197,6 +206,8 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_own_box,
                 self.hear_typing_box,
                 self.reply_mentions_box,
+                self.account_notices_box,
+                self.invite_notices_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -288,6 +299,22 @@ class SettingsDialog(wx.Dialog):
             "Fo&llow a channel when the server renames it (IRCv3)",
             settings.channel_renames,
         )
+        # Releases 3.15, 3.16 and 3.18 (IRCv3).
+        self.registration_box = self.check(
+            page,
+            "Re&gister nicknames the server's own way, when it has one, instead of through NickServ (IRCv3)",
+            settings.account_registration,
+        )
+        self.real_names_box = self.check(
+            page,
+            "Let me change my real &name with /setname, and say when others change theirs (IRCv3)",
+            settings.real_names,
+        )
+        self.profiles_box = self.check(
+            page,
+            "Show people's &profiles, such as pronouns and status, with Control+F12 (IRCv3)",
+            settings.profiles,
+        )
         self.whois_window_box = self.check(
             page,
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
@@ -313,6 +340,9 @@ class SettingsDialog(wx.Dialog):
                 self.redaction_box,
                 self.server_notes_box,
                 self.renames_box,
+                self.registration_box,
+                self.real_names_box,
+                self.profiles_box,
                 self.bouncers_box,
             ],
         )
@@ -934,6 +964,11 @@ class SettingsDialog(wx.Dialog):
             redaction=self.redaction_box.GetValue(),
             server_notes=self.server_notes_box.GetValue(),
             channel_renames=self.renames_box.GetValue(),
+            account_registration=self.registration_box.GetValue(),
+            real_names=self.real_names_box.GetValue(),
+            profiles=self.profiles_box.GetValue(),
+            account_notices=self.account_notices_box.GetValue(),
+            invite_notices=self.invite_notices_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),

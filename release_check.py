@@ -249,6 +249,10 @@ TYPED = [
     "/unreact",
     "/saved",  # before anything is saved, so it says so instead of opening its window
     "/savemessage",
+    "/profile bob",  # releases 3.15 to 3.18: each says it is off
+    "/myprofile",
+    "/setname Lisa",
+    "/verify 123456",
     "/history 10",
     "/dcc",
     "/downloads",

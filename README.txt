@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.14
+SIMPLE IRC CLIENT, version 3.18
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.14-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.18-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -45,14 +45,17 @@ IRCV3
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
     messages where you are talking. Control+F2, or /thread, shows a message
-    and its replies in a window. In settings there are twelve IRCv3
+    and its replies in a window. In settings there are seventeen IRCv3
     choices, each off until you switch it on and each on the tab it belongs
     with: fetch history when you join, show your messages as the server
     sends them back, send long and pasted messages as one message, replies
     (F2), reactions (Shift+F2), deleting your messages
-    (Control+Shift+Delete), say the server's warnings and notes, and follow
-    a channel the server renames (Window), say when someone is typing to you, and
-    count replies and reactions to your messages as mentions (Speech),
+    (Control+Shift+Delete), say the server's warnings and notes, follow
+    a channel the server renames, register nicknames the server's own way,
+    change your real name with /setname, and people's profiles with
+    Control+F12 (Window), say when someone is typing to you, count replies
+    and reactions to your messages as mentions, say when people sign in to
+    or out of their accounts, and say invites to other people (Speech),
     and let people see when you type and share where you have read up to
     with your other devices (Privacy).
 
@@ -162,6 +165,8 @@ network: one server
     message_actions.py   Replies, reactions and deleting messages, on the server.
     server_notes.py      The server's warnings and notes (IRCv3 FAIL, WARN and NOTE), in words.
     channel_rename.py    Following a channel the server renames (IRCv3).
+    account_registration.py  Registering the server's own way, and /verify (IRCv3).
+    profiles.py          People's profiles, such as pronouns and status (IRCv3 metadata).
     known_certificates.py Servers' own certificates you accepted, remembered.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     whois_info.py        A /whois answer gathered into one record, and read as lines.
@@ -185,8 +190,9 @@ ui: the window, and what you hear
     actions.py           Every action the program can do, said in words.
     actions_dialog.py    Control+K: finding an action by name, and doing it.
     network_choice.py    Choosing a network from the list, and a channel to start in.
-    register_dialog.py   /register: registering your nickname with NickServ.
-    whois_window.py      Control+I and /info: who someone is, in a window, with buttons.
+    register_dialog.py   /register: registering your nickname with NickServ, or the server.
+    whois_window.py      Control+I and /info: who someone is, in a window, with buttons;
+                         and Control+F12 and /profile: someone's profile.
     notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys.
     buffers_support.py   Separate windows for each server, channel and conversation.
@@ -290,7 +296,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.14-setup.exe
+                                                      and SimpleIRC-3.18-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

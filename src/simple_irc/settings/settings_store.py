@@ -168,6 +168,15 @@ class Settings:
     server_notes: bool = False
     # Release 3.13, Window tab: follow a channel the server renames (channel_rename.py, IRCv3).
     channel_renames: bool = False
+    # Releases 3.15 to 3.18 (IRCv3), all off at first. Window tab: register the server's own
+    # way (account_registration.py), /setname and others' real name changes, and profiles
+    # (profiles.py). Speech tab: people signing in to and out of their accounts, and
+    # invites to other people in your channels.
+    account_registration: bool = False
+    real_names: bool = False
+    profiles: bool = False
+    account_notices: bool = False
+    invite_notices: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()

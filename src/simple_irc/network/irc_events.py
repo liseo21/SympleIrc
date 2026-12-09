@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from simple_irc.network import account_registration
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_rename import rename_channel
 from simple_irc.network.channel_settings import LISTS
@@ -97,6 +98,13 @@ class EventHandler:
             "MARKREAD": self.on_markread,
             "REDACT": lambda message: self.conn.message_actions.on_redact(message),  # release 3.6
             "RENAME": self.on_rename,  # release 3.13
+            "REGISTER": self.on_registration,  # release 3.15 (account_registration.py)
+            "VERIFY": self.on_registration,
+            "SETNAME": self.on_setname,  # release 3.16
+            "ACCOUNT": self.on_account,  # release 3.17
+            "METADATA": self.on_metadata,  # release 3.18 (profiles.py)
+            "761": self.on_key_value,
+            "766": self.on_key_value,
             "352": self.on_who_reply,
             # The channel list (channel_list.py)
             "321": lambda message: self.conn.channel_list.on_start(),
@@ -188,6 +196,7 @@ class EventHandler:
                 conn.channel = found
             conn.pending_switch = None
         conn.bouncer.welcomed()  # soju's networks (release 2.9)
+        conn.profiles.subscribe()  # people's profiles, if switched on (release 3.18)
         conn.run_connect_commands()  # your lines for after connecting, before joining
         conn.regain_nick()
         for channel in conn.rejoin:
@@ -358,6 +367,16 @@ class EventHandler:
         if len(message.params) < 2:
             return
         nick, channel = message.nick, message.params[1]
+        if not self.is_me(message.params[0]):
+            # invite-notify (release 3.17): someone invited another person to a channel you are in.
+            if self.conn.frame.settings.invite_notices:
+                self.conn.add_message(
+                    f"{nick} invited {message.params[0]} to {channel}.",
+                    speak=True,
+                    skippable=True,
+                    place=channel,
+                )
+            return
         self.conn.add_message(
             nick + " invited you to " + channel + ". Type /join " + channel + " to go in.",
             speak=True,
@@ -579,12 +598,12 @@ class EventHandler:
         nick, new_nick = message.nick, message.params[0]
         conn.members.renamed(nick, new_nick)
         conn.rename_place(nick, new_nick)
+        conn.profiles.renamed(nick, new_nick)
         if self.is_me(nick):
             conn.nick = new_nick
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
-            channels = [key for key, here in conn.members.channels.items() if irc_lower(new_nick) in here]
-            hidden = conn.noise.hides_everywhere(channels, nick)
+            hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick)
             conn.add_message(
                 nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
             )
@@ -801,12 +820,20 @@ class EventHandler:
             conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
 
     def on_standard_reply(self, message: Message) -> None:
-        """FAIL, WARN or NOTE (server_notes.py). A failed delete is always said; the
-        rest only with "Say the server's warnings and notes" ticked (release 3.12)."""
-        if message.command == "FAIL" and message.param(0).upper() == "REDACT":
-            self.conn.message_actions.on_fail(message)  # release 3.6
-        elif self.conn.frame.settings.server_notes and message.params:
-            self.conn.add_message(describe_note(message.command, message.params), speak=True)
+        """FAIL, WARN or NOTE (server_notes.py). A failed delete is always said, and so
+        is a failure of something you just asked for: registering, /setname or a profile
+        (releases 3.15 to 3.18). The rest only with "Say the server's warnings and notes"
+        ticked (release 3.12)."""
+        conn = self.conn
+        failed = message.param(0).upper() if message.command == "FAIL" else ""
+        if failed == "REDACT":
+            conn.message_actions.on_fail(message)  # release 3.6
+        elif failed in ("REGISTER", "VERIFY"):
+            conn.add_message(account_registration.fail_line(failed, message.params), speak=True)
+        elif failed == "METADATA" and conn.profiles.on_fail(message.params):
+            return  # an answer: nothing set
+        elif failed in ("SETNAME", "METADATA") or (conn.frame.settings.server_notes and message.params):
+            conn.add_message(describe_note(message.command, message.params), speak=True)
 
     def on_rename(self, message: Message) -> None:
         """RENAME #old #new :reason: the server renamed a channel you are in (release 3.13,
@@ -824,6 +851,61 @@ class EventHandler:
         if said[-1:] not in ".!?":
             said += "."
         conn.add_message(said, speak=True, place=new)
+
+    def shared_channels(self, nick: str) -> list[str]:
+        """The channels you are in that nick is in too."""
+        return [key for key, here in self.conn.members.channels.items() if irc_lower(nick) in here]
+
+    def about_someone(self, nick: str, text: str) -> None:
+        """A line about someone you share a channel with, said like a nickname change."""
+        hidden = self.conn.noise.hides_everywhere(self.shared_channels(nick), nick)
+        self.conn.add_message(text, speak=True, skippable=True, hidden=hidden)
+
+    def on_registration(self, message: Message) -> None:
+        """REGISTER or VERIFY: the server's answer to registering (release 3.15)."""
+        found = account_registration.describe(message.command, message.params)
+        if found is None:
+            return
+        text, wants_code = found
+        self.conn.verifying = message.param(1) if wants_code else ""
+        self.conn.add_message(text, speak=True)
+
+    def on_setname(self, message: Message) -> None:
+        """SETNAME :real name: you or someone else changed their real name (release 3.16)."""
+        name = message.param(0)
+        if self.is_me(message.nick):
+            self.conn.add_message(f"Your real name is now: {name}", speak=True)
+        elif message.nick:
+            self.about_someone(message.nick, f"{message.nick} changed their real name to: {name}")
+
+    def on_account(self, message: Message) -> None:
+        """ACCOUNT name, or ACCOUNT *: someone signed in to or out of their account (release
+        3.17). Only sent with "Say when people sign in" ticked, as only then is it asked for."""
+        nick, account = message.nick, message.param(0)
+        if not nick or not account or self.is_me(nick):
+            return
+        if account == "*":
+            text = f"{nick} signed out of their account."
+        elif irc_lower(account) == irc_lower(nick):
+            text = f"{nick} signed in to their account."
+        else:
+            text = f"{nick} signed in, as the account {account}."
+        self.about_someone(nick, text)
+
+    def on_metadata(self, message: Message) -> None:
+        """METADATA target key visibility [value]: a profile changed (release 3.18)."""
+        if len(message.params) < 3:
+            return
+        value = message.params[3] if len(message.params) > 3 else ""
+        batched = bool(message.tags.get("batch"))
+        self.conn.profiles.on_change(message.params[0], message.params[1], value, batched)
+
+    def on_key_value(self, message: Message) -> None:
+        """761 you target key visibility :value, or 766 you target key :text (release 3.18)."""
+        if len(message.params) < 3:
+            return
+        value = message.params[4] if message.command == "761" and len(message.params) > 4 else ""
+        self.conn.profiles.on_value(message.params[1], message.params[2], value)
 
     def on_markread(self, message: Message) -> None:
         """MARKREAD place timestamp=...: where you have read up to, perhaps on another device."""

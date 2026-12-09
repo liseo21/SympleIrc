@@ -28,7 +28,18 @@ Asked for only if you switched them on in settings:
   draft/message-redaction  deleting your messages, and hearing when others are
                  deleted (Settings.redaction, message_actions.py, release 3.6)
   draft/channel-rename  a channel the server renames keeps its window and your
-                 choices (Settings.channel_renames, channel_rename.py, release 3.13)"""
+                 choices (Settings.channel_renames, channel_rename.py, release 3.13)
+  setname        change your real name while connected, and hear others change
+                 theirs (Settings.real_names, release 3.16)
+  account-notify people signing in to and out of their accounts
+                 (Settings.account_notices, release 3.17)
+  invite-notify  someone inviting another person to a channel you are in
+                 (Settings.invite_notices, release 3.17)
+  draft/metadata-2  people's profiles, such as pronouns and status
+                 (Settings.profiles, profiles.py, release 3.18)
+
+Account registration (release 3.15) needs nothing asked for: the server listing
+it is enough (account_registration.py)."""
 
 from __future__ import annotations
 
@@ -39,10 +50,12 @@ from simple_irc.network.bouncer import NETWORKS_CAP
 from simple_irc.network.channel_rename import CAPS as RENAME_CAPS
 from simple_irc.network.message_refs import REDACTION_CAPS
 from simple_irc.network.multiline import CAP as MULTILINE_CAP
+from simple_irc.network.profiles import CAPS as PROFILE_CAPS
 from simple_irc.network.sasl_login import SignInStage
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
+    from simple_irc.settings.settings_store import Settings
 
 CAP_TIMEOUT = 20  # seconds to wait for the server to answer before carrying on
 CORE = ("cap-notify", "server-time", "multi-prefix", "away-notify", "chghost", "message-tags", "batch")
@@ -52,6 +65,10 @@ ECHO = ("echo-message",)
 MULTILINE = (MULTILINE_CAP,)
 REDACTION = REDACTION_CAPS
 RENAME = RENAME_CAPS
+SETNAME = ("setname",)
+ACCOUNT_NOTIFY = ("account-notify",)
+INVITE_NOTIFY = ("invite-notify",)
+PROFILES = PROFILE_CAPS
 
 
 class Capabilities:
@@ -77,16 +94,7 @@ class Capabilities:
         settings = self.conn.frame.settings
         groups: list[tuple[str, ...]] = [(name,) for name in CORE]
         groups.append(CHATHISTORY)
-        if settings.echo_messages:
-            groups.append(ECHO)
-        if settings.read_markers:
-            groups.append(READ_MARKER)
-        if settings.multiline:
-            groups.append(MULTILINE)
-        if settings.redaction:
-            groups.append(REDACTION)
-        if settings.channel_renames:
-            groups.append(RENAME)
+        groups += [group for group, on in self.optional(settings) if on]
         if self.conn.bouncer.wants_networks_cap():
             groups.append((NETWORKS_CAP,))  # soju's networks (release 2.9)
         chosen = [self.choose(group) for group in groups]
@@ -107,6 +115,7 @@ class Capabilities:
         self.waiting = 0
         self.started = time.time()
         self.conn.multiline.forget()
+        self.conn.profiles.forget()
         self.conn.sign_in.start()
         self.conn.send_raw("CAP LS 302")
 
@@ -149,6 +158,8 @@ class Capabilities:
                     self.enabled.discard(name[1:].lower())
                 else:
                     self.enabled.add(name.lower())
+            if any(name.lower() in PROFILES for name in names) and self.conn.registered:
+                self.conn.profiles.subscribe()  # switched on while connected (release 3.18)
             self.conn.sign_in.acked([n.lower() for n in names])
             self.maybe_end()
         elif sub == "NAK":
@@ -190,14 +201,7 @@ class Capabilities:
         """Your settings changed: switch on or off what they decide, while connected."""
         if not self.conn.registered:
             return
-        settings = self.conn.frame.settings
-        for group, on in (
-            (ECHO, settings.echo_messages),
-            (READ_MARKER, settings.read_markers),
-            (MULTILINE, settings.multiline),
-            (REDACTION, settings.redaction),
-            (RENAME, settings.channel_renames),
-        ):
+        for group, on in self.optional(self.conn.frame.settings):
             name = self.choose(group)
             if name is None:
                 continue
@@ -205,6 +209,21 @@ class Capabilities:
                 self.request([name])
             elif not on and name in self.enabled:
                 self.request(["-" + name])
+
+    @staticmethod
+    def optional(settings: Settings) -> list[tuple[tuple[str, ...], bool]]:
+        """Each ability asked for only when a setting says so, and whether it does."""
+        return [
+            (ECHO, settings.echo_messages),
+            (READ_MARKER, settings.read_markers),
+            (MULTILINE, settings.multiline),
+            (REDACTION, settings.redaction),
+            (RENAME, settings.channel_renames),
+            (SETNAME, settings.real_names),
+            (ACCOUNT_NOTIFY, settings.account_notices),
+            (INVITE_NOTIFY, settings.invite_notices),
+            (PROFILES, settings.profiles),
+        ]
 
     def describe(self) -> str:
         """What is switched on, for /caps."""

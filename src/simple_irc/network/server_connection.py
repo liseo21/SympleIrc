@@ -45,6 +45,7 @@ from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.message_actions import MessageActions
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
+from simple_irc.network.profiles import Profiles
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.protocol.irc_protocol import (
@@ -350,6 +351,8 @@ class ServerConnection:
         self.caps = Capabilities(self)
         self.multiline = Multiline(self)  # messages of several lines as one (release 3.4)
         self.message_actions = MessageActions(self)  # replies, deleting, reactions (releases 3.5 to 3.7)
+        self.profiles = Profiles(self)  # people's pronouns, status and the like (release 3.18)
+        self.verifying = ""  # the account a registration code is wanted for (release 3.15)
         self.sign_in = SignIn(self)
         self.ctcp = CtcpResponder(self)
         self.dcc = Dcc(self)

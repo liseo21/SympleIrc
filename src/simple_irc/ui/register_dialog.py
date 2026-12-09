@@ -7,7 +7,11 @@ password, typed twice. They are sent to NickServ on the server you are in, as
 saved with that server, locked as any saved password is (secret.py), so the
 program signs you in by itself from the next time it connects. If the server's
 login name is blank and you have a different nickname now, the nickname you
-registered becomes the login name."""
+registered becomes the login name.
+
+Release 3.15: with "Register nicknames the server's own way" ticked, on a server
+that offers IRCv3 account registration, REGISTER is sent to the server instead
+(account_registration.py), and its answer is said in plain words."""
 
 from __future__ import annotations
 
@@ -16,6 +20,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.network import account_registration
 from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
@@ -122,14 +127,19 @@ def open_register(frame: MainFrame) -> None:
         dialog.Destroy()
         frame.input_box.SetFocus()
     nick = conn.nick
-    conn.send_raw(f"PRIVMSG NickServ :REGISTER {password} {email}")
+    own_way = account_registration.offered(conn)
+    if own_way:
+        conn.send_raw(account_registration.register_line(email, password))
+    else:
+        conn.send_raw(f"PRIVMSG NickServ :REGISTER {password} {email}")
     profile = conn.profile
     account = profile.account
     if not account and irc_lower(nick) != irc_lower(profile.nick):
         account = nick
     saved = frame.set_server_profile(replace(profile, account=account, password=password))
     frame.add_message(
-        f"Asked NickServ to register {nick}, with {email}. Its answer comes next. "
+        f"Asked {'the server' if own_way else 'NickServ'} to register {nick}, with {email}. "
+        "Its answer comes next. "
         + (
             "Your password is saved, so you are signed in by yourself from the next time you connect."
             if saved

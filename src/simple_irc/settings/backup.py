@@ -1,7 +1,7 @@
 """Backing up and restoring your settings (release 2.10).
 
-A backup is one zip file of your settings, sounds, scripts, script variables
-and spelling words, and your chat logs if you want them too. Saved passwords
+A backup is one zip file of your settings, sounds, scripts, script variables,
+spelling words and saved messages (release 3.14), and your chat logs if you want them too. Saved passwords
 are locked to your Windows account, so they would not work anywhere else:
 they are left out, and the backup's about.txt says so. So are commands sent
 after connecting, and channel passwords, when they are locked too (release 3.3).
@@ -23,7 +23,7 @@ from simple_irc.settings.chat_logs import LOGS
 from simple_irc.settings.paths import data_folder, write_safely
 
 SETTINGS = "settings.json"
-FILES = (SETTINGS, "script_vars.json", "spelling_words.txt")  # files kept as they are
+FILES = (SETTINGS, "script_vars.json", "spelling_words.txt", "saved_messages.json")  # kept as they are
 FOLDERS = ("sounds", "scripts")
 ABOUT = "about.txt"
 ABOUT_TEXT = (

@@ -17,7 +17,7 @@ without passwords in "channels". Whichever is locked is read first."""
 import json
 import shutil
 import uuid
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -162,7 +162,12 @@ class Settings:
     # messages and hearing others deleted, and reactions.
     replies: bool = False
     redaction: bool = False
+    reply_mentions: bool = False  # Speech tab, release 3.8: replies and reactions to you count as mentions
     reactions: bool = False
+    # Release 3.12, Window tab: say the server's FAIL, WARN and NOTE lines (server_notes.py).
+    server_notes: bool = False
+    # Release 3.13, Window tab: follow a channel the server renames (channel_rename.py, IRCv3).
+    channel_renames: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()
@@ -680,6 +685,34 @@ def with_place_speech(
     key = irc_lower(place)
     kept = tuple(item for item in current if (item[0], item[1]) != (server, key))
     return kept if mode == "all" else (*kept, (server, key, mode))[-MAX_PLACE_SPEECH:]
+
+
+def with_channel_renamed(settings: Settings, server: str, old: str, new: str) -> Settings:
+    """settings with channel old, on one server, called new instead (release 3.13):
+    in the server's saved channels, and in your speech, sounds and joins-and-leaves
+    choices for it. The same settings if none of them had it."""
+    key, new_key = irc_lower(old), irc_lower(new)
+
+    def moved(current: tuple[tuple[str, str, str], ...]) -> tuple[tuple[str, str, str], ...]:
+        if not any((item[0], item[1]) == (server, key) for item in current):
+            return current
+        kept = tuple(item for item in current if (item[0], item[1]) != (server, new_key))
+        return tuple((s, new_key, mode) if (s, p) == (server, key) else (s, p, mode) for s, p, mode in kept)
+
+    servers = []
+    for profile in settings.servers:
+        channels = parse_channel_keys(profile.channels)
+        if profile.id == server and any(irc_lower(name) == key for name, _ in channels):
+            renamed = [(new if irc_lower(name) == key else name, password) for name, password in channels]
+            profile = replace(profile, channels=channels_text(renamed))
+        servers.append(profile)
+    return replace(
+        settings,
+        servers=tuple(servers),
+        place_speech=moved(settings.place_speech),
+        place_sounds=moved(settings.place_sounds),
+        channel_noise=moved(settings.channel_noise),
+    )
 
 
 def save_settings(settings: Settings) -> bool:

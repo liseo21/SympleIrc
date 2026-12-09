@@ -174,6 +174,13 @@ HELP = (
     "and slash react and a reaction sends it. "
     "With deleting ticked, Control Shift Delete, or slash deletemessage, deletes your message, "
     "after asking. The Applications key in the message list gives a menu of these. "
+    "Control F2, or slash thread, shows the conversation a message belongs to: it and every reply, "
+    "oldest first, and Enter there replies to the one you are on. "
+    "Reacting again with the same reaction takes it back, as does slash unreact. "
+    "With replies and reactions counting as mentions, ticked on the Speech tab, they are spoken in "
+    "quiet mode and listed by Control M. The reply and reaction sounds can be chosen on the Sounds tab. "
+    "Control F11, or slash savemessage, saves the message you are on in the message list, or the newest, "
+    "to keep. Shift F11, or slash saved, lists your saved messages, to copy or remove. "
     "Slash help says all this again, and Control K finds any action by name."
 )
 
@@ -246,6 +253,10 @@ COMMANDS = (
     "reply",
     "react",
     "deletemessage",
+    "thread",
+    "unreact",
+    "savemessage",
+    "saved",
 )
 
 
@@ -740,6 +751,14 @@ class TypedCommands:
             frame.message_choice.react(argument)
         elif command == "deletemessage":
             frame.message_choice.delete(argument)
+        elif command == "thread":
+            frame.message_choice.thread()
+        elif command == "unreact":
+            frame.message_choice.unreact(argument)
+        elif command == "savemessage":
+            frame.saved.save()
+        elif command == "saved":
+            frame.saved.open()
         elif command == "channelnoise":
             self.channel_noise(argument)
         elif command == "missed":

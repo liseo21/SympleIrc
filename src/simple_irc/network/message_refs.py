@@ -18,6 +18,9 @@ from simple_irc.protocol.irc_protocol import irc_lower
 MSGID = "msgid"
 REPLY_TAGS = ("+draft/reply", "+reply")  # the draft name first: it is the one servers pass on today
 REACT_TAGS = ("+draft/react", "+react")
+UNREACT_TAGS = ("+draft/unreact", "+unreact")  # taking a reaction back (release 3.11)
+MAX_THREAD = 200  # messages shown in one conversation's window (release 3.10)
+MAX_DEPTH = 50  # replies to replies followed back, at most
 REDACTION_CAPS = ("draft/message-redaction", "message-redaction")
 KEPT = 2000  # messages remembered on each server
 SHORT = 60  # characters of a message said when naming it
@@ -31,6 +34,7 @@ class MessageRef:
     msgid: str
     text: str  # what it said, as shown
     own: bool = False  # you wrote it
+    reply_to: str = ""  # the ID of the message it replies to, if it is a reply (release 3.10)
 
     def short(self) -> str:
         """The start of what it said, for naming it."""
@@ -73,3 +77,20 @@ class MessageMemory:
 
     def forget(self, msgid: str) -> MessageRef | None:
         return self.by_id.pop(msgid, None)
+
+    def first_of(self, ref: MessageRef) -> str:
+        """The ID of the message a run of replies started with, as far back as is known."""
+        msgid = ref.msgid
+        for _ in range(MAX_DEPTH):
+            found = self.by_id.get(msgid)
+            if found is None or not found.reply_to or found.reply_to not in self.by_id:
+                return msgid
+            msgid = found.reply_to
+        return msgid
+
+    def thread(self, ref: MessageRef) -> list[MessageRef]:
+        """ref's conversation (release 3.10): the message it started with, and every reply
+        to it or to its replies that is remembered, oldest first."""
+        first = self.first_of(ref)
+        found = [kept for kept in self.by_id.values() if self.first_of(kept) == first]
+        return found[-MAX_THREAD:]

@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.7
+SIMPLE IRC CLIENT, version 3.14
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.7-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.14-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -26,7 +26,7 @@ SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
     holding WAV files named after the sounds: message.wav, mention.wav,
     private.wav, join.wav, leave.wav, connect.wav, disconnect.wav, notify.wav, sent.wav,
-    notice.wav, invite.wav, kicked.wav and dcc.wav. A pack
+    notice.wav, invite.wav, kicked.wav, dcc.wav, reply.wav and reaction.wav. A pack
     needs only the ones you want to change; the rest play the standard sound.
     The folder's name is the pack's name. Swap a file and it plays next time.
     F6, or /soundpack next, goes to the next pack. F7, or /sound join next,
@@ -44,12 +44,15 @@ IRCV3
     list shows everyone's ranks and who is away, and someone's address
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
-    messages where you are talking. In settings there are nine IRCv3
+    messages where you are talking. Control+F2, or /thread, shows a message
+    and its replies in a window. In settings there are twelve IRCv3
     choices, each off until you switch it on and each on the tab it belongs
     with: fetch history when you join, show your messages as the server
     sends them back, send long and pasted messages as one message, replies
-    (F2), reactions (Shift+F2) and deleting your messages
-    (Control+Shift+Delete) (Window), say when someone is typing to you (Speech),
+    (F2), reactions (Shift+F2), deleting your messages
+    (Control+Shift+Delete), say the server's warnings and notes, and follow
+    a channel the server renames (Window), say when someone is typing to you, and
+    count replies and reactions to your messages as mentions (Speech),
     and let people see when you type and share where you have read up to
     with your other devices (Privacy).
 
@@ -157,6 +160,8 @@ network: one server
     multiline.py         Long and pasted messages as one message (IRCv3 multiline).
     message_refs.py      Which message is which: each message's ID (IRCv3).
     message_actions.py   Replies, reactions and deleting messages, on the server.
+    server_notes.py      The server's warnings and notes (IRCv3 FAIL, WARN and NOTE), in words.
+    channel_rename.py    Following a channel the server renames (IRCv3).
     known_certificates.py Servers' own certificates you accepted, remembered.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     whois_info.py        A /whois answer gathered into one record, and read as lines.
@@ -193,6 +198,8 @@ ui: the window, and what you hear
     paste_lines.py       Pasting several lines, and Control+Enter to keep a line.
     message_choice.py    F2, Shift+F2, Control+Shift+Delete: the message to reply
                          to, react to or delete, and the message list's menu.
+    thread_window.py     Control+F2 and /thread: a message and its replies, in a window.
+    saved_window.py      Control+F11 and Shift+F11: saving messages, and the saved list.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.
     channel_settings_window.py  Control+R: the channel settings window.
@@ -212,6 +219,7 @@ ui: the window, and what you hear
 settings
     settings_store.py    Defaults, loading and saving, the list of servers.
     paths.py             Where your files are kept.
+    saved_messages.py    The messages you saved, kept in saved_messages.json.
     networks.py          The list of well-known networks: the one place to update them.
     sound_choices.py     Which sound each event plays, as kept in your settings.
     dcc_choices.py       The DCC tab's folder, ports and address, checked.
@@ -282,7 +290,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.7-setup.exe
+                                                      and SimpleIRC-3.14-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

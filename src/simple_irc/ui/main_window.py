@@ -40,6 +40,7 @@ from simple_irc.settings.settings_store import (
     load_settings,
     read_settings,
     save_settings,
+    with_channel_renamed,
     with_notify,
     with_place_speech,
 )
@@ -67,6 +68,7 @@ from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.review_buffer import ReviewBuffer
+from simple_irc.ui.saved_window import SavedMessages
 from simple_irc.ui.scripts_support import Scripting
 from simple_irc.ui.servers_support import ServerList
 from simple_irc.ui.settings_dialog import SettingsDialog
@@ -120,6 +122,7 @@ class MainFrame(wx.Frame):
         self.spelling = Spelling(self)  # Control+D: spelling in the typing box
         self.updates = UpdateCheck(self)  # telling you when a new version is out
         self.message_choice = MessageChoice(self)  # replying, reacting, deleting (releases 3.5 to 3.7)
+        self.saved = SavedMessages(self)  # Control+F11 and Shift+F11 (release 3.14)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -290,14 +293,21 @@ class MainFrame(wx.Frame):
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:
         """Play the sound for an event, at its pack's volume. place, a channel or conversation
-        on source, plays it the way /channelsound chose there: all, quiet, mentions or off."""
+        on source, plays it the way /channelsound chose there: all, quiet, mentions or off.
+        name may be several events, such as "reply|message": the first that has a sound
+        plays (release 3.9: the reply sound only once you choose one)."""
         if not self.settings.sounds:
             return
         settings = self.settings
+        path = None
+        for each in name.split("|"):
+            path = sounds.choose(each, settings.sound_pack, settings.event_sounds, self.sound_files)
+            if path:
+                name = each
+                break
         mode = place_sound(settings.place_sounds, source.profile.id, place) if source and place else "all"
         if mode == "off" or (mode == "mentions" and name not in LOUD_EVENTS):
             return
-        path = sounds.choose(name, settings.sound_pack, settings.event_sounds, self.sound_files)
         if path:
             percent = volume_of(settings.pack_volumes, sounds.pack_of(path))
             if mode == "quiet":
@@ -368,7 +378,11 @@ class MainFrame(wx.Frame):
 
     def replace_message(self, server: str, msgid: str, text: str) -> None:
         """Put text in place of a message wherever it is shown: in the message list
-        and in every window. Used when a message is deleted (release 3.6)."""
+        and in every window. Used when a message is deleted (release 3.6). Safe to
+        call from any thread: it waits its turn after the lines before it."""
+        wx.CallAfter(self.replace_now, server, msgid, text)
+
+    def replace_now(self, server: str, msgid: str, text: str) -> None:
         for buffer in [self.buffers.all, *self.buffers.others.values()]:
             buffer.replace(server, msgid, lambda when: self.with_time(text, when))
         for index, ref in enumerate(self.line_refs):
@@ -550,6 +564,27 @@ class MainFrame(wx.Frame):
         """A channel's settings are in, for Control+R's window (release 2.8). Safe to call
         from any thread."""
         wx.CallAfter(channel_settings_window.show, self, conn, state)
+
+    def channel_renamed(self, conn: ServerConnection, old: str, new: str) -> None:
+        """The server renamed a channel you are in (release 3.13). Safe to call from
+        any thread."""
+        wx.CallAfter(self.follow_rename, conn, old, new)
+
+    def follow_rename(self, conn: ServerConnection, old: str, new: str) -> None:
+        """Give the channel's window, and your saved choices for it, the new name."""
+        self.buffers.rename(conn.profile.id, old, new)
+        changed = with_channel_renamed(self.settings, conn.profile.id, old, new)
+        if changed == self.settings:
+            return
+        self.settings = changed
+        for each in self.connections:
+            found = next((p for p in changed.servers if p.id == each.profile.id), None)
+            if found is not None:
+                each.profile = found
+        if save_settings(changed):
+            self.add_message(f"Your saved choices for {old} now go with {new}.", speak=True)
+        else:
+            self.add_message(f"Your choices for {old} now go with {new}, but could not be saved.", speak=True)
 
     def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
         """A /whois answer for the who-is window has come (release 2.4). Safe to call

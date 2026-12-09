@@ -11,6 +11,11 @@ replies at once. /react (Shift+F2) offers a list of reactions, and /react and a
 reaction sends it. /deletemessage (Control+Shift+Delete) deletes your message,
 after asking. The Applications key in the message list gives a menu of these.
 
+/thread (Control+F2, release 3.10) shows the message's conversation: it and
+every reply to it, in a window, to read in order and reply from. Sending a
+reaction you already gave takes it back (release 3.11), as does /unreact.
+The menu also saves the message (saved_window.py, release 3.14).
+
 Each needs its box ticked on the Window tab of settings (message_actions.py
 says what each does on the server)."""
 
@@ -21,6 +26,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.network.message_refs import MessageRef
+from simple_irc.ui.thread_window import ThreadDialog
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -46,8 +52,10 @@ SETTINGS = {
 }
 MENU = (
     ("replies", "&Reply to this message\tF2", "/reply"),
+    ("replies", "Show the &conversation\tCtrl+F2", "/thread"),
     ("reactions", "Re&act to this message...\tShift+F2", "/react"),
     ("deleting", "&Delete my message...\tCtrl+Shift+Delete", "/deletemessage"),
+    ("saving", "&Save this message\tCtrl+F11", "/savemessage"),  # always there (release 3.14)
 )
 
 
@@ -62,9 +70,12 @@ class MessageChoice:
 
     def switched_on(self, feature: str) -> bool:
         settings = self.frame.settings
-        return {"replies": settings.replies, "reactions": settings.reactions, "deleting": settings.redaction}[
-            feature
-        ]
+        return {
+            "replies": settings.replies,
+            "reactions": settings.reactions,
+            "deleting": settings.redaction,
+            "saving": True,
+        }[feature]
 
     # ---- which message ----------------------------------------------------------
 
@@ -119,9 +130,11 @@ class MessageChoice:
                 self.say("No longer replying. What you send next is an ordinary message.")
             return
         found = self.ready("replies")
-        if found is None:
-            return
-        conn, ref = found
+        if found is not None:
+            self.reply_to(*found, argument)
+
+    def reply_to(self, conn: ServerConnection, ref: MessageRef, argument: str = "") -> None:
+        """Reply to ref: with argument, at once; otherwise with the next message you send."""
         place = conn.find_place(ref.place)
         if place is None:
             self.say(f"You are no longer in {ref.place}, so you cannot reply there.")
@@ -146,6 +159,24 @@ class MessageChoice:
         self.replying = None
         return ref
 
+    # ---- the conversation window (release 3.10) ------------------------------------
+
+    def thread(self) -> None:
+        """/thread: the conversation the message belongs to, in a window."""
+        found = self.ready("replies")
+        if found is None:
+            return
+        conn, ref = found
+        refs = conn.message_actions.memory.thread(ref)
+        if len(refs) < 2:
+            self.say(f"No replies to {ref.whose()} are known: {ref.short()}")
+            return
+        with ThreadDialog(self.frame, refs, ref) as dialog:
+            if dialog.ShowModal() != wx.ID_OK or dialog.chosen is None:
+                return
+            chosen = dialog.chosen
+        self.reply_to(conn, chosen)
+
     # ---- reactions (release 3.7) ---------------------------------------------------
 
     def react(self, argument: str) -> None:
@@ -158,9 +189,23 @@ class MessageChoice:
         if reaction:
             self.say(conn.message_actions.send_reaction(ref, reaction))
 
+    def unreact(self, argument: str) -> None:
+        """/unreact [reaction]: take back a reaction you gave (release 3.11), the latest if
+        you do not say which."""
+        found = self.ready("reactions")
+        if found is not None:
+            conn, ref = found
+            self.say(conn.message_actions.take_back(ref, argument))
+
     def choose_reaction(self, ref: MessageRef) -> str:
-        """Ask which reaction, from REACTIONS. "" if you cancel."""
-        names = [f"{name}: {emoji}" for name, emoji in REACTIONS]
+        """Ask which reaction, from REACTIONS. "" if you cancel. One you already gave is
+        marked: choosing it takes it back (release 3.11)."""
+        conn = self.frame.buffers.connection(ref.server)
+        names = [
+            f"{name}: {emoji}"
+            + (", yours, choose it to take it back" if conn and conn.message_actions.gave(ref, emoji) else "")
+            for name, emoji in REACTIONS
+        ]
         with wx.SingleChoiceDialog(
             self.frame, f"React to {ref.whose()}: {ref.short()}", "React", names
         ) as dialog:
@@ -195,7 +240,8 @@ class MessageChoice:
     # ---- the message list's menu ---------------------------------------------------
 
     def on_menu(self, event: wx.ContextMenuEvent) -> None:
-        """The Applications key in the message list: reply, react and delete, where switched on."""
+        """The Applications key in the message list: reply, react and delete, where switched
+        on, and save (release 3.14)."""
         items = [(label, command) for feature, label, command in MENU if self.switched_on(feature)]
         if not items:
             event.Skip()

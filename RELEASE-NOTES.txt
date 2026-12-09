@@ -27,6 +27,31 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.14
+
+- Control+F11, or /savemessage, saves the message you are on to keep.
+  Shift+F11, or /saved, lists them, to copy or remove. Also in the message
+  list's Applications key menu.
+- "Say the server's warnings and notes" (Window tab, Alt+S), off at first:
+  short lines a server sends when something failed, or with a warning or
+  note (IRCv3), are shown and spoken.
+- "Follow a channel when the server renames it" (Window tab, Alt+L), off at
+  first: a renamed channel keeps its window, people and your choices, and
+  you hear its new name (IRCv3).
+- A deleted message is now changed in the window at the right moment, which
+  could rarely upset the window before.
+
+NEW IN 3.11
+
+More for replies and reactions, each off at first:
+- "Replies and reactions to my messages count as mentions" (Speech tab,
+  Alt+R): heard in quiet mode, and listed by Control+M.
+- Sounds for someone replying or reacting to your message: choose them on the
+  Sounds tab, or put reply.wav and reaction.wav in a sound pack.
+- Control+F2, or /thread: a message and every reply to it, in a window,
+  oldest first. Enter replies to the one you are on.
+- Reacting again with the same reaction takes it back, as does /unreact.
+
 NEW IN 3.7
 
 Replying, reacting and deleting, on servers that give messages IDs (IRCv3).

@@ -33,9 +33,21 @@ EVENTS = (
     "invite",
     "kicked",
     "dcc",
+    "reply",
+    "reaction",
 )
-# Release 1.11's events, and what played for each before: "" for nothing.
-FALLBACK = {"sent": "", "notice": "message", "invite": "private", "kicked": "disconnect", "dcc": "private"}
+# Release 1.11's events, and what played for each before: "" for nothing. Release 3.9's
+# reply and reaction play nothing of their own until you choose a sound or a pack has one:
+# a reply to you plays the message sound, as before.
+FALLBACK = {
+    "sent": "",
+    "notice": "message",
+    "invite": "private",
+    "kicked": "disconnect",
+    "dcc": "private",
+    "reply": "",
+    "reaction": "",
+}
 STANDARD = "standard"
 OFF = "off"
 
@@ -61,6 +73,9 @@ EVENT_WORDS = {event: event for event in EVENTS} | {
     "kick": "kicked",
     "offer": "dcc",
     "file": "dcc",
+    "replies": "reply",
+    "reactions": "reaction",
+    "react": "reaction",
 }
 
 # How each event is said.
@@ -78,6 +93,8 @@ SPOKEN = {
     "invite": "Invite sound",
     "kicked": "Sound when you are kicked",
     "dcc": "File or direct chat offer sound",
+    "reply": "Sound when someone replies to your message",
+    "reaction": "Sound when someone reacts to your message",
 }
 
 MAX_NAME = 100  # longest pack name kept
@@ -185,7 +202,7 @@ def with_pack_volume(
 SOUND_MODES = ("all", "quiet", "mentions", "off")
 MAX_PLACE_SOUNDS = 500
 QUIET_SHARE = 50  # percent of the volume a quiet channel's sounds play at
-LOUD_EVENTS = ("mention", "private")  # what a "mentions" channel still plays
+LOUD_EVENTS = ("mention", "private", "reply", "reaction")  # what a "mentions" channel still plays
 
 
 def clean_place_sounds(raw: object) -> tuple[tuple[str, str, str], ...]:

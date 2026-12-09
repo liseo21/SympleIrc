@@ -26,7 +26,9 @@ Asked for only if you switched them on in settings:
   draft/multiline  long and pasted messages as one message (Settings.multiline,
                  multiline.py, release 3.4)
   draft/message-redaction  deleting your messages, and hearing when others are
-                 deleted (Settings.redaction, message_actions.py, release 3.6)"""
+                 deleted (Settings.redaction, message_actions.py, release 3.6)
+  draft/channel-rename  a channel the server renames keeps its window and your
+                 choices (Settings.channel_renames, channel_rename.py, release 3.13)"""
 
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ import time
 from typing import TYPE_CHECKING
 
 from simple_irc.network.bouncer import NETWORKS_CAP
+from simple_irc.network.channel_rename import CAPS as RENAME_CAPS
 from simple_irc.network.message_refs import REDACTION_CAPS
 from simple_irc.network.multiline import CAP as MULTILINE_CAP
 from simple_irc.network.sasl_login import SignInStage
@@ -48,6 +51,7 @@ READ_MARKER = ("read-marker", "draft/read-marker")
 ECHO = ("echo-message",)
 MULTILINE = (MULTILINE_CAP,)
 REDACTION = REDACTION_CAPS
+RENAME = RENAME_CAPS
 
 
 class Capabilities:
@@ -81,6 +85,8 @@ class Capabilities:
             groups.append(MULTILINE)
         if settings.redaction:
             groups.append(REDACTION)
+        if settings.channel_renames:
+            groups.append(RENAME)
         if self.conn.bouncer.wants_networks_cap():
             groups.append((NETWORKS_CAP,))  # soju's networks (release 2.9)
         chosen = [self.choose(group) for group in groups]
@@ -190,6 +196,7 @@ class Capabilities:
             (READ_MARKER, settings.read_markers),
             (MULTILINE, settings.multiline),
             (REDACTION, settings.redaction),
+            (RENAME, settings.channel_renames),
         ):
             name = self.choose(group)
             if name is None:

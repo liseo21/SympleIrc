@@ -30,6 +30,7 @@ from simple_irc.network.message_refs import (
     REACT_TAGS,
     REDACTION_CAPS,
     REPLY_TAGS,
+    UNREACT_TAGS,
     MessageMemory,
     MessageRef,
     escape_tag,
@@ -42,6 +43,7 @@ if TYPE_CHECKING:
     from simple_irc.protocol.message import Message
 
 MAX_REACTION = 30  # characters in a reaction you send
+MAX_GIVEN = 500  # your reactions remembered, so sending one again takes it back
 MAX_REASON = 200
 
 
@@ -53,6 +55,7 @@ class MessageActions:
     def __init__(self, conn: ServerConnection) -> None:
         self.conn = conn
         self.memory = MessageMemory()
+        self.given: dict[tuple[str, str], None] = {}  # (msgid, reaction) you reacted with (release 3.11)
 
     # ---- what can be used --------------------------------------------------------
 
@@ -75,9 +78,20 @@ class MessageActions:
         msgid = message.tags.get(MSGID, "")
         if not msgid or not place:
             return None
-        ref = MessageRef(self.conn.profile.id, place, nick, msgid, text, own)
+        reply_to = first_tag(message.tags, REPLY_TAGS)
+        ref = MessageRef(self.conn.profile.id, place, nick, msgid, text, own, reply_to)
         self.memory.keep(ref)
         return ref
+
+    def to_you(self, message: Message) -> bool:
+        """Whether message replies to, or reacts to, a message of yours (releases 3.8, 3.9).
+        Your messages are only known by their ID with echo on."""
+        found = self.memory.find(first_tag(message.tags, REPLY_TAGS))
+        return found is not None and found.own and not self.conn.events.is_me(message.nick)
+
+    def counts_as_mention(self, message: Message) -> bool:
+        """A reply or reaction to your message, with "count as mentions" ticked (release 3.8)."""
+        return self.conn.frame.settings.reply_mentions and self.to_you(message)
 
     def reply_note(self, message: Message) -> str:
         """ ", replying to Ann" for a message that replies to another, if you chose to
@@ -103,36 +117,80 @@ class MessageActions:
 
     # ---- reactions (release 3.7) ---------------------------------------------------
 
+    def gave(self, ref: MessageRef, reaction: str) -> bool:
+        """Whether you reacted to ref with reaction, and have not taken it back."""
+        return (ref.msgid, reaction) in self.given
+
+    def note_given(self, msgid: str, reaction: str, on: bool) -> None:
+        if on:
+            self.given[(msgid, reaction)] = None
+            while len(self.given) > MAX_GIVEN:
+                self.given.pop(next(iter(self.given)))
+        else:
+            self.given.pop((msgid, reaction), None)
+
     def send_reaction(self, ref: MessageRef, reaction: str) -> str:
-        """React to ref. Returns what to say: that it was sent, or why not."""
+        """React to ref, or take the reaction back if you already gave it (release 3.11).
+        Returns what to say: what was sent, or why nothing was."""
         reaction = " ".join(sendable(reaction).split())[:MAX_REACTION]
         if not reaction:
             return "Say what to react with, such as /react 👍"
+        if self.gave(ref, reaction):
+            return self.take_back(ref, reaction)
         tags = f"+draft/reply={escape_tag(ref.msgid)};+draft/react={escape_tag(reaction)}"
         self.conn.send_raw(f"@{tags} TAGMSG {ref.place}")
+        self.note_given(ref.msgid, reaction, True)
         return f"Reacted {reaction} to {ref.whose()}: {ref.short()}"
 
-    def on_reaction(self, message: Message) -> bool:
-        """A TAGMSG that reacts to a message. True if it was one (shown or not)."""
-        reaction = first_tag(message.tags, REACT_TAGS)
+    def take_back(self, ref: MessageRef, reaction: str = "") -> str:
+        """Take back a reaction you gave to ref (release 3.11): reaction, or the latest one."""
+        reaction = " ".join(sendable(reaction).split())[:MAX_REACTION]
         if not reaction:
+            yours = [given for msgid, given in self.given if msgid == ref.msgid]
+            if not yours:
+                return f"You have not reacted to {ref.whose()}: {ref.short()}"
+            reaction = yours[-1]
+        tags = f"+draft/reply={escape_tag(ref.msgid)};+draft/unreact={escape_tag(reaction)}"
+        self.conn.send_raw(f"@{tags} TAGMSG {ref.place}")
+        self.note_given(ref.msgid, reaction, False)
+        return f"Took back {reaction} from {ref.whose()}: {ref.short()}"
+
+    def on_reaction(self, message: Message) -> bool:
+        """A TAGMSG that reacts to a message, or takes a reaction back (release 3.11).
+        True if it was one (shown or not)."""
+        reaction = first_tag(message.tags, REACT_TAGS)
+        taken_back = first_tag(message.tags, UNREACT_TAGS)
+        if not (reaction or taken_back):
             return False
         conn = self.conn
         nick, target = message.nick, message.param(0)
+        msgid = first_tag(message.tags, REPLY_TAGS)
+        own = conn.events.is_me(nick)
+        if own and msgid:  # yours, echoed back, perhaps from another of your devices
+            self.note_given(msgid, reaction or taken_back, bool(reaction))
         if not conn.frame.settings.reactions or not target:
             return True
-        own = conn.events.is_me(nick)
         who = "You" if own else nick
-        found = self.memory.find(first_tag(message.tags, REPLY_TAGS))
+        found = self.memory.find(msgid)
         about = f"{found.whose()}: {found.short()}" if found else "an earlier message"
         if found and found.own and not own:
             about = f"your message: {found.short()}"
-        line = f"{who} reacted {reaction} to {about}"
-        if in_channel(target):
-            conn.add_message(conn.channel_label(target, line), speak=True, skippable=not own, place=target)
+        if reaction:
+            line = f"{who} reacted {reaction} to {about}"
         else:
-            place = target if own else nick
-            conn.add_message(line, speak=True, skippable=not own, place=conn.open_query(place))
+            line = f"{who} took back {taken_back} from {about}"
+        mention = bool(reaction) and self.counts_as_mention(message)  # release 3.8
+        sound = "reaction" if reaction and self.to_you(message) else None  # release 3.9
+        place = target if in_channel(target) else conn.open_query(target if own else nick)
+        conn.add_message(
+            conn.channel_label(target, line) if in_channel(target) else line,
+            speak=True,
+            chat=mention,
+            mention=mention,
+            sound=sound,
+            skippable=not (own or mention),
+            place=place,
+        )
         return True
 
     # ---- deleting (release 3.6) ----------------------------------------------------
@@ -177,7 +235,7 @@ class MessageActions:
 
     def on_fail(self, message: Message) -> None:
         """FAIL REDACT code ... description: a message could not be deleted. Other FAIL
-        lines are left unsaid, as before."""
+        lines are server_notes.py's (release 3.12)."""
         if message.param(0).upper() != "REDACT":
             return
         why = message.params[-1] if len(message.params) > 2 else "no reason given"

@@ -13,7 +13,7 @@ from simple_irc.network.message_refs import KEPT, MessageMemory, MessageRef, esc
 from simple_irc.protocol.message import Message
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, parse_key, refused
 from simple_irc.ui.message_choice import REACTIONS
-from test_window import WindowTestCase, settle
+from test_window import WindowTestCase, press, settle
 
 REDACT_CAP = "draft/message-redaction"
 
@@ -300,9 +300,11 @@ class WindowTests(WindowTestCase):
         self.assertEqual(
             labels,
             [
-                "&Reply to this message	F2",
-                "Re&act to this message...	Shift+F2",
-                "&Delete my message...	Ctrl+Shift+Delete",
+                "&Reply to this message\tF2",
+                "Show the &conversation\tCtrl+F2",
+                "Re&act to this message...\tShift+F2",
+                "&Delete my message...\tCtrl+Shift+Delete",
+                "&Save this message\tCtrl+F11",
             ],
         )
         self.assertIn("Replying to bob's message", self.speaker.spoken[-1])
@@ -326,6 +328,216 @@ class OffTests(WindowTestCase):
             self.frame.commands.handle(command)
             settle()
             self.assertIn(said, self.speaker.spoken[-1])
+
+
+# ---- releases 3.8 to 3.11 -------------------------------------------------------------
+
+
+def with_echo(**settings):
+    conn = connected(echo_messages=True, **settings)
+    conn.caps.enabled.add("echo-message")
+    conn.handle_line(f"@msgid=mine :{conn.nick}!u@h PRIVMSG #test :my news")
+    conn.frame.messages.clear()
+    return conn
+
+
+class MentionTests(unittest.TestCase):
+    """Release 3.8: replies and reactions to your messages count as mentions."""
+
+    def test_off_at_first(self):
+        conn = with_echo()
+        conn.handle_line("@msgid=n1;+draft/reply=mine :bob!u@h PRIVMSG #test :nice")
+        self.assertFalse(conn.frame.last().mention)
+        self.assertFalse(FakeFrame().settings.reply_mentions)
+
+    def test_a_reply_to_you_is_a_mention(self):
+        conn = with_echo(reply_mentions=True)
+        conn.handle_line("@msgid=n1;+draft/reply=mine :bob!u@h PRIVMSG #test :nice")
+        message = conn.frame.last()
+        self.assertTrue(message.mention)
+        self.assertFalse(message.skippable)
+
+    def test_a_reply_to_someone_else_is_not(self):
+        conn = with_echo(reply_mentions=True)
+        conn.handle_line("@msgid=c1 :carol!u@h PRIVMSG #test :hi")
+        conn.handle_line("@msgid=n2;+draft/reply=c1 :bob!u@h PRIVMSG #test :hey")
+        self.assertFalse(conn.frame.last().mention)
+
+    def test_a_reaction_to_you_is_a_mention(self):
+        conn = with_echo(reply_mentions=True, reactions=True)
+        conn.handle_line("@+draft/react=👍;+draft/reply=mine :bob!u@h TAGMSG #test")
+        message = conn.frame.last()
+        self.assertEqual(message.text, "bob reacted 👍 to your message: my news")
+        self.assertTrue(message.mention and message.chat, "so Control+M lists it")
+
+
+class SoundTests(unittest.TestCase):
+    """Release 3.9: the reply and reaction sounds."""
+
+    def test_the_events(self):
+        from simple_irc.settings.sound_choices import EVENT_WORDS, EVENTS, FALLBACK, SPOKEN
+        from simple_irc.ui.sounds import SOUND_NOTES
+
+        for event in ("reply", "reaction"):
+            self.assertIn(event, EVENTS)
+            self.assertEqual(FALLBACK[event], "", "nothing of its own until chosen")
+            self.assertIn(event, SPOKEN)
+            self.assertIn(event, SOUND_NOTES)
+        self.assertEqual(EVENT_WORDS["replies"], "reply")
+
+    def test_a_reply_to_you_asks_for_the_reply_sound_first(self):
+        conn = with_echo()
+        conn.handle_line("@msgid=s1;+draft/reply=mine :bob!u@h PRIVMSG #test :nice")
+        self.assertEqual(conn.frame.last().sound, "reply|message")
+        conn.handle_line("@msgid=s2 :bob!u@h PRIVMSG #test :plain")
+        self.assertEqual(conn.frame.last().sound, "message")
+
+    def test_a_reaction_to_you_plays_the_reaction_sound(self):
+        conn = with_echo(reactions=True)
+        conn.handle_line("@+draft/react=👍;+draft/reply=mine :bob!u@h TAGMSG #test")
+        self.assertEqual(conn.frame.last().sound, "reaction")
+        conn.handle_line("@+draft/react=👍;+draft/reply=other :bob!u@h TAGMSG #test")
+        self.assertIsNone(conn.frame.last().sound)
+
+
+class ThreadTests(unittest.TestCase):
+    """Release 3.10: a message and its replies."""
+
+    def test_a_thread_in_order(self):
+        memory = MessageMemory()
+        refs = [
+            MessageRef("s", "#t", "ann", "a", "tea?"),
+            MessageRef("s", "#t", "bob", "x", "unrelated"),
+            MessageRef("s", "#t", "bob", "b", "yes", reply_to="a"),
+            MessageRef("s", "#t", "me", "c", "me too", own=True, reply_to="b"),
+            MessageRef("s", "#t", "carol", "d", "no", reply_to="a"),
+        ]
+        for ref in refs:
+            memory.keep(ref)
+        self.assertEqual([r.msgid for r in memory.thread(refs[3])], ["a", "b", "c", "d"])
+        self.assertEqual([r.msgid for r in memory.thread(refs[1])], ["x"])
+
+    def test_the_lines(self):
+        from simple_irc.ui.thread_window import thread_lines
+
+        refs = [
+            MessageRef("s", "#t", "ann", "a", "tea?"),
+            MessageRef("s", "#t", "bob", "b", "yes", reply_to="a"),
+            MessageRef("s", "#t", "me", "c", "me too", own=True, reply_to="a"),
+        ]
+        self.assertEqual(thread_lines(refs), ["ann: tea?", "bob: yes", "You, replying to ann: me too"])
+
+    def test_replies_remember_what_they_answer(self):
+        conn = connected(replies=True)
+        conn.handle_line("@msgid=t2;+draft/reply=t1 :bob!u@h PRIVMSG #test :yes")
+        self.assertEqual(conn.frame.last().ref.reply_to, "t1")
+
+
+class TakeBackTests(unittest.TestCase):
+    """Release 3.11: taking a reaction back."""
+
+    def test_the_same_reaction_again_takes_it_back(self):
+        conn = connected(reactions=True)
+        ref = MessageRef(conn.profile.id, "#test", "bob", "r1", "news")
+        actions = conn.message_actions
+        actions.send_reaction(ref, "👍")
+        said = actions.send_reaction(ref, "👍")
+        self.assertEqual(conn.sent[-1], "@+draft/reply=r1;+draft/unreact=👍 TAGMSG #test")
+        self.assertEqual(said, "Took back 👍 from bob's message: news")
+        self.assertFalse(actions.gave(ref, "👍"))
+        actions.send_reaction(ref, "👍")
+        self.assertTrue(conn.sent[-1].endswith("+draft/react=👍 TAGMSG #test"), "given again")
+
+    def test_unreact_takes_back_the_latest(self):
+        conn = connected(reactions=True)
+        ref = MessageRef(conn.profile.id, "#test", "bob", "r1", "news")
+        actions = conn.message_actions
+        self.assertIn("You have not reacted", actions.take_back(ref))
+        actions.send_reaction(ref, "👍")
+        actions.send_reaction(ref, "🎉")
+        self.assertEqual(actions.take_back(ref), "Took back 🎉 from bob's message: news")
+
+    def test_hearing_someone_take_one_back(self):
+        conn = with_echo(reactions=True)
+        conn.handle_line("@+draft/unreact=👍;+draft/reply=mine :bob!u@h TAGMSG #test")
+        self.assertEqual(conn.frame.last().text, "bob took back 👍 from your message: my news")
+
+    def test_your_echoed_reaction_is_remembered(self):
+        conn = with_echo(reactions=True)
+        conn.handle_line(f"@+draft/react=🎉;+draft/reply=r9 :{conn.nick}!u@h TAGMSG #test")
+        ref = MessageRef(conn.profile.id, "#test", "bob", "r9", "x")
+        self.assertTrue(conn.message_actions.gave(ref, "🎉"))
+
+
+class ThreadWindowTests(WindowTestCase):
+    settings_changes = {"replies": True, "reactions": True}
+
+    def show_modal(self, dialog):
+        from simple_irc.ui.thread_window import ThreadDialog
+
+        if isinstance(dialog, ThreadDialog):
+            self.shown.append("ThreadDialog")
+            self.thread_lines = [
+                dialog.message_list.GetString(i) for i in range(dialog.message_list.GetCount())
+            ]
+            self.thread_title = dialog.GetTitle()
+            dialog.message_list.SetSelection(0)
+            press(dialog.reply_button)
+            return getattr(dialog, "ended", wx.ID_CANCEL)
+        return super().show_modal(dialog)
+
+    def test_thread_then_reply_from_it(self):
+        conn = self.sign_in()
+        conn.caps.enabled = {"message-tags"}
+        conn.handle_line("@msgid=a :bob!u@h PRIVMSG #test :tea?")
+        conn.handle_line("@msgid=b;+draft/reply=a :carol!u@h PRIVMSG #test :yes")
+        settle()
+        conn.sent.clear()
+        self.frame.commands.handle("/thread")
+        settle()
+        self.assertEqual(self.thread_lines, ["bob: tea?", "carol: yes"])
+        self.assertEqual(self.thread_title, "Conversation in #test, 2 messages")
+        self.assertIn("Replying to bob's message: tea?", self.speaker.spoken[-1])
+
+    def test_no_replies(self):
+        conn = self.sign_in()
+        conn.caps.enabled = {"message-tags"}
+        conn.handle_line("@msgid=a :bob!u@h PRIVMSG #test :alone")
+        settle()
+        self.frame.commands.handle("/thread")
+        settle()
+        self.assertIn("No replies", self.speaker.spoken[-1])
+        self.assertNotIn("ThreadDialog", self.shown)
+
+    def test_the_reaction_list_marks_yours(self):
+        conn = self.sign_in()
+        conn.caps.enabled = {"message-tags"}
+        conn.handle_line("@msgid=a :bob!u@h PRIVMSG #test :tea?")
+        settle()
+        self.frame.commands.handle("/react 👍")
+        with mock.patch.object(wx, "SingleChoiceDialog", wraps=wx.SingleChoiceDialog) as made:
+            self.frame.commands.handle("/react")  # the list, cancelled
+        names = made.call_args.args[3]
+        self.assertEqual(names[0], "thumbs up: 👍, yours, choose it to take it back")
+        self.assertEqual(names[1], "heart: ❤️")
+
+
+class SoundWindowTests(WindowTestCase):
+    def test_reply_sound_only_once_chosen(self):
+        from simple_irc.ui import sounds
+
+        played = []
+        self.frame.settings = replace(self.frame.settings, sounds=True)
+        self.frame.sound_files = sounds.make_sound_files()  # in the tests' own folder
+        with (
+            mock.patch.object(sounds, "play_file", side_effect=played.append),
+            mock.patch.object(sounds, "at_volume", lambda path, percent: path),
+        ):
+            self.frame.play_sound("reply|message")
+            self.assertTrue(played and played[-1].name.startswith("message"), played)
+            self.frame.settings = replace(self.frame.settings, event_sounds=(("reply", "standard"),))
+            self.frame.play_sound("reply|message")
+            self.assertTrue(played[-1].name.startswith("reply"), played)
 
 
 if __name__ == "__main__":

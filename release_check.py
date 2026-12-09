@@ -164,6 +164,7 @@ WAITS = {
     "/backup",
     "/restore",
     "/missed",
+    "/saved",  # Shift+F11, once something is saved (release 3.14)
 }
 TYPED = [
     "/help",
@@ -244,6 +245,10 @@ TYPED = [
     "/reply off",
     "/react",
     "/deletemessage",
+    "/thread",
+    "/unreact",
+    "/saved",  # before anything is saved, so it says so instead of opening its window
+    "/savemessage",
     "/history 10",
     "/dcc",
     "/downloads",

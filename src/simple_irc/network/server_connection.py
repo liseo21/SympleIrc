@@ -249,6 +249,10 @@ class Window(Protocol):
 
     def add_links(self, urls: list[str], nick: str, where: str, server: str) -> None: ...
 
+    def channel_renamed(self, conn: ServerConnection, old: str, new: str) -> None:
+        """The server renamed a channel you are in (release 3.13)."""
+        ...
+
     @property
     def active(self) -> ServerConnection | None: ...
 

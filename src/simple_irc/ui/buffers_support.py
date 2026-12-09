@@ -312,6 +312,21 @@ class Buffers:
     def in_status_window(self) -> bool:
         return self.enabled and self.shown != ALL and not self.shown[1]
 
+    def rename(self, server: str, old: str, new: str) -> None:
+        """A channel was renamed (release 3.13): its window keeps its place in the
+        list and its lines, under the new name."""
+        before, after = (server, irc_lower(old)), (server, irc_lower(new))
+        if before not in self.others or after in self.others:
+            return
+        self.others = {(after if key == before else key): buffer for key, buffer in self.others.items()}
+        buffer = self.others[after]
+        buffer.key, buffer.place = after, new
+        if self.shown == before:
+            self.shown = after
+        if self.synced == before:
+            self.synced = after
+        self.refresh_list()
+
     def forget(self, key: Key) -> None:
         """Close a window, and go to the one before it in the list."""
         keys = [b.key for b in self.ordered()]

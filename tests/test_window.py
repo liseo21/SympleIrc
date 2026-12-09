@@ -25,7 +25,15 @@ from simple_irc.protocol.links import LinkRecord
 from simple_irc.settings import settings_store
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, ServerProfile, Settings, validate_profile
-from simple_irc.ui import links_support, main_window, servers_support, sounds, speech, typed_commands
+from simple_irc.ui import (
+    links_support,
+    main_window,
+    saved_window,
+    servers_support,
+    sounds,
+    speech,
+    typed_commands,
+)
 from simple_irc.ui.links_dialog import LinksDialog
 from simple_irc.ui.names_dialog import NamesDialog
 from simple_irc.ui.server_dialog import ServerDialog
@@ -149,6 +157,7 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(sounds, "winsound", None),
             mock.patch.object(links_support, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(typed_commands, "copy_to_clipboard", side_effect=copy),
+            mock.patch.object(saved_window, "copy_to_clipboard", side_effect=copy),
             mock.patch("webbrowser.open", side_effect=lambda url: self.opened.append(url)),
             mock.patch("os.startfile", side_effect=lambda path: self.opened.append(str(path)), create=True),
             mock.patch("wx.MessageBox", side_effect=self.message_box),

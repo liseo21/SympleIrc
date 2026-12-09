@@ -150,6 +150,11 @@ class SettingsDialog(wx.Dialog):
         self.hear_typing_box = self.check(
             page, "Say when someone is &typing to you privately (IRCv3)", settings.hear_typing
         )
+        self.reply_mentions_box = self.check(
+            page,
+            "&Replies and reactions to my messages count as mentions (IRCv3, needs echo on the Window tab)",
+            settings.reply_mentions,
+        )
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
@@ -191,6 +196,7 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_box,
                 self.quiet_own_box,
                 self.hear_typing_box,
+                self.reply_mentions_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -272,6 +278,16 @@ class SettingsDialog(wx.Dialog):
             "Let me &delete my messages, and say when someone deletes one (Control+Shift+Delete, IRCv3)",
             settings.redaction,
         )
+        self.server_notes_box = self.check(
+            page,
+            "&Say the server's warnings and notes (IRCv3 FAIL, WARN and NOTE)",
+            settings.server_notes,
+        )
+        self.renames_box = self.check(
+            page,
+            "Fo&llow a channel when the server renames it (IRCv3)",
+            settings.channel_renames,
+        )
         self.whois_window_box = self.check(
             page,
             "Answer /&whois and Control+Shift+W in the who-is window, as Control+I does",
@@ -295,6 +311,8 @@ class SettingsDialog(wx.Dialog):
                 self.replies_box,
                 self.reactions_box,
                 self.redaction_box,
+                self.server_notes_box,
+                self.renames_box,
                 self.bouncers_box,
             ],
         )
@@ -914,7 +932,10 @@ class SettingsDialog(wx.Dialog):
             replies=self.replies_box.GetValue(),
             reactions=self.reactions_box.GetValue(),
             redaction=self.redaction_box.GetValue(),
+            server_notes=self.server_notes_box.GetValue(),
+            channel_renames=self.renames_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
+            reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),
             lock_more=self.lock_more_box.GetValue(),

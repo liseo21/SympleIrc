@@ -11,9 +11,12 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
+from simple_irc.network.channel_rename import rename_channel
 from simple_irc.network.channel_settings import LISTS
 from simple_irc.network.multiline import CAP as MULTILINE_CAP
 from simple_irc.network.sasl_login import SignInStage
+from simple_irc.network.server_notes import KINDS as NOTE_KINDS
+from simple_irc.network.server_notes import describe as describe_note
 from simple_irc.network.whois_info import WhoisInfo, how_long
 from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
 from simple_irc.protocol.message import Message
@@ -93,7 +96,7 @@ class EventHandler:
             "TAGMSG": self.on_tagmsg,
             "MARKREAD": self.on_markread,
             "REDACT": lambda message: self.conn.message_actions.on_redact(message),  # release 3.6
-            "FAIL": lambda message: self.conn.message_actions.on_fail(message),  # REDACT's (release 3.6)
+            "RENAME": self.on_rename,  # release 3.13
             "352": self.on_who_reply,
             # The channel list (channel_list.py)
             "321": lambda message: self.conn.channel_list.on_start(),
@@ -118,6 +121,8 @@ class EventHandler:
             self.table[number] = self.on_login_result
         for number in JOIN_FAILURES:
             self.table[number] = self.on_join_failure
+        for kind in NOTE_KINDS:  # FAIL, WARN and NOTE (releases 3.6 and 3.12)
+            self.table[kind] = self.on_standard_reply
 
     def handle(self, message: Message) -> None:
         nick = message.nick
@@ -634,7 +639,8 @@ class EventHandler:
         private = self.is_me(target)
         if not private and not conn.replaying:
             conn.noise.talked(target, nick)  # for /channelnoise recent
-        mention = private or conn.is_mention(text)
+        # A reply to your message counts too, if you chose that (release 3.8).
+        mention = private or conn.is_mention(text) or conn.message_actions.counts_as_mention(message)
         is_action = text.startswith("\x01ACTION ")
         note = conn.message_actions.reply_note(message)  # release 3.5
         if is_action:
@@ -649,6 +655,8 @@ class EventHandler:
             sound = "mention"
         else:
             sound = "message"
+        if conn.message_actions.to_you(message):
+            sound = "reply|" + sound  # the reply sound, if you chose one (release 3.9)
         channel = in_channel(target)
         place = None
         if private and nick and "." not in nick:
@@ -791,6 +799,31 @@ class EventHandler:
         remember(self.typing, key, time.monotonic())
         if not fresh and conn.frame.settings.hear_typing:
             conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
+
+    def on_standard_reply(self, message: Message) -> None:
+        """FAIL, WARN or NOTE (server_notes.py). A failed delete is always said; the
+        rest only with "Say the server's warnings and notes" ticked (release 3.12)."""
+        if message.command == "FAIL" and message.param(0).upper() == "REDACT":
+            self.conn.message_actions.on_fail(message)  # release 3.6
+        elif self.conn.frame.settings.server_notes and message.params:
+            self.conn.add_message(describe_note(message.command, message.params), speak=True)
+
+    def on_rename(self, message: Message) -> None:
+        """RENAME #old #new :reason: the server renamed a channel you are in (release 3.13,
+        channel_rename.py). Only sent when "Follow a channel when the server renames it"
+        is ticked, as the program only asks for it then."""
+        if len(message.params) < 2 or not in_channel(message.params[1]):
+            return
+        conn = self.conn
+        old, new, reason = message.params[0], message.params[1], message.param(2)
+        if irc_lower(old) not in [irc_lower(c) for c in conn.joined]:
+            return  # not a channel you are in
+        rename_channel(conn, old, new)
+        conn.frame.channel_renamed(conn, old, new)  # its window, and your saved choices
+        said = f"{old} is now called {new}" + (f", because: {reason}" if reason else "")
+        if said[-1:] not in ".!?":
+            said += "."
+        conn.add_message(said, speak=True, place=new)
 
     def on_markread(self, message: Message) -> None:
         """MARKREAD place timestamp=...: where you have read up to, perhaps on another device."""

@@ -115,6 +115,9 @@ class FakeFrame:
     def replace_message(self, server, msgid, text):
         self.replaced = [*getattr(self, "replaced", []), (server, msgid, text)]
 
+    def channel_renamed(self, conn, old, new):
+        self.renamed = [*getattr(self, "renamed", []), (old, new)]
+
     def add_links(self, urls, nick, where, server):
         self.links.append((urls, nick, where, server))
 

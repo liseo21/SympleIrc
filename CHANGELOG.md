@@ -1520,15 +1520,120 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 8 December 2026, and every item passed.
 
+### Version 3.8: replies and reactions to you count as mentions
+
+You asked for all four of the next ideas. They are built together, as one release, 3.11, each with its own checklist.
+
+- **"Replies and reactions to my messages count as mentions"** on the Speech tab (Alt+R), off at first. A reply or reaction to a message of yours is then spoken in quiet mode, plays the mention sound, is listed by Control+M and goes in notifications.
+- The program knows a message is yours by its ID, which comes with echo, so "Show your messages as the server sends them back" (Window tab, Alt+H) must be ticked too.
+- 1154 automatic tests, 18 of them new (in test_message_actions.py), for all four versions.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab: "Replies and reactions to my messages count as mentions" (Alt+R) is there and off. Tick it; on the Window tab tick echo (Alt+H), replies (Alt+R) and reactions (Alt+A). OK.
+- [x] Switch quiet mode on. On irc.ergo.chat, send a message, and have someone reply to it: you still hear the reply, and Control+M lists it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.9: sounds for replies and reactions
+
+- Two new sounds, **"Sound when someone replies to your message"** and **"Sound when someone reacts to your message"**, on the Sounds tab and in /sound (/sound reply, /sound reaction). A pack can have reply.wav and reaction.wav.
+- Like the sounds 1.11 added, they play nothing different until you choose one or a pack has one: a reply to you plays the message sound, as before, and a reaction plays nothing.
+- A channel set to "only mentions" with Control+F6 still plays them.
+
+**Your checklist**
+
+- [x] Control+comma, Sounds tab: in Events, "Sound when someone replies to your message" and "Sound when someone reacts to your message" are there, each playing as you move to it.
+- [x] Choose the standard sound for both, OK. Have someone reply to your message, then react to it: you hear the reply sound, then the reaction sound.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.10: following a conversation
+
+- **Control+F2, or /thread**, opens a window with the message you are on (or the newest where you are typing), and every reply to it or to its replies, oldest first. Each line says whom it answers, when that is not the line just before it: "You, replying to ann: me too".
+- **Enter, or Reply (Alt+R)**, replies to the message you are on in it; Escape closes it. It is also on the message list's menu, "Show the conversation".
+- It needs replies ticked, and shows what the program has seen since it started (the last 2000 messages on each server).
+
+**Your checklist**
+
+- [x] On irc.ergo.chat with replies ticked, after a message and a couple of replies to it, go to one of them in the message list and press Control+F2: a window "Conversation in" the channel opens, listing them oldest first.
+- [x] Arrow to one and press Enter: the window closes and you hear "Replying to" that message. Type and Enter sends the reply.
+- [x] Control+F2 on a message nobody replied to: you hear "No replies".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.11: taking back a reaction
+
+- Reacting again with a reaction you already gave **takes it back** (a +draft/unreact tag), and you hear "Took back 👍 from bob's message". In the list Shift+F2 offers, yours say "yours, choose it to take it back".
+- **/unreact** takes back your latest reaction to the message, and /unreact and a reaction that one.
+- When someone takes theirs back you hear "bob took back 👍 from your message".
+- Your reactions are remembered while the program runs, including ones you sent from another device, when echo is on.
+
+**Your checklist**
+
+- [x] With reactions ticked, Shift+F2 on a message and choose thumbs up. Shift+F2 again: thumbs up now says "yours, choose it to take it back". Choose it: you hear "Took back".
+- [x] React with /react 🎉, then type /unreact: you hear that you took back 🎉.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.12: the server's warnings and notes
+
+You asked for all three of the next ideas. They are built together, as one release, 3.14, each with its own checklist.
+
+- **"Say the server's warnings and notes"** on the Window tab (Alt+S), off at first. Newer servers send short lines when something could not be done (FAIL), or with a warning (WARN) or a note (NOTE), naming the command it is about. They were left unsaid; with the box ticked they are shown and spoken in plain words, such as "The server could not do NICK: That nickname is reserved."
+- A failed delete (3.6) is still always said, once.
+- **Also fixed:** a deleted message was changed in the window from the network's thread, instead of waiting its turn on the window's own thread like every other line. That could rarely upset the window. It now waits its turn.
+- 1174 automatic tests, 20 of them new (in test_notes_renames_saved.py), for all three versions.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Say the server's warnings and notes" (Alt+S) is there and off. Tick it, OK.
+- [x] On irc.ergo.chat, join a new channel of your own (/join #a-new-name-of-yours), then type /quote RENAME #a-new-name-of-yours #ergo: as #ergo is taken, you hear "The server could not do RENAME" and why. (Most refusals still come the old way, as "Server message".)
+- [x] Untick it, OK, and do the same: you hear nothing, as before.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.13: when a server renames a channel
+
+- **"Follow a channel when the server renames it"** on the Window tab (Alt+L), off at first. The program then asks the server for channel-rename (IRCv3).
+- When a channel you are in is renamed, you hear "#old is now called #new" and the reason. You are still in it, with its people, topic, unread messages and window (in the same place in the Windows list), all under the new name.
+- Your saved channels for that server, and your speech (/speak), sounds (Control+F6) and joins-and-leaves (Control+E) choices for it, move to the new name, keeping its password, and you hear "Your saved choices for #old now go with #new."
+- Off, the server makes it look as if you left the old channel and joined the new one, as before.
+
+**Your checklist**
+
+- [x] Control+comma, Window tab: "Follow a channel when the server renames it" (Alt+L) is there and off. Tick it, OK.
+- [x] On irc.ergo.chat, make a channel of your own (/join #a-new-name-of-yours), then rename it with /quote RENAME #a-new-name-of-yours #another-name-of-yours: you hear it is now called the new name, and you can still talk there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.14: saved messages
+
+- **Control+F11, or /savemessage**, saves the line you are on in the message list, or from the typing box the newest line, to a list kept between visits. You hear "Saved" and the start of it. Saving the same one twice says it is already saved. It is also in the message list's Applications key menu, "Save this message", which is now always there.
+- **Shift+F11, or /saved**, lists them, newest first, each with where it was and when you saved it. Copy (Alt+C, or Enter) and Remove (Alt+R, or Delete); Escape closes it.
+- They are kept in saved_messages.json, in the SimpleIRC folder, and go into a backup with your settings.
+- Nothing changes until you press the key, so it needs no setting.
+
+**Your checklist**
+
+- [x] Alt+M, go to a message, press Control+F11: you hear "Saved" and the message. Press it again: you hear it is already saved.
+- [x] From the typing box, press Shift+F11: the saved messages window opens on that message, with where it was and when.
+- [x] Press Enter: the window closes, you hear "Copied", and Control+V in the typing box pastes it.
+- [x] Shift+F11, then Delete: it is removed. With nothing left the window closes; Shift+F11 then says you have no saved messages.
+- [x] Alt+M, Applications key: "Save this message" is in the menu.
+- [x] Close the program and open it again: a message you saved is still in Shift+F11's list.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.7, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.7 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.14 you have, braille included.
 
-## Quick reference for version 3.7
+## Quick reference for version 3.14
 
 ### Keys
 
@@ -1539,8 +1644,8 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions.
-  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions.
+  Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
@@ -1571,7 +1676,8 @@ You asked for replies, typing notices, deleting and reactions. Typing notices we
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
-- F2: reply to the message you are on, or the newest here. Shift+F2: react to it. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
+- F2: reply to the message you are on, or the newest here. Shift+F2: react to it, or take your reaction back. Control+F2: its conversation, with every reply. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
+- Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy or remove.
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.
 - F4: who on your friends list is online.
@@ -1637,7 +1743,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /soundvolume [up, down or 10 to 200]: the volume of the pack in use
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
-- /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /deletemessage [reason]: delete yours
+- /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
+- /savemessage: save the message you are on. /saved: your saved messages
 - /sound [sound] [pack name, standard, off, pack or next]: /sound alone says every sound
 
 ### Files, all inside the SimpleIRC folder in AppData (not the program folder)
@@ -1649,4 +1756,5 @@ Every key above has a command that does the same; these are the ones for keys:
 - scripts: your .mrc scripts, plus example.txt
 - logs: your chat logs, if you switched them on in settings
 - script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)
+- saved_messages.json: the messages you saved with Control+F11
 - Files you receive go in Downloads\SimpleIRC instead, so they are easy to find.

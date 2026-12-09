@@ -51,6 +51,9 @@ SOUND_NOTES = {
     "invite": [(659, 80), (784, 80), (988, 120)],  # up, come in
     "kicked": [(392, 120), (311, 200)],  # down, and out
     "dcc": [(988, 60), (0, 50), (1319, 90)],  # something on offer
+    # Release 3.9. These too play only once you choose them.
+    "reply": [(784, 70), (1047, 70), (784, 110)],  # up and back: an answer
+    "reaction": [(1175, 50), (1568, 80)],  # a quick bright pip
 }
 
 

@@ -239,6 +239,33 @@ In the message list, the Applications key gives a menu of the three.
 
 **Your checklists:** in the CHANGELOG, versions 3.5, 3.6 and 3.7.
 
+## Versions 3.8 to 3.11: more for replies and reactions
+
+**Done**, 8 December 2026, as one release (3.11), and confirmed by you with NVDA on 9 December 2026. You asked for all four ideas.
+
+**What you get:** each off at first, or silent until you choose it.
+- 3.8: "Replies and reactions to my messages count as mentions" (Speech tab, Alt+R).
+- 3.9: sounds for someone replying or reacting to your message (Sounds tab, reply.wav and reaction.wav).
+- 3.10: Control+F2 or /thread, a message and its replies in a window, to reply from.
+- 3.11: reacting again with the same reaction takes it back, as does /unreact.
+
+**Your checklists:** in the CHANGELOG, versions 3.8 to 3.11.
+
+---
+
+## Versions 3.12 to 3.14: server notes, channel renames, saved messages
+
+**Done**, 9 December 2026, as one release (3.14), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.12: "Say the server's warnings and notes" (Window tab, Alt+S). Some servers send short lines saying something failed, or a warning or note (IRCv3 FAIL, WARN and NOTE). They are hidden now; with the box ticked, they are shown and spoken.
+- 3.13: "Follow a channel when the server renames it" (Window tab, Alt+L). When a server renames a channel you are in, it keeps its window, people, unread messages and your choices for it, and you hear the new name. Your saved channels for the server get the new name too. Off, the server makes it look like you left the old channel and joined the new one, as before.
+- 3.14: Control+F11, or /savemessage, saves the message you are on in the message list (or the newest one) to a list kept between visits. Shift+F11, or /saved, opens that list, to read, copy (Alt+C) or remove (Alt+R or Delete). It is also in the message list's Applications key menu. Nothing changes until you press the key, so it needs no setting.
+
+**Also fixed:** a deleted message was changed in the window from the network's thread instead of the window's own one, which could rarely upset the window. It now waits its turn, like every other line.
+
+**Your checklists:** in the CHANGELOG, versions 3.12 to 3.14.
+
 ---
 
 ## The order, and why

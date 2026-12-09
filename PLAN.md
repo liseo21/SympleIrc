@@ -282,6 +282,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.19 to 3.21: bots, channel context, notes on saved messages
+
+**Done**, 9 December 2026, as one release (3.21), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.19: "Say (bot) after a bot's name" (Speech tab, Alt+O), off at first. Bots' messages say "(bot)", and the people list says "bot", on servers that mark them (IRCv3).
+- 3.20: "Say which channel a private message is about" (Speech tab, Alt+U), off at first: "Private message from bob, about #python", when the sender's program says (IRCv3).
+- 3.21: in Shift+F11's saved messages, Note (Alt+N) adds your own note to one, and Find (Alt+F) shows only the ones with the words you type.
+
+**Your checklists:** in the CHANGELOG, versions 3.19 to 3.21.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

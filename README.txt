@@ -1,9 +1,9 @@
-SIMPLE IRC CLIENT, version 3.18
+SIMPLE IRC CLIENT, version 3.21
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
 HOW TO RUN IT
-The easy way: run SimpleIRC-3.18-setup.exe, which installs the program and puts
+The easy way: run SimpleIRC-3.21-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
 USER-GUIDE.txt explains how to use the program.
@@ -45,7 +45,7 @@ IRCV3
     changing no longer looks like them leaving and coming back.
     /caps says what is switched on. F9, or /history, asks for the latest
     messages where you are talking. Control+F2, or /thread, shows a message
-    and its replies in a window. In settings there are seventeen IRCv3
+    and its replies in a window. In settings there are nineteen IRCv3
     choices, each off until you switch it on and each on the tab it belongs
     with: fetch history when you join, show your messages as the server
     sends them back, send long and pasted messages as one message, replies
@@ -55,7 +55,9 @@ IRCV3
     change your real name with /setname, and people's profiles with
     Control+F12 (Window), say when someone is typing to you, count replies
     and reactions to your messages as mentions, say when people sign in to
-    or out of their accounts, and say invites to other people (Speech),
+    or out of their accounts, say invites to other people, say "(bot)"
+    after a bot's name, and say which channel a private message is about
+    (Speech),
     and let people see when you type and share where you have read up to
     with your other devices (Privacy).
 
@@ -296,7 +298,7 @@ BUILDING THE RELEASE
     .venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-3.18-setup.exe
+                                                      and SimpleIRC-3.21-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 

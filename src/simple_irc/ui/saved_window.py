@@ -6,10 +6,15 @@ visits (saved_messages.py). It is also in the message list's Applications key
 menu. Shift+F11, or /saved, opens the list, newest first: Copy (Alt+C, or
 Enter) puts the message you are on on the clipboard, and Remove (Alt+R, or
 Delete) takes it off the list. Nothing is said aloud into the message list, so
-saving twice from the typing box saves the same line, not the word "Saved"."""
+saving twice from the typing box saves the same line, not the word "Saved".
+
+Release 3.21: Note (Alt+N) gives the message you are on a note of your own, read
+with it in the list, and Find (Alt+F), after the list, shows only the messages
+whose words, note or place have what you type."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -33,6 +38,8 @@ def short(text: str) -> str:
 def list_line(item: SavedMessage) -> str:
     """How a saved message reads in the list: the message first, then where and when."""
     line = item.text
+    if item.note:
+        line += f", note: {item.note}"
     if item.where:
         line += f", in {item.where}"
     if item.saved:
@@ -40,38 +47,65 @@ def list_line(item: SavedMessage) -> str:
     return line
 
 
+def matches(item: SavedMessage, words: str) -> bool:
+    """Whether every word typed in Find is in the message, its note or where it was."""
+    found = f"{item.text} {item.note} {item.where}".lower()
+    return all(word in found for word in words.lower().split())
+
+
 class SavedDialog(wx.Dialog):
-    """The saved messages, newest first. Removing one saves the list at once."""
+    """The saved messages, newest first. Removing one, or changing its note, saves the
+    list at once."""
 
     def __init__(self, parent: wx.Window, items: list[SavedMessage]) -> None:
         super().__init__(parent, title=self.title_for(len(items)))
-        self.items = list(reversed(items))  # newest first, as shown
-        self.problem = False  # removing could not be saved
+        self.items = list(reversed(items))  # newest first, every one
+        self.shown: list[int] = []  # which of them the list shows, after Find
+        self.problem = False  # a change could not be saved
 
         label = wx.StaticText(self, label="&Saved messages, newest first")
         self.saved_list = wx.ListBox(self, name="Saved messages", size=(520, 300))
-        self.saved_list.Set([list_line(item) for item in self.items])
-        if self.items:
-            self.saved_list.SetSelection(0)
+        find_label = wx.StaticText(self, label="&Find in them")
+        self.find_box = wx.TextCtrl(self, name="Find in them")
         self.copy_button = wx.Button(self, label="&Copy")
+        self.note_button = wx.Button(self, label="&Note...")
         self.remove_button = wx.Button(self, label="&Remove")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         self.copy_button.SetDefault()  # Enter copies the message you are on
         self.copy_button.Bind(wx.EVT_BUTTON, lambda event: self.copy())
+        self.note_button.Bind(wx.EVT_BUTTON, lambda event: self.edit_note())
         self.remove_button.Bind(wx.EVT_BUTTON, lambda event: self.remove())
         self.saved_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.copy())
         self.saved_list.Bind(wx.EVT_KEY_DOWN, self.on_key)
+        self.find_box.Bind(wx.EVT_TEXT, lambda event: self.fill())
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        buttons.Add(self.copy_button, 0, wx.RIGHT, 8)
-        buttons.Add(self.remove_button, 0, wx.RIGHT, 8)
+        for button in (self.copy_button, self.note_button, self.remove_button):
+            buttons.Add(button, 0, wx.RIGHT, 8)
         buttons.Add(self.close_button, 0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         sizer.Add(self.saved_list, 1, wx.EXPAND | wx.ALL, 10)
+        sizer.Add(find_label, 0, wx.LEFT | wx.RIGHT, 10)
+        sizer.Add(self.find_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.SetSizerAndFit(sizer)
+        self.fill()
         self.saved_list.SetFocus()
+
+    def fill(self, chosen: int | None = None) -> None:
+        """Show the messages Find matches, on the one at index chosen of self.items if
+        it is shown, else the first."""
+        words = self.find_box.GetValue()
+        self.shown = [index for index, item in enumerate(self.items) if matches(item, words)]
+        self.saved_list.Set([list_line(self.items[index]) for index in self.shown])
+        if self.shown:
+            self.saved_list.SetSelection(self.shown.index(chosen) if chosen in self.shown else 0)
+
+    def chosen(self) -> int | None:
+        """The index in self.items of the message you are on, or None."""
+        index = self.saved_list.GetSelection()
+        return self.shown[index] if 0 <= index < len(self.shown) else None
 
     @staticmethod
     def title_for(count: int) -> str:
@@ -84,27 +118,56 @@ class SavedDialog(wx.Dialog):
             event.Skip()
 
     def copy(self) -> None:
-        index = self.saved_list.GetSelection()
-        if index == wx.NOT_FOUND:
+        index = self.chosen()
+        if index is None:
             return
         if copy_to_clipboard(self.items[index].text):
             self.EndModal(wx.ID_OK)  # the main window says it was copied
         else:
             wx.MessageBox("The clipboard is busy. Try again.", "Saved messages", wx.OK, self)
 
-    def remove(self) -> None:
-        index = self.saved_list.GetSelection()
-        if index == wx.NOT_FOUND:
-            return
-        del self.items[index]
-        self.saved_list.Delete(index)
+    def store(self) -> None:
         if not saved_messages.store(list(reversed(self.items))):
             self.problem = True
+
+    def remove(self) -> None:
+        index = self.chosen()
+        if index is None:
+            return
+        position = self.saved_list.GetSelection()
+        del self.items[index]
+        self.store()
         self.SetTitle(self.title_for(len(self.items)))
-        if self.items:
-            self.saved_list.SetSelection(min(index, len(self.items) - 1))
-        else:
+        if not self.items:
             self.EndModal(wx.ID_CANCEL)  # nothing left to show
+            return
+        self.fill()
+        if self.shown:
+            self.saved_list.SetSelection(min(position, len(self.shown) - 1))
+
+    def ask_note(self, note: str) -> str | None:
+        """Asks for the note. None if cancelled."""
+        dialog = wx.TextEntryDialog(
+            self, "Your note for this message. Leave it empty to take the note away.", "Note", note
+        )
+        try:
+            return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+
+    def edit_note(self) -> None:
+        """Note... (Alt+N): give the message you are on a note, change it, or take it away."""
+        index = self.chosen()
+        if index is None:
+            return
+        note = self.ask_note(self.items[index].note)
+        if note is not None:
+            self.items[index] = replace(
+                self.items[index], note=" ".join(note.split())[: saved_messages.MAX_NOTE]
+            )
+            self.store()
+            self.fill(index)
+        self.saved_list.SetFocus()
 
 
 class SavedMessages:
@@ -174,6 +237,6 @@ class SavedMessages:
         problem = dialog.problem
         dialog.Destroy()
         if problem:
-            self.say("Your saved messages could not be saved after removing one.")
+            self.say("Your saved messages could not be saved after changing them.")
         elif copied:
             self.say("Copied.")

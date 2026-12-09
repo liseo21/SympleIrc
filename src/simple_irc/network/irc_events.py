@@ -33,6 +33,8 @@ if TYPE_CHECKING:
 IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG", "REDACT"})
 HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
+BOT_TAGS = ("bot", "draft/bot")  # the server marks a bot's messages (release 3.19)
+CONTEXT_TAGS = ("+draft/channel-context", "+channel-context")  # release 3.20
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
 
@@ -147,6 +149,8 @@ class EventHandler:
                 self.batches[message.tags["batch"]] = (batch[0], batch[1], batch[2] + 1)
         if message.command in ("PRIVMSG", "NOTICE") and not is_znc_marker(message.prefix):
             self.conn.bouncer.counted()  # older ZNC's playback (release 2.9)
+        if nick and any(tag in message.tags for tag in BOT_TAGS):
+            self.conn.members.set_bot(nick)  # release 3.19
         handler = self.table.get(message.command)
         if handler is not None:
             handler(message)
@@ -162,6 +166,20 @@ class EventHandler:
 
     def is_me(self, nick: str) -> bool:
         return nick.lower() == self.conn.nick.lower()
+
+    def who(self, nick: str) -> str:
+        """nick, with "(bot)" after it for a bot, if you chose that (release 3.19)."""
+        if self.conn.frame.settings.mark_bots and nick and self.conn.members.is_bot(nick):
+            return nick + " (bot)"
+        return nick
+
+    def context(self, message: Message) -> str:
+        """ ", about #channel" for a private message the sender's program says is about a
+        channel, if you chose to hear that (release 3.20)."""
+        if not self.conn.frame.settings.channel_context:
+            return ""
+        channel = next((message.tags[tag] for tag in CONTEXT_TAGS if message.tags.get(tag)), "")
+        return f", about {channel}" if in_channel(channel) else ""
 
     def drop_channel(self, where: str) -> None:
         """You are no longer in this channel. If it was the one you were
@@ -442,6 +460,8 @@ class EventHandler:
                 self.conn.history_limit = int(token.partition("=")[2])
             elif token.upper() == "MONITOR" or token.upper().startswith("MONITOR="):
                 self.conn.notify.server_features(token)
+            elif token.upper().startswith("BOT="):
+                self.conn.members.bot_flag = token.partition("=")[2][:1]  # release 3.19
 
     def on_names(self, message: Message) -> None:
         """353: some of the people in a channel. Kept for the names list, not shown."""
@@ -451,8 +471,10 @@ class EventHandler:
     def on_names_end(self, message: Message) -> None:
         if len(message.params) >= 2:
             self.conn.members.end_names(message.params[1])
-            if self.conn.caps.has("away-notify") and in_channel(message.params[1]):
-                # Who is away already; away-notify tells of changes from now on.
+            bots = self.conn.frame.settings.mark_bots and self.conn.members.bot_flag
+            if (self.conn.caps.has("away-notify") or bots) and in_channel(message.params[1]):
+                # Who is away already; away-notify tells of changes from now on. And who
+                # is a bot, if you chose to hear that (release 3.19).
                 self.conn.send_raw("WHO " + message.params[1])
 
     def on_mode(self, message: Message) -> None:
@@ -617,9 +639,13 @@ class EventHandler:
             self.conn.members.set_away(message.nick, bool(message.param(0)))
 
     def on_who_reply(self, message: Message) -> None:
-        """352: one person in a WHO reply. G in their flags means they are away."""
+        """352: one person in a WHO reply. G in their flags means they are away, and the
+        server's bot letter (BOT=B) that they are a bot."""
         if len(message.params) >= 7:
-            self.conn.members.set_away(message.params[5], "G" in message.params[6])
+            members = self.conn.members
+            members.set_away(message.params[5], "G" in message.params[6])
+            if members.bot_flag and members.bot_flag in message.params[6]:
+                members.set_bot(message.params[5])
 
     def on_chghost(self, message: Message) -> None:
         """Someone's address changed (chghost). Nothing to show: without this, the
@@ -662,11 +688,14 @@ class EventHandler:
         mention = private or conn.is_mention(text) or conn.message_actions.counts_as_mention(message)
         is_action = text.startswith("\x01ACTION ")
         note = conn.message_actions.reply_note(message)  # release 3.5
+        if private:
+            note = self.context(message) + note  # release 3.20
+        shown = self.who(nick)  # release 3.19
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
-            short = "* " + nick + note + " " + text
+            short = "* " + shown + note + " " + text
         else:
-            short = nick + note + ": " + text
+            short = shown + note + ": " + text
         line = "Private message from " + short if private else conn.channel_label(target, short)
         if private:
             sound = "private"
@@ -733,7 +762,7 @@ class EventHandler:
         who = nick if nick else "server"
         is_server = "." in who
         conn.add_message(
-            "Notice from " + who + ": " + text,
+            "Notice from " + self.who(who) + ": " + text,
             speak=not is_server,
             chat=not is_server,
             sound=None if is_server else "notice",

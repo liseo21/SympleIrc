@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.21
+
+- "Say (bot) after a bot's name" (Speech tab, Alt+O), off at first: on
+  servers that mark bots (IRCv3), "helper (bot): Hello", and "bot" after
+  them in the people list.
+- "Say which channel a private message is about" (Speech tab, Alt+U), off at
+  first: "Private message from bob, about #python: ...", when the sender's
+  program says (IRCv3).
+- Saved messages (Shift+F11): Note (Alt+N) adds a note of your own to one,
+  and Find (Alt+F) shows only the ones with the words you type.
+
 NEW IN 3.18
 
 Four more IRCv3 choices, each off at first:

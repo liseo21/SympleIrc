@@ -177,6 +177,10 @@ class Settings:
     profiles: bool = False
     account_notices: bool = False
     invite_notices: bool = False
+    # Releases 3.19 and 3.20 (IRCv3), Speech tab, off at first: say "(bot)" after a bot's
+    # name, and the channel a private message is about, when the sender's program says.
+    mark_bots: bool = False
+    channel_context: bool = False
 
 
 DEFAULT_PROFILE = ServerProfile()

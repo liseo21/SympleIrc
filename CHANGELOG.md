@@ -1684,15 +1684,56 @@ You asked for all four of the next ideas. They are built together, as one releas
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.19: bots
+
+You asked for all three of the next ideas. They are built together, as one release, 3.21, each with its own checklist.
+
+- **"Say (bot) after a bot's name, and show bots in the people list"** on the Speech tab (Alt+O), off at first. On servers that mark bots (IRCv3, the bot tag), a bot's message reads "helper (bot): Hello", and its notices "Notice from helper (bot): ...". The people list says "helper, bot".
+- The program also asks the server who is a bot when you join, where the server says how (BOT=B).
+- 1215 automatic tests, 13 of them new (in test_bots_context_notes.py), for all three versions.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab: "Say (bot) after a bot's name" (Alt+O) is there and off. Tick it, OK.
+- [x] On irc.ergo.chat, join a channel with a bot in it (or ask in #ergo which one has one): when it speaks, you hear "(bot)" after its name. With the people list on, it says "bot" after it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.20: which channel a private message is about
+
+- **"Say which channel a private message is about, when the sender's program says"** on the Speech tab (Alt+U), off at first. Some programs tag a private message with the channel it came from (IRCv3, +draft/channel-context). You then hear "Private message from bob, about #python: did you see that?".
+- Off, or without the tag, private messages read as before.
+
+**Your checklist**
+
+- [x] Control+comma, Speech tab: "Say which channel a private message is about" (Alt+U) is there and off. Tick it, OK.
+- [x] Few programs send this yet. With a friend whose program does, or by sending one to yourself on irc.ergo.chat with echo off (Window tab, Alt+H unticked): /quote @+draft/channel-context=#ergo PRIVMSG yournick :test. You hear "Private message from" you, "about #ergo".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
+### Version 3.21: notes and finding in saved messages
+
+- In the saved messages window (Shift+F11), **Note (Alt+N)** gives the message you are on a note of your own. It is read with the message in the list ("..., note: ask bob"), kept between visits, and empty takes it away.
+- **Find (Alt+F)**, after the list, shows only the messages with every word you type, in the message, its note or where it was. Clearing it shows them all.
+- Focus still starts on the list, and Enter, Delete and Escape work as before, so it needs no setting.
+
+**Your checklist**
+
+- [x] Shift+F11, on a saved message, Alt+N: a box asks for your note. Type one, Enter: you are back on the list, and the message now reads with "note:" and your words.
+- [x] Alt+F and type a word from one message: only the matching ones are left. Tab back to the list (Shift+Tab), Enter copies it.
+- [x] Close and open Shift+F11 again: the note is still there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.18, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.21, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.18 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.21 you have, braille included.
 
-## Quick reference for version 3.18
+## Quick reference for version 3.21
 
 ### Keys
 
@@ -1703,7 +1744,7 @@ You asked for all four of the next ideas. They are built together, as one releas
 - Control+Left and Control+Right: step through messages from other people only.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people.
+  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
   Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message.
@@ -1736,7 +1777,7 @@ You asked for all four of the next ideas. They are built together, as one releas
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).
 - F2: reply to the message you are on, or the newest here. Shift+F2: react to it, or take your reaction back. Control+F2: its conversation, with every reply. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
-- Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy or remove.
+- Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy, add a note to (Alt+N), find in (Alt+F) or remove.
 - Control+F12: someone's profile: pronouns, status and the like (needs "Show people's profiles" ticked on the Window tab).
 - F12: file transfers and direct chats. Control+Shift+Y: take what you were offered.
 - F11: the server's channel list, to search and join.

@@ -131,8 +131,12 @@ class PeopleList:
             frame.people_label.SetLabel(label)
         # "away" after someone who is, when the server says (IRCv3 away-notify).
         members = found[0].members if found else None
+        # "bot" after a bot, if you chose that (release 3.19).
+        bots = frame.settings.mark_bots
         shown = [
-            spoken_name(name, marks) + (", away" if members and members.is_away(name.lstrip(marks)) else "")
+            spoken_name(name, marks)
+            + (", away" if members and members.is_away(name.lstrip(marks)) else "")
+            + (", bot" if bots and members and members.is_bot(name.lstrip(marks)) else "")
             for name in names
         ]
         if names != self.names or shown != self.shown:

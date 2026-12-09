@@ -164,6 +164,17 @@ class SettingsDialog(wx.Dialog):
             "Say when someone &invites another person to a channel you are in (IRCv3)",
             settings.invite_notices,
         )
+        # Releases 3.19 and 3.20 (IRCv3).
+        self.bots_box = self.check(
+            page,
+            'Say "(bot)" after a b&ot\'s name, and show bots in the people list (IRCv3)',
+            settings.mark_bots,
+        )
+        self.context_box = self.check(
+            page,
+            "Say which channel a private message is abo&ut, when the sender's program says (IRCv3)",
+            settings.channel_context,
+        )
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
@@ -208,6 +219,8 @@ class SettingsDialog(wx.Dialog):
                 self.reply_mentions_box,
                 self.account_notices_box,
                 self.invite_notices_box,
+                self.bots_box,
+                self.context_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -969,6 +982,8 @@ class SettingsDialog(wx.Dialog):
             profiles=self.profiles_box.GetValue(),
             account_notices=self.account_notices_box.GetValue(),
             invite_notices=self.invite_notices_box.GetValue(),
+            mark_bots=self.bots_box.GetValue(),
+            channel_context=self.context_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),

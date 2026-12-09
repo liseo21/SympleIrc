@@ -40,6 +40,10 @@ class ChannelMembers:
         self.channels: dict[str, dict[str, tuple[str, str]]] = {}
         self.loading: set[str] = set()  # channels whose list is being sent right now
         self.away: frozenset[str] = frozenset()  # who is away (irc_lower), when the server says (away-notify)
+        # Release 3.19: who is a bot (irc_lower), from the bot tag on their messages or WHO,
+        # and the letter WHO uses for one (the server's BOT=B), "" if it did not say.
+        self.bots: frozenset[str] = frozenset()
+        self.bot_flag = ""
         self.modes, self.marks = DEFAULT_PREFIXES
         self.always, self.when_set = DEFAULT_ALWAYS, DEFAULT_WHEN_SET
 
@@ -61,6 +65,7 @@ class ChannelMembers:
         self.channels = {}
         self.loading = set()
         self.away = frozenset()
+        self.bots = frozenset()
 
     def set_away(self, nick: str, away: bool) -> None:
         """nick went away, or came back."""
@@ -72,6 +77,15 @@ class ChannelMembers:
 
     def is_away(self, nick: str) -> bool:
         return irc_lower(nick) in self.away
+
+    def set_bot(self, nick: str) -> None:
+        """nick is a bot (release 3.19)."""
+        key = irc_lower(nick)
+        if key not in self.bots and len(self.bots) < MAX_AWAY:
+            self.bots = self.bots | {key}
+
+    def is_bot(self, nick: str) -> bool:
+        return irc_lower(nick) in self.bots
 
     # ---- the server's list ----------------------------------------------------
 

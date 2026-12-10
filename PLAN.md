@@ -603,6 +603,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.89 to 3.91: /closeall, /topwords and /clear
+
+**Done**, 10 December 2026, as one release (3.91), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.89: /closeall: every private conversation closed.
+- 3.90: /topwords: the words used most in a channel.
+- 3.91: /clear: the message list emptied; logs kept.
+
+**Your checklists:** in the CHANGELOG, versions 3.89 to 3.91.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

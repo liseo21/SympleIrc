@@ -2603,15 +2603,49 @@ You asked for all three of the next ideas. The first, notes for a channel, was a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.89: closing every private conversation
+
+You asked for all three of the next ideas. They are built together, as one release, 3.91, each with its own checklist.
+
+- **/closeall** closes every private conversation at once, on every server, and says how many. Channels and direct chats stay open.
+- 1390 automatic tests, 4 of them new (in test_closeall_topwords_clear.py), for all three versions.
+
+**Your checklist**
+
+- [x] With two or more private conversations open, type /closeall: you hear how many were closed, and they are gone from the list of windows.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.90: the words used most
+
+- **/topwords** says the five words used most in the latest messages in the channel you are in (up to 200, since the program started), with how many times each. Little words such as "the", names and web addresses are left out.
+
+**Your checklist**
+
+- [x] In a busy channel, type /topwords: you hear five words, each with a number.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.91: emptying the message list
+
+- **/clear** empties the message list of the window you are in. Chat logs are kept, and new messages show as usual.
+
+**Your checklist**
+
+- [x] Type /clear: you hear the list was cleared, and the message list is empty.
+- [x] When the next message comes, it shows as usual.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.88, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.91, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.88 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.91 you have, braille included.
 
-## Quick reference for version 3.88
+## Quick reference for version 3.91
 
 ### Keys
 

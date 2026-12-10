@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.91
+
+- /closeall closes every private conversation at once.
+- /topwords says the words used most in the channel.
+- /clear empties the message list of the window you are in; chat logs are
+  kept.
+
 NEW IN 3.88
 
 - /random picks someone in the channel by chance.

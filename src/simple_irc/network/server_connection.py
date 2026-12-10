@@ -320,7 +320,7 @@ class ServerConnection:
         # Channel passwords (keys), by channel in small letters: your saved ones, and ones
         # you joined with this time, so reconnecting can join again.
         self.channel_keys: dict[str, str] = {}
-        self.last_sent: dict[str, str] = {}  # your last message to each place, if it is refused (4.59)
+        self.refusable: dict[str, str] = {}  # your last message to each place, if it is refused (4.59)
         self.offer_keys: dict[str, str] = {}  # joined with /join #channel key: offer to save it
         # People asked about with /info or Control+I (release 2.4), in small letters:
         # their /whois reply opens the who-is window instead of being said.
@@ -1016,9 +1016,9 @@ class ServerConnection:
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
         target = sendable(target)
         if kind == "PRIVMSG" and not action:
-            if len(self.last_sent) > MAX_LAST_SENT:
-                self.last_sent.clear()
-            self.last_sent[irc_lower(target)] = text
+            if len(self.refusable) > MAX_LAST_SENT:
+                self.refusable.clear()
+            self.refusable[irc_lower(target)] = text
         lines = [sendable(line) for line in text.split("\n")]
         room = self.room_for(target, action, kind)
         split = [split_text(line, room) for line in lines]

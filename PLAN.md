@@ -946,6 +946,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.61 to 4.63: back when you talk, friends' messages, and since you last spoke
+
+**Done**, 11 December 2026, as one release (4.63), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.61: marked back when you talk after /away (Away tab, Alt+T, off at first). Also a fix for 4.59: a refused message is no longer forgotten by /fix.
+- 4.62: Control+Shift+F1 and F2 (/friendback, /friendnext) step through friends' messages.
+- 4.63: Control+Shift+F3 (/sincemine) goes to the first message since you last spoke here.
+
+**Your checklists:** in the CHANGELOG, versions 4.61 to 4.63.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

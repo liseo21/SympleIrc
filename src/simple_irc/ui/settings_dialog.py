@@ -666,6 +666,9 @@ class SettingsDialog(wx.Dialog):
             "While I am away, answer each private message once with my away message (&reply)",
             settings.away_reply,
         )
+        self.back_on_talk_box = self.check(  # release 4.61
+            page, "Mark me back when I &talk in a channel after /away", settings.back_on_talk
+        )
         self.lay_out(
             page,
             [
@@ -675,6 +678,7 @@ class SettingsDialog(wx.Dialog):
                 self.away_message_box,
                 self.missed_box,
                 self.away_reply_box,
+                self.back_on_talk_box,
             ],
         )
 
@@ -1211,6 +1215,7 @@ class SettingsDialog(wx.Dialog):
             away_minutes=self.away_minutes_box.GetValue(),
             missed_summary=self.missed_box.GetValue(),
             away_reply=self.away_reply_box.GetValue(),
+            back_on_talk=self.back_on_talk_box.GetValue(),
             away_message=clean_away_message(self.away_message_box.GetValue()),
         )
 

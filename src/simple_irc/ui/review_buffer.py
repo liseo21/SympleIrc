@@ -60,6 +60,7 @@ class ReviewBuffer:
         self._chat_pos: int | None = None  # chat_pos, below
         self.arrived = 0  # chat messages that came while you were reading back (release 4.43)
         self.saved_places: dict[tuple[str, str], int | None] = {}  # each channel's place (4.44)
+        self.spoke_at: dict[tuple[str, str], datetime] = {}  # when you last spoke in each place (4.63)
         self.place_key: tuple[str, str] | None = None  # the channel whose place chat_pos is
         self.mark_pos: int | None = None  # the message you marked with Alt+Shift+X (release 4.31)
         self.before_jump: int | None = None  # where you were before a jump, for Alt+Shift+Z (4.39)
@@ -323,6 +324,50 @@ class ReviewBuffer:
         (+1) the one you are on that has a web address; Alt+Shift+U opens it (release 4.58)."""
         shown = [place for place in self.in_view_places() if find_links(self.history[place])]
         self.step_among(shown, direction, "No messages with links yet.", "message with a link")
+
+    def step_friend(self, direction: int) -> None:
+        """Control+Shift+F1 and F2, or /friendback and /friendnext: the message before (-1)
+        or after (+1) the one you are on from someone on your friends list (release 4.62)."""
+        active = self.frame.servers.active
+
+        def friend(place: int) -> bool:
+            who = self.history_who[place]
+            where = self.history_where[place]
+            conn = where[0] if where else active
+            return bool(who) and conn is not None and conn.notify.watching(who)
+
+        shown = [place for place in self.in_view_places() if friend(place)]
+        self.step_among(shown, direction, "No messages from your friends yet.", "message from a friend")
+
+    def spoke(self, conn: ServerConnection, place: str) -> None:
+        """You just sent a message in place, for /sincemine (release 4.63)."""
+        self.spoke_at[(conn.profile.id, irc_lower(place))] = datetime.now()
+
+    def since_mine(self) -> None:
+        """Control+Shift+F3, or /sincemine: go to the first message after the last thing you
+        said in the channel or conversation you are in (release 4.63)."""
+        conn = self.frame.servers.active
+        if conn is None or not conn.channel:
+            self.speak_now("You are not in a channel or conversation.")
+            return
+        when = self.spoke_at.get((conn.profile.id, irc_lower(conn.channel)))
+        if when is None:
+            self.speak_now("You have not said anything here since the program started.")
+            return
+        here = (conn, conn.channel)
+        after = [
+            place
+            for place in self.in_view_places()
+            if self.same_place(self.history_where[place], here) and self.history_times[place] > when
+        ]
+        if not after:
+            self.speak_now("Nothing new here since you last spoke.")
+            return
+        self.jumping()
+        self.chat_pos = after[0]
+        self.last_step = "chat"
+        count = len(after)
+        self.speak_now(f"{count} since you last spoke. {self.history[after[0]]}")
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

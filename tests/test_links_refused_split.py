@@ -73,6 +73,12 @@ class RefusedAndSplitTests(WindowTestCase):
         self.assertEqual(self.frame.input_box.GetValue(), "something new")
         self.assertIn("Up brings it back", self.lines()[-1])
 
+    def test_refused_leaves_fix_alone(self):
+        self.frame.settings = replace(self.frame.settings, refused_back=True)
+        self.enter("helo all")
+        self.refuse()
+        self.assertEqual(self.conn.last_sent.get("#test"), "helo all")  # /fix still knows it
+
     def test_split_off_at_first(self):
         self.assertFalse(self.frame.settings.ask_split)
         self.enter("word " * 200)

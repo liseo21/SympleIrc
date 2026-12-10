@@ -634,7 +634,7 @@ class EventHandler:
         back in the typing box" on, it goes back there (release 4.59)."""
         conn = self.conn
         channel = message.param(1)
-        text = conn.last_sent.pop(irc_lower(channel), None)
+        text = conn.refusable.pop(irc_lower(channel), None)
         if not conn.frame.settings.refused_back or not text:
             self.on_server_error(message)
             return

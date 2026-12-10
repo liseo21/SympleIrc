@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.63
+
+- On the Away tab, "Mark me back when I talk in a channel after /away", off
+  at first.
+- Control+Shift+F1 and F2, or /friendback and /friendnext, step through
+  messages from people on your friends list.
+- Control+Shift+F3, or /sincemine, goes to the first message since you last
+  spoke in the channel you are in.
+- Fixed: with "Put a message a channel refuses back in the typing box" on, a
+  refused message could no longer be corrected with /fix.
+
 NEW IN 4.60
 
 - Alt+Shift+F1 and F2, or /linkback and /linknext, step through messages

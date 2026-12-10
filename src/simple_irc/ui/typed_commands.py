@@ -330,6 +330,8 @@ HELP = (
     "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
     "step through the messages that name you. "
     "Alt Shift F1 and F2, or slash linkback and slash linknext, step through messages with links. "
+    "Control Shift F1 and F2, or slash friendback and slash friendnext, step through friends' messages. "
+    "Control Shift F3, or slash sincemine, goes to the first message since you last spoke here. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
@@ -536,6 +538,9 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "friendback",  # release 4.62
+    "friendnext",
+    "sincemine",  # release 4.63
     "linkback",  # release 4.58
     "linknext",
     "questionback",  # release 4.53
@@ -661,6 +666,9 @@ class TypedCommands:
                 self.warn_not_here(conn, text)
             if parts > 1 and frame.settings.say_parts:
                 frame.review.speak_now(f"Sent in {parts} parts.")
+            if frame.settings.back_on_talk and conn.away_by_hand and not private:
+                conn.handle_command("away", "")  # marked back when you talk (release 4.61)
+            frame.review.spoke(conn, conn.channel)  # for /sincemine (release 4.63)
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
@@ -1481,6 +1489,10 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command in ("friendback", "friendnext"):
+            frame.review.step_friend(1 if command == "friendnext" else -1)
+        elif command == "sincemine":
+            frame.review.since_mine()
         elif command in ("linkback", "linknext"):
             frame.review.step_link(1 if command == "linknext" else -1)
         elif command in ("questionback", "questionnext"):

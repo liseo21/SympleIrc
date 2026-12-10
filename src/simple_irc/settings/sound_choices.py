@@ -35,6 +35,7 @@ EVENTS = (
     "dcc",
     "reply",
     "reaction",
+    "action",
 )
 # Release 1.11's events, and what played for each before: "" for nothing. Release 3.9's
 # reply and reaction play nothing of their own until you choose a sound or a pack has one:
@@ -47,6 +48,7 @@ FALLBACK = {
     "dcc": "private",
     "reply": "",
     "reaction": "",
+    "action": "",  # release 3.75: someone's /me, only once you choose a sound
 }
 STANDARD = "standard"
 OFF = "off"
@@ -76,6 +78,8 @@ EVENT_WORDS = {event: event for event in EVENTS} | {
     "replies": "reply",
     "reactions": "reaction",
     "react": "reaction",
+    "actions": "action",
+    "me": "action",
 }
 
 # How each event is said.
@@ -95,6 +99,7 @@ SPOKEN = {
     "dcc": "File or direct chat offer sound",
     "reply": "Sound when someone replies to your message",
     "reaction": "Sound when someone reacts to your message",
+    "action": "Sound when someone does an action, with /me",
 }
 
 MAX_NAME = 100  # longest pack name kept

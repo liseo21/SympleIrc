@@ -109,7 +109,7 @@ class SpeakOwnTests(unittest.TestCase):
     def test_spoken_when_on(self):
         lines = self.own_lines(speak_own=True)
         self.assertTrue(all(m.speak for m in lines))
-        # They are not chat from other people, so Ctrl+Left and Right and Ctrl+1 to 9 skip them.
+        # They are not chat from other people, so Alt+Shift+Left and Right and Ctrl+1 to 9 skip them.
         self.assertFalse(any(m.chat or m.mention for m in lines))
         # The sent sound: it plays nothing until you choose one (release 1.11).
         self.assertTrue(all(m.sound == "sent" for m in lines))

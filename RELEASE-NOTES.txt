@@ -27,6 +27,22 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.75
+
+- Stepping through messages from other people is now Alt+Shift+Left and
+  Alt+Shift+Right, so Control+Left and Right jump by word in the typing box
+  again.
+- A sound for /me actions, such as "* bob waves": choose it on the Sounds
+  tab, or with /sound me standard.
+
+NEW IN 3.74
+
+- Alt+Shift+M, or /mentioned, starts an answer to whoever last mentioned
+  you in the channel.
+- /awaylist says who in the channel is away.
+- /uptime says how long the program and each server have been running.
+- Fixed an error logged when a message came just as the program closed.
+
 NEW IN 3.71
 
 - /busiest says which of your channels are busiest right now.

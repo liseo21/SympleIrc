@@ -325,15 +325,30 @@ class ShortcutTests(WindowTestCase):
 
     def test_review_keys_reach_the_review_buffer(self):
         self.sign_in()
-        for code in (wx.WXK_UP, wx.WXK_UP, wx.WXK_DOWN, wx.WXK_LEFT, wx.WXK_RIGHT):
+        steps = [(code, "ctrl") for code in (wx.WXK_UP, wx.WXK_UP, wx.WXK_DOWN)]
+        steps += [(code, "alt+shift") for code in (wx.WXK_LEFT, wx.WXK_RIGHT)]  # release 3.75
+        for code, keys in steps:
             spoken = len(self.speaker.spoken)
             event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
             event.SetKeyCode(code)
-            event.SetControlDown(True)
+            event.SetControlDown(keys == "ctrl")
+            event.SetAltDown(keys == "alt+shift")
+            event.SetShiftDown(keys == "alt+shift")
             with self.subTest(code=code):
                 self.frame.ProcessEvent(event)
                 settle()
-                self.assertGreater(len(self.speaker.spoken), spoken, "Control and an arrow said nothing")
+                self.assertGreater(len(self.speaker.spoken), spoken, "the arrow key said nothing")
+
+    def test_control_left_and_right_jump_by_word(self):
+        """Release 3.75: Control+Left and Right are left to the typing box, to jump by word."""
+        self.sign_in()
+        for code in (wx.WXK_LEFT, wx.WXK_RIGHT):
+            event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+            event.SetKeyCode(code)
+            event.SetControlDown(True)
+            with mock.patch.object(self.frame.review, "step") as step:
+                self.frame.review.on_key(event)
+            step.assert_not_called()
 
     def test_typing_box_keys(self):
         self.sign_in()

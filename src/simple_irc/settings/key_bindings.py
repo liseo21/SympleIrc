@@ -126,6 +126,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+F", "/faster", ""),  # release 3.61
     ("Alt+Shift+S", "/slower", ""),
     ("Alt+Shift+C", "/copylast", ""),  # release 3.65
+    ("Alt+Shift+M", "/mentioned", ""),  # release 3.72
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

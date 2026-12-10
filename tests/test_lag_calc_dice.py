@@ -24,8 +24,9 @@ class LagTests(WindowTestCase):
         conn.handle_line(f":srv PONG srv :{token}")
         settle()
         said = self.speaker.spoken[-1]
-        self.assertTrue(said.endswith(" seconds.") and "The server answered in " in said, said)
-        self.assertIn("milliseconds. Connected for ", said)
+        self.assertRegex(
+            said, r"The server answered in \d+ milliseconds?\. Connected for \d+ (second|minute)s?\.$"
+        )
         conn.handle_line(f":srv PONG srv :{token}")  # a second answer is not said again
         settle()
         self.assertEqual(self.speaker.spoken[-1], said)

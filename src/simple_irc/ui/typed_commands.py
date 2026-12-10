@@ -38,6 +38,7 @@ from simple_irc.ui import (
     lag_calc_dice,
     last_said,
     letters_comings,
+    mentioned_away_uptime,
     message_length,
     person_sounds,
     phrases,
@@ -69,7 +70,7 @@ HELP = (
     "Control 1 to 9 repeat the latest messages. Control 0 repeats the last mention. "
     "Slash repeat number, or slash repeat mention, does the same. "
     "Control up and down step through everything printed. "
-    "Control left and right step through messages from other people. "
+    "Alt Shift left and right step through messages from other people. "
     "Control comma, or slash settings, opens the settings window. "
     "Slash channel name switches where you type. Slash channels lists your channels. "
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
@@ -259,6 +260,8 @@ HELP = (
     "Slash joined says who joined or left this channel in the last 10 minutes. "
     "Slash busiest says which channels are busiest. Slash whoami says your nickname, server and channels. "
     "Slash nicks and a name says the nicknames they have used. "
+    "Alt Shift M, or slash mentioned, starts an answer to whoever last mentioned you here. "
+    "Slash awaylist says who here is away. Slash uptime says how long the program and servers have run. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -389,6 +392,9 @@ COMMANDS = (
     "busiest",  # release 3.69
     "whoami",  # release 3.70
     "nicks",  # release 3.71
+    "mentioned",  # release 3.72
+    "awaylist",  # release 3.73
+    "uptime",  # release 3.74
 )
 
 
@@ -1148,6 +1154,12 @@ class TypedCommands:
             busiest_whoami_nicks.whoami(frame)
         elif command == "nicks":
             busiest_whoami_nicks.nicks(frame, argument)
+        elif command == "mentioned":
+            mentioned_away_uptime.mentioned(frame)
+        elif command == "awaylist":
+            mentioned_away_uptime.away_list(frame)
+        elif command == "uptime":
+            mentioned_away_uptime.uptime(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

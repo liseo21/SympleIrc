@@ -401,7 +401,7 @@ class SettingsDialog(wx.Dialog):
         )
         self.chat_box = self.check(
             page,
-            "Ctrl+&Left and Ctrl+Right step through chat only (off keeps word jumping)",
+            "Alt+Shift+&Left and Alt+Shift+Right step through chat only",
             settings.chat_arrows,
         )
         self.repeat_box = self.check(

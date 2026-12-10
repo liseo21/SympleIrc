@@ -515,6 +515,31 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.72 to 3.74: /mentioned, /awaylist, /uptime
+
+**Done**, 9 December 2026, as one release (3.74), and confirmed by you with NVDA. You asked for all three ideas. Nothing changes until you use it.
+
+**What you get:**
+- 3.72: Alt+Shift+M or /mentioned: an answer started to whoever last mentioned you.
+- 3.73: /awaylist: who in the channel is away.
+- 3.74: /uptime: how long the program and servers have run.
+
+**Your checklists:** in the CHANGELOG, versions 3.72 to 3.74.
+
+---
+
+## Version 3.75: Alt+Shift arrows for chat, and a /me sound
+
+**Done**, 10 December 2026, and confirmed by you with NVDA. You asked for both.
+
+**What you get:**
+- Stepping through chat moved from Control+Left and Right to Alt+Shift+Left and Right, so Control+Left and Right jump by word again.
+- A sound for /me actions, played once you choose it (Sounds tab, or /sound me standard).
+
+**Your checklist:** in the CHANGELOG, version 3.75.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

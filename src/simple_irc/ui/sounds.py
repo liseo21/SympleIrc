@@ -54,6 +54,8 @@ SOUND_NOTES = {
     # Release 3.9. These too play only once you choose them.
     "reply": [(784, 70), (1047, 70), (784, 110)],  # up and back: an answer
     "reaction": [(1175, 50), (1568, 80)],  # a quick bright pip
+    # Release 3.75. This too plays only once you choose it.
+    "action": [(587, 50), (740, 50), (587, 70)],  # a little turn: someone doing something
 }
 
 

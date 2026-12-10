@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
-MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Ctrl+Left and Right
+MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
 
 
@@ -69,28 +69,20 @@ class ReviewBuffer:
             self.frame.append_line("Speech error: " + str(error))
 
     def on_key(self, event: wx.KeyEvent) -> None:
-        """Control with an arrow key steps through the hidden review buffer.
-        Up and Down step through every line the client printed.
-        Left and Right step through just the messages from other people."""
+        """Arrow keys step through the hidden review buffer. Control+Up and Down step
+        through every line the client printed. Alt+Shift+Left and Right step through
+        just the messages from other people (release 3.75: they were Control+Left and
+        Right, which now always jump by word, as in any text box)."""
         settings = self.frame.settings
-        wanted = (
-            settings.review_buffer and event.ControlDown() and not event.AltDown() and not event.ShiftDown()
-        )
-        if wanted:
-            code = event.GetKeyCode()
-            if code == wx.WXK_UP:
-                self.step("all", -1)
-                return
-            if code == wx.WXK_DOWN:
-                self.step("all", 1)
-                return
-            if settings.chat_arrows:
-                if code == wx.WXK_LEFT:
-                    self.step("chat", -1)
-                    return
-                if code == wx.WXK_RIGHT:
-                    self.step("chat", 1)
-                    return
+        code = event.GetKeyCode()
+        control, alt, shift = event.ControlDown(), event.AltDown(), event.ShiftDown()
+        if settings.review_buffer and control and not alt and not shift and code in (wx.WXK_UP, wx.WXK_DOWN):
+            self.step("all", -1 if code == wx.WXK_UP else 1)
+            return
+        chat_key = alt and shift and not control and code in (wx.WXK_LEFT, wx.WXK_RIGHT)
+        if settings.review_buffer and settings.chat_arrows and chat_key:
+            self.step("chat", -1 if code == wx.WXK_LEFT else 1)
+            return
         event.Skip()
 
     def step(self, which: Literal["all", "chat"], direction: int) -> None:

@@ -134,6 +134,7 @@ class MainFrame(wx.Frame):
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
+        self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
         self.waiting_lines = 0  # lines sent to the window that it has not shown yet
@@ -298,6 +299,8 @@ class MainFrame(wx.Frame):
     def show_waiting(self, *line: object) -> None:
         with self.waiting_lock:
             self.waiting_lines -= 1
+        if not self or self.IsBeingDeleted():
+            return  # it came just as the window closed: nowhere to show it (release 3.74)
         self.show_message(*line)  # pyright: ignore[reportArgumentType]
 
     # ---- showing messages ---------------------------------------------------------
@@ -414,6 +417,8 @@ class MainFrame(wx.Frame):
         wx.CallAfter(self.replace_now, server, msgid, text)
 
     def replace_now(self, server: str, msgid: str, text: str) -> None:
+        if not self or self.IsBeingDeleted():
+            return  # the window closed while this waited its turn
         for buffer in [self.buffers.all, *self.buffers.others.values()]:
             buffer.replace(server, msgid, lambda when: self.with_time(text, when))
         for index, ref in enumerate(self.line_refs):

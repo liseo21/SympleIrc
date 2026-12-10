@@ -393,6 +393,10 @@ class ServerConnection:
         self.comings: dict[str, deque[tuple[float, str, str]]] = {}
         # nick (irc_lower) -> the nicknames that person has used, in order, for /nicks (release 3.71)
         self.nick_trail: dict[str, list[str]] = {}
+        self.last_mentioner: dict[
+            str, str
+        ] = {}  # channel (irc_lower) -> who last mentioned you, for /mentioned
+        self.private_count = 0  # private messages since the program started, for /uptime (release 3.74)
         self.all_snoozed = 0.0  # /snoozeall (release 3.63): when every channel wakes
         # place (irc_lower) -> (nick, text) of recent messages, for /from (release 3.64)
         self.said_lines: dict[
@@ -578,7 +582,8 @@ class ServerConnection:
         if recent is None:
             recent = self.spoken[key] = deque(maxlen=SPOKEN_KEPT)
         recent.append((time.time(), nick))
-        if mention:  # for /catchup (release 3.62)
+        if mention:  # for /catchup (release 3.62) and /mentioned (release 3.72)
+            self.last_mentioner[key] = nick
             self.mentioned.setdefault(key, deque(maxlen=SPOKEN_KEPT)).append(time.time())
 
     def is_hushed(self, nick: str) -> bool:

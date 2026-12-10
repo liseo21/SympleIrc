@@ -77,7 +77,7 @@ class Settings:
     quiet_mode: bool = False  # speak only mentions, private messages and important notices
     scripts: bool = True  # run mIRC-style extension scripts from the scripts folder
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
-    chat_arrows: bool = True  # Ctrl+Left and Ctrl+Right step through chat only
+    chat_arrows: bool = True  # Alt+Shift+Left and Right step through chat only (Ctrl+ before 3.75)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

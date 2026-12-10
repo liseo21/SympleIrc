@@ -781,6 +781,8 @@ class EventHandler:
             sound = "reply|" + sound  # the reply sound, if you chose one (release 3.9)
         elif not private and not mention:
             sound = person_sound(conn.frame.settings.person_sounds, nick) or sound  # release 3.41
+            if is_action:
+                sound = "action|" + sound  # the /me sound, if you chose one (release 3.75)
         channel = in_channel(target)
         place = None
         if private and nick and "." not in nick:
@@ -801,6 +803,8 @@ class EventHandler:
             conn.saw(nick, f"spoke in {place}" if channel else "sent you a private message")  # /seen
             if channel:
                 conn.count_message(place, nick, mention)  # /stats, /active and /catchup
+            elif not conn.replaying:
+                conn.private_count += 1  # /uptime (release 3.74)
         conn.add_message(
             line,
             hidden=hidden,

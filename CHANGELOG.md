@@ -2396,15 +2396,67 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
+### Version 3.72: answering whoever mentioned you
+
+You asked for all three of the next ideas. They are built together, as one release, 3.74, each with its own checklist.
+
+- **Alt+Shift+M**, or **/mentioned**, puts "bob: " in the typing box, with the cursor after it, for the last person who mentioned you in the channel you are in. It says who.
+- Nothing changes until you use it.
+- 1359 automatic tests, 5 of them new (in test_mentioned_away_uptime.py), for all three versions.
+
+**Your checklist**
+
+- [x] After someone mentions you in a channel, press Alt+Shift+M: you are in the typing box with their name and a colon, and you hear who.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.73: who is away
+
+- **/awaylist** says who in the channel you are in is marked away: "2 people in #python are away: bob, carol." Only servers that tell you (away-notify, or after the people list asked) say so.
+
+**Your checklist**
+
+- [x] In a channel, type /awaylist: you hear who is away, or that no one is.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.74: how long it has been running
+
+- **/uptime** says how long the program has been open, how long each server has been connected, and how many channel and private messages have come in since it opened.
+- Fixed: a message from the server that arrived just as the window closed could still be shown, and that logged an error. It is now let go. Found by the release check, once in a while.
+
+**Your checklist**
+
+- [x] Type /uptime: you hear how long the program has been open, how long your server has been connected, and how many messages.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.75: Alt+Shift arrows for chat, and a /me sound
+
+You asked for these two.
+
+- **Stepping through messages from other people** is now **Alt+Shift+Left** and **Alt+Shift+Right**. Control+Left and Right are left to the typing box, so they jump by word again, whatever the setting. The setting on the Keys tab is now "Alt+Shift+Left and Alt+Shift+Right step through chat only", on as before. Control+Up and Down are unchanged.
+- **A sound for /me actions**, such as "* bob waves", in a channel. It plays only once you choose it, on the Sounds tab ("Sound when someone does an action, with /me") or with **/sound me standard**; until then an action plays the message sound, as before. A pack can have its own action.wav. A mention or private message keeps its own sound.
+- 1363 automatic tests, 4 of them new (3 in test_arrows_action_sound.py, and one in test_window.py), and one changed for the new keys.
+
+**Your checklist**
+
+- [x] In the typing box, type a few words and press Control+Left and Control+Right: the cursor jumps by word.
+- [x] Press Alt+Shift+Left and Alt+Shift+Right: you step through messages from other people.
+- [x] Type /sound me standard. When someone uses /me in a channel, you hear the new sound.
+- [x] On the Sounds tab, "Sound when someone does an action, with /me" is in the list of events.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.71, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.75, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.71 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.75 you have, braille included.
 
-## Quick reference for version 3.71
+## Quick reference for version 3.75
 
 ### Keys
 
@@ -2412,12 +2464,12 @@ You asked for all three of the next ideas. They are built together, as one relea
 - Alt+W: speak your own messages on or off.
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
-- Control+Left and Control+Right: step through messages from other people only.
+- Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
-  Keys tab, Alt+R: the review keys. Alt+L: Control+Left and Right for chat only. Alt+P: the repeat keys.
+  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+T: typing history for each channel. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.

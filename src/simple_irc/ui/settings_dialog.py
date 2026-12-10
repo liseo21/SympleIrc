@@ -177,6 +177,11 @@ class SettingsDialog(wx.Dialog):
             settings.invite_notices,
         )
         # Releases 3.19 and 3.20 (IRCv3).
+        self.name_once_box = self.check(  # release 4.26; every other letter is taken on this tab
+            page,
+            "Say a name only once when the same person sends several messages in a row (Alt+&Z)",
+            settings.name_once,
+        )
         self.bots_box = self.check(
             page,
             'Say "(bot)" after a b&ot\'s name, and show bots in the people list (IRCv3)',
@@ -253,6 +258,7 @@ class SettingsDialog(wx.Dialog):
                 self.topic_on_move_box,
                 self.star_box,
                 self.repeats_box,
+                self.name_once_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -1078,6 +1084,7 @@ class SettingsDialog(wx.Dialog):
             history_per_place=self.typed_history_box.GetValue(),
             actions_without_star=self.star_box.GetValue(),
             short_repeats=self.repeats_box.GetValue(),
+            name_once=self.name_once_box.GetValue(),
             tab_commands=self.tab_commands_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),

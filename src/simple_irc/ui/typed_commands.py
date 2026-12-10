@@ -319,6 +319,8 @@ HELP = (
     "Slash breathe guides your breathing for a minute; slash breathe stop ends it. "
     "Slash countdown 10 counts down out loud. Slash moon says the moon's phase. "
     "Slash morse hello plays it as Morse code beeps. "
+    "Alt Shift Up and Down, or slash follow and slash follow next, step through one person's messages. "
+    "Slash topics lists the channel's topics since you joined. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -492,6 +494,8 @@ COMMANDS = (
     "countdown",  # release 4.22
     "moon",  # release 4.23
     "morse",  # release 4.24
+    "follow",  # release 4.25
+    "topics",  # release 4.27
 )
 
 
@@ -1333,6 +1337,16 @@ class TypedCommands:
             countdown_moon_morse.moon(frame)
         elif command == "morse":
             frame.morse.command(argument)
+        elif command == "follow":
+            word = argument.strip().lower()
+            if word in ("", "back", "next"):
+                frame.review.follow(1 if word == "next" else -1)
+            else:
+                frame.review.speak_now(
+                    "Usage: /follow steps back through one person's messages, /follow next forward."
+                )
+        elif command == "topics":
+            where_pins.topics(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

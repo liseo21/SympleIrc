@@ -245,6 +245,7 @@ class Window(Protocol):
         when: datetime | None = None,
         hidden: bool = False,
         ref: MessageRef | None = None,
+        who: tuple[str, str] | None = None,
     ) -> None: ...
 
     def replace_message(self, server: str, msgid: str, text: str) -> None:
@@ -383,6 +384,9 @@ class ServerConnection:
         self.stats_since: dict[str, float] = {}
         # channel (irc_lower) -> (when, who, the topic before), for /oldtopic (release 3.55)
         self.topic_changes: dict[str, tuple[float, str, str]] = {}
+        # channel (irc_lower) -> every topic since you joined, oldest first: (when, who, the
+        # topic), when 0 and who "" for the one it had when you joined. /topics (release 4.27)
+        self.topic_history: dict[str, list[tuple[float, str, str]]] = {}
         # Who set each channel's topic, and when (seconds since 1970; 0 if not said), for /topicwho.
         self.topic_set: dict[str, tuple[str, float]] = {}
         self.lag_asked: tuple[str, float] | None = None  # /lag (release 3.57): token, when asked
@@ -438,6 +442,7 @@ class ServerConnection:
         when: datetime | None = None,
         hidden: bool = False,
         ref: MessageRef | None = None,
+        who: tuple[str, str] | None = None,
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
@@ -449,7 +454,9 @@ class ServerConnection:
         for the line being handled, if it gave one, or else now. History is shown
         but not spoken, and plays no sound. hidden (release 2.6, /channelnoise): it
         goes only in the review buffer, not the messages, and is not spoken. ref: which
-        message it is, for replying, reacting and deleting (message_refs.py)."""
+        message it is, for replying, reacting and deleting (message_refs.py). who: for a
+        chat message, (who sent it, the line without their name, or "" if it has none),
+        for Alt+Shift+Up and Down and saying a name only once (releases 4.25 and 4.26)."""
         if self.replaying:
             speak, sound, mention = False, None, False
         if place:
@@ -470,6 +477,7 @@ class ServerConnection:
             when=when or self.line_time,
             hidden=hidden,
             ref=ref,
+            who=(who[0], reading(who[1]) if who[1] else "") if who else None,
         )
 
     def through(self) -> str:

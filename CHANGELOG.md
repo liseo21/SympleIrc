@@ -3047,6 +3047,42 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.25: follow one person
+
+You asked for all three of the next ideas, for the chat itself rather than for fun. They are built together, as one release, 4.27, each with its own checklist.
+
+- **Alt+Shift+Up and Down** step to the message before or after from the same person as the message you are on, or from the newest if you are on none. They share your place with Alt+Shift+Left and Right. **/follow** and **/follow next** do the same.
+- 1509 automatic tests, 10 of them new (in test_follow_names_topics.py), for all three versions.
+
+**Your checklist**
+
+- [ ] In a busy channel, press Alt+Shift+Up a few times: you hear only the newest speaker's messages, older each time.
+- [ ] Press Alt+Shift+Left to land on someone else, then Alt+Shift+Up: you now hear only theirs. Alt+Shift+Down goes back newer.
+
+- Status: built, 10 December 2026, and waiting for your checklist.
+
+### Version 4.26: a name only once in a row
+
+- **"Say a name only once when the same person sends several messages in a row"**, on the Speech tab (Alt+Z), off at first. You hear "carol: hi", then just "how are you" while carol goes on in the same place. The name comes back when someone else speaks or anything else is shown. /me actions always say the name, and the messages are still shown with it.
+
+**Your checklist**
+
+- [ ] Tick the box on the Speech tab. When someone sends a few messages in a row, you hear their name only on the first.
+- [ ] When someone else speaks in between, you hear the name again.
+
+- Status: built, 10 December 2026, and waiting for your checklist.
+
+### Version 4.27: every topic
+
+- **/topics** lists every topic of the channel you are in since you joined, newest first, with who set each and how long ago; the one it had when you joined is last. Enter on one copies it. Up to 50 are kept for each channel.
+
+**Your checklist**
+
+- [ ] In a channel whose topic has changed, type /topics: you hear the list, newest first. Press Enter on one: you hear "Copied the topic."
+- [ ] In a channel whose topic has not changed, /topics says so.
+
+- Status: built, 10 December 2026, and waiting for your checklist.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -3055,7 +3091,7 @@ You asked for all three of the next ideas. They are built together, as one relea
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.24 you have, braille included.
 
-## Quick reference for version 4.24
+## Quick reference for version 4.27
 
 ### Keys
 

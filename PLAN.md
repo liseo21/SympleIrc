@@ -778,6 +778,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.25 to 4.27: follow one person, a name once, and /topics
+
+**Built**, 10 December 2026, as one release (4.27), and waiting for your checklists. You asked for ideas for the chat itself, and then for all three.
+
+**What you get:**
+- 4.25: Alt+Shift+Up and Down, or /follow: one person's messages.
+- 4.26: "Say a name only once" in a row, on the Speech tab, off at first.
+- 4.27: /topics: every topic since you joined; Enter copies one.
+
+**Your checklists:** in the CHANGELOG, versions 4.25 to 4.27.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

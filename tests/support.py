@@ -122,6 +122,7 @@ class Message:
         self.when = None
         self.hidden = False
         self.ref: Any = None  # a MessageRef, or None (releases 3.5 to 3.7)
+        self.who: Any = None  # (who sent it, the line without the name), releases 4.25 and 4.26
 
     def __repr__(self):
         return f"Message({self.text!r})"
@@ -151,6 +152,7 @@ class FakeFrame:
         when=None,
         hidden=False,
         ref=None,
+        who=None,
     ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
@@ -159,6 +161,7 @@ class FakeFrame:
         message.when = when  # the server's time for it (IRCv3 server-time), or None for now
         message.hidden = hidden  # kept only in the review buffer (/channelnoise)
         message.ref = ref  # which message it is (message_refs.py, releases 3.5 to 3.7)
+        message.who = who  # (who sent it, the line without the name), releases 4.25 and 4.26
         self.messages.append(message)
 
     def replace_message(self, server, msgid, text):

@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.27
+
+- Alt+Shift+Up and Down (or /follow) step through one person's messages.
+- "Say a name only once" in a row, on the Speech tab, off at first.
+- /topics lists every topic since you joined; Enter copies one.
+
 NEW IN 4.24
 
 - /countdown 10 counts down out loud, then says "Go!"

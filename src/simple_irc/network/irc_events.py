@@ -65,6 +65,7 @@ def created_text(channel: str, stamp: float, now: float | None = None) -> str:
 SAID_KEPT = 200  # messages kept for each place, for /from (release 3.64)
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
+MAX_TOPICS = 50  # topics kept for each channel, for /topics (release 4.27)
 
 
 def in_channel(target: str) -> bool:
@@ -508,6 +509,11 @@ class EventHandler:
         before = conn.channel_settings.topics.get(irc_lower(channel), "")
         if before != topic and not conn.replaying:  # for /oldtopic (release 3.55)
             conn.topic_changes[irc_lower(channel)] = (time.time(), message.nick, before)
+            kept = conn.topic_history.setdefault(irc_lower(channel), [])  # /topics (release 4.27)
+            if not kept and before:
+                kept.append((0.0, "", before))  # the topic when you joined
+            kept.append((time.time(), message.nick, topic))
+            del kept[:-MAX_TOPICS]
         conn.channel_settings.topic(channel, topic)
         if not conn.replaying:
             conn.topic_set[irc_lower(channel)] = (message.nick, time.time())  # /topicwho
@@ -827,6 +833,12 @@ class EventHandler:
         else:
             short = shown + note + ": " + text
         line = "Private message from " + short if private else conn.channel_label(target, short)
+        # The line without the name, to say when the same person goes on (release 4.26).
+        bare = (
+            line[: len(line) - len(short)] + text
+            if not private and not is_action and line.endswith(short)
+            else ""
+        )
         if private:
             sound = "private"
         elif mention:
@@ -873,6 +885,7 @@ class EventHandler:
             skippable=not mention,
             place=place,
             ref=ref,
+            who=(nick, bare),
         )
         if waited:  # release 3.92
             conn.waiting_for.discard(irc_lower(nick))

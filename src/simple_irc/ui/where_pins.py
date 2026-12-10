@@ -82,6 +82,48 @@ def old_topic(frame: MainFrame) -> None:
     say(f"Before {who} changed it {ago} ago, {before}")
 
 
+def topic_choices(kept: list[tuple[float, str, str]], now: float) -> list[str]:
+    """/topics lines, newest first: "bob, 3 minutes ago: Welcome"."""
+    lines = []
+    for when, who, topic in reversed(kept):
+        said = topic or "(no topic)"
+        lines.append(f"When you joined: {said}" if not who else f"{who}, {how_long(now - when)} ago: {said}")
+    return lines
+
+
+def topics(frame: MainFrame) -> None:
+    """/topics: every topic of the channel you are in since you joined (release 4.27).
+    Enter on one copies it."""
+    import wx
+
+    from simple_irc.ui import links_support
+
+    say = frame.review.speak_now
+    conn = frame.servers.active
+    if conn is None or not conn.channel or conn.channel[:1] not in ("#", "&"):
+        say("Go to a channel first.")
+        return
+    kept = conn.topic_history.get(irc_lower(conn.channel), [])
+    if not kept:
+        say(f"The topic of {conn.channel} has not changed since you joined.")
+        return
+    lines = topic_choices(kept, time.time())
+    dialog = wx.SingleChoiceDialog(
+        frame, f"Topics of {conn.channel}, newest first. Enter copies one.", "Topics", lines
+    )
+    try:
+        if dialog.ShowModal() != wx.ID_OK:
+            return
+        chosen = list(reversed(kept))[dialog.GetSelection()][2]
+    finally:
+        dialog.Destroy()
+        frame.input_box.SetFocus()
+    if links_support.copy_to_clipboard(chosen):
+        say("Copied the topic.")
+    else:
+        say("The clipboard is busy. Try again.")
+
+
 def pin(frame: MainFrame, command: str, argument: str) -> None:
     """/pin, /unpin and /pinned."""
     say = frame.review.speak_now

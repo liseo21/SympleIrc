@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 
 import wx
 
+from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui import speech
 
 if TYPE_CHECKING:
@@ -27,6 +28,7 @@ class ReviewBuffer:
         self.all_times: list[datetime] = []  # when each of them arrived, for Control+T
         self.history: list[str] = []  # recent chat messages from other people
         self.history_times: list[datetime] = []
+        self.history_who: list[str] = []  # who sent each, for Alt+Shift+Up and Down (release 4.25)
         self.mentions: list[str] = []  # messages that mention you, and private messages
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
@@ -34,7 +36,9 @@ class ReviewBuffer:
         self.chat_pos: int | None = None
         self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
 
-    def record(self, text: str, chat: bool, mention: bool, when: datetime | None = None) -> None:
+    def record(
+        self, text: str, chat: bool, mention: bool, when: datetime | None = None, who: str = ""
+    ) -> None:
         """Remember a line that was just shown. Your reading place stays on the same line."""
         when = when or datetime.now()
         self.all_lines.append(text)
@@ -47,9 +51,11 @@ class ReviewBuffer:
         if chat:
             self.history.append(text)
             self.history_times.append(when)
+            self.history_who.append(who)
             if len(self.history) > MAX_HISTORY:
                 self.history.pop(0)
                 self.history_times.pop(0)
+                self.history_who.pop(0)
                 if self.chat_pos is not None:
                     self.chat_pos = max(0, self.chat_pos - 1)
         if mention:
@@ -82,6 +88,10 @@ class ReviewBuffer:
         chat_key = alt and shift and not control and code in (wx.WXK_LEFT, wx.WXK_RIGHT)
         if settings.review_buffer and settings.chat_arrows and chat_key:
             self.step("chat", -1 if code == wx.WXK_LEFT else 1)
+            return
+        person_key = alt and shift and not control and code in (wx.WXK_UP, wx.WXK_DOWN)
+        if settings.review_buffer and person_key:  # release 4.25, also /follow
+            self.follow(-1 if code == wx.WXK_UP else 1)
             return
         event.Skip()
 
@@ -116,6 +126,33 @@ class ReviewBuffer:
             self.review_pos = new_position
         else:
             self.chat_pos = new_position
+
+    def follow(self, direction: int) -> None:
+        """Alt+Shift+Up and Down, or /follow: the message before (-1) or after (+1)
+        from the same person as the chat message you are on, or the newest if you
+        are on none (release 4.25). It shares its place with Alt+Shift+Left and Right."""
+        items = self.history
+        if not items:
+            self.speak_now("Nothing here yet.")
+            return
+        position = self.chat_pos
+        if position is None or position >= len(items):
+            position = len(items)  # past the newest: start from the newest message's sender
+            who = self.history_who[-1]
+        else:
+            who = self.history_who[position]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        place = position + direction
+        while 0 <= place < len(items) and irc_lower(self.history_who[place]) != irc_lower(who):
+            place += direction
+        if not 0 <= place < len(items):
+            self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message from {who}.")
+            return
+        self.chat_pos = place
+        self.last_step = "chat"
+        self.speak_now(items[place])
 
     def repeat_message(self, number: int) -> None:
         """Control+1 repeats the newest message, Control+2 the one before, and so on."""

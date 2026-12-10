@@ -149,6 +149,7 @@ class MainFrame(wx.Frame):
         self.stopwatch = Stopwatch(self)  # release 3.83
         self.sounds_off_until = 0.0  # /soundsoff: no sounds until then (release 3.88)
         self.song_watch = SongWatch(self)  # says a new song, if you chose that (release 4.1)
+        self.last_talker: tuple[tuple[str, str], str] | None = None  # release 4.26: window, who
         self.hour_chime = HourChime(self)  # the time on the hour, if you chose that (release 4.18)
         self.pomodoro = Pomodoro(self)  # /pomodoro (release 4.20)
         self.breathe = Breathe(self)  # /breathe (release 4.21)
@@ -284,6 +285,7 @@ class MainFrame(wx.Frame):
         when: datetime | None = None,
         hidden: bool = False,
         ref: MessageRef | None = None,
+        who: tuple[str, str] | None = None,
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -296,9 +298,12 @@ class MainFrame(wx.Frame):
         place: the channel or conversation it belongs to, for its window (buffers_support.py).
         when: when it was sent, if the server said (IRCv3 server-time); otherwise now.
         hidden: only kept in the review buffer (a join or leave /channelnoise hides).
-        ref: which message it is, for replying, reacting and deleting (message_refs.py)."""
+        ref: which message it is, for replying, reacting and deleting (message_refs.py).
+        who: (who sent it, the line without their name or ""), for a chat message."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
+            if who and who[1]:
+                who = (who[0], source.name + ", " + who[1])
         # The time is taken now, as it arrives, not when the window gets round to it.
         when = when or datetime.now()
         if not wx.IsMainThread():
@@ -306,7 +311,19 @@ class MainFrame(wx.Frame):
         with self.waiting_lock:
             self.waiting_lines += 1
         wx.CallAfter(
-            self.show_waiting, text, speak, chat, mention, sound, skippable, when, source, place, hidden, ref
+            self.show_waiting,
+            text,
+            speak,
+            chat,
+            mention,
+            sound,
+            skippable,
+            when,
+            source,
+            place,
+            hidden,
+            ref,
+            who,
         )
 
     def wait_for_window(self) -> None:
@@ -377,16 +394,24 @@ class MainFrame(wx.Frame):
         place: str | None = None,
         hidden: bool = False,
         ref: MessageRef | None = None,
+        who: tuple[str, str] | None = None,
     ) -> None:
         when = when or datetime.now()
+        sender = who[0] if who else ""
         if hidden:
-            self.review.record(text, chat, mention, when)
+            self.review.record(text, chat, mention, when, sender)
             return
         self.buffers.follow()  # first, so a line about where you just went is shown there
         self.people.moved()
         key = self.buffers.key_for(source, place)
         self.append_line(text, when, key, place, chat, mention, ref)
-        self.review.record(text, chat, mention, when)
+        self.review.record(text, chat, mention, when, sender)
+        # Say a name only once in a row (release 4.26): the same person, in the same place.
+        talker = (key, irc_lower(sender)) if chat and sender else None
+        said = text
+        if talker and who and who[1] and self.settings.name_once and talker == self.last_talker:
+            said = who[1]
+        self.last_talker = talker
         if chat:
             self.peek.record(source, place, text)
         if chat and mention:
@@ -399,12 +424,12 @@ class MainFrame(wx.Frame):
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:
                 if chat and self.settings.speak_words:
-                    text = say_as.shortened(text, self.settings.speak_words)  # release 3.40
+                    said = say_as.shortened(said, self.settings.speak_words)  # release 3.40
                 voice = source.voice_for(place) if source is not None and place else None
                 if voice is not None:
-                    speech.say_with(*voice, self.spoken(text))  # its own voice (release 3.29)
+                    speech.say_with(*voice, self.spoken(said))  # its own voice (release 3.29)
                 else:
-                    speech.say(self.spoken(text), interrupt=False, braille=self.settings.braille)
+                    speech.say(self.spoken(said), interrupt=False, braille=self.settings.braille)
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
 

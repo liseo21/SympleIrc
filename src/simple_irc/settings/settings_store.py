@@ -236,6 +236,9 @@ class Settings:
     slap_words: str = ""
     # Release 4.18, Notifications tab, off at first: say the time on the hour (time_tools.py).
     hourly_time: bool = False
+    # Release 4.26, Speech tab, off at first: when one person sends several messages in a
+    # row, say their name only for the first (main_window.show_message).
+    name_once: bool = False
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

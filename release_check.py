@@ -173,6 +173,7 @@ sys.excepthook = lambda *info: errors.append(repr(info[1]))
 # Commands that open a window and wait for you are left out; the hidden window
 # tests answer those. Everything else runs.
 WAITS = {
+    "/topics",  # release 4.27: a list, once the topic has changed
     "/exportsaved",
     "/links",
     "/people",
@@ -411,6 +412,8 @@ TYPED = [
     "/moon",
     "/morse sos",
     "/morse stop",
+    "/follow",
+    "/follow next",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

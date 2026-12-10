@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.94
+
+- /waitfor and a nickname tells you the next time they say something.
+- /created says when the channel was made.
+- /whosaid and a word says who last said it, how long ago, and what.
+
 NEW IN 3.91
 
 - /closeall closes every private conversation at once.

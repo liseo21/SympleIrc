@@ -2637,15 +2637,49 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.92: waiting for someone to speak
+
+You asked for all three of the next ideas. They are built together, as one release, 3.94, each with its own checklist.
+
+- **/waitfor bob** tells you, with the friends sound, the next time bob says anything on that server, in a channel or privately. It tells you once. **/waitfor** on its own says who you are waiting for, and **/waitfor stop** stops.
+- 1395 automatic tests, 5 of them new (in test_waitfor_created_whosaid.py), for all three versions.
+
+**Your checklist**
+
+- [x] Type /waitfor and the nickname of someone in a channel. When they next say something, you hear the friends sound and "has spoken, as you waited for".
+- [x] When they speak again, you are not told a second time.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.93: when a channel was made
+
+- **/created** says when the channel you are in was made, such as "#python was made 12 years ago, on 3 March 2014". The first time, it asks the server; the answer is kept.
+
+**Your checklist**
+
+- [x] In a channel, type /created: you hear "Asking the server", then when the channel was made.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.94: who said a word
+
+- **/whosaid apple** says the latest message in the channel you are in with that word in it: who, how long ago, and what they said. Whole words only, and capitals do not matter.
+
+**Your checklist**
+
+- [x] In a busy channel, type /whosaid and a word you saw: you hear who said it, how long ago, and the message.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.91, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.94, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.91 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.94 you have, braille included.
 
-## Quick reference for version 3.91
+## Quick reference for version 3.94
 
 ### Keys
 

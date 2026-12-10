@@ -55,6 +55,7 @@ from simple_irc.ui import (
     tell_support,
     topic_count_stopwatch,
     typing_speed_catchup,
+    waitfor_created_whosaid,
     where_pins,
     whois_window,
 )
@@ -277,6 +278,9 @@ HELP = (
     "Slash random picks someone in the channel by chance. "
     "Slash closeall closes every private conversation. Slash topwords says the words used most here. "
     "Slash clear empties the message list here; chat logs are kept. "
+    "Slash waitfor and a nickname tells you when they next speak. "
+    "Slash created says when the channel was made. "
+    "Slash whosaid and a word says who last said it here. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -424,6 +428,9 @@ COMMANDS = (
     "closeall",  # release 3.89
     "topwords",  # release 3.90
     "clear",  # release 3.91
+    "waitfor",  # release 3.92
+    "created",  # release 3.93
+    "whosaid",  # release 3.94
 )
 
 
@@ -1215,6 +1222,12 @@ class TypedCommands:
             closeall_topwords_clear.top_words(frame)
         elif command == "clear":
             closeall_topwords_clear.clear(frame)
+        elif command == "waitfor":
+            waitfor_created_whosaid.wait_for(frame, argument)
+        elif command == "created":
+            waitfor_created_whosaid.created(frame)
+        elif command == "whosaid":
+            waitfor_created_whosaid.who_said(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

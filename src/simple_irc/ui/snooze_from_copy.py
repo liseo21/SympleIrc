@@ -81,7 +81,9 @@ def from_person(frame: MainFrame, argument: str) -> None:
     count = min(FROM_MOST, max(1, int(words[1]))) if len(words) == 2 else FROM_SAID
     key = irc_lower(nick)
     found = [
-        (who, text) for who, text in conn.said_lines.get(irc_lower(conn.channel), ()) if irc_lower(who) == key
+        (who, text)
+        for who, text, _ in conn.said_lines.get(irc_lower(conn.channel), ())
+        if irc_lower(who) == key
     ]
     if not found:
         say(f"{nick} has not said anything in {conn.channel} since the program started.")

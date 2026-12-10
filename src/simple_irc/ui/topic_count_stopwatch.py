@@ -54,7 +54,7 @@ def count(frame: MainFrame, argument: str) -> None:
     people: Counter[str] = Counter()
     names: dict[str, str] = {}
     times = 0
-    for who, text in lines:
+    for who, text, _ in lines:
         found = len(pattern.findall(text))
         if found:
             times += found

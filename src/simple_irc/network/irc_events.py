@@ -39,6 +39,29 @@ TYPING_TAGS = ("+typing", "+draft/typing")
 BOT_TAGS = ("bot", "draft/bot")  # the server marks a bot's messages (release 3.19)
 CONTEXT_TAGS = ("+draft/channel-context", "+channel-context")  # release 3.20
 NICKS_KEPT = 20  # nicknames kept for each person, for /nicks (release 3.71)
+MONTH_NAMES = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)  # fmt: skip
+
+
+def long_ago(seconds: float) -> str:
+    """ "12 years", "5 months", "20 days", or less as how_long says it."""
+    days = int(seconds // 86400)
+    if days >= 730:
+        return f"{days // 365} years"
+    if days >= 60:
+        return f"{days // 30} months"
+    return how_long(max(1, int(seconds)))
+
+
+def created_text(channel: str, stamp: float, now: float | None = None) -> str:
+    """ "#python was made 12 years ago, on 3 March 2014." (release 3.93)"""
+    made = time.localtime(stamp)
+    ago = long_ago((time.time() if now is None else now) - stamp)
+    return f"{channel} was made {ago} ago, on {made.tm_mday} {MONTH_NAMES[made.tm_mon - 1]} {made.tm_year}."
+
+
 SAID_KEPT = 200  # messages kept for each place, for /from (release 3.64)
 TYPING_FRESH = 6  # seconds a "typing" notice lasts, unless renewed (the IRCv3 rule)
 MAX_WHOIS = 50  # /whois replies gathered at once, until each ends
@@ -94,6 +117,7 @@ class EventHandler:
             "MODE": self.on_mode,
             "BOUNCER": self.on_bouncer,
             "324": self.on_channel_modes,
+            "329": self.on_created,
             "482": self.on_not_operator,
             "472": self.on_unknown_mode,
             "341": self.on_inviting,
@@ -558,9 +582,22 @@ class EventHandler:
             message.params[1], list(message.params[2:])
         ):
             return
+        if len(message.params) >= 2 and irc_lower(message.params[1]) in self.conn.created_wanted:
+            return  # asked by /created, for the 329 that follows (release 3.93)
         if len(message.params) >= 3:
             modes = " ".join(message.params[2:])
             self.conn.add_message(f"Modes for {message.params[1]}: {modes}", speak=True)
+
+    def on_created(self, message: Message) -> None:
+        """329: when a channel was made. Said if /created asked (release 3.93)."""
+        if len(message.params) < 3 or not message.params[2].isdigit():
+            return
+        conn = self.conn
+        key = irc_lower(message.params[1])
+        conn.channel_created[key] = float(message.params[2])
+        if key in conn.created_wanted:
+            conn.created_wanted.discard(key)
+            conn.add_message(created_text(message.params[1], float(message.params[2])), speak=True)
 
     def list_entry(self, letter: str, message: Message) -> None:
         """367, 348 or 346: one ban, exception or invite entry."""
@@ -808,7 +845,7 @@ class EventHandler:
         if place and not conn.replaying and not hidden:
             conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
             conn.said_lines.setdefault(irc_lower(place), deque(maxlen=SAID_KEPT)).append(
-                (nick, text)
+                (nick, text, time.time())
             )  # /from
         if place and not self.is_me(nick):
             conn.saw(nick, f"spoke in {place}" if channel else "sent you a private message")  # /seen
@@ -816,6 +853,7 @@ class EventHandler:
                 conn.count_message(place, nick, mention)  # /stats, /active and /catchup
             elif not conn.replaying:
                 conn.private_count += 1  # /uptime (release 3.74)
+        waited = place and not conn.replaying and not self.is_me(nick) and irc_lower(nick) in conn.waiting_for
         conn.add_message(
             line,
             hidden=hidden,
@@ -827,6 +865,10 @@ class EventHandler:
             place=place,
             ref=ref,
         )
+        if waited:  # release 3.92
+            conn.waiting_for.discard(irc_lower(nick))
+            where = f"in {place}" if channel else "privately"
+            conn.add_message(f"{nick} has spoken, {where}, as you waited for.", speak=True, sound="notify")
         if place:
             conn.note_time(place)
             if not conn.replaying:

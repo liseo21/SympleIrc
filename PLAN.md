@@ -616,6 +616,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.92 to 3.94: /waitfor, /created and /whosaid
+
+**Done**, 10 December 2026, as one release (3.94), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.92: /waitfor: told when someone next speaks.
+- 3.93: /created: when the channel was made.
+- 3.94: /whosaid: who last said a word.
+
+**Your checklists:** in the CHANGELOG, versions 3.92 to 3.94.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

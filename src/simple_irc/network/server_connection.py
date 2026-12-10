@@ -400,10 +400,15 @@ class ServerConnection:
         ] = {}  # channel (irc_lower) -> who last mentioned you, for /mentioned
         self.private_count = 0  # private messages since the program started, for /uptime (release 3.74)
         self.all_snoozed = 0.0  # /snoozeall (release 3.63): when every channel wakes
-        # place (irc_lower) -> (nick, text) of recent messages, for /from (release 3.64)
-        self.said_lines: dict[
-            str, deque[tuple[str, str]]
-        ] = {}  # place (irc_lower) -> when it wakes (release 3.48)
+        # place (irc_lower) -> (nick, text, when) of recent messages, for /from (release 3.64);
+        # when, in seconds since 1970, since release 3.94 (/whosaid)
+        self.said_lines: dict[str, deque[tuple[str, str, float]]] = {}
+        # Release 3.92, /waitfor: nicknames (irc_lower) to tell you about when they next speak.
+        self.waiting_for: set[str] = set()
+        # Release 3.93, /created: when each channel was made (seconds since 1970), and the
+        # channels whose answer you are waiting for.
+        self.channel_created: dict[str, float] = {}
+        self.created_wanted: set[str] = set()
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)

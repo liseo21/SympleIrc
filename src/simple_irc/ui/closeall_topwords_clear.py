@@ -57,9 +57,9 @@ def top_words(frame: MainFrame) -> None:
         say("Go to a channel or conversation first.")
         return
     lines = conn.said_lines.get(irc_lower(conn.channel), ())
-    people = {irc_lower(n) for n in conn.members.nicks(conn.channel)} | {irc_lower(w) for w, _ in lines}
+    people = {irc_lower(n) for n in conn.members.nicks(conn.channel)} | {irc_lower(line[0]) for line in lines}
     counted: Counter[str] = Counter()
-    for _, text in lines:
+    for _, text, _ in lines:
         for word in WORD.findall(LINK.sub(" ", text.replace("\x01ACTION ", ""))):
             low = word.lower().strip("'")
             if len(low) >= 3 and low not in LITTLE and irc_lower(low) not in people:

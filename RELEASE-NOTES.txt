@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.83
+
+- /topicwho says who set the channel's topic, and how long ago.
+- /count and a word says how often it came up in the channel, and who said
+  it most.
+- /stopwatch starts timing, says how long, and /stopwatch stop stops it.
+
 NEW IN 3.80
 
 - Alt+Shift+B, or /back, goes back to the channel you were in before.

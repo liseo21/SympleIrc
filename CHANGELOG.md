@@ -2510,15 +2510,50 @@ You asked for all three of the next ideas. The third, asking before a big paste,
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.81: who set the topic
+
+You asked for all three of the next ideas. They are built together, as one release, 3.83, each with its own checklist.
+
+- **/topicwho** says who set the topic of the channel you are in, and how long ago. The server says so when you join; until now the program left it out. A topic changed while you are there counts too.
+- 1375 automatic tests, 3 of them new (in test_topic_count_stopwatch.py), one for each version.
+
+**Your checklist**
+
+- [x] Join a channel with a topic and type /topicwho: you hear who set it and how long ago.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.82: counting a word
+
+- **/count** and a word, such as /count apple, says how many times it came up in the latest messages in the channel you are in (up to 200, since the program started), and who said it most. Whole words only, and capitals do not matter.
+
+**Your checklist**
+
+- [x] In a busy channel, type /count and a word you saw: you hear how many times, and who said it most.
+- [x] Type /count and a made-up word: you hear it is not there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.83: a stopwatch
+
+- **/stopwatch** starts a stopwatch. /stopwatch again says how long it has run, and **/stopwatch stop** says how long and stops it.
+
+**Your checklist**
+
+- [x] Type /stopwatch: you hear it started. Wait a little and type /stopwatch: you hear how long.
+- [x] Type /stopwatch stop: you hear how long, and that it stopped.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.80, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.83, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.80 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.83 you have, braille included.
 
-## Quick reference for version 3.80
+## Quick reference for version 3.83
 
 ### Keys
 

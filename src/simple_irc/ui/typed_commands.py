@@ -50,6 +50,7 @@ from simple_irc.ui import (
     snooze,
     snooze_from_copy,
     tell_support,
+    topic_count_stopwatch,
     typing_speed_catchup,
     where_pins,
     whois_window,
@@ -266,6 +267,8 @@ HELP = (
     "Slash awaylist says who here is away. Slash uptime says how long the program and servers have run. "
     "Alt Shift R, or slash readall, marks every channel read. "
     "Alt Shift B, or slash back, goes back to where you were before. "
+    "Slash topicwho says who set the topic. Slash count and a word says how often it came up here. "
+    "Slash stopwatch starts timing, says how long, and slash stopwatch stop stops it. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -401,6 +404,9 @@ COMMANDS = (
     "uptime",  # release 3.74
     "readall",  # release 3.78
     "back",  # release 3.79
+    "topicwho",  # release 3.81
+    "count",  # release 3.82
+    "stopwatch",  # release 3.83
 )
 
 
@@ -1170,6 +1176,12 @@ class TypedCommands:
             read_all.command(frame)
         elif command == "back":
             back_place.command(frame)
+        elif command == "topicwho":
+            topic_count_stopwatch.topic_who(frame)
+        elif command == "count":
+            topic_count_stopwatch.count(frame, argument)
+        elif command == "stopwatch":
+            frame.stopwatch.command(argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

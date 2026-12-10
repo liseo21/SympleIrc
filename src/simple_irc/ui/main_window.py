@@ -80,6 +80,7 @@ from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
 from simple_irc.ui.sound_support import SoundChoices
 from simple_irc.ui.spelling import Spelling
+from simple_irc.ui.topic_count_stopwatch import Stopwatch
 from simple_irc.ui.topic_on_move import TopicOnMove
 from simple_irc.ui.typed_commands import TypedCommands
 from simple_irc.ui.typing_helpers import TypingHelpers
@@ -141,6 +142,7 @@ class MainFrame(wx.Frame):
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
+        self.stopwatch = Stopwatch(self)  # release 3.83
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)

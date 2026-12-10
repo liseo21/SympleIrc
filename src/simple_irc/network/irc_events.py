@@ -85,6 +85,7 @@ class EventHandler:
             "PRIVMSG": self.on_privmsg,
             "NOTICE": self.on_notice,
             "332": self.on_topic,
+            "333": self.on_topic_who,
             "331": self.on_no_topic,
             "TOPIC": self.on_topic_change,
             "005": self.on_server_features,
@@ -461,6 +462,14 @@ class EventHandler:
         self.conn.add_message("Topic for " + channel + ": " + topic, speak=True, where=channel)
         self.conn.note_links(topic, "the topic", channel)
 
+    def on_topic_who(self, message: Message) -> None:
+        """333: who set the topic, and when. Kept quietly, for /topicwho (release 3.81)."""
+        if len(message.params) < 3:
+            return
+        channel, setter = message.params[1], message.params[2].split("!")[0]
+        stamp = message.param(3)
+        self.conn.topic_set[irc_lower(channel)] = (setter, float(stamp) if stamp.isdigit() else 0.0)
+
     def on_no_topic(self, message: Message) -> None:
         if len(message.params) >= 2:
             self.conn.add_message(
@@ -476,6 +485,8 @@ class EventHandler:
         if before != topic and not conn.replaying:  # for /oldtopic (release 3.55)
             conn.topic_changes[irc_lower(channel)] = (time.time(), message.nick, before)
         conn.channel_settings.topic(channel, topic)
+        if not conn.replaying:
+            conn.topic_set[irc_lower(channel)] = (message.nick, time.time())  # /topicwho
         who = "You" if self.is_me(message.nick) else message.nick
         if topic:
             conn.add_message(f"{who} changed the topic of {channel} to: {topic}", speak=True, place=channel)

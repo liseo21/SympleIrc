@@ -565,6 +565,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.81 to 3.83: /topicwho, /count and /stopwatch
+
+**Done**, 10 December 2026, as one release (3.83), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.81: /topicwho: who set the topic, and how long ago.
+- 3.82: /count and a word: how often it came up, and who said it most.
+- 3.83: /stopwatch, and /stopwatch stop.
+
+**Your checklists:** in the CHANGELOG, versions 3.81 to 3.83.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

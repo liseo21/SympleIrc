@@ -2961,15 +2961,52 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.18: the time every hour
+
+You asked for all three of the next ideas. They are built together, as one release, 4.20, each with its own checklist.
+
+- **"Say the time every hour, on the hour"**, on the Notifications tab of settings (Alt+T there), off at first. With it ticked, the program says "It is 3 PM." on each hour; "noon" and "midnight" too. Not in your quiet hours, and not in quiet mode.
+- 1488 automatic tests, 12 of them new (in test_time_tools.py), for all three versions. One of them caught a mistake before you saw it: a name clash that would have stopped the settings window opening.
+- **Fixed**: the release check, run before each commit, pressed every key in the real program, so Alt+Shift+K paused (and PageDown and PageUp skipped) your YouTube or music each time. It now never reaches Windows media, and a new check proves the media keys ran without touching what plays.
+
+**Your checklist**
+
+- [x] Tick the box on the Notifications tab and press OK. At the next hour, you hear the time.
+- [x] Untick it: the next hour is quiet.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.19: days until a date
+
+- **/days 25 dec** says how many days until then: "15 days until Friday 25 December, or 2 weeks and 1 day." A date already gone this year means next year's. **Dec 25**, **25/12** (day first) and **25 december 2027** work too. **/days** on its own counts to the end of the year.
+
+**Your checklist**
+
+- [x] Type /days 25 dec: you hear how many days until Christmas, and the weekday.
+- [x] Type /days on its own: you hear the days left in the year.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.20: a focus timer
+
+- **/pomodoro start** times 25 minutes of work, then a 5-minute break, again and again, with the notify sound and a word at each change: "Break time: 5 minutes. Round 1 done." **/pomodoro 50 10** uses your own minutes. **/pomodoro** says how long is left and how many rounds are done, and **/pomodoro stop** ends it.
+
+**Your checklist**
+
+- [x] Type /pomodoro 1 1: after a minute you hear the sound and "Break time"; after another minute, "Back to work".
+- [x] Type /pomodoro: you hear how long is left. Then /pomodoro stop.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.17, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.20, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.17 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.20 you have, braille included.
 
-## Quick reference for version 4.17
+## Quick reference for version 4.20
 
 ### Keys
 

@@ -59,6 +59,7 @@ from simple_irc.ui import (
     snooze,
     snooze_from_copy,
     tell_support,
+    time_tools,
     todo_list,
     topic_count_stopwatch,
     typing_speed_catchup,
@@ -312,6 +313,8 @@ HELP = (
     "Slash slap and a name slaps them with a large trout; slash slap words changes what it says. "
     "Slash pc says how long the computer has been on, its memory and free space. "
     "Slash flip tosses a coin; slash flip send sends it. Slash wifi says your Wi-Fi network and signal. "
+    "Slash days 25 dec says how many days until then. "
+    "Slash pomodoro start times 25 minutes of work, then 5 of break; slash pomodoro stop ends it. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -479,6 +482,8 @@ COMMANDS = (
     "pc",  # release 4.15
     "flip",  # release 4.16
     "wifi",  # release 4.17
+    "days",  # release 4.19
+    "pomodoro",  # release 4.20
 )
 
 
@@ -1308,6 +1313,10 @@ class TypedCommands:
             pc_flip_wifi.flip(frame, argument)
         elif command == "wifi":
             pc_flip_wifi.wifi(frame)
+        elif command == "days":
+            time_tools.days(frame, argument)
+        elif command == "pomodoro":
+            frame.pomodoro.command(argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

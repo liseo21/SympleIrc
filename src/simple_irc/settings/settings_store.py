@@ -234,6 +234,8 @@ class Settings:
     todos: tuple[str, ...] = ()
     # Release 4.14, /slap words: your own words instead of the trout; "" for those.
     slap_words: str = ""
+    # Release 4.18, Notifications tab, off at first: say the time on the hour (time_tools.py).
+    hourly_time: bool = False
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

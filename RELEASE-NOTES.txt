@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.20
+
+- "Say the time every hour", on the Notifications tab, off at first.
+- /days 25 dec says how many days until a date.
+- /pomodoro start: a focus timer, 25 minutes of work and 5 of break.
+
 NEW IN 4.17
 
 - /pc says how long the computer has been on, its memory and free space.

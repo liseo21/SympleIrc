@@ -81,6 +81,7 @@ from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
 from simple_irc.ui.sound_support import SoundChoices
 from simple_irc.ui.spelling import Spelling
+from simple_irc.ui.time_tools import HourChime, Pomodoro
 from simple_irc.ui.topic_count_stopwatch import Stopwatch
 from simple_irc.ui.topic_on_move import TopicOnMove
 from simple_irc.ui.typed_commands import TypedCommands
@@ -146,6 +147,8 @@ class MainFrame(wx.Frame):
         self.stopwatch = Stopwatch(self)  # release 3.83
         self.sounds_off_until = 0.0  # /soundsoff: no sounds until then (release 3.88)
         self.song_watch = SongWatch(self)  # says a new song, if you chose that (release 4.1)
+        self.hour_chime = HourChime(self)  # the time on the hour, if you chose that (release 4.18)
+        self.pomodoro = Pomodoro(self)  # /pomodoro (release 4.20)
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
@@ -717,6 +720,7 @@ class MainFrame(wx.Frame):
         self.servers.apply_changes(old)
         self.reminders.setting_changed(old)
         self.song_watch.apply_setting()
+        self.hour_chime.apply_setting()
         for conn in self.connections:
             conn.apply_settings()  # IRCv3 abilities that follow your settings
         for conn, before in friends_before:

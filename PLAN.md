@@ -742,6 +742,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.18 to 4.20: the time every hour, /days and /pomodoro
+
+**Done**, 10 December 2026, as one release (4.20), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.18: "Say the time every hour", on the Notifications tab, off at first.
+- 4.19: /days 25 dec: days until a date.
+- 4.20: /pomodoro: a focus timer.
+
+**Your checklists:** in the CHANGELOG, versions 4.18 to 4.20.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

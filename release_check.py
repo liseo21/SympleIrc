@@ -117,7 +117,7 @@ from simple_irc import __main__ as entry  # noqa: E402
 from simple_irc.network import server_connection  # noqa: E402
 from simple_irc.scripting.script_host import ScriptHost  # noqa: E402
 from simple_irc.settings.key_bindings import FINISH  # noqa: E402
-from simple_irc.ui import sounds  # noqa: E402
+from simple_irc.ui import now_playing, sounds  # noqa: E402
 from simple_irc.ui.main_window import MainFrame  # noqa: E402
 from simple_irc.ui.typed_commands import COMMANDS  # noqa: E402
 
@@ -127,6 +127,28 @@ async def open_plain(host, port, certificate="", through=""):
 
 
 server_connection.open_stream = open_plain  # the pretend server does not do TLS
+
+# Your music and videos are never touched (fixed in release 4.20): this check presses
+# every key, and Alt+Shift+K, PageDown and PageUp would really pause or skip what
+# plays. Windows is never asked; what would have been asked is kept to check.
+media_asked: list[str] = []
+
+
+def refuse_media(script: str = "") -> str:
+    media_asked.append(script)
+    raise OSError("the release check never asks Windows about media")
+
+
+def media_at_once(script, then) -> None:
+    try:
+        output, problem = now_playing.ask_windows(script), ""
+    except OSError as error:
+        output, problem = "", str(error)
+    then(output, problem)
+
+
+now_playing.ask_windows = refuse_media
+now_playing.in_background = media_at_once
 server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
 asked: list[tuple[str, str]] = []
 ScriptHost.ask_raw = lambda self, script, line: asked.append((script, line)) or True  # the Yes/No box
@@ -375,6 +397,11 @@ TYPED = [
     "/flip",
     "/flip send",
     "/wifi",
+    "/days 25 dec",
+    "/days",
+    "/pomodoro start",
+    "/pomodoro",
+    "/pomodoro stop",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",
@@ -458,6 +485,11 @@ def drive(frame: MainFrame) -> None:
     waits = sum(1 for c in shortcuts.commands.values() if c in WAITS)
     check(f"every shortcut ran ({fired}, and {waits} that open windows left out)", fired >= 50, fired)
     check("keys that need more put the command in the typing box", not finish_wrong, finish_wrong)
+    check(
+        "the media keys ran, but nothing reached your music or videos",
+        any("TryTogglePlayPauseAsync" in s for s in media_asked),
+        len(media_asked),
+    )
 
     # Your own keys.
     frame.commands.handle("/bind Control+Shift+H /msg nickserv ...")

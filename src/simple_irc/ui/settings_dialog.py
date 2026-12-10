@@ -511,11 +511,14 @@ class SettingsDialog(wx.Dialog):
             "Tell me when the song &playing changes, in Spotify, YouTube and others (nothing is sent)",
             settings.song_changes,
         )
-        self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
-        self.lay_out(
+        self.hourly_time_box = self.check(  # release 4.18
             page,
-            [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box, self.song_changes_box],
+            "Say the &time every hour, on the hour (not in quiet hours or quiet mode)",
+            settings.hourly_time,
         )
+        self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
+        alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box]
+        self.lay_out(page, [*alerts, self.song_changes_box, self.hourly_time_box])
 
         # ---- Friends: who you hear come and go (/notify, notify.py) ----
         page = pages["Friends"]
@@ -1096,6 +1099,7 @@ class SettingsDialog(wx.Dialog):
             flash_taskbar=self.flash_box.GetValue(),
             tray=self.tray_box.GetValue(),
             song_changes=self.song_changes_box.GetValue(),
+            hourly_time=self.hourly_time_box.GetValue(),
             away_minutes=self.away_minutes_box.GetValue(),
             missed_summary=self.missed_box.GetValue(),
             away_reply=self.away_reply_box.GetValue(),

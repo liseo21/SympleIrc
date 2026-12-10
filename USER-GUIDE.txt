@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.51: USER GUIDE
+SIMPLE IRC CLIENT 4.54: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.51-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.54-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -83,6 +83,11 @@ Enter to go there.
 
 To send someone one quick message without starting a conversation, type
 /msg, their nickname and the message, such as:  /msg bob thanks!
+
+To say the same thing in every channel you are in on a server, type /amsg
+and the message, such as:  /amsg back in 5 minutes
+It goes to each channel, not to private conversations, and you hear "Sent to
+3 channels."
 
 
 FINDING CHANNELS
@@ -214,6 +219,13 @@ Control+Shift+Page Up goes to the message before the one you are on that
 names you, or is private, and Control+Shift+Page Down to the one after. Your
 place moves there, so Alt+Shift+Left and Right then read what was said
 around it. /mentionback and /mentionnext do the same.
+
+Alt+Shift+F5 and F6, or /questionback and /questionnext, do the same for
+messages that end with a question mark, so you can find what people asked.
+
+Alt+Shift+F8, or /speakernext, skips the rest of the messages in a row from
+the person you are on, to where someone else starts talking. Alt+Shift+F7,
+or /speakerback, goes back to where the person before started.
 
 Alt+Shift+H, or /position, says where you are reading: "Message 12 of 40,
 from bob, 14:05:32, 3 minutes ago." After Control+Up or Down it counts lines
@@ -596,7 +608,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.51-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.54-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -662,6 +674,9 @@ HEARING MESSAGES AGAIN
     Control+Shift+Page Up, Page Down
                             step through messages that name you
                             (/mentionback, /mentionnext)
+    Alt+Shift+F5, F6        step through questions (/questionback, /questionnext)
+    Alt+Shift+F7, F8        back or on to where someone else starts talking
+                            (/speakerback, /speakernext)
     Alt+Shift+H             where you are reading (/position)
     Alt+Shift+X, J          mark the message you are on, go back to it
                             (/mark, /gomark)
@@ -1384,11 +1399,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.51-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.54-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.51-setup.exe
+    Get-FileHash SimpleIRC-4.54-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

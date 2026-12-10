@@ -905,6 +905,21 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.52 to 4.54: /amsg, questions, and the next person speaking
+
+**Done**, 11 December 2026, as one release (4.54), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.52: /amsg sends a message to every channel you are in on this server.
+- 4.53: Alt+Shift+F5 and F6 (/questionback, /questionnext) step through questions.
+- 4.54: Alt+Shift+F7 and F8 (/speakerback, /speakernext) go back or on to where someone else starts talking.
+
+The keys first suggested, Control+Shift with brackets, comma and period, cannot be used: the program's keys can only be letters, digits, the comma and named keys. So these use free Alt+Shift function keys.
+
+**Your checklists:** in the CHANGELOG, versions 4.52 to 4.54.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

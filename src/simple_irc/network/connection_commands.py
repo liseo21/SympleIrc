@@ -49,6 +49,7 @@ CONNECTION_COMMANDS = (
     "setname",  # release 3.16
     "verify",  # release 3.15
     "myprofile",  # release 3.18
+    "amsg",  # release 4.52
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
 # which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
@@ -171,6 +172,24 @@ class ConnectionCommands:
         self.conn.send_chat(target, message.strip())
         conn = self.conn
         conn.show_own("You to " + target + ": " + message.strip(), target, f"{conn.nick}: {message.strip()}")
+
+    def amsg(self, argument: str) -> None:
+        """/amsg back in 5 minutes: the message in every channel you are in on this server
+        (release 4.52). Private conversations are left out."""
+        conn = self.conn
+        if not argument:
+            self.usage("Usage: /amsg message, sent to every channel you are in on this server")
+            return
+        channels = [name for name in conn.joined if name[:1] in ("#", "&")]
+        if not channels:
+            self.usage("You are not in any channels on this server.")
+            return
+        for channel in channels:
+            conn.send_chat(channel, argument)
+            own = f"{conn.nick}: {argument}"
+            conn.show_own(conn.channel_label(channel, "You: " + argument), channel, own)
+        count = len(channels)
+        conn.add_message(f"Sent to {count} channel{'s' if count != 1 else ''}.", speak=True)
 
     def me(self, argument: str) -> None:
         conn = self.conn

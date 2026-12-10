@@ -307,8 +307,18 @@ class ReviewBuffer:
         before (-1) or after (+1) the one you are on that names you, or is private, so
         you can then read around it (release 4.29)."""
         shown = [place for place in self.in_view_places() if self.history_mention[place]]
+        self.step_among(shown, direction, "No messages that name you yet.", "message that names you")
+
+    def step_question(self, direction: int) -> None:
+        """Alt+Shift+F5 and F6, or /questionback and /questionnext: the message before (-1)
+        or after (+1) the one you are on that ends with a question mark (release 4.53)."""
+        shown = [place for place in self.in_view_places() if self.history[place].rstrip().endswith("?")]
+        self.step_among(shown, direction, "No questions yet.", "question")
+
+    def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
+        """Go to the chat message in shown before (-1) or after (+1) your reading place."""
         if not shown:
-            self.speak_now("No messages that name you yet.")
+            self.speak_now(nothing)
             return
         position = self.chat_pos
         if position is None or position > len(self.history):
@@ -317,12 +327,44 @@ class ReviewBuffer:
         while 0 <= place < len(self.history) and place not in shown:
             place += direction
         if not 0 <= place < len(self.history):
-            self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message that names you.")
+            self.speak_now(f"No {'earlier' if direction < 0 else 'later'} {noun}.")
             return
         self.jumping()
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(self.history[place])
+
+    def step_speaker(self, direction: int) -> None:
+        """Alt+Shift+F7 and F8, or /speakerback and /speakernext: past the messages in a
+        row from the person you are on, to where someone else starts talking (release 4.54).
+        Back goes to the first of the previous person's messages in a row."""
+        shown = self.in_view_places()
+        if not shown:
+            self.speak_now("Nothing here yet.")
+            return
+        position = self.chat_pos
+        index = shown.index(position) if position in shown else len(shown)
+
+        def who(spot: int) -> str:
+            return irc_lower(self.history_who[shown[spot]])
+
+        current = who(index) if index < len(shown) else None
+        spot = index + direction
+        while 0 <= spot < len(shown) and who(spot) == current:
+            spot += direction
+        if not 0 <= spot < len(shown):
+            if direction > 0:
+                self.speak_now("Nobody else spoke after this.")
+            else:
+                self.speak_now("Nobody else spoke before this.")
+            return
+        if direction < 0:
+            while spot > 0 and who(spot - 1) == who(spot):
+                spot -= 1
+        self.jumping()
+        self.chat_pos = shown[spot]
+        self.last_step = "chat"
+        self.speak_now(self.history[shown[spot]])
 
     def position_text(self, now: datetime | None = None) -> str:
         """Where your reading place is: "Message 12 of 40, from bob, 14:05:32, 3 minutes

@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.54
+
+- /amsg and a message sends it to every channel you are in on this server.
+- Alt+Shift+F5 and F6, or /questionback and /questionnext, step through
+  messages that end with a question mark.
+- Alt+Shift+F7 and F8, or /speakerback and /speakernext, go back or on to
+  where someone else starts talking.
+
 NEW IN 4.51
 
 Three Keys tab choices, all off at first:

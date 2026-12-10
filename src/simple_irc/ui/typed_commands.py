@@ -329,6 +329,10 @@ HELP = (
     "Alt Shift Home and End, or slash oldest and slash newest, jump to the oldest or newest message. "
     "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
     "step through the messages that name you. "
+    "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
+    "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
+    "someone else starts talking. "
+    "Slash amsg and a message sends it to every channel you are in on this server. "
     "Alt Shift H, or slash position, says where you are reading. "
     "Alt Shift X, or slash mark, marks the message you are on; "
     "Alt Shift J, or slash gomark, goes back to it. "
@@ -526,6 +530,10 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "questionback",  # release 4.53
+    "questionnext",
+    "speakerback",  # release 4.54
+    "speakernext",
     "position",  # release 4.30
     "mark",  # release 4.31
     "gomark",
@@ -1440,6 +1448,10 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command in ("questionback", "questionnext"):
+            frame.review.step_question(1 if command == "questionnext" else -1)
+        elif command in ("speakerback", "speakernext"):
+            frame.review.step_speaker(1 if command == "speakernext" else -1)
         elif command == "position":
             frame.review.speak_now(frame.review.position_text())
         elif command == "mark":

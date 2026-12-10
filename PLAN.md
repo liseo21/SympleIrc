@@ -716,6 +716,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.12 to 4.14: /battery, /volume and /slap
+
+**Done**, 10 December 2026, as one release (4.14), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.12: /battery: the battery level, and whether it charges.
+- 4.13: /volume: the computer's own volume, and mute.
+- 4.14: /slap: the large trout, or your own words.
+
+**Your checklists:** in the CHANGELOG, versions 4.12 to 4.14.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

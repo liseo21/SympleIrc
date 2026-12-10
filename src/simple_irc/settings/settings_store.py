@@ -232,6 +232,8 @@ class Settings:
     song_changes: bool = False
     # Release 4.8, /todo: your to-do list, in the order added.
     todos: tuple[str, ...] = ()
+    # Release 4.14, /slap words: your own words instead of the trout; "" for those.
+    slap_words: str = ""
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

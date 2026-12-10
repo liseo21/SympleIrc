@@ -75,6 +75,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "hidden_words": "/hidewords",
         "now_playing_words": "/nowplaying",
         "todos": "/todo",
+        "slap_words": "/slap",
         "place_notes": "/channelnote",
         "pinned": "/pin",
     }

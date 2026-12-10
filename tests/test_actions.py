@@ -71,7 +71,7 @@ class ListTests(unittest.TestCase):
     def test_searching(self):
         actions = all_actions(())
         self.assertEqual(
-            [a.command for a in search(actions, "VOL")], ["/soundvolume down", "/soundvolume up"]
+            [a.command for a in search(actions, "SOUNDVOL")], ["/soundvolume down", "/soundvolume up"]
         )
         self.assertEqual([a.command for a in search(actions, "pack louder")], ["/soundvolume up"])
         self.assertEqual([a.command for a in search(actions, "control+k")], ["/actions"])
@@ -92,7 +92,7 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(self.dialog.list_label.GetLabel(), f"&Actions: all {len(all_actions(()))}")
 
     def test_typing_narrows_it(self):
-        self.type("louder")
+        self.type("pack louder")
         self.assertEqual(self.dialog.action_list.GetCount(), 1)
         self.assertEqual(self.dialog.list_label.GetLabel(), "&Actions: 1 match")
         self.assertEqual(self.dialog.action_list.GetSelection(), 0, "the first is chosen")
@@ -103,7 +103,7 @@ class DialogTests(unittest.TestCase):
         self.assertFalse(self.dialog.do_button.IsEnabled())
 
     def test_opened_already_searched(self):
-        dialog = ActionsDialog(None, all_actions(()), "louder")
+        dialog = ActionsDialog(None, all_actions(()), "pack louder")
         self.addCleanup(dialog.Destroy)
         self.assertEqual(dialog.action_list.GetCount(), 1)
 

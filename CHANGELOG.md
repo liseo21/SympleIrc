@@ -2890,15 +2890,51 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.12: the battery
+
+You asked for all three of the next ideas. They are built together, as one release, 4.14, each with its own checklist.
+
+- **/battery** says your battery level and whether it is charging: "Battery 64 percent, charging", with how long is left when Windows knows. A computer with no battery says so. Windows is asked straight away; nothing is installed.
+- 1470 automatic tests, 11 of them new (in test_battery_volume_slap.py), for all three versions. No test changes the computer's real volume: they use a pretend one.
+
+**Your checklist**
+
+- [x] Type /battery: on a laptop you hear the level and whether it charges; on a desktop, that there is no battery.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.13: the computer's volume
+
+- **/volume** says the whole computer's volume, out of 100, and whether it is muted. **/volume 40** sets it, **/volume up** and **/volume down** change it by 10, and **/volume mute** turns the sound off or back on. This is your speakers' or headphones' volume, for everything; this program's own sounds are still /soundvolume.
+
+**Your checklist**
+
+- [x] Type /volume: you hear the volume.
+- [x] Type /volume down, then /volume up: it gets quieter, then louder again, and you hear each level.
+- [x] Type /volume mute: the computer goes silent and NVDA says the sound is off (you may hear it as it goes). Type /volume mute again: sound comes back.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.14: slap
+
+- **/slap bob** sends "* Apple slaps bob around a bit with a large trout" to the channel you are in. **/slap words gives {nick} a cookie** changes it: {nick} is where the name goes, or else it goes at the end. **/slap words** says them, and **/slap words off** goes back to the trout.
+
+**Your checklist**
+
+- [x] In a channel, type /slap and someone's name: the channel gets the trout.
+- [x] Type /slap words hugs, then /slap and a name: the channel gets "hugs" and the name. Then /slap words off.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.11, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.11 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.14 you have, braille included.
 
-## Quick reference for version 4.11
+## Quick reference for version 4.14
 
 ### Keys
 

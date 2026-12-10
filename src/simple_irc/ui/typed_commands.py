@@ -30,6 +30,7 @@ from simple_irc.ui import (
     again_awayfor_lastprivate,
     answer,
     back_place,
+    battery_volume,
     busiest_whoami_nicks,
     channel_list_dialog,
     channel_notes,
@@ -53,6 +54,7 @@ from simple_irc.ui import (
     read_all,
     register_dialog,
     seen_stats,
+    slap,
     snooze,
     snooze_from_copy,
     tell_support,
@@ -304,6 +306,9 @@ HELP = (
     "Alt Shift D reads your to-do list. Alt Shift I, or slash media where, says how far through the song. "
     "Slash media sleep 30m pauses your player after 30 minutes. "
     "Slash convert 5 km to miles converts units. "
+    "Slash battery says the battery level. Slash volume says the computer's volume; "
+    "slash volume 40, up, down or mute changes it. "
+    "Slash slap and a name slaps them with a large trout; slash slap words changes what it says. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -465,6 +470,9 @@ COMMANDS = (
     "until",  # release 4.5
     "todo",  # release 4.8
     "convert",  # release 4.11
+    "battery",  # release 4.12
+    "volume",  # release 4.13
+    "slap",  # release 4.14
 )
 
 
@@ -1282,6 +1290,12 @@ class TypedCommands:
             todo_list.todo(frame, argument)
         elif command == "convert":
             unit_convert.convert(frame, argument)
+        elif command == "battery":
+            battery_volume.battery(frame)
+        elif command == "volume":
+            battery_volume.volume(frame, argument)
+        elif command == "slap":
+            slap.slap(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

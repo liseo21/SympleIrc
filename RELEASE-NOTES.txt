@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.14
+
+- /battery says the battery level and whether it is charging.
+- /volume says or changes the computer's volume: /volume 40, up, down,
+  or mute.
+- /slap bob: the old IRC trout, or your own words with /slap words.
+
 NEW IN 4.11
 
 - Alt+Shift+D reads your to-do list; Alt+Shift+I says where in the song.

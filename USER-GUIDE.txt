@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.11: USER GUIDE
+SIMPLE IRC CLIENT 4.14: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.11-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.14-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -318,6 +318,26 @@ tablespoons, fluid ounces, cups, pints, quarts, gallons; the US ones), speed
 (m/s, km/h, mph, knots) and temperature (c, f, k). Short or long names both
 work, and "in" as well as "to": /convert 70 f in c.
 
+BATTERY AND THE COMPUTER'S VOLUME
+
+/battery says your battery level and whether it is charging, such as
+"Battery 64 percent, charging", and how long is left when Windows knows. A
+computer with no battery says so.
+
+/volume says the whole computer's volume, out of 100, and whether it is
+muted. /volume 40 sets it to 40, /volume up and /volume down change it by
+10, and /volume mute turns the sound off, or back on. This is the volume of
+your speakers or headphones, for everything: the volume of this program's
+own sounds is /soundvolume.
+
+SLAP
+
+/slap bob sends the old IRC joke to the channel you are in, as an action:
+"* Apple slaps bob around a bit with a large trout". /slap words and your
+own words changes it, such as /slap words gives {nick} a cookie: {nick} is
+where the name goes, or else it goes at the end. /slap words on its own
+says the words, and /slap words off goes back to the trout.
+
 /rejoin leaves the channel you are in and joins it again straight away,
 such as when a channel seems stuck.
 
@@ -425,7 +445,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.11-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.14-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1195,11 +1215,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.11-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.14-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.11-setup.exe
+    Get-FileHash SimpleIRC-4.14-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

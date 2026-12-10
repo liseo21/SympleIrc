@@ -87,6 +87,26 @@ REAL_IN_BACKGROUND = _now_playing.in_background
 keep_media_local()
 
 
+class PretendVolume:
+    """Since release 4.13 /volume changes the computer's real volume. No test may:
+    every test gets this instead, at 50 and not muted until a test changes it."""
+
+    level = 50
+    muted = False
+
+    def __enter__(self):
+        return PretendVolume  # changes stay, as on a real computer
+
+    def __exit__(self, *details) -> None:
+        pass
+
+
+from simple_irc.ui import battery_volume as _battery_volume  # noqa: E402
+
+REAL_VOLUME = _battery_volume.Volume
+_battery_volume.Volume = PretendVolume  # type: ignore[misc]
+
+
 class Message:
     """One line the program showed, with everything it said about it."""
 

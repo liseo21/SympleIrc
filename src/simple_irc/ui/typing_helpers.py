@@ -19,6 +19,14 @@ if TYPE_CHECKING:
 MAX_TYPED = 100  # lines remembered for Up and Down. Kept only while the program runs.
 
 
+def command_names() -> list[str]:
+    """Every typed command, in alphabetical order, for Tab (release 3.77)."""
+    from simple_irc.network.connection_commands import CONNECTION_COMMANDS
+    from simple_irc.ui.typed_commands import COMMANDS
+
+    return sorted({*COMMANDS, *CONNECTION_COMMANDS} - {""})
+
+
 class TypedHistory:
     """The lines you typed, newest last, and where Up and Down have got to."""
 
@@ -136,6 +144,17 @@ class TypingHelpers:
             return
         event.Skip()
 
+    def finish_command(self, text: str, cursor: int) -> bool:
+        """Tab on "/jo": "/join ", and Tab again the next command starting so (release 3.77)."""
+        word = text[1:cursor].lower()
+        self.choices = [f"/{name} " for name in command_names() if name.startswith(word)]
+        self.choice = 0
+        self.after = text[cursor:]
+        if not self.choices:
+            self.frame.review.speak_now(f"No command starts with /{word}.")
+            return True
+        return self.fill()
+
     def tab(self) -> bool:
         """Finish a name. Returns False if there was no word to finish, so Tab moves on."""
         box = self.frame.input_box
@@ -148,6 +167,8 @@ class TypingHelpers:
             text, cursor = box.GetValue(), box.GetInsertionPoint()
             if not text[:cursor] or text[:cursor].endswith(" "):
                 return False
+            if self.frame.settings.tab_commands and text.startswith("/") and " " not in text[:cursor]:
+                return self.finish_command(text, cursor)  # release 3.77
             conn = self.frame.active
             names: list[str] = []
             if conn is not None:
@@ -162,11 +183,16 @@ class TypingHelpers:
                 word = text[:cursor].split(" ")[-1]
                 self.frame.review.speak_now(f"No name starts with {word}.")
                 return True
+        return self.fill()
+
+    def fill(self) -> bool:
+        """Put the chosen name or command in the box, and say it."""
+        box = self.frame.input_box
         finished = self.choices[self.choice]
         self.filled = finished + self.after
         box.SetValue(self.filled)
         box.SetInsertionPoint(len(finished))
-        name = finished.rstrip(": ").split(" ")[-1]
+        name = finished.rstrip(": ").split(" ")[-1] if not finished.startswith("/") else finished.strip()
         many = f", {self.choice + 1} of {len(self.choices)}" if len(self.choices) > 1 else ""
         self.frame.review.speak_now(name + many)
         return True

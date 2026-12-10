@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.78
+
+- A Speech tab setting says /me actions without the star.
+- A Keys tab setting lets Tab finish commands, such as /jo to /join.
+- Alt+Shift+R, or /readall, marks every channel read.
+
 NEW IN 3.75
 
 - Stepping through messages from other people is now Alt+Shift+Left and

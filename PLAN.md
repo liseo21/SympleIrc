@@ -540,6 +540,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.76 to 3.78: /me without the star, Tab for commands, /readall
+
+**Done**, 10 December 2026, as one release (3.78), and confirmed by you with NVDA. You asked for all three ideas. The two settings are off at first.
+
+**What you get:**
+- 3.76: a Speech tab setting to say /me actions without the star.
+- 3.77: a Keys tab setting so Tab finishes commands, such as /jo to /join.
+- 3.78: Alt+Shift+R or /readall: every channel marked read.
+
+**Your checklists:** in the CHANGELOG, versions 3.76 to 3.78.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

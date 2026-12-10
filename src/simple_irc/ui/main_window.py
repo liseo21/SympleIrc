@@ -21,6 +21,7 @@ each in its own file:
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import replace
@@ -96,6 +97,10 @@ MAX_MESSAGES = MAX_LINES  # lines kept in the Messages list, and in each window
 TRIM_BY = BUFFER_TRIM  # how many of the oldest go once it is full
 MAX_WAITING = 2000  # lines waiting for the window before the network waits for it
 MOST_WAIT = 1.0  # seconds the network waits for the window, at most, for each line
+
+
+# "* bob waves", at the start or after where it was: said without the star if you chose (release 3.76).
+ACTION_STAR = re.compile(r"(^|, )\* (?=\S)")
 
 
 class MainFrame(wx.Frame):
@@ -315,6 +320,8 @@ class MainFrame(wx.Frame):
         """How text is said: with web addresses as just their site, if you chose that, and
         words said the way you chose (release 3.22, say_as.py)."""
         text = short_links(text) if self.settings.short_links else text
+        if self.settings.actions_without_star:  # release 3.76
+            text = ACTION_STAR.sub(r"\1", text)
         return say_as.apply(self.settings.say_as, text)
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:

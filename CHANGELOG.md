@@ -2448,15 +2448,52 @@ You asked for these two.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.76: /me said without the star
+
+You asked for all three of the next ideas. They are built together, as one release, 3.78, each with its own checklist.
+
+- A setting on the Speech tab, off at first: **"Say /me actions without the star: * bob waves is spoken bob waves"** (Alt+K). "* bob waves" is then said "bob waves". The star is still shown, and a star in the middle of someone's words is still said.
+- 1368 automatic tests, 5 of them new (in test_star_tab_readall.py), for all three versions.
+
+**Your checklist**
+
+- [x] On the Speech tab, tick "Say /me actions without the star". When someone uses /me, you hear their name and the action, with no star.
+- [x] Untick it: the star is said again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.77: Tab finishes commands
+
+- A setting on the Keys tab, off at first: **"Tab finishes commands as well as names, such as /jo to /join"** (Alt+C). With it on, typing /jo and pressing Tab gives "/join "; Tab again gives the next command starting the same, and it says "1 of 2". Names after a command, such as /msg bo, still finish as names.
+
+**Your checklist**
+
+- [x] On the Keys tab, tick "Tab finishes commands". In the typing box, type /jo and press Tab: you hear /join, and it is in the box.
+- [x] Press Tab again: you hear the next command that starts with /jo.
+- [x] Type /zzz and press Tab: you hear no command starts with it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.78: marking everything read
+
+- **Alt+Shift+R**, or **/readall**, marks every channel and conversation read, on every server, at once: the unread counts are cleared, and servers that keep read markers are told, as going to each one would. It says how many places.
+
+**Your checklist**
+
+- [x] With unread messages in other channels, press Alt+Shift+R: you hear how many places were marked read.
+- [x] Type /unread: you hear nothing is unread.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.75, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.78, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.75 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.78 you have, braille included.
 
-## Quick reference for version 3.75
+## Quick reference for version 3.78
 
 ### Keys
 

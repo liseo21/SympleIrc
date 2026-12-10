@@ -220,6 +220,10 @@ class Settings:
     # Release 3.49, Keys tab, off at first: Up and Down bring back only what you typed in
     # the channel you are in (typing_helpers.py).
     history_per_place: bool = False
+    # Release 3.76, Speech tab, off at first: "* bob waves" is said "bob waves".
+    actions_without_star: bool = False
+    # Release 3.77, Keys tab, off at first: Tab finishes /commands as well as names.
+    tab_commands: bool = False
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

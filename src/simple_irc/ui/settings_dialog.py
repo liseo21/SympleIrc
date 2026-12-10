@@ -196,6 +196,11 @@ class SettingsDialog(wx.Dialog):
         self.spell_box = self.check(
             page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
         )
+        self.star_box = self.check(  # release 3.76
+            page,
+            "Say /me actions without the star: * bob waves is spo&ken bob waves",
+            settings.actions_without_star,
+        )
         # Release 2.11: what speaks, a Windows voice's voice and speed, and braille.
         with_label = wx.StaticText(page, label="Speak wit&h")
         self.speak_with = wx.Choice(
@@ -241,6 +246,7 @@ class SettingsDialog(wx.Dialog):
                 self.context_box,
                 self.join_count_box,
                 self.topic_on_move_box,
+                self.star_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -415,7 +421,13 @@ class SettingsDialog(wx.Dialog):
             "Up and Down in the typing box bring back only what I &typed in the channel I am in",
             settings.history_per_place,
         )
-        self.lay_out(page, [self.review_box, self.chat_box, self.repeat_box, self.typed_history_box])
+        self.tab_commands_box = self.check(  # release 3.77
+            page, "Tab finishes &commands as well as names, such as /jo to /join", settings.tab_commands
+        )
+        self.lay_out(
+            page,
+            [self.review_box, self.chat_box, self.repeat_box, self.typed_history_box, self.tab_commands_box],
+        )
 
         # ---- Sounds: the sound pack, and the sounds for people joining and leaving (sound_choices.py) ----
         page = pages["Sounds"]
@@ -1047,6 +1059,8 @@ class SettingsDialog(wx.Dialog):
             join_count=self.join_count_box.GetValue(),
             topic_on_move=self.topic_on_move_box.GetValue(),
             history_per_place=self.typed_history_box.GetValue(),
+            actions_without_star=self.star_box.GetValue(),
+            tab_commands=self.tab_commands_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

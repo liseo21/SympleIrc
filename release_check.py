@@ -334,6 +334,7 @@ TYPED = [
     "/mentioned",
     "/awaylist",
     "/uptime",
+    "/readall",
     "/hidewords spoiler",
     "/hidewords",
     "/hidewords off",

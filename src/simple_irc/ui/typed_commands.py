@@ -43,6 +43,7 @@ from simple_irc.ui import (
     person_sounds,
     phrases,
     quiet_hours,
+    read_all,
     register_dialog,
     seen_stats,
     snooze,
@@ -262,6 +263,7 @@ HELP = (
     "Slash nicks and a name says the nicknames they have used. "
     "Alt Shift M, or slash mentioned, starts an answer to whoever last mentioned you here. "
     "Slash awaylist says who here is away. Slash uptime says how long the program and servers have run. "
+    "Alt Shift R, or slash readall, marks every channel read. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -395,6 +397,7 @@ COMMANDS = (
     "mentioned",  # release 3.72
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
+    "readall",  # release 3.78
 )
 
 
@@ -1160,6 +1163,8 @@ class TypedCommands:
             mentioned_away_uptime.away_list(frame)
         elif command == "uptime":
             mentioned_away_uptime.uptime(frame)
+        elif command == "readall":
+            read_all.command(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.97
+
+- Alt+Shift+A, or /sayagain, says the last thing said again.
+- /awayfor 30m lunch marks you away, and back by yourself after 30
+  minutes.
+- /lastprivate says your last private message: who, when and what.
+- Fixed: /rejoin gives a channel's password; /created no longer hides a
+  later /mode; /waitfor follows a new nickname; /readall also clears the
+  counts in the list of windows.
+
 NEW IN 3.94
 
 - /waitfor and a nickname tells you the next time they say something.

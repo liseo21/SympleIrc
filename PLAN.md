@@ -629,6 +629,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.95 to 3.97: /sayagain, /awayfor and /lastprivate
+
+**Done**, 10 December 2026, as one release (3.97), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.95: Alt+Shift+A or /sayagain: the last thing said, again.
+- 3.96: /awayfor: away, and back by yourself.
+- 3.97: /lastprivate: your last private message.
+
+**Your checklists:** in the CHANGELOG, versions 3.95 to 3.97.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

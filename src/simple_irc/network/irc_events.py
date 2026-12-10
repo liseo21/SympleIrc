@@ -583,7 +583,11 @@ class EventHandler:
         ):
             return
         if len(message.params) >= 2 and irc_lower(message.params[1]) in self.conn.created_wanted:
-            return  # asked by /created, for the 329 that follows (release 3.93)
+            # Asked by /created, for the 329 that follows (release 3.93). Only this once, so a
+            # server that never sends 329 does not hide your own /mode later.
+            self.conn.created_wanted.discard(irc_lower(message.params[1]))
+            self.conn.created_asked.add(irc_lower(message.params[1]))
+            return
         if len(message.params) >= 3:
             modes = " ".join(message.params[2:])
             self.conn.add_message(f"Modes for {message.params[1]}: {modes}", speak=True)
@@ -595,7 +599,8 @@ class EventHandler:
         conn = self.conn
         key = irc_lower(message.params[1])
         conn.channel_created[key] = float(message.params[2])
-        if key in conn.created_wanted:
+        if key in conn.created_asked or key in conn.created_wanted:
+            conn.created_asked.discard(key)
             conn.created_wanted.discard(key)
             conn.add_message(created_text(message.params[1], float(message.params[2])), speak=True)
 
@@ -742,6 +747,9 @@ class EventHandler:
             conn.tells.seen(new_nick)  # /tell (release 3.28)
             if conn.last_private and irc_lower(conn.last_private[1]) == irc_lower(nick):
                 conn.last_private = (conn.last_private[0], new_nick)  # /answer follows them
+            if irc_lower(nick) in conn.waiting_for:  # /waitfor follows them too (release 3.92)
+                conn.waiting_for.discard(irc_lower(nick))
+                conn.waiting_for.add(irc_lower(new_nick))
         conn.fire_script_event("NICK", nick=nick, newnick=new_nick, text="")
 
     def on_away_notify(self, message: Message) -> None:
@@ -837,6 +845,7 @@ class EventHandler:
             place = conn.open_query(nick)
             if not conn.replaying:
                 conn.last_private = (time.time(), nick)  # for /answer (release 3.31)
+                conn.last_private_text = f"{nick} {text}" if is_action else text  # /lastprivate
                 if conn.marked_away and conn.frame.settings.away_reply:
                     conn.answer_away(nick)  # release 3.34
         elif channel:

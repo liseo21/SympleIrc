@@ -2671,15 +2671,51 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.95: say that again
+
+You asked for all three of the next ideas. They are built together, as one release, 3.97, each with its own checklist.
+
+- **Alt+Shift+A**, or **/sayagain**, says the last thing the program said again, whatever it was: an answer to a command, a message or a notice.
+- 1401 automatic tests, 6 of them new (in test_again_awayfor_lastprivate.py), for all three versions.
+
+**Your checklist**
+
+- [x] Type /clock, then press Alt+Shift+A: you hear the time again.
+- [x] When a message is spoken, press Alt+Shift+A: you hear it again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.96: away for a while
+
+- **/awayfor 30m lunch** marks you away with that reason, and marks you back by yourself after 30 minutes, saying so. Without a reason it says "Away". **/away** on its own brings you back sooner, and then the time is forgotten.
+
+**Your checklist**
+
+- [x] Type /awayfor 1m test: you hear you are away for 1 minute. After a minute, you hear your time away is up and you are marked back.
+- [x] Type /awayfor 10m, then /away: you are back straight away, and nothing happens after 10 minutes.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.97: the last private message
+
+- **/lastprivate** says the last private message you got: who sent it, how long ago, and what it said. Control+Shift+F9 then answers it, as before.
+- **Fixed**, after you asked me to look over everything from 3.72 on: /rejoin now gives a channel's password when it has one, and you type there again once back in; /created hides the server's modes reply only that once, so a later /mode still shows it on servers that never say when a channel was made; /waitfor follows someone who changes nickname; /readall also clears the "new" counts in the list of windows. 5 more automatic tests (in test_audit_fixes.py), 1406 in all.
+
+**Your checklist**
+
+- [x] After someone sends you a private message, type /lastprivate in any channel: you hear who, how long ago, and the message.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.94, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.97, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.94 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.97 you have, braille included.
 
-## Quick reference for version 3.94
+## Quick reference for version 3.97
 
 ### Keys
 

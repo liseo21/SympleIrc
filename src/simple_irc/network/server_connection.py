@@ -363,6 +363,8 @@ class ServerConnection:
         self.notify = Notify(self)  # who on your friends list is online
         self.tells = Tells(self)  # /tell: messages for when someone is next seen (release 3.28)
         self.last_private: tuple[float, str] | None = None  # (when, who) for /answer (release 3.31)
+        self.last_private_text = ""  # what it said, for /lastprivate (release 3.97)
+        self.away_until = 0.0  # /awayfor: when you are marked back by yourself (release 3.96)
         # Away (auto_away.py): marked by /away, marked by auto-away, and auto-away's
         # coming back not yet answered. The server forgets all of it on reconnecting.
         self.away_by_hand = False
@@ -408,7 +410,8 @@ class ServerConnection:
         # Release 3.93, /created: when each channel was made (seconds since 1970), and the
         # channels whose answer you are waiting for.
         self.channel_created: dict[str, float] = {}
-        self.created_wanted: set[str] = set()
+        self.created_wanted: set[str] = set()  # asked: the modes reply that comes first is not shown
+        self.created_asked: set[str] = set()  # its modes came: the 329 after them is said
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
         self.commands = ConnectionCommands(self)

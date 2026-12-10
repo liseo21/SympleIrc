@@ -48,7 +48,8 @@ def rejoin(frame: MainFrame) -> None:
         return
     channel = conn.channel
     conn.send_raw(f"PART {channel} :Rejoining")
-    conn.send_raw(f"JOIN {channel}")
+    conn.pending_switch = channel.lower()  # back to typing there once joined
+    conn.send_raw(conn.join_line(channel))  # with its password, if it has one
     say(f"Rejoining {channel}.")
 
 

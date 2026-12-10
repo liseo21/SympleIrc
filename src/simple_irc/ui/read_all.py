@@ -21,6 +21,9 @@ def command(frame: MainFrame) -> None:
             conn.unread_lines.pop(key, None)
             conn.mark_read(place, now=True)
             count += 1
+    for buffer in frame.buffers.others.values():  # the counts in the list of windows too
+        buffer.new = buffer.mentions = 0
+    frame.buffers.refresh_list()
     if not count:
         frame.review.speak_now("Nothing is unread.")
         return

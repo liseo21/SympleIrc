@@ -152,6 +152,8 @@ def all_voices() -> list[str]:
 def say_with(voice: str, rate: int, text: str) -> None:
     """Say text with a Windows voice of its own, not what speaks everything else.
     Raises if that voice cannot be used."""
+    global LAST_SAID
+    LAST_SAID = text
     backend = CHANNEL_VOICES.get((voice, rate))
     if backend is None:
         for choice in ENGINES:
@@ -165,12 +167,17 @@ def say_with(voice: str, rate: int, text: str) -> None:
     backend.speak(text, interrupt=False)
 
 
+LAST_SAID = ""  # the last thing said, for /sayagain (release 3.95)
+
+
 def say(text: str, interrupt: bool, braille: bool = False) -> None:
     """Say text, and show it on the braille display too if asked. Raises on a
     speech error; does nothing if nothing can speak."""
+    global LAST_SAID
     speaker = SPEAKER
     if speaker is None:
         return
+    LAST_SAID = text
     if braille:
         speaker.output(text, interrupt=interrupt)
     else:

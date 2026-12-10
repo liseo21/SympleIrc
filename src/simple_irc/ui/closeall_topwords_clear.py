@@ -60,7 +60,7 @@ def top_words(frame: MainFrame) -> None:
     people = {irc_lower(n) for n in conn.members.nicks(conn.channel)} | {irc_lower(line[0]) for line in lines}
     counted: Counter[str] = Counter()
     for _, text, _ in lines:
-        for word in WORD.findall(LINK.sub(" ", text.replace("\x01ACTION ", ""))):
+        for word in WORD.findall(LINK.sub(" ", text)):
             low = word.lower().strip("'")
             if len(low) >= 3 and low not in LITTLE and irc_lower(low) not in people:
                 counted[low] += 1

@@ -27,6 +27,7 @@ from simple_irc.settings.settings_store import (
 )
 from simple_irc.ui import (
     actions_dialog,
+    again_awayfor_lastprivate,
     answer,
     back_place,
     busiest_whoami_nicks,
@@ -281,6 +282,9 @@ HELP = (
     "Slash waitfor and a nickname tells you when they next speak. "
     "Slash created says when the channel was made. "
     "Slash whosaid and a word says who last said it here. "
+    "Alt Shift A, or slash sayagain, says the last thing said again. "
+    "Slash awayfor 30m lunch marks you away, and back by yourself after 30 minutes. "
+    "Slash lastprivate says your last private message. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -431,6 +435,9 @@ COMMANDS = (
     "waitfor",  # release 3.92
     "created",  # release 3.93
     "whosaid",  # release 3.94
+    "sayagain",  # release 3.95
+    "awayfor",  # release 3.96
+    "lastprivate",  # release 3.97
 )
 
 
@@ -1228,6 +1235,12 @@ class TypedCommands:
             waitfor_created_whosaid.created(frame)
         elif command == "whosaid":
             waitfor_created_whosaid.who_said(frame, argument)
+        elif command == "sayagain":
+            again_awayfor_lastprivate.say_again(frame)
+        elif command == "awayfor":
+            again_awayfor_lastprivate.away_for(frame, argument)
+        elif command == "lastprivate":
+            again_awayfor_lastprivate.last_private(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

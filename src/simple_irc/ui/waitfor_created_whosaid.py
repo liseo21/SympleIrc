@@ -88,7 +88,6 @@ def who_said(frame: MainFrame, argument: str) -> None:
     for who, text, when in reversed(conn.said_lines.get(irc_lower(conn.channel), ())):
         if pattern.search(text):
             ago = how_long(max(1, time.time() - when))
-            shown = text[len("\x01ACTION ") :].rstrip("\x01") if text.startswith("\x01ACTION ") else text
-            say(f"{who}, {ago} ago: {shown}")
+            say(f"{who}, {ago} ago: {text}")
             return
     say(f"No one has said {word} in {conn.channel} since the program started.")

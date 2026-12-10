@@ -318,6 +318,12 @@ class ReviewBuffer:
         shown = [place for place in self.in_view_places() if self.history[place].rstrip().endswith("?")]
         self.step_among(shown, direction, "No questions yet.", "question")
 
+    def step_link(self, direction: int) -> None:
+        """Alt+Shift+F1 and F2, or /linkback and /linknext: the message before (-1) or after
+        (+1) the one you are on that has a web address; Alt+Shift+U opens it (release 4.58)."""
+        shown = [place for place in self.in_view_places() if find_links(self.history[place])]
+        self.step_among(shown, direction, "No messages with links yet.", "message with a link")
+
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""
         if not shown:

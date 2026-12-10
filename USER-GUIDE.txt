@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.57: USER GUIDE
+SIMPLE IRC CLIENT 4.60: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.57-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.60-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -223,6 +223,9 @@ around it. /mentionback and /mentionnext do the same.
 Alt+Shift+F5 and F6, or /questionback and /questionnext, do the same for
 messages that end with a question mark, so you can find what people asked.
 
+Alt+Shift+F1 and F2, or /linkback and /linknext, do the same for messages
+with a web address in them. Alt+Shift+U then opens it.
+
 Alt+Shift+F8, or /speakernext, skips the rest of the messages in a row from
 the person you are on, to where someone else starts talking. Alt+Shift+F7,
 or /speakerback, goes back to where the person before started.
@@ -384,6 +387,16 @@ looks like the /join command. Press Enter again to send it as a message."
 It stays in the typing box, so you can put the slash in front instead. It
 asks when the first word is a command on its own or before a channel name,
 and for msg, nick, query, whois and notice before anything.
+
+Two more Keys tab choices for sending, both off at first:
+- "Put a message a channel refuses back in the typing box" (Alt+U): when a
+  channel will not take your message, for example because only people with
+  voice may talk, you hear "#python did not take your message: Cannot send
+  to channel. It is back in the typing box." If you have typed something
+  else since, it is left alone, and Up brings the message back.
+- "Ask before sending a message that goes in several parts" (Alt+V): a
+  message too long for one line says "That will be sent in 3 parts. Press
+  Enter again to send it." It stays in the typing box until you do.
 
 Alt+Shift+B, or /back, goes back to the channel or conversation you were in
 just before this one. Press it again and you are back where you started, so
@@ -615,7 +628,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.57-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.60-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -681,6 +694,7 @@ HEARING MESSAGES AGAIN
     Control+Shift+Page Up, Page Down
                             step through messages that name you
                             (/mentionback, /mentionnext)
+    Alt+Shift+F1, F2        step through messages with links (/linkback, /linknext)
     Alt+Shift+F5, F6        step through questions (/questionback, /questionnext)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
@@ -1408,11 +1422,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.57-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.60-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.57-setup.exe
+    Get-FileHash SimpleIRC-4.60-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

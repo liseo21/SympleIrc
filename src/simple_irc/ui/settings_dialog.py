@@ -485,6 +485,12 @@ class SettingsDialog(wx.Dialog):
             "Ask before sending a message that looks like a command without its &slash, such as join #python",
             settings.forgot_slash,
         )
+        self.refused_back_box = self.check(  # release 4.59
+            page, "Put a message a channel ref&uses back in the typing box", settings.refused_back
+        )
+        self.ask_split_box = self.check(  # release 4.60
+            page, "Ask before sending a message that goes in se&veral parts", settings.ask_split
+        )
         self.lay_out(
             page,
             [
@@ -506,6 +512,8 @@ class SettingsDialog(wx.Dialog):
                 self.warn_not_here_box,
                 self.suggest_commands_box,
                 self.forgot_slash_box,
+                self.refused_back_box,
+                self.ask_split_box,
             ],
         )
 
@@ -1169,6 +1177,8 @@ class SettingsDialog(wx.Dialog):
             warn_not_here=self.warn_not_here_box.GetValue(),
             suggest_commands=self.suggest_commands_box.GetValue(),
             forgot_slash=self.forgot_slash_box.GetValue(),
+            refused_back=self.refused_back_box.GetValue(),
+            ask_split=self.ask_split_box.GetValue(),
             skip_bots=self.skip_bots_box.GetValue(),
             say_ago=self.say_ago_box.GetValue(),
             skip_short=self.skip_short_box.GetValue(),

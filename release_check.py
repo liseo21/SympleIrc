@@ -419,6 +419,8 @@ TYPED = [
     "/newest",
     "/mentionback",
     "/mentionnext",
+    "/linkback",
+    "/linknext",
     "/questionback",
     "/questionnext",
     "/speakerback",

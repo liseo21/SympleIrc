@@ -933,6 +933,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.58 to 4.60: links, a refused message, and a split message
+
+**Done**, 11 December 2026, as one release (4.60), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.58: Alt+Shift+F1 and F2 (/linkback, /linknext) step through messages with links.
+- 4.59: a message a channel refuses goes back in the typing box (Keys tab, Alt+U, off at first).
+- 4.60: ask before sending a message that goes in several parts (Keys tab, Alt+V, off at first).
+
+**Your checklists:** in the CHANGELOG, versions 4.58 to 4.60.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

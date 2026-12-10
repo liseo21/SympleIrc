@@ -140,6 +140,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+I", "/media where", ""),
     ("Ctrl+Shift+PageUp", "/mentionback", ""),  # release 4.29
     ("Ctrl+Shift+PageDown", "/mentionnext", ""),
+    ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
+    ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53
     ("Alt+Shift+F6", "/questionnext", ""),
     ("Alt+Shift+F7", "/speakerback", ""),  # release 4.54

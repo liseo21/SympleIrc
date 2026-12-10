@@ -120,6 +120,7 @@ class EventHandler:
             "324": self.on_channel_modes,
             "329": self.on_created,
             "482": self.on_not_operator,
+            "404": self.on_cannot_send,  # release 4.59
             "472": self.on_unknown_mode,
             "341": self.on_inviting,
             "301": self.on_away_reply,
@@ -627,6 +628,17 @@ class EventHandler:
         """482: you need to be an operator. While the settings window waits, a list it will not get."""
         if not self.conn.channel_settings.refused(message.param(1)):
             self.on_server_error(message)
+
+    def on_cannot_send(self, message: Message) -> None:
+        """404: a channel did not take your message. With "Put a message a channel refused
+        back in the typing box" on, it goes back there (release 4.59)."""
+        conn = self.conn
+        channel = message.param(1)
+        text = conn.last_sent.pop(irc_lower(channel), None)
+        if not conn.frame.settings.refused_back or not text:
+            self.on_server_error(message)
+            return
+        conn.frame.give_back(conn, channel, text, message.params[-1])
 
     def on_unknown_mode(self, message: Message) -> None:
         """472: the server has no such mode."""

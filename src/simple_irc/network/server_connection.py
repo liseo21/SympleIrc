@@ -90,6 +90,7 @@ GOODBYE_WAIT = 2.0
 LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
 SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
 MAX_QUERIES = 200  # private conversations open at once; a flood of new names closes the oldest
+MAX_LAST_SENT = 200  # places your last message is remembered for, in case it is refused (release 4.59)
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
 SPOKEN_KEPT = 500  # recent messages kept for each channel, for /active (release 3.52)
 SEND_BURST = BURST  # the flood guard: lines that go straight away (see send_pacer.py)
@@ -267,6 +268,10 @@ class Window(Protocol):
         """You joined channel with a password: ask whether to save it (release 2.3)."""
         ...
 
+    def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
+        """A channel refused your message: put it back in the typing box (release 4.59)."""
+        ...
+
     def show_whois(self, conn: ServerConnection, info: WhoisInfo) -> None:
         """Open the who-is window for a /whois reply (release 2.4)."""
         ...
@@ -315,6 +320,7 @@ class ServerConnection:
         # Channel passwords (keys), by channel in small letters: your saved ones, and ones
         # you joined with this time, so reconnecting can join again.
         self.channel_keys: dict[str, str] = {}
+        self.last_sent: dict[str, str] = {}  # your last message to each place, if it is refused (4.59)
         self.offer_keys: dict[str, str] = {}  # joined with /join #channel key: offer to save it
         # People asked about with /info or Control+I (release 2.4), in small letters:
         # their /whois reply opens the who-is window instead of being said.
@@ -1009,6 +1015,10 @@ class ServerConnection:
         if is_direct(target):
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
         target = sendable(target)
+        if kind == "PRIVMSG" and not action:
+            if len(self.last_sent) > MAX_LAST_SENT:
+                self.last_sent.clear()
+            self.last_sent[irc_lower(target)] = text
         lines = [sendable(line) for line in text.split("\n")]
         room = self.room_for(target, action, kind)
         split = [split_text(line, room) for line in lines]

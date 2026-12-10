@@ -688,6 +688,22 @@ class MainFrame(wx.Frame):
         Safe to call from any thread."""
         wx.CallAfter(self.ask_channel_key, conn, channel, key)
 
+    def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
+        """A channel refused your message (release 4.59). Safe to call from any thread."""
+        wx.CallAfter(self.put_back, conn, channel, text, reason)
+
+    def put_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
+        if conn not in self.connections:
+            return
+        box = self.input_box
+        said = f"{channel} did not take your message: {reason.rstrip('.')}."
+        if box.GetValue().strip():
+            conn.add_message(said + " Your typing box is not empty, so Up brings it back.", speak=True)
+            return
+        box.SetValue(text)
+        box.SetInsertionPointEnd()
+        conn.add_message(said + " It is back in the typing box.", speak=True)
+
     def ask_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
         if conn not in self.connections:
             return

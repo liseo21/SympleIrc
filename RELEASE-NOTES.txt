@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.60
+
+- Alt+Shift+F1 and F2, or /linkback and /linknext, step through messages
+  with links; Alt+Shift+U then opens one.
+- Two Keys tab choices, off at first: put a message a channel refuses back
+  in the typing box, and ask before sending a message that goes in several
+  parts.
+
 NEW IN 4.57
 
 - Alt+Shift+F9, or /privatethis, talks privately with whoever sent the

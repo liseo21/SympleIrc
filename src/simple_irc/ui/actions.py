@@ -188,6 +188,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/newest", "Jump to the newest message, Alt+Shift+End"),
     ("/mentionback", "The earlier message that names you, Control+Shift+Page Up"),
     ("/mentionnext", "The later message that names you, Control+Shift+Page Down"),
+    ("/linkback", "The earlier message that has a link, Alt+Shift+F1"),
+    ("/linknext", "The later message that has a link, Alt+Shift+F2"),
     ("/questionback", "The earlier message that asks a question, Alt+Shift+F5"),
     ("/questionnext", "The later message that asks a question, Alt+Shift+F6"),
     ("/speakerback", "Back to where the person before started talking, Alt+Shift+F7"),

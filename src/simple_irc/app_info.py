@@ -1,6 +1,6 @@
 """The version number and window title. Change the version in one place only."""
 
-VERSION = "4.57"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
+VERSION = "4.60"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
 TITLE = f"Simple IRC Client version {VERSION}"
 
 # The update check (ui/update_check.py). UPDATE_ADDRESS is an https address whose

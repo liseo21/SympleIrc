@@ -15,7 +15,7 @@ import wx
 from simple_irc.network import client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.network.multiline import LINE_BREAK
-from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.protocol.irc_protocol import irc_lower, split_text
 from simple_irc.settings import say_as
 from simple_irc.settings.key_bindings import key_table, parse_key, refused, spoken_key, with_binding
 from simple_irc.settings.settings_store import (
@@ -329,6 +329,7 @@ HELP = (
     "Alt Shift Home and End, or slash oldest and slash newest, jump to the oldest or newest message. "
     "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
     "step through the messages that name you. "
+    "Alt Shift F1 and F2, or slash linkback and slash linknext, step through messages with links. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
@@ -353,6 +354,8 @@ HELP = (
     "and a warning when you address someone who is not in the channel. "
     "It can also suggest the closest command when you mistype one, such as join for jion, "
     "and ask before sending a message that looks like a command without its slash. "
+    "It can put a message a channel refuses back in the typing box, "
+    "and ask before sending a message that goes in several parts. "
     "The reading keys can skip bots, and say how long ago each message came. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
@@ -533,6 +536,8 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "linkback",  # release 4.58
+    "linknext",
     "questionback",  # release 4.53
     "questionnext",
     "speakerback",  # release 4.54
@@ -559,6 +564,7 @@ class TypedCommands:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.slash_warned = ""  # the text you were just asked about (release 4.49)
+        self.split_warned = ""  # the long message you were just asked about (release 4.60)
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -578,6 +584,8 @@ class TypedCommands:
             return
         if self.slash_forgotten(text):
             return  # kept in the typing box: Enter again sends it (release 4.49)
+        if self.split_asked(text):
+            return  # kept in the typing box: Enter again sends it (release 4.60)
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -673,6 +681,26 @@ class TypedCommands:
             return False
         self.slash_warned = text
         self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
+        return True
+
+    def split_asked(self, text: str) -> bool:
+        """A message too long for one line, if you chose to be asked (release 4.60): say how
+        many parts, and keep it in the typing box. Enter again on the same text sends it."""
+        warned, self.split_warned = self.split_warned, ""
+        conn = self.frame.servers.active
+        if not self.frame.settings.ask_split or text == warned or conn is None or not conn.channel:
+            return False
+        action = text.lower().startswith("/me ")
+        if text.startswith("/") and not action:
+            return False
+        if conn.multiline.usable() and not conn.channel.startswith("="):
+            return False  # the server takes it as one message
+        body = text[4:] if action else text
+        parts = len(split_text(body, conn.room_for(conn.channel, action)))
+        if parts < 2:
+            return False
+        self.split_warned = text
+        self.say(f"That will be sent in {parts} parts. Press Enter again to send it.")
         return True
 
     def did_you_mean(self, command: str) -> str:
@@ -1453,6 +1481,8 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command in ("linkback", "linknext"):
+            frame.review.step_link(1 if command == "linknext" else -1)
         elif command in ("questionback", "questionnext"):
             frame.review.step_question(1 if command == "questionnext" else -1)
         elif command in ("speakerback", "speakernext"):

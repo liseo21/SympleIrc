@@ -187,6 +187,9 @@ class FakeFrame:
     def show_whois(self, conn, info):
         self.whois_shown = [*getattr(self, "whois_shown", []), info]
 
+    def give_back(self, conn, channel, text, reason):
+        self.given_back = [*getattr(self, "given_back", []), (channel, text, reason)]
+
     def offer_channel_key(self, conn, channel, key):
         self.offered_keys = [*getattr(self, "offered_keys", []), (channel, key)]
 

@@ -642,6 +642,17 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Version 3.98: /quietest
+
+**Done**, 10 December 2026, as one release (3.98), and confirmed by you with NVDA. You asked for all three ideas; /lastjoin and /lastleft were already covered by /joined, so only /quietest is built.
+
+**What you get:**
+- 3.98: /quietest: your channels, quiet longest first.
+
+**Your checklists:** in the CHANGELOG, version 3.98.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

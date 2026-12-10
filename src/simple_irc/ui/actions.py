@@ -137,6 +137,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/sayagain", "Say the last thing said again"),
     ("/awayfor 30m lunch", "Away for a while, then back by yourself"),
     ("/lastprivate", "Say your last private message"),
+    ("/quietest", "Say which of your channels have been quiet longest"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

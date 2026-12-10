@@ -47,6 +47,7 @@ from simple_irc.ui import (
     person_sounds,
     phrases,
     quiet_hours,
+    quietest,
     random_soundsoff,
     read_all,
     register_dialog,
@@ -285,6 +286,7 @@ HELP = (
     "Alt Shift A, or slash sayagain, says the last thing said again. "
     "Slash awayfor 30m lunch marks you away, and back by yourself after 30 minutes. "
     "Slash lastprivate says your last private message. "
+    "Slash quietest says which of your channels have been quiet longest. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -438,6 +440,7 @@ COMMANDS = (
     "sayagain",  # release 3.95
     "awayfor",  # release 3.96
     "lastprivate",  # release 3.97
+    "quietest",  # release 3.98
 )
 
 
@@ -1241,6 +1244,8 @@ class TypedCommands:
             again_awayfor_lastprivate.away_for(frame, argument)
         elif command == "lastprivate":
             again_awayfor_lastprivate.last_private(frame)
+        elif command == "quietest":
+            quietest.quietest(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

@@ -2707,15 +2707,30 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.98: the quietest channels
+
+You asked for all three of the next ideas. Two of them, /lastjoin and /lastleft, turned out to be covered already: /joined says who joined, left or quit, and /joined 1h looks back further. So only /quietest is built, as release 3.98.
+
+- **/quietest** is the opposite of /busiest: it says which of your channels, on every server, have been quiet longest, quietest first (up to 5), each with how long since anyone spoke there: "Quietest first: #help, no messages since the program started; #test, 12 minutes; #python, 2 minutes." From when the program started.
+- **Fixed** in the user guide: the /me sound now says it came in 3.75. Each new version number was wrongly changing it.
+- 1410 automatic tests, 4 of them new (in test_quietest.py).
+
+**Your checklist**
+
+- [x] In two or more channels, type /quietest: you hear the quietest first, with how long since anyone spoke in each.
+- [x] Find /quietest with Control+K, and press Enter on it: it does the same.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.97, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.98, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.97 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.98 you have, braille included.
 
-## Quick reference for version 3.97
+## Quick reference for version 3.98
 
 ### Keys
 

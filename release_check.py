@@ -355,6 +355,7 @@ TYPED = [
     "/whosaid hello",
     "/sayagain",
     "/lastprivate",
+    "/quietest",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

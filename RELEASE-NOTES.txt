@@ -27,6 +27,10 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.98
+
+- /quietest says which of your channels have been quiet longest.
+
 NEW IN 3.97
 
 - Alt+Shift+A, or /sayagain, says the last thing said again.

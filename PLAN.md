@@ -578,6 +578,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.84 to 3.86: /clock, /rejoin and /ops
+
+**Done**, 10 December 2026, as one release (3.86), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 3.84: Alt+Shift+T or /clock: the time and date.
+- 3.85: /rejoin: leave the channel and join it again.
+- 3.86: /ops: who the channel's operators are.
+
+**Your checklists:** in the CHANGELOG, versions 3.84 to 3.86.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

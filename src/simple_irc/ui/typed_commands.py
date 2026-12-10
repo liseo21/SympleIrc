@@ -35,6 +35,7 @@ from simple_irc.ui import (
     channel_settings_window,
     channel_voice,
     channel_words,
+    clock_rejoin_ops,
     fix_quote_active,
     lag_calc_dice,
     last_said,
@@ -269,6 +270,8 @@ HELP = (
     "Alt Shift B, or slash back, goes back to where you were before. "
     "Slash topicwho says who set the topic. Slash count and a word says how often it came up here. "
     "Slash stopwatch starts timing, says how long, and slash stopwatch stop stops it. "
+    "Alt Shift T, or slash clock, says the time and date. Slash rejoin leaves and joins the channel again. "
+    "Slash ops says who the channel's operators are. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -407,6 +410,9 @@ COMMANDS = (
     "topicwho",  # release 3.81
     "count",  # release 3.82
     "stopwatch",  # release 3.83
+    "clock",  # release 3.84
+    "rejoin",  # release 3.85
+    "ops",  # release 3.86
 )
 
 
@@ -1182,6 +1188,12 @@ class TypedCommands:
             topic_count_stopwatch.count(frame, argument)
         elif command == "stopwatch":
             frame.stopwatch.command(argument)
+        elif command == "clock":
+            clock_rejoin_ops.clock(frame)
+        elif command == "rejoin":
+            clock_rejoin_ops.rejoin(frame)
+        elif command == "ops":
+            clock_rejoin_ops.ops(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

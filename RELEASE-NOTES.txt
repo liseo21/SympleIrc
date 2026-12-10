@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.86
+
+- Alt+Shift+T, or /clock, says the time and date.
+- /rejoin leaves the channel you are in and joins it again.
+- /ops says who the channel's operators are, and which are away.
+
 NEW IN 3.83
 
 - /topicwho says who set the channel's topic, and how long ago.

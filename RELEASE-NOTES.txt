@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.39
+
+- Alt+Shift+G reads on from the message you are on to the newest.
+- /ago 10m goes to the first message from 10 minutes ago.
+- Alt+Shift+Z goes back to where you were reading before a jump.
+
 NEW IN 4.36
 
 - A Keys tab setting, off at first, keeps the reading keys in the channel you are in.

@@ -3,7 +3,7 @@ Ctrl with the arrow keys steps through history."""
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
 import wx
@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
+MAX_READ_ON = 100  # messages Alt+Shift+G reads at most, the newest ones
 
 
 class ReviewBuffer:
@@ -42,6 +43,8 @@ class ReviewBuffer:
         self.review_pos: int | None = None
         self.chat_pos: int | None = None
         self.mark_pos: int | None = None  # the message you marked with Alt+Shift+X (release 4.31)
+        self.before_jump: int | None = None  # where you were before a jump, for Alt+Shift+Z (4.39)
+        self.jumped = False
         self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
 
     def record(
@@ -78,6 +81,8 @@ class ReviewBuffer:
                     self.chat_pos = max(0, self.chat_pos - 1)
                 if self.mark_pos is not None:
                     self.mark_pos = self.mark_pos - 1 if self.mark_pos > 0 else None
+                if self.before_jump is not None:
+                    self.before_jump = max(0, self.before_jump - 1)
         if mention:
             self.mentions.append(text)
             self.mentions = self.mentions[-MAX_MENTIONS:]
@@ -208,6 +213,7 @@ class ReviewBuffer:
             self.speak_now("Nothing here yet.")
             return
         place = shown[-1] if newest else shown[0]
+        self.jumping()
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(("Newest. " if newest else "Oldest. ") + self.history[place])
@@ -229,6 +235,7 @@ class ReviewBuffer:
         if not 0 <= place < len(self.history):
             self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message that names you.")
             return
+        self.jumping()
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(self.history[place])
@@ -274,6 +281,7 @@ class ReviewBuffer:
         if self.mark_pos is None or self.mark_pos >= len(self.history):
             self.speak_now("No message is marked. Alt+Shift+X marks the one you are on.")
             return
+        self.jumping()
         self.chat_pos = self.mark_pos
         self.last_step = "chat"
         self.speak_now(self.history[self.mark_pos])
@@ -365,6 +373,64 @@ class ReviewBuffer:
     @staticmethod
     def same_place(one: Where | None, other: Where) -> bool:
         return one is not None and one[0] is other[0] and irc_lower(one[1]) == irc_lower(other[1])
+
+    def jumping(self) -> None:
+        """Remember where you were reading before a jump, for Alt+Shift+Z (release 4.39)."""
+        self.before_jump = self.chat_pos
+        self.jumped = True
+
+    def go_back(self) -> None:
+        """Alt+Shift+Z, or /return: back to where you were reading before the last jump.
+        Pressed again, it goes back to where the jump took you (release 4.39)."""
+        if not self.jumped:
+            self.speak_now("No jump to go back from.")
+            return
+        place, self.before_jump = self.before_jump, self.chat_pos
+        self.chat_pos = place
+        self.last_step = "chat"
+        if place is None or place >= len(self.history):
+            self.speak_now("Back after the newest message.")
+        else:
+            self.speak_now(self.history[place])
+
+    def read_on(self) -> None:
+        """Alt+Shift+G, or /readon: read every message after the one you are on, up to the
+        newest, as one long speech that any key stops (release 4.37)."""
+        shown = self.in_view_places()
+        if not shown:
+            self.speak_now("Nothing here yet.")
+            return
+        position = self.chat_pos
+        if position is None or position >= len(self.history):
+            self.speak_now("You are after the newest message. Step back with Alt+Shift+Left first.")
+            return
+        after = [place for place in shown if place > position]
+        if not after:
+            self.speak_now("That is the newest message.")
+            return
+        after = after[-MAX_READ_ON:]
+        self.chat_pos = after[-1]
+        self.last_step = "chat"
+        self.speak_now("\n".join(self.history[place] for place in after))
+
+    def ago(self, seconds: int, now: datetime | None = None) -> None:
+        """/ago 10m: move your reading place to the first message from that long ago or
+        later (release 4.38)."""
+        now = now or datetime.now()
+        shown = self.in_view_places()
+        if not shown:
+            self.speak_now("Nothing here yet.")
+            return
+        since = now - timedelta(seconds=seconds)
+        later = [place for place in shown if self.history_times[place] >= since]
+        if not later:
+            self.speak_now("Nothing has been said since then. Alt+Shift+Left reads the newest.")
+            return
+        self.jumping()
+        self.chat_pos = later[0]
+        self.last_step = "chat"
+        oldest = "Oldest. " if later[0] == shown[0] else ""
+        self.speak_now(oldest + self.history[later[0]])
 
     def repeat_message(self, number: int) -> None:
         """Control+1 repeats the newest message, Control+2 the one before, and so on."""

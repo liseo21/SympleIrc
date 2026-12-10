@@ -147,6 +147,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+E", "/copythis", ""),  # release 4.33
     ("Alt+Shift+U", "/openthis", ""),  # release 4.35
     ("Alt+Shift+V", "/aboutthis", ""),  # release 4.36
+    ("Alt+Shift+G", "/readon", ""),  # release 4.37
+    ("Alt+Shift+Z", "/return", ""),  # release 4.39
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

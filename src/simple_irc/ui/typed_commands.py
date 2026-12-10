@@ -331,6 +331,9 @@ HELP = (
     "Alt Shift E, or slash copythis, copies it. "
     "Alt Shift U, or slash openthis, opens its link. "
     "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
+    "Alt Shift G, or slash readon, reads every message from there to the newest. "
+    "Slash ago 10m goes to the first message from 10 minutes ago. "
+    "Alt Shift Z, or slash return, goes back to where you were before a jump. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -517,6 +520,9 @@ COMMANDS = (
     "copythis",  # release 4.33
     "openthis",  # release 4.35
     "aboutthis",  # release 4.36
+    "readon",  # release 4.37
+    "ago",  # release 4.38
+    "return",  # release 4.39
 )
 
 
@@ -1390,6 +1396,16 @@ class TypedCommands:
                 frame.review.open_this(int(word) if word else 1)
         elif command == "aboutthis":
             frame.review.about_this()
+        elif command == "readon":
+            frame.review.read_on()
+        elif command == "ago":
+            seconds = parse_time(argument.strip())
+            if seconds is None:
+                frame.review.speak_now("Usage: /ago and how long, such as /ago 10m or /ago 1h. " + TIME_HELP)
+            else:
+                frame.review.ago(seconds)
+        elif command == "return":
+            frame.review.go_back()
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

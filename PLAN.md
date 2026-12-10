@@ -830,6 +830,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.37 to 4.39: read on, go back in time, and return after a jump
+
+**Done**, 10 December 2026, as one release (4.39), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.37: Alt+Shift+G, or /readon: read on from the message you are on to the newest.
+- 4.38: /ago 10m: the first message from 10 minutes ago.
+- 4.39: Alt+Shift+Z, or /return: back to where you were before a jump.
+
+**Your checklists:** in the CHANGELOG, versions 4.37 to 4.39.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

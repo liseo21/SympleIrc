@@ -25,6 +25,20 @@ MAX_MENTIONS = 50
 MAX_READ_ON = 100  # messages Alt+Shift+G reads at most, the newest ones
 
 
+def short_ago(when: datetime, now: datetime) -> str:
+    """How long ago, the short way, after a message (release 4.51): "5 minutes ago"."""
+    minutes = int((now - when).total_seconds()) // 60
+    if minutes < 1:
+        return "Just now"
+    if minutes < 60:
+        return f"{minutes} minute{'s' if minutes != 1 else ''} ago"
+    hours = minutes // 60
+    if hours < 24:
+        return f"{hours} hour{'s' if hours != 1 else ''} ago"
+    days = hours // 24
+    return f"{days} day{'s' if days != 1 else ''} ago"
+
+
 class ReviewBuffer:
     """Everything the window printed, and your reading places in it."""
 
@@ -36,6 +50,7 @@ class ReviewBuffer:
         self.history_times: list[datetime] = []
         self.history_who: list[str] = []  # who sent each, for Alt+Shift+Up and Down (release 4.25)
         self.history_mention: list[bool] = []  # which name you, for Control+Shift+Page Up and Down (4.29)
+        self.history_bot: list[bool] = []  # which came from a bot, for skipping them (release 4.50)
         self.history_where: list[Where | None] = []  # where each was said (release 4.34)
         self.mentions: list[str] = []  # messages that mention you, and private messages
         # Your reading places. None means "past the newest line", which is
@@ -125,6 +140,7 @@ class ReviewBuffer:
             self.history_who.append(who)
             self.history_mention.append(mention)
             self.history_where.append(where)
+            self.history_bot.append(bool(who and where and where[0].members.is_bot(who)))
             if self._chat_pos is not None:
                 self.arrived += 1
             if len(self.history) > MAX_HISTORY:
@@ -133,6 +149,7 @@ class ReviewBuffer:
                 self.history_who.pop(0)
                 self.history_mention.pop(0)
                 self.history_where.pop(0)
+                self.history_bot.pop(0)
                 if self._chat_pos is not None:
                     self._chat_pos = max(0, self._chat_pos - 1)
                 for key, saved in self.saved_places.items():
@@ -185,7 +202,10 @@ class ReviewBuffer:
 
     def in_view(self, place: int) -> bool:
         """Whether a chat message counts for the reading keys: always, unless the setting
-        to stay in the channel you are in is on and it came from somewhere else (release 4.34)."""
+        to stay in the channel you are in is on and it came from somewhere else (release 4.34),
+        or the setting to skip bots is on and a bot sent it (release 4.50)."""
+        if self.frame.settings.skip_bots and self.history_bot[place]:
+            return False
         if not self.frame.settings.review_here:
             return True
         where = self.history_where[place]
@@ -227,6 +247,10 @@ class ReviewBuffer:
         elif new_position >= len(items):
             new_position = None
             self.speak_now("End of messages." + (self.came_while() if which == "chat" else ""))
+        elif which == "chat" and self.frame.settings.say_ago:  # release 4.51
+            self.speak_now(
+                f"{items[new_position]}. {short_ago(self.history_times[new_position], datetime.now())}."
+            )
         else:
             self.speak_now(items[new_position])
 

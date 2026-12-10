@@ -892,6 +892,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.49 to 4.51: forgot the slash, skip bots, and how long ago
+
+**Done**, 11 December 2026, as one release (4.51), and confirmed by you with NVDA. You asked for all three. Each is a Keys tab choice, off at first.
+
+**What you get:**
+- 4.49: ask before sending "join #python" without its slash (Alt+S).
+- 4.50: the reading keys skip messages from bots (Alt+B).
+- 4.51: the reading keys say how long ago each message came (Alt+G).
+
+**Your checklists:** in the CHANGELOG, versions 4.49 to 4.51.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

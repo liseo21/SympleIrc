@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.51
+
+Three Keys tab choices, all off at first:
+- Ask before sending "join #python" without its slash; Enter again sends it.
+- The reading keys skip messages from bots.
+- The reading keys say how long ago each message came: "bob: hi. 5 minutes
+  ago."
+
 NEW IN 4.48
 
 - On the Keys tab, "Suggest the closest command when I mistype one", off at

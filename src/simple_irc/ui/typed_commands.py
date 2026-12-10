@@ -80,6 +80,9 @@ if TYPE_CHECKING:
 
 NO_SERVER = "No server is set up. Press Control+comma to add one."
 ADDRESSED = re.compile(r"([^\s:,]+)[:,]\s")  # "bob: hi" or "bob, hi" (release 4.47)
+# Commands rarely the first word of a chat message, so "msg bob hi" counts as a forgotten
+# slash; other commands only alone, or before a channel name (release 4.49).
+LIKELY_COMMANDS = frozenset({"msg", "nick", "query", "whois", "notice"})
 
 HELP = (
     "Commands: /join channel, /part, /nick newname, /msg name message, "
@@ -341,7 +344,9 @@ HELP = (
     "came while you read back, and keep a reading place for each channel. "
     "It also has choices for the typing box: Tab finishes channel names, Escape empties it, "
     "and a warning when you address someone who is not in the channel. "
-    "It can also suggest the closest command when you mistype one, such as join for jion. "
+    "It can also suggest the closest command when you mistype one, such as join for jion, "
+    "and ask before sending a message that looks like a command without its slash. "
+    "The reading keys can skip bots, and say how long ago each message came. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -540,6 +545,7 @@ class TypedCommands:
 
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
+        self.slash_warned = ""  # the text you were just asked about (release 4.49)
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -557,6 +563,8 @@ class TypedCommands:
             return
         if not text:
             return
+        if self.slash_forgotten(text):
+            return  # kept in the typing box: Enter again sends it (release 4.49)
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -634,6 +642,25 @@ class TypedCommands:
                 frame.review.speak_now(f"Sent in {parts} parts.")
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
+
+    def slash_forgotten(self, text: str) -> bool:
+        """ "join #python" without its slash, if you chose to be asked (release 4.49): say so
+        and keep it in the typing box. Enter again on the same text sends it as a message."""
+        warned, self.slash_warned = self.slash_warned, ""
+        if not self.frame.settings.forgot_slash or text.startswith("/") or text == warned:
+            return False
+        from simple_irc.ui.typing_helpers import command_names
+
+        words = text.split()
+        first = words[0].lower()
+        if first not in command_names():
+            return False
+        looks = len(words) == 1 or words[1][:1] in ("#", "&") or first in LIKELY_COMMANDS
+        if not looks:
+            return False
+        self.slash_warned = text
+        self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
+        return True
 
     def did_you_mean(self, command: str) -> str:
         """ "Unknown command /jion. Did you mean /join?", if you chose that (release 4.48); else ""."""

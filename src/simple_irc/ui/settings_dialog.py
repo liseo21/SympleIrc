@@ -441,6 +441,12 @@ class SettingsDialog(wx.Dialog):
             "Each channel &keeps its own reading place, when the reading keys stay in it",
             settings.place_per_channel,
         )
+        self.skip_bots_box = self.check(  # release 4.50
+            page, "The reading keys skip messages from &bots", settings.skip_bots
+        )
+        self.say_ago_box = self.check(  # release 4.51
+            page, "The reading keys say how long a&go each message came", settings.say_ago
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -471,6 +477,11 @@ class SettingsDialog(wx.Dialog):
             "Suggest the closest command when I &mistype one, such as /jion",
             settings.suggest_commands,
         )
+        self.forgot_slash_box = self.check(  # release 4.49
+            page,
+            "Ask before sending a message that looks like a command without its &slash, such as join #python",
+            settings.forgot_slash,
+        )
         self.lay_out(
             page,
             [
@@ -481,6 +492,8 @@ class SettingsDialog(wx.Dialog):
                 self.list_follows_box,
                 self.say_arrived_box,
                 self.place_per_channel_box,
+                self.skip_bots_box,
+                self.say_ago_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -488,6 +501,7 @@ class SettingsDialog(wx.Dialog):
                 self.escape_clears_box,
                 self.warn_not_here_box,
                 self.suggest_commands_box,
+                self.forgot_slash_box,
             ],
         )
 
@@ -833,6 +847,8 @@ class SettingsDialog(wx.Dialog):
             self.list_follows_box,
             self.say_arrived_box,
             self.place_per_channel_box,
+            self.skip_bots_box,
+            self.say_ago_box,
         ):
             box.Enable(self.review_box.GetValue())
 
@@ -1147,6 +1163,9 @@ class SettingsDialog(wx.Dialog):
             escape_clears=self.escape_clears_box.GetValue(),
             warn_not_here=self.warn_not_here_box.GetValue(),
             suggest_commands=self.suggest_commands_box.GetValue(),
+            forgot_slash=self.forgot_slash_box.GetValue(),
+            skip_bots=self.skip_bots_box.GetValue(),
+            say_ago=self.say_ago_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

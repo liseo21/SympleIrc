@@ -10,6 +10,7 @@ import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui import speech
+from simple_irc.ui.finding_support import how_long_ago
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -29,6 +30,7 @@ class ReviewBuffer:
         self.history: list[str] = []  # recent chat messages from other people
         self.history_times: list[datetime] = []
         self.history_who: list[str] = []  # who sent each, for Alt+Shift+Up and Down (release 4.25)
+        self.history_mention: list[bool] = []  # which name you, for Control+Shift+Page Up and Down (4.29)
         self.mentions: list[str] = []  # messages that mention you, and private messages
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
@@ -52,10 +54,12 @@ class ReviewBuffer:
             self.history.append(text)
             self.history_times.append(when)
             self.history_who.append(who)
+            self.history_mention.append(mention)
             if len(self.history) > MAX_HISTORY:
                 self.history.pop(0)
                 self.history_times.pop(0)
                 self.history_who.pop(0)
+                self.history_mention.pop(0)
                 if self.chat_pos is not None:
                     self.chat_pos = max(0, self.chat_pos - 1)
         if mention:
@@ -92,6 +96,10 @@ class ReviewBuffer:
         person_key = alt and shift and not control and code in (wx.WXK_UP, wx.WXK_DOWN)
         if settings.review_buffer and person_key:  # release 4.25, also /follow
             self.follow(-1 if code == wx.WXK_UP else 1)
+            return
+        end_key = alt and shift and not control and code in (wx.WXK_HOME, wx.WXK_END)
+        if settings.review_buffer and end_key:  # release 4.28, also /oldest and /newest
+            self.go_to_end(code == wx.WXK_END)
             return
         event.Skip()
 
@@ -153,6 +161,54 @@ class ReviewBuffer:
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(items[place])
+
+    def go_to_end(self, newest: bool) -> None:
+        """Alt+Shift+Home and End, or /oldest and /newest: jump to the oldest or newest
+        message from other people, sharing the place of Alt+Shift+Left and Right (release 4.28)."""
+        if not self.history:
+            self.speak_now("Nothing here yet.")
+            return
+        place = len(self.history) - 1 if newest else 0
+        self.chat_pos = place
+        self.last_step = "chat"
+        self.speak_now(("Newest. " if newest else "Oldest. ") + self.history[place])
+
+    def step_mention(self, direction: int) -> None:
+        """Control+Shift+Page Up and Down, or /mentionback and /mentionnext: the message
+        before (-1) or after (+1) the one you are on that names you, or is private, so
+        you can then read around it (release 4.29)."""
+        if not any(self.history_mention):
+            self.speak_now("No messages that name you yet.")
+            return
+        position = self.chat_pos
+        if position is None or position > len(self.history):
+            position = len(self.history)
+        place = position + direction
+        while 0 <= place < len(self.history) and not self.history_mention[place]:
+            place += direction
+        if not 0 <= place < len(self.history):
+            self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message that names you.")
+            return
+        self.chat_pos = place
+        self.last_step = "chat"
+        self.speak_now(self.history[place])
+
+    def position_text(self, now: datetime | None = None) -> str:
+        """Where your reading place is: "Message 12 of 40, from bob, 14:05:32, 3 minutes
+        ago." Control+Up and Down's place counts lines instead (release 4.30)."""
+        now = now or datetime.now()
+        if self.last_step == "all" and self.review_pos is not None and self.review_pos < len(self.all_lines):
+            place = self.review_pos
+            return f"Line {place + 1} of {len(self.all_lines)}, {how_long_ago(self.all_times[place], now)}."
+        if not self.history:
+            return "Nothing here yet."
+        place = self.chat_pos
+        if place is None or place >= len(self.history):
+            return f"After the newest message. There are {len(self.history)}."
+        who = self.history_who[place]
+        sender = f", from {who}" if who else ""
+        when = how_long_ago(self.history_times[place], now)
+        return f"Message {place + 1} of {len(self.history)}{sender}, {when}."
 
     def repeat_message(self, number: int) -> None:
         """Control+1 repeats the newest message, Control+2 the one before, and so on."""

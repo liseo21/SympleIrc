@@ -780,7 +780,7 @@ In the message list, the Applications key gives a menu of the three.
 
 ## Versions 4.25 to 4.27: follow one person, a name once, and /topics
 
-**Built**, 10 December 2026, as one release (4.27), and waiting for your checklists. You asked for ideas for the chat itself, and then for all three.
+**Done**, 10 December 2026, as one release (4.27), and confirmed by you with NVDA. You asked for ideas for the chat itself, and then for all three.
 
 **What you get:**
 - 4.25: Alt+Shift+Up and Down, or /follow: one person's messages.
@@ -788,6 +788,19 @@ In the message list, the Applications key gives a menu of the three.
 - 4.27: /topics: every topic since you joined; Enter copies one.
 
 **Your checklists:** in the CHANGELOG, versions 4.25 to 4.27.
+
+---
+
+## Versions 4.28 to 4.30: both ends, your mentions in place, and where you are
+
+**Done**, 10 December 2026, as one release (4.30), and confirmed by you with NVDA. You asked for all three ideas for moving around the messages.
+
+**What you get:**
+- 4.28: Alt+Shift+Home and End, or /oldest and /newest: the oldest or newest message.
+- 4.29: Control+Shift+Page Up and Down, or /mentionback and /mentionnext: messages that name you, in place.
+- 4.30: Alt+Shift+H, or /position: where you are reading.
+
+**Your checklists:** in the CHANGELOG, versions 4.28 to 4.30.
 
 ---
 

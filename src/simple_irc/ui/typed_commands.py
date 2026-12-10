@@ -321,6 +321,10 @@ HELP = (
     "Slash morse hello plays it as Morse code beeps. "
     "Alt Shift Up and Down, or slash follow and slash follow next, step through one person's messages. "
     "Slash topics lists the channel's topics since you joined. "
+    "Alt Shift Home and End, or slash oldest and slash newest, jump to the oldest or newest message. "
+    "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
+    "step through the messages that name you. "
+    "Alt Shift H, or slash position, says where you are reading. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -496,6 +500,11 @@ COMMANDS = (
     "morse",  # release 4.24
     "follow",  # release 4.25
     "topics",  # release 4.27
+    "oldest",  # release 4.28
+    "newest",
+    "mentionback",  # release 4.29
+    "mentionnext",
+    "position",  # release 4.30
 )
 
 
@@ -1347,6 +1356,12 @@ class TypedCommands:
                 )
         elif command == "topics":
             where_pins.topics(frame)
+        elif command in ("oldest", "newest"):
+            frame.review.go_to_end(command == "newest")
+        elif command in ("mentionback", "mentionnext"):
+            frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command == "position":
+            frame.review.speak_now(frame.review.position_text())
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

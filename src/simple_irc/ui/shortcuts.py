@@ -60,7 +60,8 @@ class Shortcuts:
         for item_id in self.commands:
             self.frame.Unbind(wx.EVT_MENU, id=item_id)
         self.commands, self.keys = {}, {}
-        self.id_refs = []
+        # Hold the old ids until the new ones are made, so wx cannot give an old one back.
+        old_refs, self.id_refs = self.id_refs, []
         self.repeat_entries, self.always_entries, self.window_entries = [], [], []
         groups = {"repeat": self.repeat_entries, "window": self.window_entries, "": self.always_entries}
         for key, command, group in key_table(self.frame.settings.key_bindings):
@@ -68,6 +69,7 @@ class Shortcuts:
             entry = self.add(flags, code, command)
             self.keys[entry.GetCommand()] = key
             groups[group].append(entry)
+        del old_refs
         self.apply()
 
     def add(self, flags: int, key: int, command: str) -> wx.AcceleratorEntry:

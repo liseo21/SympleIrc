@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.88
+
+- /random picks someone in the channel by chance.
+- Alt+Shift+O, or /soundsoff, turns sounds off for 30 minutes (or as long
+  as you say, such as /soundsoff 10m); they come back by themselves.
+
 NEW IN 3.86
 
 - Alt+Shift+T, or /clock, says the time and date.

@@ -591,6 +591,18 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.87 and 3.88: /random and /soundsoff
+
+**Done**, 10 December 2026, as one release (3.88), and confirmed by you with NVDA. You asked for three ideas; the first, notes for a channel, was already there (/channelnote).
+
+**What you get:**
+- 3.87: /random: someone in the channel picked by chance.
+- 3.88: Alt+Shift+O or /soundsoff: sounds off for a while.
+
+**Your checklists:** in the CHANGELOG, versions 3.87 and 3.88.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -45,6 +45,7 @@ from simple_irc.ui import (
     person_sounds,
     phrases,
     quiet_hours,
+    random_soundsoff,
     read_all,
     register_dialog,
     seen_stats,
@@ -272,6 +273,8 @@ HELP = (
     "Slash stopwatch starts timing, says how long, and slash stopwatch stop stops it. "
     "Alt Shift T, or slash clock, says the time and date. Slash rejoin leaves and joins the channel again. "
     "Slash ops says who the channel's operators are. "
+    "Slash random picks someone in the channel by chance. "
+    "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -413,6 +416,8 @@ COMMANDS = (
     "clock",  # release 3.84
     "rejoin",  # release 3.85
     "ops",  # release 3.86
+    "random",  # release 3.87
+    "soundsoff",  # release 3.88
 )
 
 
@@ -1194,6 +1199,10 @@ class TypedCommands:
             clock_rejoin_ops.rejoin(frame)
         elif command == "ops":
             clock_rejoin_ops.ops(frame)
+        elif command == "random":
+            random_soundsoff.pick(frame)
+        elif command == "soundsoff":
+            random_soundsoff.sounds_off(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

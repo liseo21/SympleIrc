@@ -2578,15 +2578,40 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.87: someone picked by chance
+
+You asked for all three of the next ideas. The first, notes for a channel, was already there: /channelnote does it. So these two are built together, as one release, 3.88.
+
+- **/random** picks one person in the channel you are in by chance, and says how many it picked from. It never picks you.
+- 1386 automatic tests, 6 of them new (in test_random_soundsoff.py), for both versions.
+
+**Your checklist**
+
+- [x] In a channel, type /random a few times: you hear a different person picked, out of how many.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.88: sounds off for a while
+
+- **Alt+Shift+O**, or **/soundsoff**, turns sounds off for 30 minutes. They come back by themselves. Press it again to bring them back now. **/soundsoff 10m** turns them off for 10 minutes, or any time you give. The Sounds tab setting is not changed.
+
+**Your checklist**
+
+- [x] Press Alt+Shift+O: you hear sounds are off for 30 minutes, and messages make no sound.
+- [x] Press Alt+Shift+O again: you hear sounds are back on, and they play again.
+- [x] Type /soundsoff 1m and wait a minute: sounds come back by themselves.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.86, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.88, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.86 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.88 you have, braille included.
 
-## Quick reference for version 3.86
+## Quick reference for version 3.88
 
 ### Keys
 

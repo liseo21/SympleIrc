@@ -143,6 +143,7 @@ class MainFrame(wx.Frame):
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
         self.stopwatch = Stopwatch(self)  # release 3.83
+        self.sounds_off_until = 0.0  # /soundsoff: no sounds until then (release 3.88)
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
@@ -335,7 +336,7 @@ class MainFrame(wx.Frame):
         on source, plays it the way /channelsound chose there: all, quiet, mentions or off.
         name may be several events, such as "reply|message": the first that has a sound
         plays (release 3.9: the reply sound only once you choose one)."""
-        if not self.settings.sounds:
+        if not self.settings.sounds or time.time() < self.sounds_off_until:
             return
         settings = self.settings
         path = None

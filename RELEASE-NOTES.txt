@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.48
+
+- On the Keys tab, "Suggest the closest command when I mistype one", off at
+  first: /jion says "Unknown command /jion. Did you mean /join?"
+
 NEW IN 4.47
 
 Three Keys tab choices for the typing box, all off at first:

@@ -466,6 +466,11 @@ class SettingsDialog(wx.Dialog):
             "Warn when I &address someone who is not in the channel, as in bob: hi",
             settings.warn_not_here,
         )
+        self.suggest_commands_box = self.check(  # release 4.48
+            page,
+            "Suggest the closest command when I &mistype one, such as /jion",
+            settings.suggest_commands,
+        )
         self.lay_out(
             page,
             [
@@ -482,6 +487,7 @@ class SettingsDialog(wx.Dialog):
                 self.tab_channels_box,
                 self.escape_clears_box,
                 self.warn_not_here_box,
+                self.suggest_commands_box,
             ],
         )
 
@@ -1140,6 +1146,7 @@ class SettingsDialog(wx.Dialog):
             tab_channels=self.tab_channels_box.GetValue(),
             escape_clears=self.escape_clears_box.GetValue(),
             warn_not_here=self.warn_not_here_box.GetValue(),
+            suggest_commands=self.suggest_commands_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

@@ -341,6 +341,7 @@ HELP = (
     "came while you read back, and keep a reading place for each channel. "
     "It also has choices for the typing box: Tab finishes channel names, Escape empties it, "
     "and a warning when you address someone who is not in the channel. "
+    "It can also suggest the closest command when you mistype one, such as join for jion. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -633,6 +634,17 @@ class TypedCommands:
                 frame.review.speak_now(f"Sent in {parts} parts.")
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
+
+    def did_you_mean(self, command: str) -> str:
+        """ "Unknown command /jion. Did you mean /join?", if you chose that (release 4.48); else ""."""
+        if not self.frame.settings.suggest_commands:
+            return ""
+        from simple_irc.ui.typing_helpers import closest_commands
+
+        near = closest_commands(command)
+        if not near:
+            return ""
+        return f"Unknown command /{command}. Did you mean " + " or ".join("/" + name for name in near) + "?"
 
     def warn_not_here(self, conn: ServerConnection, text: str) -> None:
         """After "bob: hi" in a channel, say "bob is not in #test." if you chose that and bob
@@ -1451,4 +1463,4 @@ class TypedCommands:
                 else:
                     conn.handle_command(command, argument)
             elif not frame.scripting.run_alias(command, argument, conn):
-                self.say("Unknown command. Type /help for the list.")
+                self.say(self.did_you_mean(command) or "Unknown command. Type /help for the list.")

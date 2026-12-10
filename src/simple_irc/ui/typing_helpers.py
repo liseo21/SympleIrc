@@ -7,6 +7,7 @@ out of the box. Shift+Tab always moves back."""
 
 from __future__ import annotations
 
+import difflib
 from typing import TYPE_CHECKING
 
 import wx
@@ -26,6 +27,11 @@ def command_names() -> list[str]:
     from simple_irc.ui.typed_commands import COMMANDS
 
     return sorted({*COMMANDS, *CONNECTION_COMMANDS} - {""})
+
+
+def closest_commands(word: str) -> list[str]:
+    """The one or two commands nearest a mistyped one, such as join for jion (release 4.48)."""
+    return difflib.get_close_matches(word.lower(), command_names(), n=2, cutoff=0.7)
 
 
 class TypedHistory:

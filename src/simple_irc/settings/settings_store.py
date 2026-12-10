@@ -86,6 +86,7 @@ class Settings:
     tab_channels: bool = False  # Tab finishes channel names, #py to #python (release 4.45)
     escape_clears: bool = False  # Escape empties the typing box; Up brings it back (release 4.46)
     warn_not_here: bool = False  # "bob is not in #test" after "bob: hi" (release 4.47)
+    suggest_commands: bool = False  # "Did you mean /join?" after /jion (release 4.48)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

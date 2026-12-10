@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.47: USER GUIDE
+SIMPLE IRC CLIENT 4.48: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.47-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.48-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -351,6 +351,10 @@ Three more Keys tab choices for the typing box, all off at first:
   send "bob: hi", you hear "bob is not in #test." if bob has been seen on the
   server but is not in the channel now. The message is still sent.
 
+"Suggest the closest command when I mistype one" (Keys tab, Alt+M), off at
+first: /jion says "Unknown command /jion. Did you mean /join?" When two are
+close, you hear both. Nothing is run for you; type it again.
+
 Alt+Shift+B, or /back, goes back to the channel or conversation you were in
 just before this one. Press it again and you are back where you started, so
 it switches between two places.
@@ -581,7 +585,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.47-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.48-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1369,11 +1373,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.47-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.48-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.47-setup.exe
+    Get-FileHash SimpleIRC-4.48-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

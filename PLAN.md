@@ -881,6 +881,17 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Version 4.48: did you mean?
+
+**Done**, 11 December 2026, as one release (4.48), and confirmed by you with NVDA. You asked for three ideas, but two were already in the program: /back (Alt+Shift+B) already switches between your last two places, and the reading keys already skip your own messages. So only this one was built. It is a Keys tab choice, off at first.
+
+**What you get:**
+- 4.48: "Unknown command /jion. Did you mean /join?" (Alt+M).
+
+**Your checklists:** in the CHANGELOG, version 4.48.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

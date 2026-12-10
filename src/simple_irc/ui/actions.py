@@ -116,6 +116,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/awaylist", "Say who in this channel is away"),
     ("/uptime", "Say how long the program and each server have been running"),
     ("/readall", "Mark every channel and conversation read"),
+    ("/back", "Go back to the channel you were in before"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

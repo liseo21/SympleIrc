@@ -224,6 +224,8 @@ class Settings:
     actions_without_star: bool = False
     # Release 3.77, Keys tab, off at first: Tab finishes /commands as well as names.
     tab_commands: bool = False
+    # Release 3.80, Speech tab, off at first: "loooool" is said "lool".
+    short_repeats: bool = False
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

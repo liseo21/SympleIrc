@@ -201,6 +201,11 @@ class SettingsDialog(wx.Dialog):
             "Say /me actions without the star: * bob waves is spo&ken bob waves",
             settings.actions_without_star,
         )
+        self.repeats_box = self.check(  # release 3.80
+            page,
+            "Say long runs of one letter shorter: loooool is said lool (e&xtra letters left out)",
+            settings.short_repeats,
+        )
         # Release 2.11: what speaks, a Windows voice's voice and speed, and braille.
         with_label = wx.StaticText(page, label="Speak wit&h")
         self.speak_with = wx.Choice(
@@ -247,6 +252,7 @@ class SettingsDialog(wx.Dialog):
                 self.join_count_box,
                 self.topic_on_move_box,
                 self.star_box,
+                self.repeats_box,
                 self.short_links_box,
                 self.formatting_box,
                 self.spell_box,
@@ -1060,6 +1066,7 @@ class SettingsDialog(wx.Dialog):
             topic_on_move=self.topic_on_move_box.GetValue(),
             history_per_place=self.typed_history_box.GetValue(),
             actions_without_star=self.star_box.GetValue(),
+            short_repeats=self.repeats_box.GetValue(),
             tab_commands=self.tab_commands_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),

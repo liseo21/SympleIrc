@@ -2485,15 +2485,40 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 3.79: back to where you were
+
+You asked for all three of the next ideas. The third, asking before a big paste, was already there: the setting "Ask before sending several pasted lines" on the Window tab does it, so these two are built together, as one release, 3.80.
+
+- **Alt+Shift+B**, or **/back**, goes back to the channel or conversation you were in just before this one. Again, and you are back where you started, so it switches between two places. If that place has since been closed, it says so.
+- 1372 automatic tests, 4 of them new (in test_back_repeats.py), for both versions.
+
+**Your checklist**
+
+- [x] Go to one channel, then another. Press Alt+Shift+B: you hear "Back in" and the first channel.
+- [x] Press Alt+Shift+B again: you are back in the second.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 3.80: long runs of one letter said shorter
+
+- A setting on the Speech tab, off at first: **"Say long runs of one letter shorter: loooool is said lool"** (Alt+X). Four or more of one letter or mark are said as two, so "!!!!!!" is said "!!". Three, such as "...", and numbers are left alone. The message is still shown as written.
+
+**Your checklist**
+
+- [x] On the Speech tab, tick "Say long runs of one letter shorter". When someone writes "loooool", you hear "lool".
+- [x] Untick it: you hear every letter again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.78, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.80, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.78 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.80 you have, braille included.
 
-## Quick reference for version 3.78
+## Quick reference for version 3.80
 
 ### Keys
 

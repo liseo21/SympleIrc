@@ -76,6 +76,7 @@ class Catchup:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.where: Key | None = None
+        self.before: Key | None = None  # the channel or conversation you were in before, for /back
         self.left: dict[Key, float] = {}
         self.arrived: dict[Key, float] = {}
 
@@ -90,6 +91,8 @@ class Catchup:
         moment = time.time()
         if self.where is not None:
             self.left[self.where] = moment
+            if self.where[1]:  # a channel or conversation, not just a server
+                self.before = self.where
         if now is not None:
             self.arrived[now] = moment
         self.where = now

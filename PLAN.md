@@ -553,6 +553,18 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 3.79 and 3.80: /back, and long runs said shorter
+
+**Done**, 10 December 2026, as one release (3.80), and confirmed by you with NVDA. You asked for three ideas; the third, asking before a big paste, was already there (the paste setting on the Window tab). The new setting is off at first.
+
+**What you get:**
+- 3.79: Alt+Shift+B or /back: the channel you were in before.
+- 3.80: a Speech tab setting to say "loooool" as "lool".
+
+**Your checklists:** in the CHANGELOG, versions 3.79 and 3.80.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

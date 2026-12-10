@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.80
+
+- Alt+Shift+B, or /back, goes back to the channel you were in before.
+- A Speech tab setting says long runs of one letter shorter, such as
+  loooool as lool.
+
 NEW IN 3.78
 
 - A Speech tab setting says /me actions without the star.

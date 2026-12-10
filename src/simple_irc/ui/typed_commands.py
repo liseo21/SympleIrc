@@ -28,6 +28,7 @@ from simple_irc.settings.settings_store import (
 from simple_irc.ui import (
     actions_dialog,
     answer,
+    back_place,
     busiest_whoami_nicks,
     channel_list_dialog,
     channel_notes,
@@ -264,6 +265,7 @@ HELP = (
     "Alt Shift M, or slash mentioned, starts an answer to whoever last mentioned you here. "
     "Slash awaylist says who here is away. Slash uptime says how long the program and servers have run. "
     "Alt Shift R, or slash readall, marks every channel read. "
+    "Alt Shift B, or slash back, goes back to where you were before. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -398,6 +400,7 @@ COMMANDS = (
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
     "readall",  # release 3.78
+    "back",  # release 3.79
 )
 
 
@@ -1165,6 +1168,8 @@ class TypedCommands:
             mentioned_away_uptime.uptime(frame)
         elif command == "readall":
             read_all.command(frame)
+        elif command == "back":
+            back_place.command(frame)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

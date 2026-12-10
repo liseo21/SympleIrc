@@ -101,6 +101,8 @@ MOST_WAIT = 1.0  # seconds the network waits for the window, at most, for each l
 
 # "* bob waves", at the start or after where it was: said without the star if you chose (release 3.76).
 ACTION_STAR = re.compile(r"(^|, )\* (?=\S)")
+# Four or more of one letter or mark, said as two if you chose (release 3.80). Not digits or spaces.
+LONG_RUN = re.compile(r"([^\d\s])\1{3,}")
 
 
 class MainFrame(wx.Frame):
@@ -322,6 +324,8 @@ class MainFrame(wx.Frame):
         text = short_links(text) if self.settings.short_links else text
         if self.settings.actions_without_star:  # release 3.76
             text = ACTION_STAR.sub(r"\1", text)
+        if self.settings.short_repeats:  # release 3.80
+            text = LONG_RUN.sub(r"\1\1", text)
         return say_as.apply(self.settings.say_as, text)
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:

@@ -3012,15 +3012,50 @@ You picked the third of the next ideas.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.22: a countdown
+
+You asked for all three of the next ideas. They are built together, as one release, 4.24, each with its own checklist.
+
+- **/countdown 10** counts down out loud, a number a second, then plays the notify sound and says "Go!" From 1 to 60; **/countdown** alone counts from 10, and **/countdown stop** ends it early.
+- 1499 automatic tests, 9 of them new (in test_countdown_moon_morse.py), for all three versions. Tests and the release check never beep aloud.
+
+**Your checklist**
+
+- [x] Type /countdown 5: you hear 5, 4, 3, 2, 1, then the sound and "Go!"
+- [x] Type /countdown, then /countdown stop: it stops, and says so.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.23: the moon
+
+- **/moon** says tonight's moon: its phase, how much is lit, and the next full or new moon: "Waxing gibbous, 78 percent lit. Full moon in 4 days." Worked out on your computer, with nothing asked of the internet. Checked against the real new moon of 9 December 2026 and full moon of 24 December.
+
+**Your checklist**
+
+- [x] Type /moon: you hear the phase, how much is lit, and when the next full or new moon is.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.24: Morse code
+
+- **/morse hello** plays the words as Morse code beeps, in the background, so you can carry on. **/morse stop** ends it early.
+
+**Your checklist**
+
+- [x] Type /morse sos: you hear three short, three long, three short beeps.
+- [x] Type /morse hello world, then /morse stop: it stops.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.21, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.21 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.24 you have, braille included.
 
-## Quick reference for version 4.21
+## Quick reference for version 4.24
 
 ### Keys
 

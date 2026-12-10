@@ -39,6 +39,7 @@ from simple_irc.ui import (
     channel_words,
     clock_rejoin_ops,
     closeall_topwords_clear,
+    countdown_moon_morse,
     fix_quote_active,
     lag_calc_dice,
     last_said,
@@ -316,6 +317,8 @@ HELP = (
     "Slash days 25 dec says how many days until then. "
     "Slash pomodoro start times 25 minutes of work, then 5 of break; slash pomodoro stop ends it. "
     "Slash breathe guides your breathing for a minute; slash breathe stop ends it. "
+    "Slash countdown 10 counts down out loud. Slash moon says the moon's phase. "
+    "Slash morse hello plays it as Morse code beeps. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -486,6 +489,9 @@ COMMANDS = (
     "days",  # release 4.19
     "pomodoro",  # release 4.20
     "breathe",  # release 4.21
+    "countdown",  # release 4.22
+    "moon",  # release 4.23
+    "morse",  # release 4.24
 )
 
 
@@ -1321,6 +1327,12 @@ class TypedCommands:
             frame.pomodoro.command(argument)
         elif command == "breathe":
             frame.breathe.command(argument)
+        elif command == "countdown":
+            frame.countdown.command(argument)
+        elif command == "moon":
+            countdown_moon_morse.moon(frame)
+        elif command == "morse":
+            frame.morse.command(argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

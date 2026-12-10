@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.24
+
+- /countdown 10 counts down out loud, then says "Go!"
+- /moon says the moon's phase and the next full or new moon.
+- /morse hello plays words as Morse code beeps.
+
 NEW IN 4.21
 
 - /breathe: a calm breathing guide for a minute; /breathe stop ends it.

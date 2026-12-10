@@ -765,6 +765,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.22 to 4.24: /countdown, /moon and /morse
+
+**Done**, 10 December 2026, as one release (4.24), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.22: /countdown 10: counts down out loud, then "Go!"
+- 4.23: /moon: the moon's phase and the next full or new moon.
+- 4.24: /morse hello: Morse code beeps.
+
+**Your checklists:** in the CHANGELOG, versions 4.22 to 4.24.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

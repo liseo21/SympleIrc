@@ -60,6 +60,7 @@ from simple_irc.ui.backup_support import Backups
 from simple_irc.ui.breathe import Breathe
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
+from simple_irc.ui.countdown_moon_morse import Countdown, Morse
 from simple_irc.ui.drafts import Drafts
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.formatting import Formatting
@@ -151,6 +152,8 @@ class MainFrame(wx.Frame):
         self.hour_chime = HourChime(self)  # the time on the hour, if you chose that (release 4.18)
         self.pomodoro = Pomodoro(self)  # /pomodoro (release 4.20)
         self.breathe = Breathe(self)  # /breathe (release 4.21)
+        self.countdown = Countdown(self)  # /countdown (release 4.22)
+        self.morse = Morse(self)  # /morse (release 4.24)
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)

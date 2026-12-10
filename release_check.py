@@ -117,7 +117,7 @@ from simple_irc import __main__ as entry  # noqa: E402
 from simple_irc.network import server_connection  # noqa: E402
 from simple_irc.scripting.script_host import ScriptHost  # noqa: E402
 from simple_irc.settings.key_bindings import FINISH  # noqa: E402
-from simple_irc.ui import now_playing, sounds  # noqa: E402
+from simple_irc.ui import countdown_moon_morse, now_playing, sounds  # noqa: E402
 from simple_irc.ui.main_window import MainFrame  # noqa: E402
 from simple_irc.ui.typed_commands import COMMANDS  # noqa: E402
 
@@ -149,6 +149,8 @@ def media_at_once(script, then) -> None:
 
 now_playing.ask_windows = refuse_media
 now_playing.in_background = media_at_once
+morse_beeps: list[tuple[int, int]] = []  # /morse beeps nothing aloud here (release 4.24)
+countdown_moon_morse.beep = lambda hertz, ms: morse_beeps.append((hertz, ms))
 server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
 asked: list[tuple[str, str]] = []
 ScriptHost.ask_raw = lambda self, script, line: asked.append((script, line)) or True  # the Yes/No box
@@ -404,6 +406,11 @@ TYPED = [
     "/pomodoro stop",
     "/breathe",
     "/breathe stop",
+    "/countdown 3",
+    "/countdown stop",
+    "/moon",
+    "/morse sos",
+    "/morse stop",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

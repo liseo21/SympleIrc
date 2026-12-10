@@ -248,3 +248,11 @@ def typed_command_names() -> set[str]:
     for group in re.findall(r"command in \(([^)]*)\)", source):
         names |= set(re.findall(r'"(\w+)"', group))
     return names | set(CONNECTION_COMMANDS)
+
+
+# Release 4.24: /morse never beeps aloud in a test. What it would have played is kept.
+from simple_irc.ui import countdown_moon_morse as _morse  # noqa: E402
+
+BEEPS: list[tuple[int, int]] = []
+REAL_BEEP = _morse.beep
+_morse.beep = lambda hertz, milliseconds: BEEPS.append((hertz, milliseconds))

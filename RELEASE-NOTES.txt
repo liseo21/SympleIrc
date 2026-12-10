@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.5
+
+- /songs says the last 10 songs heard, newest first.
+- /media shuffle and /media repeat change those in your player.
+- /until 17:00 says how long until a time; /until alone, until midnight.
+
 NEW IN 4.2
 
 - /nowplaying words changes what /nowplaying says instead of "is

@@ -17,6 +17,12 @@ is installed. Nothing is ever sent unless you type /nowplaying.
                        Windows says is in use (Alt+Shift+K, Alt+Shift+PageDown,
                        Alt+Shift+PageUp; release 4.2)
 
+  /media shuffle, /media repeat
+                       shuffle on or off; repeat off, all, or this song, in
+                       turn (release 4.4)
+  /songs               the last 10 songs heard since the program started,
+                       newest first (release 4.3)
+
 With "Tell me when the song playing changes" ticked on the Notifications tab
 (release 4.1, off at first), the program looks every few seconds and says a
 new song or video when one starts. It only tells you; nothing is sent."""
@@ -29,6 +35,8 @@ import re
 import subprocess
 import sys
 import threading
+import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -37,6 +45,7 @@ import wx
 
 from simple_irc.settings.settings_store import save_settings
 from simple_irc.ui import speech
+from simple_irc.ui.reminders import how_long
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -45,6 +54,7 @@ WAIT_SECONDS = 15
 DEFAULT_WORDS = "is listening to"
 WORDS_LONGEST = 100
 WATCH_MS = 5000  # how often to look for a new song, with the setting on
+SONGS_KEPT = 10  # for /songs
 # /media: the word you type -> what Windows is asked, and how long to wait before
 # asking what plays then (the player needs a moment to change song).
 MEDIA = {
@@ -95,9 +105,40 @@ Start-Sleep -Milliseconds {WAIT}
 Tell $s
 """
 )
+# /media shuffle and repeat: SH or RP, the player and how it is set now; U if the
+# player cannot do it. Repeat goes off, all (List), this song (Track), off again.
+TOGGLE_SCRIPT = (
+    HEAD
+    + r"""
+$s = $mgr.GetCurrentSession()
+if ($null -eq $s) { 'NONE'; exit }
+$app = Clean $s.SourceAppUserModelId
+$info = $s.GetPlaybackInfo()
+if ('{WHAT}' -eq 'shuffle') {
+  $now = $info.IsShuffleActive
+  if ($null -eq $now) { "U`t" + $app; exit }
+  $ok = Wait-Op ($s.TryChangeShuffleActiveAsync(-not $now)) ([bool])
+  if (-not $ok) { "F`t" + $app; exit }
+  "SH`t" + $app + "`t" + (-not $now)
+} else {
+  $now = $info.AutoRepeatMode
+  if ($null -eq $now) { "U`t" + $app; exit }
+  $next = @{ 'None' = 'List'; 'List' = 'Track'; 'Track' = 'None' }[$now.ToString()]
+  $ok = Wait-Op ($s.TryChangeAutoRepeatModeAsync([Enum]::Parse($now.GetType(), $next))) ([bool])
+  if (-not $ok) { "F`t" + $app; exit }
+  "RP`t" + $app + "`t" + $next
+}
+"""
+)
 MT = "Windows.Media.Control.GlobalSystemMediaTransportControlsSession"
 SCRIPT = SCRIPT.replace("{MT}", MT)
 MEDIA_SCRIPT = MEDIA_SCRIPT.replace("{MT}", MT)
+TOGGLE_SCRIPT = TOGGLE_SCRIPT.replace("{MT}", MT)
+REPEAT_SAID = {
+    "None": "Repeat is off",
+    "List": "Repeat is on, for all",
+    "Track": "Repeat is on, for this song",
+}
 
 # Part of the player's name Windows gives -> the name to say. First match wins.
 APPS = (
@@ -308,6 +349,7 @@ def now_playing(frame: MainFrame, argument: str) -> None:
         return
 
     def then(playing: Playing | None, problem: str) -> None:
+        remember(frame, playing)
         if problem:
             say(f"Could not find out what is playing: {problem}")
         elif playing is None:
@@ -336,21 +378,48 @@ def media_answer(output: str) -> str:
     return heard(found[0]) if found else "Done."
 
 
+def toggle_answer(output: str) -> str:
+    """What you hear after /media shuffle or repeat (release 4.4)."""
+    parts = output.strip().split("\t")
+    if parts[0] in ("SH", "RP") and len(parts) >= 3:
+        app = app_name(parts[1])
+        if parts[0] == "SH":
+            return f"Shuffle is {'on' if parts[2] == 'True' else 'off'} in {app}."
+        return f"{REPEAT_SAID.get(parts[2], 'Repeat changed')} in {app}."
+    if parts[0] == "U" and len(parts) >= 2:
+        return f"{app_name(parts[1])} cannot do that, or not from here."
+    return media_answer(output)
+
+
 def media(frame: MainFrame, argument: str) -> None:
-    """/media pause, next or back (release 4.2)."""
+    """/media pause, next, back, shuffle or repeat (releases 4.2 and 4.4)."""
     say = frame.review.speak_now
-    wanted = MEDIA.get(argument.strip().lower())
-    if wanted is None:
-        say("Usage: /media pause plays or pauses, /media next skips, /media back goes back.")
+    word = argument.strip().lower()
+    wanted = MEDIA.get(word)
+    if wanted is None and word not in ("shuffle", "repeat"):
+        say(
+            "Usage: /media pause plays or pauses, /media next skips, /media back goes back, "
+            "/media shuffle and /media repeat change those."
+        )
         return
     if sys.platform != "win32":
         say("/media needs Windows.")
         return
-    method, wait = wanted
-    script = MEDIA_SCRIPT.replace("{DO}", method).replace("{WAIT}", str(wait))
+    if wanted is None:
+        script = TOGGLE_SCRIPT.replace("{WHAT}", word)
+        answer = toggle_answer
+    else:
+        method, wait = wanted
+        script = MEDIA_SCRIPT.replace("{DO}", method).replace("{WAIT}", str(wait))
+        answer = media_answer
 
     def then(output: str, problem: str) -> None:
-        say(f"Could not control the player: {problem}" if problem else media_answer(output))
+        if problem:
+            say(f"Could not control the player: {problem}")
+            return
+        found = parse(output)
+        remember(frame, found[0] if found else None)
+        say(answer(output))
 
     in_background(script, then)
 
@@ -363,6 +432,7 @@ class SongWatch:
         self.timer = wx.Timer(frame)
         frame.Bind(wx.EVT_TIMER, self.look, self.timer)
         self.last: tuple[str, str, str] | None = None
+        self.songs: deque[tuple[float, str]] = deque(maxlen=SONGS_KEPT)  # (when, song), for /songs
         self.started = False  # the first look only learns what is playing, saying nothing
         self.busy = False
         self.apply_setting()
@@ -388,6 +458,7 @@ class SongWatch:
         if problem:
             return
         first, self.started = not self.started, True
+        remember(self.frame, playing)
         if playing is None or playing.status != "Playing":
             return  # paused or stopped: the same song going on again is not new
         key = (playing.app, playing.title, playing.artist)
@@ -396,3 +467,30 @@ class SongWatch:
             said = f"Now playing: {playing.song}{where}."
             speech.say(self.frame.spoken(said), interrupt=False, braille=self.frame.settings.braille)
         self.last = key
+
+
+def remember(frame: MainFrame, playing: Playing | None) -> None:
+    """Keep a song that is playing for /songs, unless it is the one kept last (release 4.3)."""
+    if playing is None or playing.status != "Playing":
+        return
+    where = f", on {playing.source}" if playing.source else ""
+    text = playing.song + where
+    songs = frame.song_watch.songs
+    if not songs or songs[-1][1] != text:
+        songs.append((time.time(), text))
+
+
+def songs(frame: MainFrame) -> None:
+    """/songs (release 4.3)."""
+    say = frame.review.speak_now
+    kept = list(frame.song_watch.songs)
+    if not kept:
+        say(
+            "No songs yet. Songs are kept when /nowplaying, /media or "
+            '"Tell me when the song playing changes" hears them.'
+        )
+        return
+    now = time.time()
+    listed = "; ".join(f"{song}, {how_long(max(1, now - when))} ago" for when, song in reversed(kept))
+    count = len(kept)
+    say(f"{count} song{'' if count == 1 else 's'}, newest first: {listed}.", as_written=True)

@@ -58,6 +58,7 @@ from simple_irc.ui import (
     tell_support,
     topic_count_stopwatch,
     typing_speed_catchup,
+    until_clock,
     waitfor_created_whosaid,
     where_pins,
     whois_window,
@@ -293,6 +294,8 @@ HELP = (
     "Slash nowplaying words and your own words changes what slash nowplaying says. "
     "Alt Shift K, or slash media pause, plays or pauses your player; "
     "Alt Shift Page Down, or slash media next, skips; Alt Shift Page Up, or slash media back, goes back. "
+    "Slash media shuffle and slash media repeat change those. Slash songs says the last songs heard. "
+    "Slash until 17:00 says how long until then. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -450,6 +453,8 @@ COMMANDS = (
     "nowplaying",  # release 3.99
     "np",
     "media",  # release 4.2
+    "songs",  # release 4.3
+    "until",  # release 4.5
 )
 
 
@@ -1259,6 +1264,10 @@ class TypedCommands:
             now_playing.now_playing(frame, argument)
         elif command == "media":
             now_playing.media(frame, argument)
+        elif command == "songs":
+            now_playing.songs(frame)
+        elif command == "until":
+            until_clock.until(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

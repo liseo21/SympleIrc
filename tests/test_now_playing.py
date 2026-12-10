@@ -316,3 +316,86 @@ class MediaTests(WindowTestCase):
             ("Alt+Shift+PageUp", "/media back"),
         ):
             self.assertIn((key, command, ""), DEFAULT_KEYS)
+
+
+class SongsTests(WindowTestCase):
+    """Release 4.3: /songs, the last songs heard."""
+
+    def test_none_yet(self):
+        self.frame.commands.handle("/songs")
+        self.assertIn("No songs yet.", self.speaker.spoken[-1])
+
+    def test_kept_newest_first_without_repeats(self):
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            answered(YOUTUBE),
+        ):
+            self.frame.commands.handle("/nowplaying me")
+            self.frame.commands.handle("/nowplaying me")  # the same song is kept once
+        with answered(SPOTIFY_PAUSED):
+            self.frame.commands.handle("/nowplaying me")  # paused: not kept
+        now_playing.remember(self.frame, Playing("Spotify", "Playing", "Blue Song", "The Band"))
+        self.frame.commands.handle("/songs")
+        said = self.speaker.spoken[-1]
+        self.assertTrue(
+            said.startswith("2 songs, newest first: Blue Song by The Band, on Spotify, 1 second ago; "), said
+        )
+        self.assertIn("Gorilla Facts by Animal Channel, on YouTube, ", said)
+
+    def test_only_ten_kept(self):
+        for number in range(15):
+            now_playing.remember(self.frame, Playing("Spotify", "Playing", f"Song {number}"))
+        self.assertEqual(len(self.frame.song_watch.songs), 10)
+        self.assertEqual(self.frame.song_watch.songs[-1][1], "Song 14, on Spotify")
+
+    def test_media_and_watch_keep_songs(self):
+        from dataclasses import replace
+
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch(
+                "simple_irc.ui.now_playing.in_background",
+                lambda script, then: then("S\tSpotify.exe\tPlaying\tNext Song\tThe Band\t\r\n", ""),
+            ),
+        ):
+            self.frame.commands.handle("/media next")
+        self.frame.settings = replace(self.frame.settings, song_changes=True)
+        self.frame.song_watch.got(Playing("Chrome", "Playing", "A Video", site="YouTube"), "")
+        kept = [song for _, song in self.frame.song_watch.songs]
+        self.assertEqual(kept, ["Next Song by The Band, on Spotify", "A Video, on YouTube"])
+
+
+class ShuffleRepeatTests(WindowTestCase):
+    """Release 4.4: /media shuffle and /media repeat."""
+
+    def test_answers(self):
+        answer = now_playing.toggle_answer
+        self.assertEqual(answer("SH\tSpotify.exe\tTrue\r\n"), "Shuffle is on in Spotify.")
+        self.assertEqual(answer("SH\tSpotify.exe\tFalse\r\n"), "Shuffle is off in Spotify.")
+        self.assertEqual(answer("RP\tSpotify.exe\tList\r\n"), "Repeat is on, for all in Spotify.")
+        self.assertEqual(answer("RP\tSpotify.exe\tTrack\r\n"), "Repeat is on, for this song in Spotify.")
+        self.assertEqual(answer("RP\tSpotify.exe\tNone\r\n"), "Repeat is off in Spotify.")
+        self.assertEqual(answer("U\tChrome\r\n"), "Chrome cannot do that, or not from here.")
+        self.assertEqual(answer("F\tSpotify.exe\r\n"), "Spotify did not do that.")
+        self.assertIn("No player is open", answer("NONE\r\n"))
+
+    def test_command(self):
+        scripts = []
+
+        def fake(script, then):
+            scripts.append(script)
+            then("SH\tSpotify.exe\tTrue\r\n", "")
+
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.in_background", fake),
+        ):
+            self.frame.commands.handle("/media shuffle")
+            self.assertEqual(self.speaker.spoken[-1], "Shuffle is on in Spotify.")
+            self.frame.commands.handle("/media repeat")
+        self.assertIn("'shuffle' -eq 'shuffle'", scripts[0])
+        self.assertIn("'repeat' -eq 'shuffle'", scripts[1])
+        self.assertNotIn("{WHAT}", scripts[0] + scripts[1])
+        self.assertNotIn("{MT}", scripts[0])
+        self.frame.commands.handle("/media louder")
+        self.assertIn("/media shuffle and /media repeat", self.speaker.spoken[-1])

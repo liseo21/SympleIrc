@@ -677,6 +677,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.3 to 4.5: /songs, shuffle and repeat, and /until
+
+**Done**, 10 December 2026, as one release (4.5), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.3: /songs: the last 10 songs heard.
+- 4.4: /media shuffle and /media repeat.
+- 4.5: /until 17:00: how long until a time.
+
+**Your checklists:** in the CHANGELOG, versions 4.3 to 4.5.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

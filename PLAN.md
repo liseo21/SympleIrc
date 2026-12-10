@@ -804,6 +804,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.31 to 4.33: mark, answer and copy the message you are reading
+
+**Done**, 10 December 2026, as one release (4.33), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.31: Alt+Shift+X marks the message you are on, Alt+Shift+J goes back (/mark, /gomark).
+- 4.32: Alt+Shift+Y, or /answerthis: answer whoever sent it.
+- 4.33: Alt+Shift+E, or /copythis: copy it.
+
+**Your checklists:** in the CHANGELOG, versions 4.31 to 4.33.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.33
+
+- Alt+Shift+X marks the message you are reading; Alt+Shift+J goes back to it.
+- Alt+Shift+Y answers whoever sent the message you are reading.
+- Alt+Shift+E copies the message you are reading.
+
 NEW IN 4.30
 
 - Alt+Shift+Home and End jump to the oldest or newest message.

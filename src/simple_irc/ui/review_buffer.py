@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.ui import speech
+from simple_irc.ui import links_support, speech
 from simple_irc.ui.finding_support import how_long_ago
 
 if TYPE_CHECKING:
@@ -36,6 +36,7 @@ class ReviewBuffer:
         # where you are until you start stepping back.
         self.review_pos: int | None = None
         self.chat_pos: int | None = None
+        self.mark_pos: int | None = None  # the message you marked with Alt+Shift+X (release 4.31)
         self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
 
     def record(
@@ -62,6 +63,8 @@ class ReviewBuffer:
                 self.history_mention.pop(0)
                 if self.chat_pos is not None:
                     self.chat_pos = max(0, self.chat_pos - 1)
+                if self.mark_pos is not None:
+                    self.mark_pos = self.mark_pos - 1 if self.mark_pos > 0 else None
         if mention:
             self.mentions.append(text)
             self.mentions = self.mentions[-MAX_MENTIONS:]
@@ -209,6 +212,60 @@ class ReviewBuffer:
         sender = f", from {who}" if who else ""
         when = how_long_ago(self.history_times[place], now)
         return f"Message {place + 1} of {len(self.history)}{sender}, {when}."
+
+    def reading_place(self) -> int | None:
+        """The chat message your reading place is on, or the newest if you are on none."""
+        if not self.history:
+            return None
+        if self.chat_pos is None or self.chat_pos >= len(self.history):
+            return len(self.history) - 1
+        return self.chat_pos
+
+    def mark(self) -> None:
+        """Alt+Shift+X, or /mark: remember the message you are on (release 4.31)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        self.mark_pos = place
+        self.speak_now("Marked. " + self.history[place])
+
+    def go_to_mark(self) -> None:
+        """Alt+Shift+J, or /gomark: go back to the message you marked (release 4.31)."""
+        if self.mark_pos is None or self.mark_pos >= len(self.history):
+            self.speak_now("No message is marked. Alt+Shift+X marks the one you are on.")
+            return
+        self.chat_pos = self.mark_pos
+        self.last_step = "chat"
+        self.speak_now(self.history[self.mark_pos])
+
+    def answer_this(self) -> None:
+        """Alt+Shift+Y, or /answerthis: put "bob: " in the typing box for whoever sent
+        the message you are on (release 4.32)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        box = self.frame.input_box
+        box.SetValue(f"{who}: ")
+        box.SetInsertionPointEnd()
+        box.SetFocus()
+        self.speak_now(f"Answering {who}.")
+
+    def copy_this(self) -> None:
+        """Alt+Shift+E, or /copythis: copy the message you are on (release 4.33)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        if not links_support.copy_to_clipboard(self.history[place]):
+            self.speak_now("The clipboard could not be used. Try again.")
+            return
+        self.speak_now("Copied: " + self.history[place])
 
     def repeat_message(self, number: int) -> None:
         """Control+1 repeats the newest message, Control+2 the one before, and so on."""

@@ -3119,15 +3119,49 @@ You asked for all three of the next ideas, for moving around the messages. They 
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.31: mark your place
+
+You asked for all three of the next ideas, for the message you are reading. They are built together, as one release, 4.33, each with its own checklist. Each acts on the message your reading place is on, or the newest if you have not stepped back.
+
+- **Alt+Shift+X**, or **/mark**, marks the message you are on. **Alt+Shift+J**, or **/gomark**, goes back to it, and Alt+Shift+Left and Right go on from there.
+- 1524 automatic tests, 8 of them new (in test_mark_answer_copy.py), for all three versions.
+
+**Your checklist**
+
+- [x] Step back to a message with Alt+Shift+Left and press Alt+Shift+X: you hear "Marked." and the message.
+- [x] Wander off with Alt+Shift+End, then press Alt+Shift+J: you hear the marked message again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.32: answer the one you are reading
+
+- **Alt+Shift+Y**, or **/answerthis**, puts "bob: " in the typing box for whoever sent the message you are on. It is sent where you are typing.
+
+**Your checklist**
+
+- [x] Step back to someone's message and press Alt+Shift+Y: you hear "Answering" and their name, and the typing box has their name in it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.33: copy the one you are reading
+
+- **Alt+Shift+E**, or **/copythis**, copies the message you are on.
+
+**Your checklist**
+
+- [x] Step back to a message and press Alt+Shift+E: you hear "Copied:" and the message. Paste it somewhere: it is there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.30, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.33, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.30 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.33 you have, braille included.
 
-## Quick reference for version 4.30
+## Quick reference for version 4.33
 
 ### Keys
 
@@ -3137,6 +3171,7 @@ You asked for all three of the next ideas, for moving around the messages. They 
 - Control+Up and Control+Down: step through everything printed.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
 - Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+H: where you are reading.
+- Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.

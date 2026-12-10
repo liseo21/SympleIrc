@@ -325,6 +325,10 @@ HELP = (
     "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
     "step through the messages that name you. "
     "Alt Shift H, or slash position, says where you are reading. "
+    "Alt Shift X, or slash mark, marks the message you are on; "
+    "Alt Shift J, or slash gomark, goes back to it. "
+    "Alt Shift Y, or slash answerthis, answers whoever sent the message you are on. "
+    "Alt Shift E, or slash copythis, copies it. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -505,6 +509,10 @@ COMMANDS = (
     "mentionback",  # release 4.29
     "mentionnext",
     "position",  # release 4.30
+    "mark",  # release 4.31
+    "gomark",
+    "answerthis",  # release 4.32
+    "copythis",  # release 4.33
 )
 
 
@@ -1362,6 +1370,14 @@ class TypedCommands:
             frame.review.step_mention(1 if command == "mentionnext" else -1)
         elif command == "position":
             frame.review.speak_now(frame.review.position_text())
+        elif command == "mark":
+            frame.review.mark()
+        elif command == "gomark":
+            frame.review.go_to_mark()
+        elif command == "answerthis":
+            frame.review.answer_this()
+        elif command == "copythis":
+            frame.review.copy_this()
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

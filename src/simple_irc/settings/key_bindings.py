@@ -141,6 +141,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+PageUp", "/mentionback", ""),  # release 4.29
     ("Ctrl+Shift+PageDown", "/mentionnext", ""),
     ("Alt+Shift+H", "/position", ""),  # release 4.30
+    ("Alt+Shift+X", "/mark", ""),  # release 4.31
+    ("Alt+Shift+J", "/gomark", ""),
+    ("Alt+Shift+Y", "/answerthis", ""),  # release 4.32
+    ("Alt+Shift+E", "/copythis", ""),  # release 4.33
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

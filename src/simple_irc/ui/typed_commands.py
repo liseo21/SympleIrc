@@ -315,6 +315,7 @@ HELP = (
     "Slash flip tosses a coin; slash flip send sends it. Slash wifi says your Wi-Fi network and signal. "
     "Slash days 25 dec says how many days until then. "
     "Slash pomodoro start times 25 minutes of work, then 5 of break; slash pomodoro stop ends it. "
+    "Slash breathe guides your breathing for a minute; slash breathe stop ends it. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -484,6 +485,7 @@ COMMANDS = (
     "wifi",  # release 4.17
     "days",  # release 4.19
     "pomodoro",  # release 4.20
+    "breathe",  # release 4.21
 )
 
 
@@ -1317,6 +1319,8 @@ class TypedCommands:
             time_tools.days(frame, argument)
         elif command == "pomodoro":
             frame.pomodoro.command(argument)
+        elif command == "breathe":
+            frame.breathe.command(argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

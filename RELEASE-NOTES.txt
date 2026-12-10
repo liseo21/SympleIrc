@@ -27,6 +27,10 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.21
+
+- /breathe: a calm breathing guide for a minute; /breathe stop ends it.
+
 NEW IN 4.20
 
 - "Say the time every hour", on the Notifications tab, off at first.

@@ -173,6 +173,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/pomodoro start", "Start a focus timer: 25 minutes of work, 5 of break"),
     ("/pomodoro", "Say where the focus timer is"),
     ("/pomodoro stop", "Stop the focus timer"),
+    ("/breathe", "A calm breathing guide for one minute"),
+    ("/breathe stop", "Stop the breathing guide"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

@@ -402,6 +402,8 @@ TYPED = [
     "/pomodoro start",
     "/pomodoro",
     "/pomodoro stop",
+    "/breathe",
+    "/breathe stop",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

@@ -755,6 +755,16 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Version 4.21: /breathe
+
+**Done**, 10 December 2026, and confirmed by you with NVDA. You picked the third idea.
+
+**What you get:** /breathe, a calm breathing guide: in, hold and out, 4 seconds each, for a minute; /breathe 3 for longer, /breathe stop to end it.
+
+**Your checklist:** in the CHANGELOG, version 4.21.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

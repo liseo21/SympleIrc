@@ -57,6 +57,7 @@ from simple_irc.ui import channel_settings_window, quiet_hours, sounds, speech, 
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
+from simple_irc.ui.breathe import Breathe
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
 from simple_irc.ui.drafts import Drafts
@@ -149,6 +150,7 @@ class MainFrame(wx.Frame):
         self.song_watch = SongWatch(self)  # says a new song, if you chose that (release 4.1)
         self.hour_chime = HourChime(self)  # the time on the hour, if you chose that (release 4.18)
         self.pomodoro = Pomodoro(self)  # /pomodoro (release 4.20)
+        self.breathe = Breathe(self)  # /breathe (release 4.21)
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)

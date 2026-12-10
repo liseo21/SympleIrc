@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     Where = tuple[ServerConnection, str]  # the server and channel or conversation of a message
 
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
+SHORT = 3  # messages this long or shorter, such as "ok" and "lol", can be skipped (release 4.56)
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
 MAX_READ_ON = 100  # messages Alt+Shift+G reads at most, the newest ones
@@ -206,6 +207,8 @@ class ReviewBuffer:
         or the setting to skip bots is on and a bot sent it (release 4.50)."""
         if self.frame.settings.skip_bots and self.history_bot[place]:
             return False
+        if self.frame.settings.skip_short and len(self.body_of(place).strip()) <= SHORT:
+            return False  # release 4.56
         if not self.frame.settings.review_here:
             return True
         where = self.history_where[place]
@@ -467,6 +470,61 @@ class ReviewBuffer:
             time=f"{self.history_times[place]:%H:%M}",
         )
         self.frame.links.open_record(record)
+
+    def body_of(self, place: int) -> str:
+        """What the sender of a chat message said, without the server, channel and name."""
+        text = self.history[place]
+        who = self.history_who[place]
+        if who and f"{who}: " in text:
+            return text.split(f"{who}: ", 1)[1]
+        return text
+
+    def private_this(self) -> None:
+        """Alt+Shift+F9, or /privatethis: talk privately with whoever sent the message
+        you are on, on its server (release 4.55)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        if conn is None:
+            self.speak_now("You are not connected to a server.")
+            return
+        if conn is not self.frame.servers.active:
+            self.frame.servers.active = conn
+        conn.handle_command("query", who)
+        self.frame.buffers.follow()
+
+    def forward_this(self, target: str) -> None:
+        """/forwardthis bob: send the message you are on to bob, privately, as "carol said
+        in #python: are you there?" (release 4.57)."""
+        name = target.split()[0] if target.strip() else ""
+        if not name:
+            self.speak_now("Usage: /forwardthis and a name, such as /forwardthis bob.")
+            return
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        if conn is None or not conn.connected:
+            self.speak_now("You are not connected to that message's server.")
+            return
+        body = self.body_of(place)
+        if who and where and where[1][:1] in ("#", "&"):
+            text = f"{who} said in {where[1]}: {body}"
+        elif who:
+            text = f"{who} said: {body}"
+        else:
+            text = body
+        conn.handle_command("msg", f"{name} {text}")
 
     def about_this(self, now: datetime | None = None) -> None:
         """Alt+Shift+V, or /aboutthis: whether whoever sent the message you are on is

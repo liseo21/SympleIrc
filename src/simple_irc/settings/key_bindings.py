@@ -151,6 +151,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+E", "/copythis", ""),  # release 4.33
     ("Alt+Shift+U", "/openthis", ""),  # release 4.35
     ("Alt+Shift+V", "/aboutthis", ""),  # release 4.36
+    ("Alt+Shift+F9", "/privatethis", ""),  # release 4.55
+    ("Alt+Shift+F11", "/forwardthis ...", ""),  # release 4.57: put in the typing box, for the name
     ("Alt+Shift+G", "/readon", ""),  # release 4.37
     ("Alt+Shift+Z", "/return", ""),  # release 4.39
     ("Alt+Shift+Enter", "/gothere", ""),  # release 4.40

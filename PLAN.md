@@ -920,6 +920,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.55 to 4.57: talk privately, skip short messages, and pass it on
+
+**Done**, 11 December 2026, as one release (4.57), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.55: Alt+Shift+F9 (/privatethis) talks privately with whoever sent the message you are on.
+- 4.56: the reading keys skip very short messages (Keys tab, Alt+O, off at first).
+- 4.57: /forwardthis and a name (Alt+Shift+F11) sends the message you are on to someone, privately.
+
+**Your checklists:** in the CHANGELOG, versions 4.55 to 4.57.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

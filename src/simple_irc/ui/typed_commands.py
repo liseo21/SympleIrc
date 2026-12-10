@@ -340,6 +340,9 @@ HELP = (
     "Alt Shift E, or slash copythis, copies it. "
     "Alt Shift U, or slash openthis, opens its link. "
     "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
+    "Alt Shift F9, or slash privatethis, talks privately with them. "
+    "Slash forwardthis and a name, or Alt Shift F11, sends it on to someone privately. "
+    "On the Keys tab, the reading keys can skip very short messages, such as ok. "
     "Alt Shift G, or slash readon, reads every message from there to the newest. "
     "Slash ago 10m goes to the first message from 10 minutes ago. "
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
@@ -541,6 +544,8 @@ COMMANDS = (
     "copythis",  # release 4.33
     "openthis",  # release 4.35
     "aboutthis",  # release 4.36
+    "privatethis",  # release 4.55
+    "forwardthis",  # release 4.57
     "readon",  # release 4.37
     "ago",  # release 4.38
     "return",  # release 4.39
@@ -1470,6 +1475,10 @@ class TypedCommands:
                 frame.review.open_this(int(word) if word else 1)
         elif command == "aboutthis":
             frame.review.about_this()
+        elif command == "privatethis":
+            frame.review.private_this()
+        elif command == "forwardthis":
+            frame.review.forward_this(argument)
         elif command == "readon":
             frame.review.read_on()
         elif command == "ago":

@@ -447,6 +447,9 @@ class SettingsDialog(wx.Dialog):
         self.say_ago_box = self.check(  # release 4.51
             page, "The reading keys say how long a&go each message came", settings.say_ago
         )
+        self.skip_short_box = self.check(  # release 4.56
+            page, "The reading keys skip very sh&ort messages, such as ok and lol", settings.skip_short
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -494,6 +497,7 @@ class SettingsDialog(wx.Dialog):
                 self.place_per_channel_box,
                 self.skip_bots_box,
                 self.say_ago_box,
+                self.skip_short_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -849,6 +853,7 @@ class SettingsDialog(wx.Dialog):
             self.place_per_channel_box,
             self.skip_bots_box,
             self.say_ago_box,
+            self.skip_short_box,
         ):
             box.Enable(self.review_box.GetValue())
 
@@ -1166,6 +1171,7 @@ class SettingsDialog(wx.Dialog):
             forgot_slash=self.forgot_slash_box.GetValue(),
             skip_bots=self.skip_bots_box.GetValue(),
             say_ago=self.say_ago_box.GetValue(),
+            skip_short=self.skip_short_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

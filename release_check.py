@@ -430,6 +430,8 @@ TYPED = [
     "/copythis",
     "/openthis",
     "/aboutthis",
+    "/privatethis",
+    "/forwardthis bob",
     "/readon",
     "/ago 10m",
     "/return",

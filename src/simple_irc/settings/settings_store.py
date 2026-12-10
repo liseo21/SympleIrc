@@ -90,6 +90,7 @@ class Settings:
     forgot_slash: bool = False  # ask before sending "join #python" as a message (release 4.49)
     skip_bots: bool = False  # the reading keys pass over messages from bots (release 4.50)
     say_ago: bool = False  # the reading keys say how long ago each message came (release 4.51)
+    skip_short: bool = False  # the reading keys pass over messages like "ok" and "lol" (release 4.56)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

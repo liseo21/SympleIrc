@@ -366,6 +366,8 @@ TYPED = [
     "/todo check the release",
     "/todo",
     "/todo done 1",
+    "/media sleep",
+    "/convert 5 km to miles",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

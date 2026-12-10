@@ -59,6 +59,7 @@ from simple_irc.ui import (
     todo_list,
     topic_count_stopwatch,
     typing_speed_catchup,
+    unit_convert,
     until_clock,
     waitfor_created_whosaid,
     where_pins,
@@ -300,6 +301,9 @@ HELP = (
     "Slash media where says how far through the song; "
     "slash media forward 30s and slash media rewind 30s jump. "
     "Slash todo and words adds to your to-do list; slash todo reads it; slash todo done 2 crosses one off. "
+    "Alt Shift D reads your to-do list. Alt Shift I, or slash media where, says how far through the song. "
+    "Slash media sleep 30m pauses your player after 30 minutes. "
+    "Slash convert 5 km to miles converts units. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -460,6 +464,7 @@ COMMANDS = (
     "songs",  # release 4.3
     "until",  # release 4.5
     "todo",  # release 4.8
+    "convert",  # release 4.11
 )
 
 
@@ -1275,6 +1280,8 @@ class TypedCommands:
             until_clock.until(frame, argument)
         elif command == "todo":
             todo_list.todo(frame, argument)
+        elif command == "convert":
+            unit_convert.convert(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

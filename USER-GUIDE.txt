@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.8: USER GUIDE
+SIMPLE IRC CLIENT 4.11: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.8-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.11-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -306,7 +306,17 @@ YOUR TO-DO LIST
 /todo and words, such as /todo buy milk, adds them to a to-do list of your
 own, kept between runs. /todo on its own reads the list, numbered: "2 things
 to do: 1, buy milk; 2, call the bank." /todo done 1 crosses off number 1,
-and /todo done all empties the list. It holds up to 50.
+and /todo done all empties the list. It holds up to 50. Alt+Shift+D reads
+the list, the same as /todo.
+
+CONVERTING UNITS
+
+/convert 5 km to miles says "5 kilometres is 3.11 miles", with no internet.
+It knows length (mm, cm, m, km, inches, feet, yards, miles), weight (mg, g,
+kg, tonnes, ounces, pounds, stone), volume (ml, cl, litres, teaspoons,
+tablespoons, fluid ounces, cups, pints, quarts, gallons; the US ones), speed
+(m/s, km/h, mph, knots) and temperature (c, f, k). Short or long names both
+work, and "in" as well as "to": /convert 70 f in c.
 
 /rejoin leaves the channel you are in and joins it again straight away,
 such as when a channel seems stuck.
@@ -394,7 +404,13 @@ changes" hears it.
 3:45, playing in Spotify." /media forward 30s jumps ahead 30 seconds, and
 /media rewind 30s jumps back; on their own they jump 10 seconds, and 1m is
 a minute. After a jump you hear where you are now. A player that does not
-say how long a song is cannot jump, and you hear so.
+say how long a song is cannot jump, and you hear so. Alt+Shift+I says where
+you are, the same as /media where.
+
+/media sleep 30m pauses your player after 30 minutes, for falling asleep to
+music; 1h is an hour. /media sleep on its own says how long is left, and
+/media sleep off stops it. When the time is up it only pauses: a player
+already paused stays paused.
 
 Up and Down in the typing box bring back what you typed before. On the Keys
 tab of Settings, "Up and Down in the typing box bring back only what I typed
@@ -409,7 +425,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.8-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.11-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -464,6 +480,8 @@ HEARING MESSAGES AGAIN
     Alt+Shift+N             hear what is playing (/nowplaying me)
     Alt+Shift+K             play or pause your player (/media pause)
     Alt+Shift+Page Down, Up the next or previous song (/media next, back)
+    Alt+Shift+I             how far through the song (/media where)
+    Alt+Shift+D             read your to-do list (/todo)
     Control+0               repeat the last time someone mentioned you
     Control+Up and Down     step through everything printed, without moving
     Alt+Shift+Left, Right   step through messages from other people only
@@ -1177,11 +1195,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.8-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.11-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.8-setup.exe
+    Get-FileHash SimpleIRC-4.11-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

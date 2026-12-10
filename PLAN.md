@@ -703,6 +703,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.9 to 4.11: two keys, a sleep timer, and /convert
+
+**Done**, 10 December 2026, as one release (4.11), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.9: Alt+Shift+D reads your to-do list; Alt+Shift+I says where in the song.
+- 4.10: /media sleep 30m: pauses your player after a while.
+- 4.11: /convert 5 km to miles: units, with no internet.
+
+**Your checklists:** in the CHANGELOG, versions 4.9 to 4.11.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

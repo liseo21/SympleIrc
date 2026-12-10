@@ -2852,15 +2852,53 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.9: keys for the to-do list and where in the song
+
+You asked for all three of the next ideas. They are built together, as one release, 4.11, each with its own checklist.
+
+- **Alt+Shift+D** reads your to-do list, the same as /todo. **Alt+Shift+I** says how far through the song or video you are, the same as /media where.
+- 1459 automatic tests, 7 of them new (2 in test_now_playing.py, 5 in test_unit_convert.py), for all three versions.
+- **Fixed** in the tests, since 4.1: a test that switches every setting on also switched on "Tell me when the song playing changes", which really asked Windows what was playing, during the tests. Now no test ever asks Windows. In the program, an answer from Windows that comes after the window has closed is left alone.
+
+**Your checklist**
+
+- [x] With something on your to-do list, press Alt+Shift+D: you hear the list.
+- [x] With a video playing, press Alt+Shift+I: you hear how far through it is.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.10: a sleep timer
+
+- **/media sleep 30m** pauses your player after 30 minutes; 1h is an hour. **/media sleep** on its own says how long is left, and **/media sleep off** stops it. When the time is up it only pauses, and says so: a player already paused stays paused.
+
+**Your checklist**
+
+- [x] Play something, then type /media sleep 1m: you hear it will pause in 1 minute. After a minute it pauses, and you hear the sleep timer is up.
+- [x] Type /media sleep 10m, then /media sleep: you hear how long is left. Then /media sleep off: it stops.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.11: converting units
+
+- **/convert 5 km to miles** says "5 kilometres is 3.11 miles", with no internet. Length, weight, volume (the US cups, pints and gallons), speed and temperature. Short or long names, "to" or "in": **/convert 70 f in c**. A comma before three digits is thousands (1,000); before others it is a decimal point (1,5).
+
+**Your checklist**
+
+- [x] Type /convert 5 km to miles: you hear 3.11 miles.
+- [x] Type /convert 70 f to c: you hear 21.11 degrees Celsius.
+- [x] Type /convert 5 km to kg: you hear one is length and the other weight.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.8, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.11, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.8 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.11 you have, braille included.
 
-## Quick reference for version 4.8
+## Quick reference for version 4.11
 
 ### Keys
 

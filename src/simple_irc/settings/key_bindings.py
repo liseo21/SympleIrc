@@ -136,6 +136,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+K", "/media pause", ""),  # release 4.2
     ("Alt+Shift+PageDown", "/media next", ""),
     ("Alt+Shift+PageUp", "/media back", ""),
+    ("Alt+Shift+D", "/todo", ""),  # release 4.9
+    ("Alt+Shift+I", "/media where", ""),
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

@@ -58,6 +58,35 @@ def keep_update_check_offline() -> None:
 keep_update_check_offline()
 
 
+def keep_media_local() -> None:
+    """Since release 3.99 the program asks Windows, through PowerShell, what plays.
+    No test may: one that switches on "Tell me when the song playing changes"
+    would otherwise really ask, and the answer could come late, into a window
+    already closed. Everything is asked at once, and Windows always refuses.
+    Tests of asking itself use REAL_ASK_WINDOWS and REAL_IN_BACKGROUND."""
+    from simple_irc.ui import now_playing
+
+    def refuse(script: str = "") -> str:
+        raise OSError("tests never ask Windows")
+
+    def at_once(script, then) -> None:
+        try:
+            output, problem = now_playing.ask_windows(script), ""
+        except OSError as error:
+            output, problem = "", str(error)
+        then(output, problem)
+
+    now_playing.ask_windows = refuse
+    now_playing.in_background = at_once
+
+
+from simple_irc.ui import now_playing as _now_playing  # noqa: E402
+
+REAL_ASK_WINDOWS = _now_playing.ask_windows
+REAL_IN_BACKGROUND = _now_playing.in_background
+keep_media_local()
+
+
 class Message:
     """One line the program showed, with everything it said about it."""
 

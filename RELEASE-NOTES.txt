@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.11
+
+- Alt+Shift+D reads your to-do list; Alt+Shift+I says where in the song.
+- /media sleep 30m pauses your player after 30 minutes.
+- /convert 5 km to miles converts units, with no internet.
+
 NEW IN 4.8
 
 - /media where says how far through the song or video you are.

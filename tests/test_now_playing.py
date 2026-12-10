@@ -8,7 +8,7 @@ from unittest import mock
 
 import wx
 
-import support  # noqa: F401  (a throwaway settings folder)
+import support  # a throwaway settings folder, and Windows never really asked
 
 from simple_irc.ui import now_playing
 from simple_irc.ui.now_playing import Playing, app_name, choose, heard, parse, shared, site_for
@@ -70,7 +70,7 @@ class ReadingTests(unittest.TestCase):
             mock.patch("simple_irc.ui.now_playing.subprocess.run", return_value=failed),
             self.assertRaisesRegex(OSError, "Access is denied"),
         ):
-            now_playing.ask_windows()
+            support.REAL_ASK_WINDOWS()
 
 
 def answered(text: str):
@@ -136,7 +136,10 @@ class CommandTests(WindowTestCase):
 
     def test_asks_in_the_background(self):
         got = []
-        with mock.patch("simple_irc.ui.now_playing.ask_windows", return_value=YOUTUBE):
+        with (
+            mock.patch("simple_irc.ui.now_playing.ask_windows", return_value=YOUTUBE),
+            mock.patch("simple_irc.ui.now_playing.in_background", support.REAL_IN_BACKGROUND),
+        ):
             now_playing.find_playing(lambda playing, problem: got.append((playing, problem)))
             for _ in range(200):
                 wx.GetApp().Yield(True)
@@ -455,3 +458,56 @@ class TimelineTests(WindowTestCase):
         self.assertIn("Usage: /media forward or /media rewind", self.speaker.spoken[-1])
         self.frame.commands.handle("/media next 3")
         self.assertIn("Usage: /media pause", self.speaker.spoken[-1])
+
+
+class SleepTimerTests(WindowTestCase):
+    """Release 4.10: /media sleep."""
+
+    def setUp(self):
+        super().setUp()
+        windows = mock.patch("simple_irc.ui.now_playing.sys.platform", "win32")
+        windows.start()
+        self.addCleanup(windows.stop)
+        self.addCleanup(lambda: self.frame.song_watch.sleep and self.frame.song_watch.sleep.Stop())
+
+    def test_set_ask_and_stop(self):
+        self.frame.commands.handle("/media sleep")
+        self.assertIn("No sleep timer.", self.speaker.spoken[-1])
+        self.frame.commands.handle("/media sleep 30m")
+        self.assertEqual(self.speaker.spoken[-1], "Your player will pause in 30 minutes.")
+        self.frame.commands.handle("/media sleep")
+        self.assertIn("The sleep timer pauses your player in 30 minutes", self.speaker.spoken[-1])
+        self.frame.commands.handle("/media sleep 1h")  # a new time replaces the old one
+        self.assertEqual(self.speaker.spoken[-1], "Your player will pause in 1 hour.")
+        self.frame.commands.handle("/media sleep off")
+        self.assertEqual(self.speaker.spoken[-1], "Sleep timer stopped. Your player keeps playing.")
+        self.frame.commands.handle("/media sleep off")
+        self.assertEqual(self.speaker.spoken[-1], "No sleep timer was set.")
+        self.frame.commands.handle("/media sleep soon")
+        self.assertIn("Usage: /media sleep", self.speaker.spoken[-1])
+
+    def test_pauses_only_when_up(self):
+        scripts = []
+        for output, expected in (
+            (
+                "S\tSpotify.exe\tPaused\tBlue Song\tThe Band\t\r\n",
+                "The sleep timer is up: Spotify is paused.",
+            ),
+            ("NONE\r\n", "The sleep timer is up, but no player is open."),
+            (
+                "F\tSpotify.exe\r\n",
+                "The sleep timer is up, but Spotify did not pause: it may be paused already.",
+            ),
+        ):
+
+            def fake(script, then, output=output):
+                scripts.append(script)
+                then(output, "")
+
+            with mock.patch("simple_irc.ui.now_playing.in_background", fake):
+                now_playing.fall_asleep(self.frame)
+            settle()
+            self.assertEqual(self.speaker.spoken[-1], expected)
+        self.assertIn("TryPauseAsync", scripts[0])
+        self.assertNotIn("TryTogglePlayPauseAsync", scripts[0])
+        self.assertIsNone(self.frame.song_watch.sleep)

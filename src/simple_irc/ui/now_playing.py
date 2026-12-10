@@ -21,7 +21,9 @@ is installed. Nothing is ever sent unless you type /nowplaying.
                        shuffle on or off; repeat off, all, or this song, in
                        turn (release 4.4)
   /media where         how far through the song or video: "1:23 of 3:45"
-                       (release 4.6)
+                       (release 4.6; Alt+Shift+I since 4.9)
+  /media sleep 30m     pauses the player after 30 minutes; /media sleep says how
+                       long is left, /media sleep off stops it (release 4.10)
   /media forward 30s, /media rewind 30s
                        jump ahead or back, 10 seconds if no time is given
                        (release 4.7)
@@ -50,7 +52,7 @@ import wx
 
 from simple_irc.settings.settings_store import save_settings
 from simple_irc.ui import speech
-from simple_irc.ui.reminders import MAX_SECONDS, how_long, parse_time
+from simple_irc.ui.reminders import MAX_SECONDS, TIME_HELP, how_long, parse_time
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -69,6 +71,7 @@ MEDIA = {
     "next": ("TrySkipNextAsync", 1500),
     "back": ("TrySkipPreviousAsync", 1500),
 }
+SLEEP_PAUSE = "TryPauseAsync"  # pause only: a toggle would start a paused player
 
 # Asks Windows for every player's media session, then lists the window titles,
 # which say the site (such as YouTube) a browser is playing from. Tabs and line
@@ -311,7 +314,8 @@ def in_background(script: str, then: Callable[[str, str], None]) -> None:
             output, problem = ask_windows(script), ""
         except (OSError, subprocess.SubprocessError) as error:
             output, problem = "", str(error) or "no answer"
-        wx.CallAfter(then, output, problem)
+        if wx.GetApp() is not None:  # not when the program has closed meanwhile
+            wx.CallAfter(then, output, problem)
 
     threading.Thread(target=work, daemon=True).start()
 
@@ -467,13 +471,16 @@ def media(frame: MainFrame, argument: str) -> None:
     say = frame.review.speak_now
     word, _, rest = argument.strip().lower().partition(" ")
     rest = rest.strip()
+    if word == "sleep":
+        sleep_timer(frame, rest)
+        return
     wanted = MEDIA.get(word) if not rest else None
     timeline = word in ("where", "forward", "rewind")
     if wanted is None and not timeline and (word not in ("shuffle", "repeat") or rest):
         say(
             "Usage: /media pause plays or pauses, /media next skips, /media back goes back, "
             "/media shuffle and /media repeat change those, /media where says how far through, "
-            "and /media forward 30s or /media rewind 30s jumps."
+            "/media forward 30s or /media rewind 30s jumps, and /media sleep 30m pauses after 30 minutes."
         )
         return
     if timeline:
@@ -521,6 +528,8 @@ class SongWatch:
         frame.Bind(wx.EVT_TIMER, self.look, self.timer)
         self.last: tuple[str, str, str] | None = None
         self.songs: deque[tuple[float, str]] = deque(maxlen=SONGS_KEPT)  # (when, song), for /songs
+        self.sleep: wx.CallLater | None = None  # /media sleep (release 4.10)
+        self.sleep_until = 0.0
         self.started = False  # the first look only learns what is playing, saying nothing
         self.busy = False
         self.apply_setting()
@@ -543,7 +552,7 @@ class SongWatch:
     def got(self, playing: Playing | None, problem: str) -> None:
         """What plays now: said if it is new and playing."""
         self.busy = False
-        if problem:
+        if problem or not self.frame:  # not into a window closed meanwhile
             return
         first, self.started = not self.started, True
         remember(self.frame, playing)
@@ -582,3 +591,58 @@ def songs(frame: MainFrame) -> None:
     listed = "; ".join(f"{song}, {how_long(max(1, now - when))} ago" for when, song in reversed(kept))
     count = len(kept)
     say(f"{count} song{'' if count == 1 else 's'}, newest first: {listed}.", as_written=True)
+
+
+def sleep_timer(frame: MainFrame, word: str) -> None:
+    """/media sleep [how long, or off] (release 4.10)."""
+    say = frame.review.speak_now
+    watch = frame.song_watch
+    running = watch.sleep is not None and watch.sleep.IsRunning()
+    if not word:
+        if running:
+            say(f"The sleep timer pauses your player in {how_long(watch.sleep_until - time.time())}.")
+        else:
+            say("No sleep timer. /media sleep 30m pauses your player after 30 minutes.")
+        return
+    if word == "off":
+        if running and watch.sleep is not None:
+            watch.sleep.Stop()
+            say("Sleep timer stopped. Your player keeps playing.")
+        else:
+            say("No sleep timer was set.")
+        watch.sleep = None
+        return
+    seconds = parse_time(word)
+    if seconds is None:
+        say("Usage: /media sleep and how long, such as 30m or 1h; /media sleep off stops it. " + TIME_HELP)
+        return
+    if sys.platform != "win32":
+        say("/media needs Windows.")
+        return
+    if running and watch.sleep is not None:
+        watch.sleep.Stop()
+    watch.sleep_until = time.time() + seconds
+    watch.sleep = wx.CallLater(int(seconds * 1000), fall_asleep, frame)
+    say(f"Your player will pause in {how_long(seconds)}.")
+
+
+def fall_asleep(frame: MainFrame) -> None:
+    """The sleep timer is up: pause the player (pause only, never play)."""
+    frame.song_watch.sleep = None
+    script = MEDIA_SCRIPT.replace("{DO}", SLEEP_PAUSE).replace("{WAIT}", "300")
+
+    def then(output: str, problem: str) -> None:
+        if problem:
+            told = f"The sleep timer could not pause your player: {problem}"
+        elif output.strip() in ("", "NONE"):
+            told = "The sleep timer is up, but no player is open."
+        elif output.startswith("F\t"):
+            app = app_name(output[2:].strip())
+            told = f"The sleep timer is up, but {app} did not pause: it may be paused already."
+        else:
+            found = parse(output)
+            app = found[0].app if found else "your player"
+            told = f"The sleep timer is up: {app} is paused."
+        frame.add_message(told, speak=True)
+
+    in_background(script, then)

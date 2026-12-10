@@ -290,6 +290,9 @@ HELP = (
     "Slash quietest says which of your channels have been quiet longest. "
     "Slash nowplaying, or slash np, says in this channel what is playing in Spotify, YouTube and others; "
     "Alt Shift N, or slash nowplaying me, just tells you. "
+    "Slash nowplaying words and your own words changes what slash nowplaying says. "
+    "Alt Shift K, or slash media pause, plays or pauses your player; "
+    "Alt Shift Page Down, or slash media next, skips; Alt Shift Page Up, or slash media back, goes back. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -446,6 +449,7 @@ COMMANDS = (
     "quietest",  # release 3.98
     "nowplaying",  # release 3.99
     "np",
+    "media",  # release 4.2
 )
 
 
@@ -1253,6 +1257,8 @@ class TypedCommands:
             quietest.quietest(frame)
         elif command in ("nowplaying", "np"):
             now_playing.now_playing(frame, argument)
+        elif command == "media":
+            now_playing.media(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.2
+
+- /nowplaying words changes what /nowplaying says instead of "is
+  listening to".
+- "Tell me when the song playing changes", on the Notifications tab,
+  off at first: you hear each new song. Nothing is sent.
+- Alt+Shift+K plays or pauses your player; Alt+Shift+Page Down and Page
+  Up skip forward and back (/media pause, next and back).
+
 NEW IN 3.99
 
 - /nowplaying, or /np, says in the channel what you are playing in

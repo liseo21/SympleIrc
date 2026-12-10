@@ -226,6 +226,10 @@ class Settings:
     tab_commands: bool = False
     # Release 3.80, Speech tab, off at first: "loooool" is said "lool".
     short_repeats: bool = False
+    # Release 4.0, /nowplaying words: your own words instead of "is listening to"; "" for those.
+    now_playing_words: str = ""
+    # Release 4.1, Notifications tab, off at first: say a new song when one starts (now_playing.py).
+    song_changes: bool = False
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 

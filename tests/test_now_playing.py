@@ -65,7 +65,7 @@ class ReadingTests(unittest.TestCase):
         self.assertIsNone(choose(parse("S\tChrome\tPlaying\t\t\t\r\n")))  # no title: nothing to say
 
     def test_powershell_failing(self):
-        failed = subprocess.CompletedProcess([], 1, b"", b"line one\r\nAccess is denied.\r\n")
+        failed = subprocess.CompletedProcess([], 1, b"", b"Access is denied.\r\nAt line:1 char:1\r\n")
         with (
             mock.patch("simple_irc.ui.now_playing.subprocess.run", return_value=failed),
             self.assertRaisesRegex(OSError, "Access is denied"),
@@ -155,3 +155,164 @@ class CommandTests(WindowTestCase):
         self.assertIn("/nowplaying me", [command for command, _ in actions.ACTIONS])
         self.assertIn("nowplaying", typed_commands.COMMANDS)
         self.assertIn("np", typed_commands.COMMANDS)
+
+
+class WordsTests(WindowTestCase):
+    """Release 4.0: your own words for /nowplaying."""
+
+    def test_shared_in_your_words(self):
+        playing = choose(parse(YOUTUBE))
+        assert playing is not None
+        self.assertEqual(
+            shared(playing, "is jamming to"), "is jamming to Gorilla Facts by Animal Channel on YouTube"
+        )
+        self.assertEqual(
+            shared(playing, "plays {song} loudly"), "plays Gorilla Facts by Animal Channel on YouTube loudly"
+        )
+        self.assertEqual(
+            shared(playing, "  \n "), "is listening to Gorilla Facts by Animal Channel on YouTube"
+        )
+        self.assertEqual(len(now_playing.clean_words("x" * 300)), now_playing.WORDS_LONGEST)
+
+    def test_words_command(self):
+        self.frame.commands.handle("/nowplaying words")
+        self.assertIn("/nowplaying says: is listening to.", self.speaker.spoken[-1])
+        self.frame.commands.handle("/nowplaying words   is   jamming to")
+        self.assertEqual(self.speaker.spoken[-1], "/nowplaying will say: is jamming to.")
+        self.assertEqual(self.frame.settings.now_playing_words, "is jamming to")
+        conn = self.sign_in()
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            answered(YOUTUBE),
+        ):
+            self.frame.commands.handle("/np")
+        self.assertIn(
+            "PRIVMSG #test :\x01ACTION is jamming to Gorilla Facts by Animal Channel on YouTube\x01",
+            conn.sent,
+        )
+        self.frame.commands.handle("/nowplaying words off")
+        self.assertEqual(self.speaker.spoken[-1], "/nowplaying will say: is listening to.")
+        self.assertEqual(self.frame.settings.now_playing_words, "")
+
+
+class SongWatchTests(WindowTestCase):
+    """Release 4.1: hearing when the song changes."""
+
+    def test_off_at_first(self):
+        self.assertFalse(self.frame.settings.song_changes)
+        self.assertFalse(self.frame.song_watch.timer.IsRunning())
+
+    def test_says_a_new_song_only(self):
+        from dataclasses import replace
+
+        watch = self.frame.song_watch
+        self.frame.settings = replace(self.frame.settings, song_changes=True)
+        first = Playing("Spotify", "Playing", "Blue Song", "The Band")
+        watch.got(first, "")  # the first look only learns it
+        self.assertFalse(any("Now playing" in said for said in self.speaker.spoken))
+        watch.got(first, "")
+        watch.got(Playing("Spotify", "Paused", "Blue Song", "The Band"), "")
+        watch.got(first, "")  # going on again is not new
+        self.assertFalse(any("Now playing" in said for said in self.speaker.spoken))
+        watch.got(Playing("Chrome", "Playing", "Gorilla Facts", "Animal Channel", site="YouTube"), "")
+        self.assertEqual(self.speaker.spoken[-1], "Now playing: Gorilla Facts by Animal Channel, on YouTube.")
+        watch.got(None, "PowerShell could not answer")  # a problem is not said while watching
+        self.assertEqual(self.speaker.spoken[-1], "Now playing: Gorilla Facts by Animal Channel, on YouTube.")
+
+    def test_nothing_playing_at_first_then_a_song(self):
+        from dataclasses import replace
+
+        watch = self.frame.song_watch
+        self.frame.settings = replace(self.frame.settings, song_changes=True)
+        watch.got(None, "")
+        watch.got(Playing("Spotify", "Playing", "Blue Song", "The Band"), "")
+        self.assertEqual(self.speaker.spoken[-1], "Now playing: Blue Song by The Band, on Spotify.")
+
+    def test_setting_starts_and_stops_it(self):
+        from dataclasses import replace
+
+        watch = self.frame.song_watch
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.find_playing") as find,
+        ):
+            self.frame.settings = replace(self.frame.settings, song_changes=True)
+            watch.apply_setting()
+            self.assertTrue(watch.timer.IsRunning())
+            find.assert_called_once()
+            self.frame.settings = replace(self.frame.settings, song_changes=False)
+            watch.apply_setting()
+            self.assertFalse(watch.timer.IsRunning())
+
+    def test_check_box_on_notifications_tab(self):
+        from simple_irc.ui.settings_dialog import SettingsDialog
+
+        dialog = SettingsDialog(self.frame, self.frame.settings)
+        try:
+            self.assertFalse(dialog.song_changes_box.GetValue())
+            dialog.song_changes_box.SetValue(True)
+            self.assertTrue(dialog.get_settings().song_changes)
+        finally:
+            dialog.Destroy()
+
+
+class MediaTests(WindowTestCase):
+    """Release 4.2: /media pause, next and back."""
+
+    def test_answers(self):
+        self.assertIn("No player is open", now_playing.media_answer("NONE\r\n"))
+        self.assertIn("No player is open", now_playing.media_answer(""))
+        self.assertEqual(now_playing.media_answer("F\tSpotify.exe\r\n"), "Spotify did not do that.")
+        self.assertEqual(
+            now_playing.media_answer(SPOTIFY_PAUSED),
+            "Paused in Spotify: Blue Song by The Band, from Blue Album.",
+        )
+
+    def test_command(self):
+        self.frame.commands.handle("/media")
+        self.assertIn("Usage: /media pause", self.speaker.spoken[-1])
+        scripts = []
+
+        def fake(script, then):
+            scripts.append(script)
+            then("S\tSpotify.exe\tPlaying\tNext Song\tThe Band\t\r\n", "")
+
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.in_background", fake),
+        ):
+            self.frame.commands.handle("/media next")
+            self.assertEqual(self.speaker.spoken[-1], "Playing in Spotify: Next Song by The Band.")
+            self.frame.commands.handle("/media pause")
+            self.frame.commands.handle("/media back")
+        self.assertIn("TrySkipNextAsync", scripts[0])
+        self.assertIn("TryTogglePlayPauseAsync", scripts[1])
+        self.assertIn("TrySkipPreviousAsync", scripts[2])
+        self.assertNotIn("{DO}", scripts[0] + scripts[1] + scripts[2])
+
+    def test_a_problem_is_said(self):
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.in_background", lambda script, then: then("", "No access")),
+        ):
+            self.frame.commands.handle("/media pause")
+        self.assertEqual(self.speaker.spoken[-1], "Could not control the player: No access")
+
+    def test_powershell_errors_are_plain(self):
+        wrapped = (
+            '#< CLIXML\r\n<Objs Version="1.1.0.1"><S S="Error">At line:3 char:1_x000D__x000A_</S>'
+            '<S S="Error">+ Thing_x000D__x000A_</S>'
+            '<S S="Error">Access &amp; more is denied._x000D__x000A_</S></Objs>'
+        )
+        self.assertEqual(now_playing.error_text(wrapped), "Access & more is denied.")
+        self.assertEqual(now_playing.error_text(""), "PowerShell could not answer")
+
+    def test_keys(self):
+        from simple_irc.settings.key_bindings import DEFAULT_KEYS
+
+        for key, command in (
+            ("Alt+Shift+K", "/media pause"),
+            ("Alt+Shift+PageDown", "/media next"),
+            ("Alt+Shift+PageUp", "/media back"),
+        ):
+            self.assertIn((key, command, ""), DEFAULT_KEYS)

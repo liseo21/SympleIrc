@@ -7,29 +7,57 @@ is installed. Nothing is ever sent unless you type /nowplaying.
 
   /nowplaying, /np     says what is playing in the channel you are in, as an
                        action: "* Apple is listening to Song by Artist on YouTube"
-  /nowplaying me       just tells you, and sends nothing (Alt+Shift+N)"""
+  /nowplaying me       just tells you, and sends nothing (Alt+Shift+N)
+  /nowplaying words is jamming to
+                       your own words instead of "is listening to" (release 4.0);
+                       {song} in them places the song; /nowplaying words off
+                       goes back
+  /media pause, next, back
+                       plays or pauses, skips, or goes back, in the player
+                       Windows says is in use (Alt+Shift+K, Alt+Shift+PageDown,
+                       Alt+Shift+PageUp; release 4.2)
+
+With "Tell me when the song playing changes" ticked on the Notifications tab
+(release 4.1, off at first), the program looks every few seconds and says a
+new song or video when one starts. It only tells you; nothing is sent."""
 
 from __future__ import annotations
 
 import base64
+import html
+import re
 import subprocess
 import sys
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 import wx
+
+from simple_irc.settings.settings_store import save_settings
+from simple_irc.ui import speech
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 WAIT_SECONDS = 15
+DEFAULT_WORDS = "is listening to"
+WORDS_LONGEST = 100
+WATCH_MS = 5000  # how often to look for a new song, with the setting on
+# /media: the word you type -> what Windows is asked, and how long to wait before
+# asking what plays then (the player needs a moment to change song).
+MEDIA = {
+    "pause": ("TryTogglePlayPauseAsync", 600),
+    "play": ("TryTogglePlayPauseAsync", 600),
+    "next": ("TrySkipNextAsync", 1500),
+    "back": ("TrySkipPreviousAsync", 1500),
+}
 
 # Asks Windows for every player's media session, then lists the window titles,
 # which say the site (such as YouTube) a browser is playing from. Tabs and line
 # breaks in titles become spaces, so each line is one thing.
-SCRIPT = r"""
+HEAD = r"""
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -41,14 +69,35 @@ function Wait-Op($op, [Type]$type) {
 function Clean($text) { if ($null -eq $text) { '' } else { $text -replace "[`t`r`n]", ' ' } }
 [void][{MT}Manager, Windows.Media.Control, ContentType = WindowsRuntime]
 $mgr = Wait-Op ([{MT}Manager]::RequestAsync()) ([{MT}Manager])
-foreach ($s in $mgr.GetSessions()) {
+function Tell($s) {
   $p = Wait-Op ($s.TryGetMediaPropertiesAsync()) ([{MT}MediaProperties])
   $fields = @((Clean $s.SourceAppUserModelId), $s.GetPlaybackInfo().PlaybackStatus,
     (Clean $p.Title), (Clean $p.Artist), (Clean $p.AlbumTitle))
   "S`t" + ($fields -join "`t")
 }
+"""
+SCRIPT = (
+    HEAD
+    + r"""
+foreach ($s in $mgr.GetSessions()) { Tell $s }
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
-""".replace("{MT}", "Windows.Media.Control.GlobalSystemMediaTransportControlsSession")
+"""
+)
+# /media: {DO} and {WAIT} are filled in. NONE: no player; F: the player said no.
+MEDIA_SCRIPT = (
+    HEAD
+    + r"""
+$s = $mgr.GetCurrentSession()
+if ($null -eq $s) { 'NONE'; exit }
+$ok = Wait-Op ($s.{DO}()) ([bool])
+if (-not $ok) { "F`t" + (Clean $s.SourceAppUserModelId); exit }
+Start-Sleep -Milliseconds {WAIT}
+Tell $s
+"""
+)
+MT = "Windows.Media.Control.GlobalSystemMediaTransportControlsSession"
+SCRIPT = SCRIPT.replace("{MT}", MT)
+MEDIA_SCRIPT = MEDIA_SCRIPT.replace("{MT}", MT)
 
 # Part of the player's name Windows gives -> the name to say. First match wins.
 APPS = (
@@ -149,9 +198,9 @@ def choose(found: list[Playing]) -> Playing | None:
     return found[0] if found else None
 
 
-def ask_windows() -> str:
-    """Run the script and return what it printed. Raises OSError or subprocess errors."""
-    encoded = base64.b64encode(SCRIPT.encode("utf-16-le")).decode("ascii")
+def ask_windows(script: str = SCRIPT) -> str:
+    """Run a script and return what it printed. Raises OSError or subprocess errors."""
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
     done = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
         capture_output=True,
@@ -160,23 +209,39 @@ def ask_windows() -> str:
         check=False,
     )
     if done.returncode != 0:
-        lines = done.stderr.decode("utf-8", "replace").strip().splitlines()
-        raise OSError(lines[-1] if lines else "PowerShell could not answer")
+        raise OSError(error_text(done.stderr.decode("utf-8", "replace")))
     return done.stdout.decode("utf-8", "replace")
+
+
+def error_text(stderr: str) -> str:
+    """The plain error from what PowerShell wrote: it wraps errors in XML when asked this way."""
+    if "<Objs" in stderr:
+        parts = re.findall(r'<S S="Error">(.*?)</S>', stderr, re.DOTALL)
+        stderr = "".join(parts).replace("_x000D__x000A_", "\n")
+        stderr = html.unescape(stderr)
+    for line in stderr.splitlines():
+        line = line.strip()
+        if line and not line.startswith(("At line", "+", "#<")):
+            return line
+    return "PowerShell could not answer"
+
+
+def in_background(script: str, then: Callable[[str, str], None]) -> None:
+    """Run script in the background, then call then(output, problem) on the window's thread."""
+
+    def work() -> None:
+        try:
+            output, problem = ask_windows(script), ""
+        except (OSError, subprocess.SubprocessError) as error:
+            output, problem = "", str(error) or "no answer"
+        wx.CallAfter(then, output, problem)
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 def find_playing(then: Callable[[Playing | None, str], None]) -> None:
     """Ask Windows in the background, then call then(playing, problem) on the window's thread."""
-
-    def work() -> None:
-        try:
-            result: Playing | None = choose(parse(ask_windows()))
-            problem = ""
-        except (OSError, subprocess.SubprocessError) as error:
-            result, problem = None, str(error) or "no answer"
-        wx.CallAfter(then, result, problem)
-
-    threading.Thread(target=work, daemon=True).start()
+    in_background(SCRIPT, lambda output, problem: then(choose(parse(output)), problem))
 
 
 def heard(playing: Playing) -> str:
@@ -187,18 +252,51 @@ def heard(playing: Playing) -> str:
     return f"{state} {where}: {playing.song}{album}."
 
 
-def shared(playing: Playing) -> str:
-    """The action sent for /nowplaying."""
+def clean_words(text: str) -> str:
+    """Your own words for /nowplaying: one line, not too long; "" for the usual ones."""
+    return " ".join(text.split())[:WORDS_LONGEST]
+
+
+def shared(playing: Playing, words: str = "") -> str:
+    """The action sent for /nowplaying, in your own words if you chose some (release 4.0)."""
     where = f" on {playing.source}" if playing.source else ""
-    return f"is listening to {playing.song}{where}"
+    song = playing.song + where
+    words = clean_words(words) or DEFAULT_WORDS
+    return words.replace("{song}", song) if "{song}" in words else f"{words} {song}"
+
+
+def set_words(frame: MainFrame, text: str) -> None:
+    """/nowplaying words [text, or off] (release 4.0)."""
+    say = frame.review.speak_now
+    current = clean_words(frame.settings.now_playing_words)
+    if not text:
+        if current:
+            say(f"/nowplaying says: {current}. /nowplaying words off goes back to {DEFAULT_WORDS}.")
+        else:
+            say(
+                f"/nowplaying says: {DEFAULT_WORDS}. /nowplaying words and your own words changes it; "
+                "put {song} where the song goes, if not at the end."
+            )
+        return
+    words = "" if text.lower() == "off" else clean_words(text)
+    frame.settings = replace(frame.settings, now_playing_words=words)
+    told = f"/nowplaying will say: {words or DEFAULT_WORDS}."
+    say(told if save_settings(frame.settings) else told + " This could not be saved.")
 
 
 def now_playing(frame: MainFrame, argument: str) -> None:
-    """/nowplaying [me]."""
+    """/nowplaying [me, or words ...]."""
     say = frame.review.speak_now
-    just_me = argument.strip().lower() == "me"
+    first, _, rest = argument.strip().partition(" ")
+    if first.lower() == "words":
+        set_words(frame, rest.strip())
+        return
+    just_me = first.lower() == "me" and not rest
     if argument.strip() and not just_me:
-        say("Usage: /nowplaying says what is playing in this channel; /nowplaying me just tells you.")
+        say(
+            "Usage: /nowplaying says what is playing in this channel; /nowplaying me just tells you; "
+            "/nowplaying words changes what it says."
+        )
         return
     if sys.platform != "win32":
         say("Now playing needs Windows.")
@@ -219,9 +317,82 @@ def now_playing(frame: MainFrame, argument: str) -> None:
         elif playing.status != "Playing":
             say(f"Nothing is playing, so nothing was sent. {heard(playing)}")
         elif conn is not None and channel and conn.connected:
-            text = shared(playing)
+            text = shared(playing, frame.settings.now_playing_words)
             conn.send_chat(channel, text, action=True)
             own = "* " + conn.nick + " " + text
             conn.show_own(conn.channel_label(channel, own), channel, own)
 
     find_playing(then)
+
+
+def media_answer(output: str) -> str:
+    """What you hear after /media, from what its script printed."""
+    lines = output.strip().splitlines()
+    if not lines or lines[0].strip() == "NONE":
+        return "No player is open, or none that Windows can control."
+    if lines[0].startswith("F\t"):
+        return f"{app_name(lines[0][2:].strip())} did not do that."
+    found = parse(output)
+    return heard(found[0]) if found else "Done."
+
+
+def media(frame: MainFrame, argument: str) -> None:
+    """/media pause, next or back (release 4.2)."""
+    say = frame.review.speak_now
+    wanted = MEDIA.get(argument.strip().lower())
+    if wanted is None:
+        say("Usage: /media pause plays or pauses, /media next skips, /media back goes back.")
+        return
+    if sys.platform != "win32":
+        say("/media needs Windows.")
+        return
+    method, wait = wanted
+    script = MEDIA_SCRIPT.replace("{DO}", method).replace("{WAIT}", str(wait))
+
+    def then(output: str, problem: str) -> None:
+        say(f"Could not control the player: {problem}" if problem else media_answer(output))
+
+    in_background(script, then)
+
+
+class SongWatch:
+    """Says a new song when one starts, with the setting on (release 4.1). Never sends anything."""
+
+    def __init__(self, frame: MainFrame) -> None:
+        self.frame = frame
+        self.timer = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, self.look, self.timer)
+        self.last: tuple[str, str, str] | None = None
+        self.started = False  # the first look only learns what is playing, saying nothing
+        self.busy = False
+        self.apply_setting()
+
+    def apply_setting(self) -> None:
+        """Start or stop looking, to follow the setting."""
+        wanted = self.frame.settings.song_changes and sys.platform == "win32"
+        if wanted and not self.timer.IsRunning():
+            self.started = False
+            self.timer.Start(WATCH_MS)
+            self.look()
+        elif not wanted and self.timer.IsRunning():
+            self.timer.Stop()
+
+    def look(self, event: wx.TimerEvent | None = None) -> None:
+        if not self.busy:
+            self.busy = True
+            find_playing(self.got)
+
+    def got(self, playing: Playing | None, problem: str) -> None:
+        """What plays now: said if it is new and playing."""
+        self.busy = False
+        if problem:
+            return
+        first, self.started = not self.started, True
+        if playing is None or playing.status != "Playing":
+            return  # paused or stopped: the same song going on again is not new
+        key = (playing.app, playing.title, playing.artist)
+        if key != self.last and not first and self.frame.settings.song_changes:
+            where = f", on {playing.source}" if playing.source else ""
+            said = f"Now playing: {playing.song}{where}."
+            speech.say(self.frame.spoken(said), interrupt=False, braille=self.frame.settings.braille)
+        self.last = key

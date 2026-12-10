@@ -358,6 +358,8 @@ TYPED = [
     "/quietest",
     "/nowplaying wrong",
     "/np me",
+    "/nowplaying words",
+    "/media",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

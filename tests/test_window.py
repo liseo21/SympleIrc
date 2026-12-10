@@ -659,6 +659,7 @@ class DialogTests(unittest.TestCase):
             hidden_words=("spoiler", "crypto"),
             place_notes=(("m1", "#a", "ask about Friday"),),
             pinned=(("m1", "#a", "pin"),),
+            now_playing_words="is jamming to",
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

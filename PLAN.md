@@ -664,6 +664,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.0 to 4.2: your own now playing words, song changes and /media
+
+**Done**, 10 December 2026, as one release (4.2), and confirmed by you with NVDA. You asked for all three ideas. After 3.99 the numbers go on from 4.0.
+
+**What you get:**
+- 4.0: /nowplaying words: your own words instead of "is listening to".
+- 4.1: "Tell me when the song playing changes", on the Notifications tab, off at first.
+- 4.2: Alt+Shift+K, Page Down and Page Up, or /media pause, next and back: control your player.
+
+**Your checklists:** in the CHANGELOG, versions 4.0 to 4.2.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

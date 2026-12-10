@@ -67,6 +67,7 @@ from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
+from simple_irc.ui.now_playing import SongWatch
 from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
@@ -144,6 +145,7 @@ class MainFrame(wx.Frame):
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
         self.stopwatch = Stopwatch(self)  # release 3.83
         self.sounds_off_until = 0.0  # /soundsoff: no sounds until then (release 3.88)
+        self.song_watch = SongWatch(self)  # says a new song, if you chose that (release 4.1)
         self.started = time.time()  # for /uptime (release 3.74)
         self.line_times: list[datetime] = []  # when each line in the message list arrived
         self.line_refs: list[MessageRef | None] = []  # which message each line is (message_refs.py)
@@ -714,6 +716,7 @@ class MainFrame(wx.Frame):
         self.alerts.apply_setting()
         self.servers.apply_changes(old)
         self.reminders.setting_changed(old)
+        self.song_watch.apply_setting()
         for conn in self.connections:
             conn.apply_settings()  # IRCv3 abilities that follow your settings
         for conn, before in friends_before:

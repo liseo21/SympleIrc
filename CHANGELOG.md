@@ -2740,15 +2740,54 @@ You asked for a now playing that gets the title from YouTube, Spotify, Apple Mus
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.0: your own words for now playing
+
+You asked for all three of the next ideas. They are built together, as one release, 4.2, each with its own checklist. After 3.99 the numbers go on from 4.0.
+
+- **/nowplaying words is jamming to** makes /nowplaying say your own words instead of "is listening to". Put **{song}** where the song goes, if not at the end: "/nowplaying words plays {song} loud". **/nowplaying words** on its own says them; **/nowplaying words off** goes back. Until you change it, it says "is listening to", as before.
+- 1436 automatic tests, 12 of them new (in test_now_playing.py), for all three versions.
+
+**Your checklist**
+
+- [x] Type /nowplaying words is jamming to, then play something and type /np in a channel: it says "is jamming to" and the song.
+- [x] Type /nowplaying words off, then /np: it says "is listening to" again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.1: hear when the song changes
+
+- **"Tell me when the song playing changes"**, on the Notifications tab of settings (Alt+P there), off at first. With it ticked, the program looks every 5 seconds and tells you when a new song or video starts: "Now playing: Song by Artist, on Spotify." It only tells you, and sends nothing. The same song going on again after a pause is not said, and nor is the one already playing when you tick it.
+
+**Your checklist**
+
+- [x] Tick the box on the Notifications tab and press OK. Play a song, then skip to the next one: you hear "Now playing" and the new song.
+- [x] Pause and play again: nothing is said.
+- [x] Untick the box: changing song says nothing.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.2: control your player
+
+- **Alt+Shift+K**, or **/media pause**, plays or pauses; **Alt+Shift+Page Down**, or **/media next**, skips to the next song; **Alt+Shift+Page Up**, or **/media back**, goes to the song before. They work in whichever player Windows says is in use: Spotify, YouTube in a browser, Apple Music, iTunes and others. After each you hear what is playing now.
+- **Fixed** for now playing: if Windows cannot answer, you now hear its plain error message, not a jumble of XML.
+
+**Your checklist**
+
+- [x] Play a YouTube video, then press Alt+Shift+K: it pauses, and you hear it is paused. Press it again: it plays.
+- [x] In Spotify or Apple Music, press Alt+Shift+Page Down: the next song plays, and you hear its name. Alt+Shift+Page Up goes back.
+- [x] Find /media with Control+K: pause, next and back are there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 3.99, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 3.99 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.2 you have, braille included.
 
-## Quick reference for version 3.99
+## Quick reference for version 4.2
 
 ### Keys
 

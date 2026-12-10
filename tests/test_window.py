@@ -660,6 +660,7 @@ class DialogTests(unittest.TestCase):
             place_notes=(("m1", "#a", "ask about Friday"),),
             pinned=(("m1", "#a", "pin"),),
             now_playing_words="is jamming to",
+            todos=("buy milk", "call the bank"),
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),

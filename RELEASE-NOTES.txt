@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.8
+
+- /media where says how far through the song or video you are.
+- /media forward 30s and /media rewind 30s jump ahead or back.
+- /todo: your own to-do list. /todo buy milk adds, /todo reads it, and
+  /todo done 1 crosses one off.
+
 NEW IN 4.5
 
 - /songs says the last 10 songs heard, newest first.

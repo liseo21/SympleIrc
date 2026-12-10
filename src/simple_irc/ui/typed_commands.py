@@ -56,6 +56,7 @@ from simple_irc.ui import (
     snooze,
     snooze_from_copy,
     tell_support,
+    todo_list,
     topic_count_stopwatch,
     typing_speed_catchup,
     until_clock,
@@ -296,6 +297,9 @@ HELP = (
     "Alt Shift Page Down, or slash media next, skips; Alt Shift Page Up, or slash media back, goes back. "
     "Slash media shuffle and slash media repeat change those. Slash songs says the last songs heard. "
     "Slash until 17:00 says how long until then. "
+    "Slash media where says how far through the song; "
+    "slash media forward 30s and slash media rewind 30s jump. "
+    "Slash todo and words adds to your to-do list; slash todo reads it; slash todo done 2 crosses one off. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -455,6 +459,7 @@ COMMANDS = (
     "media",  # release 4.2
     "songs",  # release 4.3
     "until",  # release 4.5
+    "todo",  # release 4.8
 )
 
 
@@ -1268,6 +1273,8 @@ class TypedCommands:
             now_playing.songs(frame)
         elif command == "until":
             until_clock.until(frame, argument)
+        elif command == "todo":
+            todo_list.todo(frame, argument)
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

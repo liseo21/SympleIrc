@@ -20,6 +20,11 @@ is installed. Nothing is ever sent unless you type /nowplaying.
   /media shuffle, /media repeat
                        shuffle on or off; repeat off, all, or this song, in
                        turn (release 4.4)
+  /media where         how far through the song or video: "1:23 of 3:45"
+                       (release 4.6)
+  /media forward 30s, /media rewind 30s
+                       jump ahead or back, 10 seconds if no time is given
+                       (release 4.7)
   /songs               the last 10 songs heard since the program started,
                        newest first (release 4.3)
 
@@ -45,7 +50,7 @@ import wx
 
 from simple_irc.settings.settings_store import save_settings
 from simple_irc.ui import speech
-from simple_irc.ui.reminders import how_long
+from simple_irc.ui.reminders import MAX_SECONDS, how_long, parse_time
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -55,6 +60,7 @@ DEFAULT_WORDS = "is listening to"
 WORDS_LONGEST = 100
 WATCH_MS = 5000  # how often to look for a new song, with the setting on
 SONGS_KEPT = 10  # for /songs
+JUMP_SECONDS = 10  # /media forward and rewind with no time given
 # /media: the word you type -> what Windows is asked, and how long to wait before
 # asking what plays then (the player needs a moment to change song).
 MEDIA = {
@@ -130,10 +136,40 @@ if ('{WHAT}' -eq 'shuffle') {
 }
 """
 )
+# /media where, forward and rewind: TL, the player, whether it plays, and the
+# seconds through and long; {DELTA} seconds to jump first (0 for none). A player
+# that does not say how long it is gives 0. Whole seconds, so no decimal comma.
+TIMELINE_SCRIPT = (
+    HEAD
+    + r"""
+$s = $mgr.GetCurrentSession()
+if ($null -eq $s) { 'NONE'; exit }
+$app = Clean $s.SourceAppUserModelId
+function Where-At($s) {
+  $tl = $s.GetTimelineProperties()
+  $state = $s.GetPlaybackInfo().PlaybackStatus.ToString()
+  $at = $tl.Position.TotalSeconds
+  if ($state -eq 'Playing') { $at += ([DateTimeOffset]::Now - $tl.LastUpdatedTime).TotalSeconds }
+  @($at, ($tl.EndTime.TotalSeconds - $tl.StartTime.TotalSeconds), $state)
+}
+$w = Where-At $s
+$delta = {DELTA}
+if ($delta -ne 0) {
+  if ($w[1] -le 0) { "U`t" + $app; exit }
+  $to = [Math]::Max(0, [Math]::Min($w[1] - 1, $w[0] + $delta))
+  $ok = Wait-Op ($s.TryChangePlaybackPositionAsync([long]($to * 10000000))) ([bool])
+  if (-not $ok) { "F`t" + $app; exit }
+  Start-Sleep -Milliseconds 500
+  $w = Where-At $s
+}
+"TL`t" + $app + "`t" + $w[2] + "`t" + [int]$w[0] + "`t" + [int]$w[1]
+"""
+)
 MT = "Windows.Media.Control.GlobalSystemMediaTransportControlsSession"
 SCRIPT = SCRIPT.replace("{MT}", MT)
 MEDIA_SCRIPT = MEDIA_SCRIPT.replace("{MT}", MT)
 TOGGLE_SCRIPT = TOGGLE_SCRIPT.replace("{MT}", MT)
+TIMELINE_SCRIPT = TIMELINE_SCRIPT.replace("{MT}", MT)
 REPEAT_SAID = {
     "None": "Repeat is off",
     "List": "Repeat is on, for all",
@@ -391,21 +427,73 @@ def toggle_answer(output: str) -> str:
     return media_answer(output)
 
 
+def clock_time(seconds: int) -> str:
+    """ "1:05", "12:30" or "1:02:03", as a player shows it."""
+    hours, rest = divmod(max(0, seconds), 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def timeline_answer(output: str) -> str:
+    """What you hear after /media where, forward or rewind (releases 4.6 and 4.7)."""
+    parts = output.strip().split("\t")
+    if parts[0] == "TL" and len(parts) >= 5:
+        app, state = app_name(parts[1]), parts[2]
+        try:
+            at, long = int(parts[3]), int(parts[4])
+        except ValueError:
+            return f"{app} did not say how far through it is."
+        how = "playing" if state == "Playing" else "paused" if state == "Paused" else "stopped"
+        if long <= 0:
+            return f"{clock_time(at)} in, {how} in {app}, which does not say how long it is."
+        return f"{clock_time(min(at, long))} of {clock_time(long)}, {how} in {app}."
+    if parts[0] == "U" and len(parts) >= 2:
+        return f"{app_name(parts[1])} cannot jump, or does not say how long it is."
+    return media_answer(output)
+
+
+def jump_seconds(word: str) -> int | None:
+    """Seconds to jump from "30s", "1m30s" or "30" (seconds); JUMP_SECONDS for nothing."""
+    if not word:
+        return JUMP_SECONDS
+    if word.isdigit():
+        seconds = int(word)
+        return seconds if 0 < seconds <= MAX_SECONDS else None
+    return parse_time(word)
+
+
 def media(frame: MainFrame, argument: str) -> None:
-    """/media pause, next, back, shuffle or repeat (releases 4.2 and 4.4)."""
+    """/media pause, next, back, shuffle, repeat, where, forward or rewind (releases 4.2 to 4.7)."""
     say = frame.review.speak_now
-    word = argument.strip().lower()
-    wanted = MEDIA.get(word)
-    if wanted is None and word not in ("shuffle", "repeat"):
+    word, _, rest = argument.strip().lower().partition(" ")
+    rest = rest.strip()
+    wanted = MEDIA.get(word) if not rest else None
+    timeline = word in ("where", "forward", "rewind")
+    if wanted is None and not timeline and (word not in ("shuffle", "repeat") or rest):
         say(
             "Usage: /media pause plays or pauses, /media next skips, /media back goes back, "
-            "/media shuffle and /media repeat change those."
+            "/media shuffle and /media repeat change those, /media where says how far through, "
+            "and /media forward 30s or /media rewind 30s jumps."
         )
         return
+    if timeline:
+        seconds = 0 if word == "where" else jump_seconds(rest)
+        if seconds is None or (word == "where" and rest):
+            say(
+                "Usage: /media forward or /media rewind and how far, such as 30s or 1m; "
+                "10 seconds if not said."
+            )
+            return
+    else:
+        seconds = 0
     if sys.platform != "win32":
         say("/media needs Windows.")
         return
-    if wanted is None:
+    if timeline:
+        delta = -seconds if word == "rewind" else seconds
+        script = TIMELINE_SCRIPT.replace("{DELTA}", str(delta))
+        answer = timeline_answer
+    elif wanted is None:
         script = TOGGLE_SCRIPT.replace("{WHAT}", word)
         answer = toggle_answer
     else:

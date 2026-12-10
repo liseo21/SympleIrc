@@ -399,3 +399,59 @@ class ShuffleRepeatTests(WindowTestCase):
         self.assertNotIn("{MT}", scripts[0])
         self.frame.commands.handle("/media louder")
         self.assertIn("/media shuffle and /media repeat", self.speaker.spoken[-1])
+
+
+class TimelineTests(WindowTestCase):
+    """Releases 4.6 and 4.7: /media where, forward and rewind."""
+
+    def test_answers(self):
+        answer = now_playing.timeline_answer
+        self.assertEqual(answer("TL\tSpotify.exe\tPlaying\t83\t225\r\n"), "1:23 of 3:45, playing in Spotify.")
+        self.assertEqual(
+            answer("TL\tChrome\tPaused\t3725\t7200\r\n"), "1:02:05 of 2:00:00, paused in Chrome."
+        )
+        self.assertEqual(answer("TL\tChrome\tPlaying\t300\t200\r\n"), "3:20 of 3:20, playing in Chrome.")
+        self.assertEqual(
+            answer("TL\tvlc.exe\tStopped\t5\t0\r\n"),
+            "0:05 in, stopped in VLC, which does not say how long it is.",
+        )
+        self.assertEqual(answer("U\tChrome\r\n"), "Chrome cannot jump, or does not say how long it is.")
+        self.assertEqual(answer("F\tSpotify.exe\r\n"), "Spotify did not do that.")
+        self.assertIn("No player is open", answer("NONE\r\n"))
+
+    def test_jump_seconds(self):
+        jump = now_playing.jump_seconds
+        self.assertEqual(jump(""), 10)
+        self.assertEqual(jump("30"), 30)
+        self.assertEqual(jump("30s"), 30)
+        self.assertEqual(jump("1m30s"), 90)
+        self.assertIsNone(jump("soon"))
+        self.assertIsNone(jump("0"))
+
+    def test_command(self):
+        scripts = []
+
+        def fake(script, then):
+            scripts.append(script)
+            then("TL\tSpotify.exe\tPlaying\t83\t225\r\n", "")
+
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.in_background", fake),
+        ):
+            self.frame.commands.handle("/media where")
+            self.assertEqual(self.speaker.spoken[-1], "1:23 of 3:45, playing in Spotify.")
+            self.frame.commands.handle("/media forward 30s")
+            self.frame.commands.handle("/media rewind")
+            self.frame.commands.handle("/media rewind 1m")
+        self.assertIn("$delta = 0\n", scripts[0])
+        self.assertIn("$delta = 30\n", scripts[1])
+        self.assertIn("$delta = -10\n", scripts[2])
+        self.assertIn("$delta = -60\n", scripts[3])
+        self.assertNotIn("{MT}", scripts[0])
+        self.frame.commands.handle("/media forward soon")
+        self.assertIn("Usage: /media forward or /media rewind", self.speaker.spoken[-1])
+        self.frame.commands.handle("/media where now")
+        self.assertIn("Usage: /media forward or /media rewind", self.speaker.spoken[-1])
+        self.frame.commands.handle("/media next 3")
+        self.assertIn("Usage: /media pause", self.speaker.spoken[-1])

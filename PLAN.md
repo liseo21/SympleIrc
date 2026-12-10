@@ -690,6 +690,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.6 to 4.8: /media where, forward and rewind, and /todo
+
+**Done**, 10 December 2026, as one release (4.8), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.6: /media where: how far through the song or video.
+- 4.7: /media forward and /media rewind: jump ahead or back.
+- 4.8: /todo: your own to-do list.
+
+**Your checklists:** in the CHANGELOG, versions 4.6 to 4.8.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

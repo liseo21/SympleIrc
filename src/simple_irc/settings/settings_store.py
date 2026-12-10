@@ -230,6 +230,8 @@ class Settings:
     now_playing_words: str = ""
     # Release 4.1, Notifications tab, off at first: say a new song when one starts (now_playing.py).
     song_changes: bool = False
+    # Release 4.8, /todo: your to-do list, in the order added.
+    todos: tuple[str, ...] = ()
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 
@@ -583,6 +585,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "hidden_words",
             "place_notes",
             "pinned",
+            "todos",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -615,6 +618,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
     switches["place_notes"] = clean_place_notes(data.get("place_notes"))
     switches["pinned"] = clean_pinned(data.get("pinned"))
+    switches["todos"] = clean_todos(data.get("todos"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -744,6 +748,18 @@ def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
             if item[0] and item[1] and note:
                 kept[(item[0], irc_lower(item[1]))] = note
     return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+MAX_TODOS = 50
+MAX_TODO = 200
+
+
+def clean_todos(raw: object) -> tuple[str, ...]:
+    """/todo from the settings file: one line each, not blank, not too long (release 4.8)."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    items = [" ".join(item.split())[:MAX_TODO] for item in raw if isinstance(item, str)]
+    return tuple(item for item in items if item)[:MAX_TODOS]
 
 
 MAX_PINNED = 30

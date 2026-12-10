@@ -78,6 +78,7 @@ class Settings:
     scripts: bool = True  # run mIRC-style extension scripts from the scripts folder
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
     chat_arrows: bool = True  # Alt+Shift+Left and Right step through chat only (Ctrl+ before 3.75)
+    review_here: bool = False  # the Alt+Shift reading keys stay in the channel you are in (release 4.34)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

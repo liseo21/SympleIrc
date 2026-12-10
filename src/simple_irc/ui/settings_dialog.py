@@ -422,6 +422,11 @@ class SettingsDialog(wx.Dialog):
             "Alt+Shift+&Left and Alt+Shift+Right step through chat only",
             settings.chat_arrows,
         )
+        self.review_here_box = self.check(  # release 4.34
+            page,
+            "Alt+Shift+Left, Right and the other reading keys stay in the c&hannel I am in",
+            settings.review_here,
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -438,7 +443,14 @@ class SettingsDialog(wx.Dialog):
         )
         self.lay_out(
             page,
-            [self.review_box, self.chat_box, self.repeat_box, self.typed_history_box, self.tab_commands_box],
+            [
+                self.review_box,
+                self.chat_box,
+                self.review_here_box,
+                self.repeat_box,
+                self.typed_history_box,
+                self.tab_commands_box,
+            ],
         )
 
         # ---- Sounds: the sound pack, and the sounds for people joining and leaving (sound_choices.py) ----
@@ -778,6 +790,7 @@ class SettingsDialog(wx.Dialog):
     def on_review_toggle(self, event: wx.CommandEvent | None) -> None:
         # The chat-only arrows are part of the review buffer, so they follow it.
         self.chat_box.Enable(self.review_box.GetValue())
+        self.review_here_box.Enable(self.review_box.GetValue())
 
     # ---- the list of servers ---------------------------------------------
 
@@ -1086,6 +1099,7 @@ class SettingsDialog(wx.Dialog):
             short_repeats=self.repeats_box.GetValue(),
             name_once=self.name_once_box.GetValue(),
             tab_commands=self.tab_commands_box.GetValue(),
+            review_here=self.review_here_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

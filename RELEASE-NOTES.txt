@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.36
+
+- A Keys tab setting, off at first, keeps the reading keys in the channel you are in.
+- Alt+Shift+U opens the link in the message you are reading.
+- Alt+Shift+V tells you about whoever sent the message you are reading.
+
 NEW IN 4.33
 
 - Alt+Shift+X marks the message you are reading; Alt+Shift+J goes back to it.

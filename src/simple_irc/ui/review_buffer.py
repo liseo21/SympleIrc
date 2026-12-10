@@ -9,11 +9,15 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.ui import links_support, speech
 from simple_irc.ui.finding_support import how_long_ago
 
 if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
+
+    Where = tuple[ServerConnection, str]  # the server and channel or conversation of a message
 
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
@@ -31,6 +35,7 @@ class ReviewBuffer:
         self.history_times: list[datetime] = []
         self.history_who: list[str] = []  # who sent each, for Alt+Shift+Up and Down (release 4.25)
         self.history_mention: list[bool] = []  # which name you, for Control+Shift+Page Up and Down (4.29)
+        self.history_where: list[Where | None] = []  # where each was said (release 4.34)
         self.mentions: list[str] = []  # messages that mention you, and private messages
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
@@ -40,7 +45,13 @@ class ReviewBuffer:
         self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
 
     def record(
-        self, text: str, chat: bool, mention: bool, when: datetime | None = None, who: str = ""
+        self,
+        text: str,
+        chat: bool,
+        mention: bool,
+        when: datetime | None = None,
+        who: str = "",
+        where: Where | None = None,
     ) -> None:
         """Remember a line that was just shown. Your reading place stays on the same line."""
         when = when or datetime.now()
@@ -56,11 +67,13 @@ class ReviewBuffer:
             self.history_times.append(when)
             self.history_who.append(who)
             self.history_mention.append(mention)
+            self.history_where.append(where)
             if len(self.history) > MAX_HISTORY:
                 self.history.pop(0)
                 self.history_times.pop(0)
                 self.history_who.pop(0)
                 self.history_mention.pop(0)
+                self.history_where.pop(0)
                 if self.chat_pos is not None:
                     self.chat_pos = max(0, self.chat_pos - 1)
                 if self.mark_pos is not None:
@@ -106,27 +119,46 @@ class ReviewBuffer:
             return
         event.Skip()
 
+    def in_view(self, place: int) -> bool:
+        """Whether a chat message counts for the reading keys: always, unless the setting
+        to stay in the channel you are in is on and it came from somewhere else (release 4.34)."""
+        if not self.frame.settings.review_here:
+            return True
+        where = self.history_where[place]
+        conn = self.frame.servers.active
+        if where is None or conn is None or not conn.channel:
+            return False
+        return where[0] is conn and irc_lower(where[1]) == irc_lower(conn.channel)
+
+    def in_view_places(self) -> list[int]:
+        return [place for place in range(len(self.history)) if self.in_view(place)]
+
     def step(self, which: Literal["all", "chat"], direction: int) -> None:
         """Move one step older (-1) or newer (+1) and speak that line."""
         self.last_step = which
         if which == "all":
             items = self.all_lines
             position = self.review_pos
+            shown = list(range(len(items)))
         else:
             items = self.history
             position = self.chat_pos
+            shown = self.in_view_places()
 
-        if not items:
+        if not shown:
             self.speak_now("Nothing here yet.")
             return
 
         if position is None or position > len(items):
             position = len(items)
         new_position: int | None = position + direction
+        assert new_position is not None
+        while 0 <= new_position < len(items) and new_position not in shown:
+            new_position += direction
 
         if new_position < 0:
-            new_position = 0
-            self.speak_now("Oldest. " + items[0])
+            new_position = shown[0]
+            self.speak_now("Oldest. " + items[new_position])
         elif new_position >= len(items):
             new_position = None
             self.speak_now("End of messages.")
@@ -143,20 +175,23 @@ class ReviewBuffer:
         from the same person as the chat message you are on, or the newest if you
         are on none (release 4.25). It shares its place with Alt+Shift+Left and Right."""
         items = self.history
-        if not items:
+        shown = self.in_view_places()
+        if not shown:
             self.speak_now("Nothing here yet.")
             return
         position = self.chat_pos
         if position is None or position >= len(items):
             position = len(items)  # past the newest: start from the newest message's sender
-            who = self.history_who[-1]
+            who = self.history_who[shown[-1]]
         else:
             who = self.history_who[position]
         if not who:
             self.speak_now("That message is not from one person.")
             return
         place = position + direction
-        while 0 <= place < len(items) and irc_lower(self.history_who[place]) != irc_lower(who):
+        while 0 <= place < len(items) and (
+            irc_lower(self.history_who[place]) != irc_lower(who) or place not in shown
+        ):
             place += direction
         if not 0 <= place < len(items):
             self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message from {who}.")
@@ -168,10 +203,11 @@ class ReviewBuffer:
     def go_to_end(self, newest: bool) -> None:
         """Alt+Shift+Home and End, or /oldest and /newest: jump to the oldest or newest
         message from other people, sharing the place of Alt+Shift+Left and Right (release 4.28)."""
-        if not self.history:
+        shown = self.in_view_places()
+        if not shown:
             self.speak_now("Nothing here yet.")
             return
-        place = len(self.history) - 1 if newest else 0
+        place = shown[-1] if newest else shown[0]
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(("Newest. " if newest else "Oldest. ") + self.history[place])
@@ -180,14 +216,15 @@ class ReviewBuffer:
         """Control+Shift+Page Up and Down, or /mentionback and /mentionnext: the message
         before (-1) or after (+1) the one you are on that names you, or is private, so
         you can then read around it (release 4.29)."""
-        if not any(self.history_mention):
+        shown = [place for place in self.in_view_places() if self.history_mention[place]]
+        if not shown:
             self.speak_now("No messages that name you yet.")
             return
         position = self.chat_pos
         if position is None or position > len(self.history):
             position = len(self.history)
         place = position + direction
-        while 0 <= place < len(self.history) and not self.history_mention[place]:
+        while 0 <= place < len(self.history) and place not in shown:
             place += direction
         if not 0 <= place < len(self.history):
             self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message that names you.")
@@ -203,22 +240,24 @@ class ReviewBuffer:
         if self.last_step == "all" and self.review_pos is not None and self.review_pos < len(self.all_lines):
             place = self.review_pos
             return f"Line {place + 1} of {len(self.all_lines)}, {how_long_ago(self.all_times[place], now)}."
-        if not self.history:
+        shown = self.in_view_places()
+        if not shown:
             return "Nothing here yet."
         place = self.chat_pos
-        if place is None or place >= len(self.history):
-            return f"After the newest message. There are {len(self.history)}."
+        if place is None or place >= len(self.history) or place not in shown:
+            return f"After the newest message. There are {len(shown)}."
         who = self.history_who[place]
         sender = f", from {who}" if who else ""
         when = how_long_ago(self.history_times[place], now)
-        return f"Message {place + 1} of {len(self.history)}{sender}, {when}."
+        return f"Message {shown.index(place) + 1} of {len(shown)}{sender}, {when}."
 
     def reading_place(self) -> int | None:
         """The chat message your reading place is on, or the newest if you are on none."""
-        if not self.history:
+        shown = self.in_view_places()
+        if not shown:
             return None
         if self.chat_pos is None or self.chat_pos >= len(self.history):
-            return len(self.history) - 1
+            return shown[-1]
         return self.chat_pos
 
     def mark(self) -> None:
@@ -266,6 +305,66 @@ class ReviewBuffer:
             self.speak_now("The clipboard could not be used. Try again.")
             return
         self.speak_now("Copied: " + self.history[place])
+
+    def open_this(self, number: int = 1) -> None:
+        """Alt+Shift+U, or /openthis: open the link in the message you are on, with the
+        usual checks; /openthis 2 opens its second link (release 4.35)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        urls = find_links(self.history[place])
+        if not urls:
+            self.speak_now("That message has no link.")
+            return
+        if not 1 <= number <= len(urls):
+            self.speak_now(f"That message has only {len(urls)} link{'s' if len(urls) != 1 else ''}.")
+            return
+        if number == 1 and len(urls) > 1:
+            self.frame.append_line(f"That message has {len(urls)} links; /openthis 2 opens the second.")
+        where = self.history_where[place]
+        record = LinkRecord(
+            url=urls[number - 1],
+            nick=self.history_who[place],
+            where=where[1] if where else "",
+            server=where[0].name if where else "",
+            time=f"{self.history_times[place]:%H:%M}",
+        )
+        self.frame.links.open_record(record)
+
+    def about_this(self, now: datetime | None = None) -> None:
+        """Alt+Shift+V, or /aboutthis: whether whoever sent the message you are on is
+        still there, and how many of the kept messages are theirs (release 4.36)."""
+        self.speak_now(self.about_text(now))
+
+    def about_text(self, now: datetime | None = None) -> str:
+        now = now or datetime.now()
+        place = self.reading_place()
+        if place is None:
+            return "Nothing here yet."
+        who = self.history_who[place]
+        if not who:
+            return "That message is not from one person."
+        where = self.history_where[place]
+        parts = []
+        if where and where[1][:1] in ("#", "&"):
+            conn, channel = where
+            here = conn.members.channels.get(irc_lower(channel), {})
+            state = "is still in" if irc_lower(who) in here else "is no longer in"
+            parts.append(f"{who} {state} {channel}.")
+        theirs = [
+            spot
+            for spot in range(len(self.history))
+            if irc_lower(self.history_who[spot]) == irc_lower(who)
+            and (where is None or self.same_place(self.history_where[spot], where))
+        ]
+        count = f"{len(theirs)} of the messages kept {'is' if len(theirs) == 1 else 'are'} from {who}"
+        parts.append(f"{count}, the newest at {how_long_ago(self.history_times[theirs[-1]], now)}.")
+        return " ".join(parts)
+
+    @staticmethod
+    def same_place(one: Where | None, other: Where) -> bool:
+        return one is not None and one[0] is other[0] and irc_lower(one[1]) == irc_lower(other[1])
 
     def repeat_message(self, number: int) -> None:
         """Control+1 repeats the newest message, Control+2 the one before, and so on."""

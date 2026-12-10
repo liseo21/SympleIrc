@@ -192,6 +192,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/gomark", "Go back to the message you marked, Alt+Shift+J"),
     ("/answerthis", "Answer whoever sent the message you are on, Alt+Shift+Y"),
     ("/copythis", "Copy the message you are on, Alt+Shift+E"),
+    ("/openthis", "Open the link in the message you are on, Alt+Shift+U"),
+    ("/aboutthis", "About whoever sent the message you are on, Alt+Shift+V"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

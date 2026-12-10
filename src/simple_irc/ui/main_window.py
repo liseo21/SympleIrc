@@ -398,14 +398,15 @@ class MainFrame(wx.Frame):
     ) -> None:
         when = when or datetime.now()
         sender = who[0] if who else ""
+        where = (source, place) if source and place else None
         if hidden:
-            self.review.record(text, chat, mention, when, sender)
+            self.review.record(text, chat, mention, when, sender, where)
             return
         self.buffers.follow()  # first, so a line about where you just went is shown there
         self.people.moved()
         key = self.buffers.key_for(source, place)
         self.append_line(text, when, key, place, chat, mention, ref)
-        self.review.record(text, chat, mention, when, sender)
+        self.review.record(text, chat, mention, when, sender, where)
         # Say a name only once in a row (release 4.26): the same person, in the same place.
         talker = (key, irc_lower(sender)) if chat and sender else None
         said = text

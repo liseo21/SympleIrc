@@ -817,6 +817,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.34 to 4.36: one channel only, open its link, and about the sender
+
+**Done**, 10 December 2026, as one release (4.36), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.34: a Keys tab setting, off at first (Alt+H): the reading keys stay in the channel you are in.
+- 4.35: Alt+Shift+U, or /openthis: open the link in the message you are reading.
+- 4.36: Alt+Shift+V, or /aboutthis: about whoever sent it.
+
+**Your checklists:** in the CHANGELOG, versions 4.34 to 4.36.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

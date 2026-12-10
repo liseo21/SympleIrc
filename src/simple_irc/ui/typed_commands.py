@@ -329,6 +329,8 @@ HELP = (
     "Alt Shift J, or slash gomark, goes back to it. "
     "Alt Shift Y, or slash answerthis, answers whoever sent the message you are on. "
     "Alt Shift E, or slash copythis, copies it. "
+    "Alt Shift U, or slash openthis, opens its link. "
+    "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -513,6 +515,8 @@ COMMANDS = (
     "gomark",
     "answerthis",  # release 4.32
     "copythis",  # release 4.33
+    "openthis",  # release 4.35
+    "aboutthis",  # release 4.36
 )
 
 
@@ -1378,6 +1382,14 @@ class TypedCommands:
             frame.review.answer_this()
         elif command == "copythis":
             frame.review.copy_this()
+        elif command == "openthis":
+            word = argument.strip()
+            if word and not word.isdigit():
+                frame.review.speak_now("Usage: /openthis, or /openthis and which link, such as 2.")
+            else:
+                frame.review.open_this(int(word) if word else 1)
+        elif command == "aboutthis":
+            frame.review.about_this()
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

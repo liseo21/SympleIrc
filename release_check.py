@@ -423,6 +423,8 @@ TYPED = [
     "/gomark",
     "/answerthis",
     "/copythis",
+    "/openthis",
+    "/aboutthis",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

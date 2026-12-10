@@ -132,6 +132,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+T", "/clock", ""),  # release 3.84
     ("Alt+Shift+O", "/soundsoff", ""),  # release 3.88
     ("Alt+Shift+A", "/sayagain", ""),  # release 3.95
+    ("Alt+Shift+N", "/nowplaying me", ""),  # release 3.99
     ("Alt+Shift+1", "/phrase 1", ""),  # release 3.35, saved phrases
     ("Alt+Shift+2", "/phrase 2", ""),
     ("Alt+Shift+3", "/phrase 3", ""),

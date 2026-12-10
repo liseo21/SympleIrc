@@ -653,6 +653,17 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Version 3.99: now playing
+
+**Done**, 10 December 2026, as one release (3.99), and confirmed by you with NVDA. You asked for a now playing from YouTube, Spotify, Apple Music, iTunes and others.
+
+**What you get:**
+- 3.99: /nowplaying or /np shares what is playing; Alt+Shift+N or /nowplaying me just tells you.
+
+**Your checklists:** in the CHANGELOG, version 3.99.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

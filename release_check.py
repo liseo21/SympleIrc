@@ -356,6 +356,8 @@ TYPED = [
     "/sayagain",
     "/lastprivate",
     "/quietest",
+    "/nowplaying wrong",
+    "/np me",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 3.99
+
+- /nowplaying, or /np, says in the channel what you are playing in
+  Spotify, YouTube, Apple Music, iTunes and others. Alt+Shift+N, or
+  /nowplaying me, just tells you.
+
 NEW IN 3.98
 
 - /quietest says which of your channels have been quiet longest.

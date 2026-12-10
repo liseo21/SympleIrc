@@ -2926,15 +2926,50 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.15: the computer
+
+You asked for all three of the next ideas. They are built together, as one release, 4.17, each with its own checklist.
+
+- **/pc** says how long the computer has been on since it last started, how much memory is used, and the free space on the drive Windows is on: "On for 3 days and 4 hours, since it last started. Memory 62 percent used, of 16 GB. Drive C has 120 GB free, of 476 GB." From 1000 GB it says TB.
+- 1476 automatic tests, 6 of them new (in test_pc_flip_wifi.py), for all three versions.
+- **Fixed** in the release check: it now waits for your own message to come back from the server before checking it, instead of sometimes looking a moment too soon.
+
+**Your checklist**
+
+- [x] Type /pc: you hear how long the computer has been on, the memory used, and the free space.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.16: flip a coin
+
+- **/flip** says heads or tails, just to you. **/flip send** sends it to the channel, as /roll send does: "flipped a coin: heads".
+
+**Your checklist**
+
+- [x] Type /flip a few times: you hear heads or tails.
+- [x] In a channel, type /flip send: the channel gets "flipped a coin" and the side.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.17: the Wi-Fi
+
+- **/wifi** says the Wi-Fi network you are on and its signal: "Connected to HomeNet, signal 84 percent." On a cable, or with no Wi-Fi, it says you are not on Wi-Fi. If Windows will not say because location is off for apps, it says where to turn it on.
+
+**Your checklist**
+
+- [x] Type /wifi: you hear your network's name and signal.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.17, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.14 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.17 you have, braille included.
 
-## Quick reference for version 4.14
+## Quick reference for version 4.17
 
 ### Keys
 

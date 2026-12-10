@@ -729,6 +729,19 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.15 to 4.17: /pc, /flip and /wifi
+
+**Done**, 10 December 2026, as one release (4.17), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.15: /pc: how long the computer has been on, memory, and free space.
+- 4.16: /flip: heads or tails; /flip send shares it.
+- 4.17: /wifi: your Wi-Fi network and its signal.
+
+**Your checklists:** in the CHANGELOG, versions 4.15 to 4.17.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

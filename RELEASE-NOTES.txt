@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.17
+
+- /pc says how long the computer has been on, its memory and free space.
+- /flip tosses a coin; /flip send sends it to the channel.
+- /wifi says your Wi-Fi network and its signal.
+
 NEW IN 4.14
 
 - /battery says the battery level and whether it is charging.

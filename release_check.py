@@ -371,6 +371,10 @@ TYPED = [
     "/battery",
     "/volume",
     "/slap bob",
+    "/pc",
+    "/flip",
+    "/flip send",
+    "/wifi",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",
@@ -485,7 +489,10 @@ WAIT_TRIES = 40  # a quarter of a second each: the program spaces out what it se
 
 
 def finish(frame: MainFrame, start: int, tries: int = 0) -> None:
-    if tries < WAIT_TRIES and not all(line in set(received) for line in EXPECTED):
+    arrived = all(line in set(received) for line in EXPECTED)
+    # Your own message comes back from the server a moment after it gets it: wait for that too.
+    echoed_back = any(t.endswith("You: plain chat line") for t in texts(frame)[start:])
+    if tries < WAIT_TRIES and not (arrived and echoed_back):
         wx.CallLater(250, finish, frame, start, tries + 1)  # not all there yet: wait, not fail
         return
     shown = texts(frame)[start:]

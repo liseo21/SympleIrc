@@ -5,6 +5,7 @@ nick ...) are in connection_commands.py."""
 from __future__ import annotations
 
 import os
+import re
 import time
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -78,6 +79,7 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 NO_SERVER = "No server is set up. Press Control+comma to add one."
+ADDRESSED = re.compile(r"([^\s:,]+)[:,]\s")  # "bob: hi" or "bob, hi" (release 4.47)
 
 HELP = (
     "Commands: /join channel, /part, /nick newname, /msg name message, "
@@ -335,6 +337,10 @@ HELP = (
     "Slash ago 10m goes to the first message from 10 minutes ago. "
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
     "Alt Shift Enter, or slash gothere, goes to the channel the message you are on came from. "
+    "On the Keys tab you can have the message list follow the reading keys, hear how many messages "
+    "came while you read back, and keep a reading place for each channel. "
+    "It also has choices for the typing box: Tab finishes channel names, Escape empties it, "
+    "and a warning when you address someone who is not in the channel. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -622,10 +628,25 @@ class TypedCommands:
                 conn.show_own("You to " + who + note + ": " + text, conn.channel, logged)
             else:
                 conn.show_own(conn.channel_label(conn.channel, f"You{note}: {text}"), conn.channel, logged)
+                self.warn_not_here(conn, text)
             if parts > 1 and frame.settings.say_parts:
                 frame.review.speak_now(f"Sent in {parts} parts.")
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
+
+    def warn_not_here(self, conn: ServerConnection, text: str) -> None:
+        """After "bob: hi" in a channel, say "bob is not in #test." if you chose that and bob
+        is someone this server has seen who is not there now. It was still sent (release 4.47)."""
+        if not self.frame.settings.warn_not_here or not conn.channel:
+            return
+        found = ADDRESSED.match(text)
+        if found is None:
+            return
+        nick = found.group(1)
+        key = irc_lower(nick)
+        here = conn.members.channels.get(irc_lower(conn.channel), {})
+        if key in conn.seen and key not in here and key != irc_lower(conn.nick):
+            self.frame.review.speak_now(f"{conn.seen[key][1]} is not in {conn.channel}.")
 
     def open_downloads(self) -> None:
         """/downloads: the folder files from file transfers go in."""

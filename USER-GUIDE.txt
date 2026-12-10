@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.41: USER GUIDE
+SIMPLE IRC CLIENT 4.47: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.41-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.47-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -253,6 +253,16 @@ On the Keys tab of Settings, "Alt+Shift+Left, Right and the other reading
 keys stay in the channel I am in" (Alt+H), off at first, makes them skip
 messages from anywhere but the channel or conversation you are in.
 
+Three more Keys tab choices for the reading keys, all off at first:
+- "The message list follows the reading keys" (Alt+F): the message you hear
+  is selected in the message list (Alt+M), so the keys for the line you are
+  on there, such as reacting or saving, act on it.
+- "Say how many messages came while I was reading back" (Alt+W): stepping
+  past the newest says "End of messages. 3 came while you were reading."
+- "Each channel keeps its own reading place, when the reading keys stay in
+  it" (Alt+K): with "stay in the channel I am in" ticked too, going to
+  another channel and back carries on from where you were in each.
+
 Favourite channels: /pin makes the channel or conversation you are in a
 favourite, /unpin stops, and /pinned lists them. Alt+Shift+P, or
 /pinned next, goes to your next favourite that is open, skipping the rest.
@@ -330,6 +340,16 @@ On the Speech tab, "Say /me actions without the star" (Alt+K) says
 On the Keys tab, "Tab finishes commands as well as names" (Alt+C) finishes
 /jo to /join when you press Tab; Tab again gives the next command starting
 the same. It is off at first.
+
+Three more Keys tab choices for the typing box, all off at first:
+- "Tab finishes channel names too" (Alt+N): #py and Tab gives #python, from
+  the channels you are in first, then the ones /list found. Tab again gives
+  the next.
+- "Escape empties the typing box" (Alt+E): what you had typed is not lost:
+  Up brings it back.
+- "Warn when I address someone who is not in the channel" (Alt+A): after you
+  send "bob: hi", you hear "bob is not in #test." if bob has been seen on the
+  server but is not in the channel now. The message is still sent.
 
 Alt+Shift+B, or /back, goes back to the channel or conversation you were in
 just before this one. Press it again and you are back where you started, so
@@ -561,7 +581,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.41-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.47-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1349,11 +1369,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.41-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.47-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.41-setup.exe
+    Get-FileHash SimpleIRC-4.47-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

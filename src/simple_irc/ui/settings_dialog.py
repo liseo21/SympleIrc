@@ -430,6 +430,17 @@ class SettingsDialog(wx.Dialog):
         self.answer_there_box = self.check(  # release 4.41
             page, "Alt+Shift+&Y answers in the message's own channel", settings.answer_there
         )
+        self.list_follows_box = self.check(  # release 4.42
+            page, "The message list &follows the reading keys", settings.list_follows
+        )
+        self.say_arrived_box = self.check(  # release 4.43
+            page, "Say how many messages came &while I was reading back", settings.say_arrived
+        )
+        self.place_per_channel_box = self.check(  # release 4.44
+            page,
+            "Each channel &keeps its own reading place, when the reading keys stay in it",
+            settings.place_per_channel,
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -444,6 +455,17 @@ class SettingsDialog(wx.Dialog):
         self.tab_commands_box = self.check(  # release 3.77
             page, "Tab finishes &commands as well as names, such as /jo to /join", settings.tab_commands
         )
+        self.tab_channels_box = self.check(  # release 4.45
+            page, "Tab finishes channel &names too, such as #py to #python", settings.tab_channels
+        )
+        self.escape_clears_box = self.check(  # release 4.46
+            page, "&Escape empties the typing box; Up brings it back", settings.escape_clears
+        )
+        self.warn_not_here_box = self.check(  # release 4.47
+            page,
+            "Warn when I &address someone who is not in the channel, as in bob: hi",
+            settings.warn_not_here,
+        )
         self.lay_out(
             page,
             [
@@ -451,9 +473,15 @@ class SettingsDialog(wx.Dialog):
                 self.chat_box,
                 self.review_here_box,
                 self.answer_there_box,
+                self.list_follows_box,
+                self.say_arrived_box,
+                self.place_per_channel_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
+                self.tab_channels_box,
+                self.escape_clears_box,
+                self.warn_not_here_box,
             ],
         )
 
@@ -794,7 +822,13 @@ class SettingsDialog(wx.Dialog):
     def on_review_toggle(self, event: wx.CommandEvent | None) -> None:
         # The chat-only arrows are part of the review buffer, so they follow it.
         self.chat_box.Enable(self.review_box.GetValue())
-        self.review_here_box.Enable(self.review_box.GetValue())
+        for box in (
+            self.review_here_box,
+            self.list_follows_box,
+            self.say_arrived_box,
+            self.place_per_channel_box,
+        ):
+            box.Enable(self.review_box.GetValue())
 
     # ---- the list of servers ---------------------------------------------
 
@@ -1103,8 +1137,14 @@ class SettingsDialog(wx.Dialog):
             short_repeats=self.repeats_box.GetValue(),
             name_once=self.name_once_box.GetValue(),
             tab_commands=self.tab_commands_box.GetValue(),
+            tab_channels=self.tab_channels_box.GetValue(),
+            escape_clears=self.escape_clears_box.GetValue(),
+            warn_not_here=self.warn_not_here_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
+            list_follows=self.list_follows_box.GetValue(),
+            say_arrived=self.say_arrived_box.GetValue(),
+            place_per_channel=self.place_per_channel_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

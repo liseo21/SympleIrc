@@ -14,6 +14,7 @@ import wx
 from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
+    from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
 
 MAX_TYPED = 100  # lines remembered for Up and Down. Kept only while the program runs.
@@ -131,6 +132,8 @@ class TypingHelpers:
         self.choices = []
         if code == wx.WXK_ESCAPE and plain and self.frame.several.discard():
             return  # kept Control+Enter lines thrown away (release 2.7)
+        if code == wx.WXK_ESCAPE and plain and not event.ShiftDown() and self.escape_clears():
+            return
         if plain and not event.ShiftDown() and code in (wx.WXK_UP, wx.WXK_DOWN):
             box = self.frame.input_box
             line = self.history.older(box.GetValue()) if code == wx.WXK_UP else self.history.newer()
@@ -155,6 +158,37 @@ class TypingHelpers:
             return True
         return self.fill()
 
+    def finish_channel(self, text: str, cursor: int, conn: ServerConnection) -> bool:
+        """Tab on "#py": "#python ", from the channels you are in first, then the ones /list
+        found; Tab again, the next (release 4.45)."""
+        before = text[:cursor]
+        start = before.rfind(" ") + 1
+        word = irc_lower(before[start:])
+        known = {irc_lower(name) for name in conn.joined}
+        channels = [
+            *conn.joined,
+            *(c.name for c in conn.channel_list.channels if irc_lower(c.name) not in known),
+        ]
+        self.choices = [before[:start] + name + " " for name in channels if irc_lower(name).startswith(word)]
+        self.choice = 0
+        self.after = text[cursor:]
+        if not self.choices:
+            self.frame.review.speak_now(f"No channel starts with {before[start:]}.")
+            return True
+        return self.fill()
+
+    def escape_clears(self) -> bool:
+        """Escape empties the typing box, if you chose that; Up brings the text back
+        (release 4.46). True if it did."""
+        box = self.frame.input_box
+        text = box.GetValue()
+        if not self.frame.settings.escape_clears or not text:
+            return False
+        self.history.add(text)
+        box.SetValue("")
+        self.frame.review.speak_now("Cleared. Up brings it back.")
+        return True
+
     def tab(self) -> bool:
         """Finish a name. Returns False if there was no word to finish, so Tab moves on."""
         box = self.frame.input_box
@@ -170,6 +204,9 @@ class TypingHelpers:
             if self.frame.settings.tab_commands and text.startswith("/") and " " not in text[:cursor]:
                 return self.finish_command(text, cursor)  # release 3.77
             conn = self.frame.active
+            word = text[:cursor].split(" ")[-1]
+            if self.frame.settings.tab_channels and word[:1] in ("#", "&") and conn is not None:
+                return self.finish_channel(text, cursor, conn)  # release 4.45
             names: list[str] = []
             if conn is not None:
                 if conn.channel and conn.channel[:1] in ("#", "&"):

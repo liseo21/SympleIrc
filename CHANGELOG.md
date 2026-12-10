@@ -3247,15 +3247,82 @@ You asked for all three of the next ideas. The first, saying the channel when th
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
 
+### Version 4.42: the message list follows
+
+You asked for all three of the next ideas. They are built together, as one release, 4.44, each with its own checklist. Each is a Keys tab choice, off at first.
+
+- **"The message list follows the reading keys"** (Alt+F): the message you hear with Alt+Shift+Left and Right, and the other reading keys, is selected in the message list, so the keys for the line you are on there act on it.
+- 1546 automatic tests, 4 of them new (in test_list_arrived_places.py), for all three versions.
+
+**Your checklist**
+
+- [x] Tick the box. Step back to a message with Alt+Shift+Left, then press Alt+M: the message list is on that message.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.43: what came while you read
+
+- **"Say how many messages came while I was reading back"** (Alt+W): stepping past the newest says "End of messages. 3 came while you were reading."
+
+**Your checklist**
+
+- [x] Tick the box. Step back with Alt+Shift+Left, wait for a new message, then press Alt+Shift+Right until the end: you hear how many came.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.44: a place for each channel
+
+- **"Each channel keeps its own reading place, when the reading keys stay in it"** (Alt+K): with "stay in the channel I am in" ticked too, each channel remembers where you were reading in it.
+
+**Your checklist**
+
+- [x] Tick both boxes. In one channel, step back a few messages. Go to another channel and back, then press Alt+Shift+Right: you carry on from where you were.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.45: Tab for channel names
+
+You asked for all three of the next ideas, for the typing box. They are built together, as one release, 4.47, each with its own checklist. Each is a Keys tab choice, off at first.
+
+- **"Tab finishes channel names too"** (Alt+N): #py and Tab gives #python, from the channels you are in first, then the ones /list found. Tab again gives the next.
+- 1551 automatic tests, 5 of them new (in test_tab_escape_warn.py), for all three versions.
+
+**Your checklist**
+
+- [x] Tick the box. Type # and the start of a channel you are in, then press Tab: it is finished for you.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.46: Escape empties the typing box
+
+- **"Escape empties the typing box"** (Alt+E): Escape clears what you typed, and you hear "Cleared. Up brings it back."
+
+**Your checklist**
+
+- [x] Tick the box. Type something, press Escape: the box is empty. Press Up: it is back.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
+### Version 4.47: a warning when they are not there
+
+- **"Warn when I address someone who is not in the channel"** (Alt+A): after you send "bob: hi", you hear "bob is not in #test." if bob has been seen on the server but is not in the channel now. The message is still sent.
+
+**Your checklist**
+
+- [x] Tick the box. After someone has left the channel, send "their name: hi": you hear that they are not in the channel.
+- [x] Send "name: hi" to someone who is there: no warning.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 10 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.41, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.47, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.41 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.47 you have, braille included.
 
-## Quick reference for version 4.41
+## Quick reference for version 4.47
 
 ### Keys
 
@@ -3271,7 +3338,7 @@ You asked for all three of the next ideas. The first, saying the channel when th
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
-  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+T: typing history for each channel. Alt+P: the repeat keys.
+  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+T: typing history for each channel. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.

@@ -80,6 +80,12 @@ class Settings:
     chat_arrows: bool = True  # Alt+Shift+Left and Right step through chat only (Ctrl+ before 3.75)
     review_here: bool = False  # the Alt+Shift reading keys stay in the channel you are in (release 4.34)
     answer_there: bool = False  # Alt+Shift+Y goes to the message's own channel first (release 4.41)
+    list_follows: bool = False  # the message list follows the reading keys (release 4.42)
+    say_arrived: bool = False  # "End of messages" says how many came while you read back (4.43)
+    place_per_channel: bool = False  # each channel keeps its own reading place (release 4.44)
+    tab_channels: bool = False  # Tab finishes channel names, #py to #python (release 4.45)
+    escape_clears: bool = False  # Escape empties the typing box; Up brings it back (release 4.46)
+    warn_not_here: bool = False  # "bob is not in #test" after "bob: hi" (release 4.47)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

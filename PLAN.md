@@ -855,6 +855,32 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.42 to 4.44: the list follows, what came while you read, and a place for each channel
+
+**Done**, 10 December 2026, as one release (4.44), and confirmed by you with NVDA. You asked for all three. Each is a Keys tab choice, off at first.
+
+**What you get:**
+- 4.42: the message list follows the reading keys (Alt+F).
+- 4.43: "End of messages" says how many came while you were reading back (Alt+W).
+- 4.44: each channel keeps its own reading place (Alt+K).
+
+**Your checklists:** in the CHANGELOG, versions 4.42 to 4.44.
+
+---
+
+## Versions 4.45 to 4.47: Tab for channels, Escape empties, and a warning when they are not there
+
+**Done**, 10 December 2026, as one release (4.47), and confirmed by you with NVDA. You asked for all three. Each is a Keys tab choice, off at first.
+
+**What you get:**
+- 4.45: Tab finishes channel names, #py to #python (Alt+N).
+- 4.46: Escape empties the typing box; Up brings it back (Alt+E).
+- 4.47: a warning when you address someone who is not in the channel (Alt+A).
+
+**Your checklists:** in the CHANGELOG, versions 4.45 to 4.47.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -41,11 +41,65 @@ class ReviewBuffer:
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
         self.review_pos: int | None = None
-        self.chat_pos: int | None = None
+        self._chat_pos: int | None = None  # chat_pos, below
+        self.arrived = 0  # chat messages that came while you were reading back (release 4.43)
+        self.saved_places: dict[tuple[str, str], int | None] = {}  # each channel's place (4.44)
+        self.place_key: tuple[str, str] | None = None  # the channel whose place chat_pos is
         self.mark_pos: int | None = None  # the message you marked with Alt+Shift+X (release 4.31)
         self.before_jump: int | None = None  # where you were before a jump, for Alt+Shift+Z (4.39)
         self.jumped = False
         self.last_step: Literal["all", "chat"] | None = None  # which of them you used last
+
+    @property
+    def chat_pos(self) -> int | None:
+        """Your place among the chat messages, for Alt+Shift+Left and Right and the other
+        reading keys. Moving it moves the message list too, if you chose that (release 4.42)."""
+        return self._chat_pos
+
+    @chat_pos.setter
+    def chat_pos(self, value: int | None) -> None:
+        if self._chat_pos is None or value is None:
+            self.arrived = 0  # leaving the newest, or back at it: start counting again
+        self._chat_pos = value
+        if value is not None:
+            self.select_in_list(value)
+
+    def select_in_list(self, place: int) -> None:
+        """Select the message you are on in the message list, so the keys for the line you
+        are on there act on it, if you chose that (release 4.42). Focus stays where it is."""
+        if not self.frame.settings.list_follows or not 0 <= place < len(self.history):
+            return
+        frame = self.frame
+        wanted = frame.with_time(self.history[place], self.history_times[place])
+        messages = frame.messages
+        for index in range(messages.GetCount() - 1, -1, -1):
+            if messages.GetString(index) == wanted:
+                messages.SetSelection(index)
+                return
+
+    def sync_place(self) -> None:
+        """With the reading keys staying in the channel you are in and each channel keeping its
+        own place, swap places when you have moved to another channel (release 4.44)."""
+        settings = self.frame.settings
+        if not (settings.review_here and settings.place_per_channel):
+            return
+        conn = self.frame.servers.active
+        key = (conn.profile.id, irc_lower(conn.channel)) if conn is not None and conn.channel else None
+        if key == self.place_key:
+            return
+        if self.place_key is not None:
+            self.saved_places[self.place_key] = self._chat_pos
+        self.place_key = key
+        self._chat_pos = self.saved_places.get(key) if key else None
+        self.arrived = 0
+
+    def came_while(self) -> str:
+        """ " 3 came while you were reading.", for "End of messages.", if you chose that (4.43)."""
+        if not self.frame.settings.say_arrived or not self.arrived:
+            return ""
+        first = max(0, len(self.history) - self.arrived)
+        count = sum(1 for place in range(first, len(self.history)) if self.in_view(place))
+        return f" {count} came while you were reading." if count else ""
 
     def record(
         self,
@@ -71,14 +125,19 @@ class ReviewBuffer:
             self.history_who.append(who)
             self.history_mention.append(mention)
             self.history_where.append(where)
+            if self._chat_pos is not None:
+                self.arrived += 1
             if len(self.history) > MAX_HISTORY:
                 self.history.pop(0)
                 self.history_times.pop(0)
                 self.history_who.pop(0)
                 self.history_mention.pop(0)
                 self.history_where.pop(0)
-                if self.chat_pos is not None:
-                    self.chat_pos = max(0, self.chat_pos - 1)
+                if self._chat_pos is not None:
+                    self._chat_pos = max(0, self._chat_pos - 1)
+                for key, saved in self.saved_places.items():
+                    if saved is not None:
+                        self.saved_places[key] = max(0, saved - 1)
                 if self.mark_pos is not None:
                     self.mark_pos = self.mark_pos - 1 if self.mark_pos > 0 else None
                 if self.before_jump is not None:
@@ -136,6 +195,7 @@ class ReviewBuffer:
         return where[0] is conn and irc_lower(where[1]) == irc_lower(conn.channel)
 
     def in_view_places(self) -> list[int]:
+        self.sync_place()
         return [place for place in range(len(self.history)) if self.in_view(place)]
 
     def step(self, which: Literal["all", "chat"], direction: int) -> None:
@@ -147,8 +207,8 @@ class ReviewBuffer:
             shown = list(range(len(items)))
         else:
             items = self.history
+            shown = self.in_view_places()  # first: it may swap in this channel's place
             position = self.chat_pos
-            shown = self.in_view_places()
 
         if not shown:
             self.speak_now("Nothing here yet.")
@@ -166,7 +226,7 @@ class ReviewBuffer:
             self.speak_now("Oldest. " + items[new_position])
         elif new_position >= len(items):
             new_position = None
-            self.speak_now("End of messages.")
+            self.speak_now("End of messages." + (self.came_while() if which == "chat" else ""))
         else:
             self.speak_now(items[new_position])
 

@@ -27,6 +27,20 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.47
+
+Three Keys tab choices for the typing box, all off at first:
+- Tab finishes channel names, #py to #python.
+- Escape empties the typing box; Up brings it back.
+- A warning when you address someone who is not in the channel.
+
+NEW IN 4.44
+
+Three Keys tab choices for the reading keys, all off at first:
+- The message list follows them.
+- "End of messages" says how many came while you were reading back.
+- Each channel keeps its own reading place.
+
 NEW IN 4.41
 
 - Alt+Shift+Enter goes to the channel the message you are reading came from.

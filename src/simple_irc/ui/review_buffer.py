@@ -297,6 +297,8 @@ class ReviewBuffer:
         if not who:
             self.speak_now("That message is not from one person.")
             return
+        if self.frame.settings.answer_there and not self.go_there(quiet=True):
+            return  # release 4.41: answer in the message's own place, or not at all
         box = self.frame.input_box
         box.SetValue(f"{who}: ")
         box.SetInsertionPointEnd()
@@ -373,6 +375,30 @@ class ReviewBuffer:
     @staticmethod
     def same_place(one: Where | None, other: Where) -> bool:
         return one is not None and one[0] is other[0] and irc_lower(one[1]) == irc_lower(other[1])
+
+    def go_there(self, quiet: bool = False) -> bool:
+        """Alt+Shift+Enter, or /gothere: go to the channel or conversation the message you
+        are on came from (release 4.40). True if you are there now."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return False
+        where = self.history_where[place]
+        if where is None:
+            self.speak_now("That message is not from a channel or conversation.")
+            return False
+        conn, channel = where
+        name = conn.find_place(channel) if conn in self.frame.connections else None
+        if not name:
+            self.speak_now(f"{channel} is not open any more.")
+            return False
+        if conn is not self.frame.servers.active:
+            self.frame.servers.active = conn
+        conn.switch_to(name)
+        self.frame.buffers.follow()
+        if not quiet:
+            self.speak_now("Now in " + self.frame.places.where(conn, name) + ".")
+        return True
 
     def jumping(self) -> None:
         """Remember where you were reading before a jump, for Alt+Shift+Z (release 4.39)."""

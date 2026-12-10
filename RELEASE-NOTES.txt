@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.41
+
+- Alt+Shift+Enter goes to the channel the message you are reading came from.
+- A Keys tab setting, off at first, makes Alt+Shift+Y answer in that channel.
+
 NEW IN 4.39
 
 - Alt+Shift+G reads on from the message you are on to the newest.

@@ -427,6 +427,9 @@ class SettingsDialog(wx.Dialog):
             "Alt+Shift+Left, Right and the other reading keys stay in the c&hannel I am in",
             settings.review_here,
         )
+        self.answer_there_box = self.check(  # release 4.41
+            page, "Alt+Shift+&Y answers in the message's own channel", settings.answer_there
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -447,6 +450,7 @@ class SettingsDialog(wx.Dialog):
                 self.review_box,
                 self.chat_box,
                 self.review_here_box,
+                self.answer_there_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -1100,6 +1104,7 @@ class SettingsDialog(wx.Dialog):
             name_once=self.name_once_box.GetValue(),
             tab_commands=self.tab_commands_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
+            answer_there=self.answer_there_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

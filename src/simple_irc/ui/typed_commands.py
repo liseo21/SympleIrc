@@ -334,6 +334,7 @@ HELP = (
     "Alt Shift G, or slash readon, reads every message from there to the newest. "
     "Slash ago 10m goes to the first message from 10 minutes ago. "
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
+    "Alt Shift Enter, or slash gothere, goes to the channel the message you are on came from. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
@@ -523,6 +524,7 @@ COMMANDS = (
     "readon",  # release 4.37
     "ago",  # release 4.38
     "return",  # release 4.39
+    "gothere",  # release 4.40
 )
 
 
@@ -1406,6 +1408,8 @@ class TypedCommands:
                 frame.review.ago(seconds)
         elif command == "return":
             frame.review.go_back()
+        elif command == "gothere":
+            frame.review.go_there()
         elif command == "register":
             register_dialog.open_register(frame)
         elif command == "update":

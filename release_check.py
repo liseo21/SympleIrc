@@ -428,6 +428,7 @@ TYPED = [
     "/readon",
     "/ago 10m",
     "/return",
+    "/gothere",
     "/awayfor 1h checking",
     "/away",
     "/hidewords spoiler",

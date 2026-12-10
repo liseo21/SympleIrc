@@ -843,6 +843,18 @@ In the message list, the Applications key gives a menu of the three.
 
 ---
 
+## Versions 4.40 and 4.41: go to its channel, and answer there
+
+**Done**, 10 December 2026, as one release (4.41), and confirmed by you with NVDA. You asked for all three ideas; the first, saying the channel when it changes, was already there (every message names its channel once you are in more than one), so it was left out.
+
+**What you get:**
+- 4.40: Alt+Shift+Enter, or /gothere: go to the channel the message you are reading came from.
+- 4.41: a Keys tab setting, off at first (Alt+Y): Alt+Shift+Y answers in that channel.
+
+**Your checklists:** in the CHANGELOG, versions 4.40 and 4.41.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

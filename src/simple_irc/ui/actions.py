@@ -197,6 +197,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/readon", "Read every message from the one you are on to the newest, Alt+Shift+G"),
     ("/ago ...", "Go to the first message from a while ago, such as /ago 10m"),
     ("/return", "Go back to where you were reading before a jump, Alt+Shift+Z"),
+    ("/gothere", "Go to the channel the message you are on came from, Alt+Shift+Enter"),
     ("/hidewords", "Say the words that hide messages"),
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),

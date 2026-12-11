@@ -17,6 +17,7 @@ messages, but not spoken."""
 from __future__ import annotations
 
 import ctypes
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -37,6 +38,12 @@ class LastInput(ctypes.Structure):
 def idle_seconds() -> float | None:
     """How long since any key or mouse was used, in any program; None where Windows cannot say."""
     try:
+        if sys.platform == "darwin":
+            quartz = ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+            idle = quartz.CGEventSourceSecondsSinceLastEventType
+            idle.argtypes = [ctypes.c_int32, ctypes.c_uint32]
+            idle.restype = ctypes.c_double
+            return float(idle(0, 0xFFFFFFFF))  # combined session, any input event
         user32 = ctypes.windll.user32  # pyright: ignore[reportAttributeAccessIssue]
         kernel32 = ctypes.windll.kernel32  # pyright: ignore[reportAttributeAccessIssue]
         info = LastInput(ctypes.sizeof(LastInput), 0)

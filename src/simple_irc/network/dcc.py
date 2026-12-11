@@ -36,6 +36,8 @@ import json
 import os
 import shutil
 import struct
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable, Coroutine
@@ -222,14 +224,18 @@ def free_path(folder: Path, name: str) -> Path:
 
 def mark_from_internet(path: Path) -> bool:
     """Mark a received file as coming from the internet, as browsers do, so Windows
-    warns before running it. False where that cannot be done, such as on a USB stick
-    formatted FAT32 or exFAT (release 9.1: then you are told)."""
-    try:
-        with open(str(path) + ":Zone.Identifier", "w", encoding="ascii") as mark:
+    warns before running it. Nothing happens where that cannot be done."""
+    if sys.platform == "darwin":
+        quarantine = f"0081;{int(time.time()):x};SimpleIRC;"
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            subprocess.run(
+                ["/usr/bin/xattr", "-w", "com.apple.quarantine", quarantine, str(path.resolve())],
+                check=True, timeout=5, stderr=subprocess.DEVNULL,
+            )
+    elif sys.platform == "win32":
+        stream = str(path) + ":Zone.Identifier"
+        with contextlib.suppress(OSError), open(stream, "w", encoding="ascii") as mark:
             mark.write("[ZoneTransfer]\r\nZoneId=3\r\n")
-    except OSError:
-        return False
-    return True
 
 
 def part_of(path: Path) -> Path:

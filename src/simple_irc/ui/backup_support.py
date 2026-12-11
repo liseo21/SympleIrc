@@ -68,7 +68,7 @@ class Backups:
             return
         self.say(
             f"Backed up {count} file{'s' if count != 1 else ''} to {path}. Saved passwords are not in it, "
-            "as they only work on this Windows account."
+            "as they are protected by the account that saved them."
         )
 
     # ---- restoring ----------------------------------------------------------------------

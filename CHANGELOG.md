@@ -4484,3 +4484,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - script_vars.json: variables remembered by scripts (a damaged one is kept as script_vars.broken.json)
 - saved_messages.json: the messages you saved with Control+F11
 - Files you receive go in Downloads\SimpleIRC instead, so they are easy to find.
+## Release 5.0
+
+- Added a native application bundle for Apple Silicon macOS alongside the Windows build.
+- Moved dependency management and packaging to uv.
+- Renamed the repository to SimpleIrc and converted the README, release notes, and user guide to Markdown.

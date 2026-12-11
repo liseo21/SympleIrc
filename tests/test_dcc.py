@@ -4,6 +4,8 @@
 import os
 import socket
 import struct
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -384,8 +386,14 @@ class ReceivingTests(TransferTestCase):
         self.assertEqual(transfer.state, dcc.DONE)
         self.assertIn("Received notes.txt from bob, 293 kilobytes.", self.conn.frame.last().text)
         self.assertEqual(list(self.folder.glob("*.part")), [])
-        with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
-            self.assertIn("ZoneId=3", mark.read())  # Windows warns before running it
+        if sys.platform == "darwin":
+            mark = subprocess.check_output(
+                ["/usr/bin/xattr", "-p", "com.apple.quarantine", str(saved)], text=True
+            )
+            self.assertIn(";SimpleIRC;", mark)
+        elif sys.platform == "win32":
+            with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
+                self.assertIn("ZoneId=3", mark.read())
 
     def test_a_file_that_stops_short_keeps_its_part(self):
         acks = []

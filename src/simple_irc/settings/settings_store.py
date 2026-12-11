@@ -1041,7 +1041,10 @@ def with_place_voice(
 
 
 # What can speak (release 2.11). ui/speech.py has what each one is called.
-SPEAK_WITH = ("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi")
+SPEAK_WITH = (
+    "auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi",
+    "voiceover", "avspeech",
+)
 MAX_VOICE_NAME = 200
 
 

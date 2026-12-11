@@ -1,20 +1,13 @@
-SIMPLE IRC CLIENT 3.0: RELEASE NOTES
+# Simple IRC Client release notes
 
-6 December 2026
+## Features at a glance
 
-This is the first release of Simple IRC Client, an IRC chat program for
-Windows made for people who use the NVDA screen reader. It was built and
-tested in 44 small versions; the full history is in CHANGELOG.md, with the
-source code.
-
-WHAT IT DOES
-
-- Speaks new messages through NVDA as they arrive, with quiet mode, a choice
+- Speaks new messages as they arrive, with quiet mode, a choice
   per channel, and keys to hear the latest messages again.
 - Every action has a hotkey, and every hotkey is also a command. Keys can be
   changed with /bind.
 - Several servers at once, reconnecting by itself when a connection drops.
-- Signing in to your account, with the password locked by Windows, or with a
+- Signing in to your account, with the password protected by the OS, or with a
   certificate. Connections are encrypted (TLS), and can go through a proxy
   such as Tor.
 - Optional separate windows for each channel, and an optional people list.
@@ -27,7 +20,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
-NEW IN 9.1
+## New in 9.5
+
+- Simple IRC Client now runs on Apple Silicon Macs as well as Windows.
+- The macOS release includes a self-contained application bundle, with Finder,
+  Keychain, native spell checking, sound, and Apple Music integrations.
+- The source uses uv for dependency management and packaging.
+- The GitHub repository is now named SimpleIrc. OS-specific release files are
+  listed on the [releases page](https://github.com/arfy8820/SimpleIrc/releases).
+
+## New in 9.1
 
 Security fixes, from reports on GitHub (issues 1 to 11):
 - Backups leave out commands sent after connecting and channel passwords.
@@ -41,13 +43,21 @@ Security fixes, from reports on GitHub (issues 1 to 11):
 - Script errors are cleaned and not spoken over and over, and /load only
   loads from the scripts folder.
 
-NEW IN 9.0
+## New in 9.0
 
 - The channel list (F11) leaves out the fake channels some servers show
   new connections to stop spam bots, says how many, and reminds you to
   refresh in a minute or two for the real list.
 
-NEW IN 8.9
+
+## Earlier releases
+
+The release notes first accompanied Simple IRC Client 3.0 on 6 December 2026.
+Simple IRC Client started as a Windows IRC client for NVDA users and was
+tested in 44 small versions. See the [change log](CHANGELOG.md) for the full
+history.
+
+### NEW IN 8.9
 
 - "Remember what I typed after the program closes, for Up and Down" (Keys
   tab, Alt+0), off at first. Commands that can carry a password are never
@@ -55,7 +65,7 @@ NEW IN 8.9
 - /autofix fixes actions too, with /me or Shift+Enter.
 - Starting where you left off also goes back to a private conversation.
 
-NEW IN 8.6
+### NEW IN 8.6
 
 - "Mark me away when I lock the computer" (Away tab, Alt+L), off at first.
 - "When the program starts, go back to the channel I was in when I closed
@@ -63,7 +73,7 @@ NEW IN 8.6
 - /sendwait 5 makes a message wait 5 seconds before it is sent, so there is
   longer to take it back.
 
-NEW IN 8.3
+### NEW IN 8.3
 
 - /autofix teh = the fixes a word in every message you send.
 - "Start the messages I send with a capital letter" (Keys tab, Alt+1), off
@@ -71,7 +81,7 @@ NEW IN 8.3
 - "Ask before closing when something is not sent yet" (Window tab, Alt+2),
   off at first: typed words, a waiting message or a file transfer.
 
-NEW IN 8.0
+### NEW IN 8.0
 
 - /hush bob 30m hushes someone only for a while.
 - "Say words written in capitals in ordinary letters" (Speech tab, Alt+8),
@@ -80,7 +90,7 @@ NEW IN 8.0
   first: Escape, or /takeback, puts a waiting message back in the typing
   box.
 
-NEW IN 7.7
+### NEW IN 7.7
 
 - The emoji list puts the emoji you used last first, and keeps them.
 - Any emoji as a reaction: Shift+F2's list ends with "Other emoji", and
@@ -88,7 +98,7 @@ NEW IN 7.7
 - With emoji codes ticked on the Keys tab, Tab finishes :thu to
   :thumbsup:.
 
-NEW IN 7.4
+### NEW IN 7.4
 
 - Control+Shift+7, or /emoji, opens a list of emoji to search by name.
   Enter puts the chosen one in the typing box.
@@ -99,7 +109,7 @@ NEW IN 7.4
 - A Speech tab choice, off at first: the program's own speech says emoji
   by name, such as "grinning face".
 
-NEW IN 7.0
+### NEW IN 7.0
 
 - Saved phrases can have {name}, {channel} and {me} in them, filled in when
   the phrase is put in the typing box.
@@ -107,13 +117,13 @@ NEW IN 7.0
   instead of doing it, until Escape.
 - /whatsnew says what is new in the version you have.
 
-NEW IN 6.7
+### NEW IN 6.7
 
 - Control+Shift+5, or /shareclient, puts a message about this program, with
   your nickname and the GitHub address of the newest release, in the typing
   box, to send with Enter.
 
-NEW IN 6.6
+### NEW IN 6.6
 
 - /speak friends: in the channel you are in, only your friends and messages
   that name you are spoken.
@@ -122,7 +132,7 @@ NEW IN 6.6
 - A Window tab choice, off at first: the people list says your note about
   someone after their name.
 
-NEW IN 6.3
+### NEW IN 6.3
 
 - A Speech tab choice, off at first: say a channel's name only when it
   changes.
@@ -130,7 +140,7 @@ NEW IN 6.3
 - /myquestion says whether anyone answered the last question you asked in
   the channel you are in, and goes to the answer.
 
-NEW IN 6.0
+### NEW IN 6.0
 
 - /channel py goes to #python when only one of your channels or
   conversations has py in its name.
@@ -139,7 +149,7 @@ NEW IN 6.0
 - A Keys tab choice, off at first: Tab finishes long words people used in
   the channel, such as kubern to kubernetes.
 
-NEW IN 5.7
+### NEW IN 5.7
 
 - Control+Shift+1 and 2, or /betweenback and /betweennext, follow two
   people's conversation, on a message such as "erin: carol: yes".
@@ -148,19 +158,19 @@ NEW IN 5.7
 - Control+Shift+3, or /linkthis, puts the link in the message you are on in
   the typing box.
 
-NEW IN 5.4
+### NEW IN 5.4
 
 - /lastgo bob goes to where bob last spoke, with your reading place on that
   message.
 - Alt+Shift+V, or /aboutthis, says when whoever sent the message you are on
   is marked away.
 
-NEW IN 5.2
+### NEW IN 5.2
 
 - A Speech tab choice, off at first: the typing click for every channel you
   are in, not only the one in front, with the channel's name.
 
-NEW IN 5.1
+### NEW IN 5.1
 
 Fixes from a check of versions 4.69 to 5.0:
 - The typing click keeps quiet in a channel set to speak nothing or only
@@ -170,7 +180,7 @@ Fixes from a check of versions 4.69 to 5.0:
 - An answer sent with /msg or /me counts for Control+F5 and /sincemine.
 - The user guide names the commands for the older keys.
 
-NEW IN 5.0
+### NEW IN 5.0
 
 - Alt+Shift+V, or /aboutthis, also says your note about whoever sent the
   message you are on, and their own voice.
@@ -180,7 +190,7 @@ NEW IN 5.0
 - A Speech tab choice, off at first: when someone starts typing to you or in
   the channel you are in, just a click and their name.
 
-NEW IN 4.96
+### NEW IN 4.96
 
 - /personvoice bob 2 has the second Windows voice speak bob's messages, so
   you know who is talking. /personvoice list says the voices.
@@ -188,7 +198,7 @@ NEW IN 4.96
   one you are on: the other way from Shift+F4.
 - /notethis and words saves a note about whoever sent the message you are on.
 
-NEW IN 4.93
+### NEW IN 4.93
 
 - A Keys tab choice, off at first: the reading keys skip messages
   /hidewords hides.
@@ -196,14 +206,14 @@ NEW IN 4.93
   first time they talk. Shift+F12, or /notethis, says the note for whoever
   sent the message you are on.
 
-NEW IN 4.91
+### NEW IN 4.91
 
 - An Away tab choice, off at first: coming back tells your channels why
   and how long you were away, such as "* Apple is back, has been sleeping
   for 2 hours and 15 minutes". Your own back wording can use {reason} and
   {time}.
 
-NEW IN 4.90
+### NEW IN 4.90
 
 - Control+F5, or /unanswered, says the questions to you not answered yet.
 - Shift+F1, or /talkers, says who spoke since the message you are on.
@@ -213,7 +223,7 @@ NEW IN 4.90
   "* Apple is now away: sleeping", and /away "* Apple is back". You can
   change both wordings.
 
-NEW IN 4.86
+### NEW IN 4.86
 
 - Shift+F9, or /namethis, puts the name of whoever sent the message you are
   on where you are typing.
@@ -221,7 +231,7 @@ NEW IN 4.86
 - Alt+F3 and Alt+Shift+F3, or /askedback and /askednext, step through
   questions that name you or came privately.
 
-NEW IN 4.83
+### NEW IN 4.83
 
 - Alt+F9, or /jointhis, joins the channel named in the message you are on.
 - Control+F9, or /usethis, puts the words of the message you are on in the
@@ -229,7 +239,7 @@ NEW IN 4.83
 - A Keys tab choice, off at first: Control+Backspace deletes the word
   before the cursor.
 
-NEW IN 4.80
+### NEW IN 4.80
 
 - Alt+F11 and F12, or /gapback and /gapnext, step through messages that
   came after 10 minutes or more of quiet, where conversations start.
@@ -238,7 +248,7 @@ NEW IN 4.80
 - A Keys tab choice, off at first: the reading keys say a quiet of 10
   minutes or more before a message.
 
-NEW IN 4.77
+### NEW IN 4.77
 
 - Alt+F1 and F2, or /mineback and /minenext, step through the messages you
   sent.
@@ -247,7 +257,7 @@ NEW IN 4.77
 - Alt+F7 and F8, or /longback and /longnext, step through messages longer
   than 200 letters.
 
-NEW IN 4.74
+### NEW IN 4.74
 
 - Shift+F5 and F6, or /tenback and /tennext, move 10 messages back or on.
 - Shift+F7 and F8, or /firstback and /firstnext, step through the first
@@ -255,20 +265,21 @@ NEW IN 4.74
 - A Keys tab choice, off at first: ask before sending the same message
   twice in a row.
 
-NEW IN 4.71
+### New in 4.71
 
 - /ago at 14:00, or /ago at 3pm, goes to the first message from that time.
 - Two Keys tab choices, off at first: the reading keys skip people you
   hushed, and you are asked before sending in a channel of more than 500
   people.
 
-NEW IN 4.68
+### New in 4.68
 
 Two Keys tab choices, off at first:
+
 - Shift+Enter sends what you typed as an action, as /me does.
 - The reading keys say where each message is: "bob: hi. 12 of 40."
 
-NEW IN 4.66
+### New in 4.66
 
 - Two Keys tab choices, off at first: new messages are not spoken while you
   read back (mentions still are), and Control+J goes to the first unread
@@ -276,7 +287,7 @@ NEW IN 4.66
 - Control+Shift+F4 and F5, or /opback and /opnext, step through messages
   from channel operators.
 
-NEW IN 4.63
+### New in 4.63
 
 - On the Away tab, "Mark me back when I talk in a channel after /away", off
   at first.
@@ -287,7 +298,7 @@ NEW IN 4.63
 - Fixed: with "Put a message a channel refuses back in the typing box" on, a
   refused message could no longer be corrected with /fix.
 
-NEW IN 4.60
+### New in 4.60
 
 - Alt+Shift+F1 and F2, or /linkback and /linknext, step through messages
   with links; Alt+Shift+U then opens one.
@@ -295,7 +306,7 @@ NEW IN 4.60
   in the typing box, and ask before sending a message that goes in several
   parts.
 
-NEW IN 4.57
+### New in 4.57
 
 - Alt+Shift+F9, or /privatethis, talks privately with whoever sent the
   message you are on.
@@ -304,7 +315,7 @@ NEW IN 4.57
 - /forwardthis bob, or Alt+Shift+F11, sends the message you are on to bob,
   privately: "carol said in #python: are you there?"
 
-NEW IN 4.54
+### New in 4.54
 
 - /amsg and a message sends it to every channel you are in on this server.
 - Alt+Shift+F5 and F6, or /questionback and /questionnext, step through
@@ -312,117 +323,120 @@ NEW IN 4.54
 - Alt+Shift+F7 and F8, or /speakerback and /speakernext, go back or on to
   where someone else starts talking.
 
-NEW IN 4.51
+### New in 4.51
 
 Three Keys tab choices, all off at first:
+
 - Ask before sending "join #python" without its slash; Enter again sends it.
 - The reading keys skip messages from bots.
 - The reading keys say how long ago each message came: "bob: hi. 5 minutes
   ago."
 
-NEW IN 4.48
+### New in 4.48
 
 - On the Keys tab, "Suggest the closest command when I mistype one", off at
   first: /jion says "Unknown command /jion. Did you mean /join?"
 
-NEW IN 4.47
+### New in 4.47
 
 Three Keys tab choices for the typing box, all off at first:
+
 - Tab finishes channel names, #py to #python.
 - Escape empties the typing box; Up brings it back.
 - A warning when you address someone who is not in the channel.
 
-NEW IN 4.44
+### New in 4.44
 
 Three Keys tab choices for the reading keys, all off at first:
+
 - The message list follows them.
 - "End of messages" says how many came while you were reading back.
 - Each channel keeps its own reading place.
 
-NEW IN 4.41
+### New in 4.41
 
 - Alt+Shift+Enter goes to the channel the message you are reading came from.
 - A Keys tab setting, off at first, makes Alt+Shift+Y answer in that channel.
 
-NEW IN 4.39
+### New in 4.39
 
 - Alt+Shift+G reads on from the message you are on to the newest.
 - /ago 10m goes to the first message from 10 minutes ago.
 - Alt+Shift+Z goes back to where you were reading before a jump.
 
-NEW IN 4.36
+### New in 4.36
 
 - A Keys tab setting, off at first, keeps the reading keys in the channel you are in.
 - Alt+Shift+U opens the link in the message you are reading.
 - Alt+Shift+V tells you about whoever sent the message you are reading.
 
-NEW IN 4.33
+### New in 4.33
 
 - Alt+Shift+X marks the message you are reading; Alt+Shift+J goes back to it.
 - Alt+Shift+Y answers whoever sent the message you are reading.
 - Alt+Shift+E copies the message you are reading.
 
-NEW IN 4.30
+### New in 4.30
 
 - Alt+Shift+Home and End jump to the oldest or newest message.
 - Control+Shift+Page Up and Down step through messages that name you.
 - Alt+Shift+H, or /position, says where you are reading.
 
-NEW IN 4.27
+### New in 4.27
 
 - Alt+Shift+Up and Down (or /follow) step through one person's messages.
 - "Say a name only once" in a row, on the Speech tab, off at first.
 - /topics lists every topic since you joined; Enter copies one.
 
-NEW IN 4.24
+### New in 4.24
 
 - /countdown 10 counts down out loud, then says "Go!"
 - /moon says the moon's phase and the next full or new moon.
 - /morse hello plays words as Morse code beeps.
 
-NEW IN 4.21
+### New in 4.21
 
 - /breathe: a calm breathing guide for a minute; /breathe stop ends it.
 
-NEW IN 4.20
+### New in 4.20
 
 - "Say the time every hour", on the Notifications tab, off at first.
 - /days 25 dec says how many days until a date.
 - /pomodoro start: a focus timer, 25 minutes of work and 5 of break.
 
-NEW IN 4.17
+### New in 4.17
 
 - /pc says how long the computer has been on, its memory and free space.
 - /flip tosses a coin; /flip send sends it to the channel.
 - /wifi says your Wi-Fi network and its signal.
 
-NEW IN 4.14
+### New in 4.14
 
 - /battery says the battery level and whether it is charging.
 - /volume says or changes the computer's volume: /volume 40, up, down,
   or mute.
 - /slap bob: the old IRC trout, or your own words with /slap words.
 
-NEW IN 4.11
+### New in 4.11
 
 - Alt+Shift+D reads your to-do list; Alt+Shift+I says where in the song.
 - /media sleep 30m pauses your player after 30 minutes.
 - /convert 5 km to miles converts units, with no internet.
 
-NEW IN 4.8
+### New in 4.8
 
 - /media where says how far through the song or video you are.
 - /media forward 30s and /media rewind 30s jump ahead or back.
 - /todo: your own to-do list. /todo buy milk adds, /todo reads it, and
   /todo done 1 crosses one off.
 
-NEW IN 4.5
+### New in 4.5
 
 - /songs says the last 10 songs heard, newest first.
 - /media shuffle and /media repeat change those in your player.
 - /until 17:00 says how long until a time; /until alone, until midnight.
 
-NEW IN 4.2
+### New in 4.2
 
 - /nowplaying words changes what /nowplaying says instead of "is
   listening to".
@@ -431,17 +445,17 @@ NEW IN 4.2
 - Alt+Shift+K plays or pauses your player; Alt+Shift+Page Down and Page
   Up skip forward and back (/media pause, next and back).
 
-NEW IN 3.99
+### New in 3.99
 
 - /nowplaying, or /np, says in the channel what you are playing in
   Spotify, YouTube, Apple Music, iTunes and others. Alt+Shift+N, or
   /nowplaying me, just tells you.
 
-NEW IN 3.98
+### New in 3.98
 
 - /quietest says which of your channels have been quiet longest.
 
-NEW IN 3.97
+### New in 3.97
 
 - Alt+Shift+A, or /sayagain, says the last thing said again.
 - /awayfor 30m lunch marks you away, and back by yourself after 30
@@ -451,51 +465,51 @@ NEW IN 3.97
   later /mode; /waitfor follows a new nickname; /readall also clears the
   counts in the list of windows.
 
-NEW IN 3.94
+### New in 3.94
 
 - /waitfor and a nickname tells you the next time they say something.
 - /created says when the channel was made.
 - /whosaid and a word says who last said it, how long ago, and what.
 
-NEW IN 3.91
+### New in 3.91
 
 - /closeall closes every private conversation at once.
 - /topwords says the words used most in the channel.
 - /clear empties the message list of the window you are in; chat logs are
   kept.
 
-NEW IN 3.88
+### New in 3.88
 
 - /random picks someone in the channel by chance.
 - Alt+Shift+O, or /soundsoff, turns sounds off for 30 minutes (or as long
   as you say, such as /soundsoff 10m); they come back by themselves.
 
-NEW IN 3.86
+### New in 3.86
 
 - Alt+Shift+T, or /clock, says the time and date.
 - /rejoin leaves the channel you are in and joins it again.
 - /ops says who the channel's operators are, and which are away.
 
-NEW IN 3.83
+### New in 3.83
 
 - /topicwho says who set the channel's topic, and how long ago.
 - /count and a word says how often it came up in the channel, and who said
   it most.
 - /stopwatch starts timing, says how long, and /stopwatch stop stops it.
 
-NEW IN 3.80
+### New in 3.80
 
 - Alt+Shift+B, or /back, goes back to the channel you were in before.
 - A Speech tab setting says long runs of one letter shorter, such as
   loooool as lool.
 
-NEW IN 3.78
+### New in 3.78
 
 - A Speech tab setting says /me actions without the star.
 - A Keys tab setting lets Tab finish commands, such as /jo to /join.
 - Alt+Shift+R, or /readall, marks every channel read.
 
-NEW IN 3.75
+### New in 3.75
 
 - Stepping through messages from other people is now Alt+Shift+Left and
   Alt+Shift+Right, so Control+Left and Right jump by word in the typing box
@@ -503,7 +517,7 @@ NEW IN 3.75
 - A sound for /me actions, such as "* bob waves": choose it on the Sounds
   tab, or with /sound me standard.
 
-NEW IN 3.74
+### New in 3.74
 
 - Alt+Shift+M, or /mentioned, starts an answer to whoever last mentioned
   you in the channel.
@@ -511,48 +525,48 @@ NEW IN 3.74
 - /uptime says how long the program and each server have been running.
 - Fixed an error logged when a message came just as the program closed.
 
-NEW IN 3.71
+### New in 3.71
 
 - /busiest says which of your channels are busiest right now.
 - /whoami says your nickname, server, whether you are away, and your
   channels.
 - /nicks bob says the nicknames bob has used.
 
-NEW IN 3.68
+### New in 3.68
 
 - /letters bob_99 spells a nickname letter by letter.
 - /ignore bob 1h ignores bob for an hour, then stops by itself.
 - /joined says who joined or left the channel in the last 10 minutes.
 
-NEW IN 3.65
+### New in 3.65
 
 - /snoozeall 30m speaks only mentions and private messages, in every
   channel, for 30 minutes.
 - /from bob says bob's last 5 messages where you are.
 - Alt+Shift+C, or /copylast, copies the newest message where you are.
 
-NEW IN 3.62
+### New in 3.62
 
 - /typing says who is typing in the channel you are in.
 - Alt+Shift+F and Alt+Shift+S, or /faster and /slower, change the speed of
   the program's own voice.
 - /catchup says what was said in a channel while you were away from it.
 
-NEW IN 3.59
+### New in 3.59
 
 - /lag says how long the server takes to answer.
 - /calc 12*7+3 says the answer to a sum.
 - /roll 2d6 rolls dice and /pick a, b or c picks one at random; add send to
   send the result to the channel.
 
-NEW IN 3.56
+### New in 3.56
 
 - Alt+Shift+W, or /where, says where you are, and your choices for it.
 - /oldtopic says the topic of the channel before it last changed.
 - /pin makes a channel a favourite; Alt+Shift+P goes from one favourite to
   the next.
 
-NEW IN 3.53
+### New in 3.53
 
 - /fix teh the corrects a word in what you just sent, by sending "*the".
 - /active says who has spoken in the channel you are in, in the last 10
@@ -560,7 +574,7 @@ NEW IN 3.53
 - Alt+Shift+Q, or /cite, puts the message you are on in the typing box, in
   quotes, to answer it.
 
-NEW IN 3.50
+### New in 3.50
 
 - /snooze 30m speaks only mentions in the channel you are in for 30
   minutes, then speaks as before by itself.
@@ -568,14 +582,14 @@ NEW IN 3.50
   a setting on the Keys tab, off at first.
 - Alt+Shift+L, or /length, says how long the message you are typing is.
 
-NEW IN 3.47
+### New in 3.47
 
 - /seen bob says when bob was last around, what they did, and where they
   are now.
 - /stats says how busy the channel you are in has been, and who said the
   most.
 
-NEW IN 3.45
+### New in 3.45
 
 - /last bob says what bob last said, where, and how long ago.
 - /hidewords spoiler, crypto hides channel messages with those words.
@@ -583,7 +597,7 @@ NEW IN 3.45
 - /channelnote and words saves a note for a channel, said when you join or
   go there. /channelnote off takes it away.
 
-NEW IN 3.42
+### New in 3.42
 
 - /speakwords 40 says at most 40 words of a long new message, then "and
   more". /speakwords off says all of it.
@@ -591,7 +605,7 @@ NEW IN 3.42
 - "Say the title of web pages people link to" (Privacy tab, Alt+W), off at
   first. It asks each site for the page.
 
-NEW IN 3.39
+### New in 3.39
 
 - /hush bob: bob's messages are shown but not spoken, unless bob mentions
   you. /unhush bob undoes it.
@@ -600,7 +614,7 @@ NEW IN 3.39
 - "Say a channel's topic when I move to it" (Speech tab, Alt+M), off at
   first.
 
-NEW IN 3.36
+### New in 3.36
 
 - "While I am away, answer each private message once with my away message"
   (Away tab, Alt+R), off at first.
@@ -609,7 +623,7 @@ NEW IN 3.36
 - /quiethours 22:00 7:00: quiet by itself every day between those times.
   Your name and private messages still get through.
 
-NEW IN 3.33
+### New in 3.33
 
 - Control+Shift+F9, or /answer and words, sends them to whoever last sent
   you a private message, from anywhere.
@@ -618,7 +632,7 @@ NEW IN 3.33
 - With "Keep reminders..." ticked (Window tab, Alt+V), /tell messages are
   kept when the program closes too.
 
-NEW IN 3.30
+### New in 3.30
 
 - Control+Shift+F8, or /tell bob and a message, sends it to bob privately
   when they are next seen: joining, speaking, or changing to that nickname.
@@ -629,7 +643,7 @@ NEW IN 3.30
 - Export (Alt+X) in Shift+F11's saved messages, or /exportsaved, writes them,
   with your notes, to a text file.
 
-NEW IN 3.27
+### New in 3.27
 
 - "Keep reminders and messages for later saved when the program closes"
   (Window tab, Alt+V), off at first. One that came due while it was closed is
@@ -640,7 +654,7 @@ NEW IN 3.27
   move to another channel and your unfinished words stay with the one you
   left, and come back when you return.
 
-NEW IN 3.24
+### New in 3.24
 
 - Words and names said another way: "ty = thank you" or "xX_dragon_Xx =
   dragon", on the Speech tab (Alt+Y) or with /sayas. Only speech changes;
@@ -650,7 +664,7 @@ NEW IN 3.24
 - Control+Shift+F6, or /channelwords and words, adds words that count as
   mentions only in the channel you are in.
 
-NEW IN 3.21
+### New in 3.21
 
 - "Say (bot) after a bot's name" (Speech tab, Alt+O), off at first: on
   servers that mark bots (IRCv3), "helper (bot): Hello", and "bot" after
@@ -661,9 +675,10 @@ NEW IN 3.21
 - Saved messages (Shift+F11): Note (Alt+N) adds a note of your own to one,
   and Find (Alt+F) shows only the ones with the words you type.
 
-NEW IN 3.18
+### New in 3.18
 
 Four more IRCv3 choices, each off at first:
+
 - "Register nicknames the server's own way" (Window tab, Alt+G): /register
   asks the server itself, on servers that can, instead of NickServ. If it
   sends a code, /verify and the code finishes.
@@ -677,7 +692,7 @@ Four more IRCv3 choices, each off at first:
   you hear when they change one. /myprofile says or sets yours. Also in the
   people list's menu.
 
-NEW IN 3.14
+### New in 3.14
 
 - Control+F11, or /savemessage, saves the message you are on to keep.
   Shift+F11, or /saved, lists them, to copy or remove. Also in the message
@@ -691,9 +706,10 @@ NEW IN 3.14
 - A deleted message is now changed in the window at the right moment, which
   could rarely upset the window before.
 
-NEW IN 3.11
+### New in 3.11
 
 More for replies and reactions, each off at first:
+
 - "Replies and reactions to my messages count as mentions" (Speech tab,
   Alt+R): heard in quiet mode, and listed by Control+M.
 - Sounds for someone replying or reacting to your message: choose them on the
@@ -702,10 +718,11 @@ More for replies and reactions, each off at first:
   oldest first. Enter replies to the one you are on.
 - Reacting again with the same reaction takes it back, as does /unreact.
 
-NEW IN 3.7
+### New in 3.7
 
 Replying, reacting and deleting, on servers that give messages IDs (IRCv3).
 Each is off at first, with its own box on the Window tab of settings:
+
 - Replies (Alt+R): a reply says whose message it answers. F2, or /reply,
   replies to the message you are on, or the newest one where you are typing.
 - Reactions (Alt+A): someone reacting is said. Shift+F2, or /react, offers a
@@ -715,7 +732,7 @@ Each is off at first, with its own box on the Window tab of settings:
   "bob deleted this message".
 In the message list, the Applications key gives a menu of the three.
 
-NEW IN 3.4
+### New in 3.4
 
 - "Send long and pasted messages as one message, on servers that offer it"
   (Window tab, Alt+M), off at first. On servers with IRCv3 multiline, a long
@@ -723,9 +740,10 @@ NEW IN 3.4
   several. Other people's messages of several lines come as one too, with
   a slash where each new line starts.
 
-NEW IN 3.3
+### New in 3.3
 
 Three more safety choices:
+
 - "Lock each server's commands sent after connecting, and channel passwords"
   (Privacy tab, Alt+O), off at first. Windows locks them before they are
   saved, as it already does server passwords. A backup leaves them out.
@@ -734,9 +752,10 @@ Three more safety choices:
 - Each release now has a checksums file. "CHECKING WHAT YOU DOWNLOADED" in
   the user guide says how to check the installer is the real one.
 
-NEW IN 3.2
+### New in 3.2
 
 Two safety choices for each server, both off at first, in the server's window:
+
 - "Sign in without sending my password" (Alt+H) uses SCRAM where the server
   offers it: the program and the server each prove they know your password,
   but it is never sent. Without SCRAM, it signs in the usual way and says so.
@@ -744,52 +763,64 @@ Two safety choices for each server, both off at first, in the server's window:
   certificate nobody vouches for. It is remembered the first time, and the
   program refuses if it ever changes. /forgetcertificate forgets it.
 
-NEW IN 3.1
+### New in 3.1
 
 - The program is on GitHub, so "Tell me when a new version is out" (on the
   Privacy tab, Alt+N) is now offered. It is off at first. Switched on, it
   asks GitHub once a day and tells you when a newer version is out, with the
   address of its page. It never downloads anything. /update asks now.
 
-NEW IN 3.0
+### New in 3.0
 
 - The user guide now starts with four short lessons: your first five
   minutes, talking to someone privately, finding channels, and making it
   quieter. Everything else follows, to look up.
 - A fresh review of all the code, and everything it found fixed:
   - Restoring a backup only keeps a saved password for a server with the
-    same address and account, and says how many scripts the backup has.
-    Scripts ask again before sending raw lines.
+
+```
+same address and account, and says how many scripts the backup has.
+Scripts ask again before sending raw lines.
+```
+
   - Operators and channel limits are read right on servers such as
-    Libera, and Control+R never changes a topic you did not change.
+
+```
+Libera, and Control+R never changes a topic you did not change.
+```
+
   - A flood of lines, from a server or a direct chat, can no longer
-    freeze the program.
+
+```
+freeze the program.
+```
+
   - REGAIN only sends your password once the server has signed you in.
 - The installer is not signed, so Windows may say "Windows protected your
   PC" the first time: choose "More info", then "Run anyway".
 
-NEW IN 2.12
+### New in 2.12
 
 - Control+B and Control+G (/bold and /colour) put bold and colours in what
   you type.
 - A setting, off at first, says other people's formatting, such as
   [bold: important], instead of leaving it out (Speech tab).
 
-NEW IN 2.11
+### New in 2.11
 
 - Speak with: choose NVDA, JAWS, Narrator, ZoomText, System Access or a
   Windows voice, with its voice and speed (Speech tab). Automatic, as before,
   at first.
 - Braille: what is said can also go to the braille display (off at first).
 
-NEW IN 2.10
+### New in 2.10
 
 - Back up and restore your settings, sounds, scripts and spelling words:
   /backup and /restore, or the Servers tab of settings.
 - Portable mode: an empty portable.txt beside SimpleIRC.exe keeps everything
   in a SimpleIRC-data folder beside it, for a USB stick.
 
-NEW IN 2.9
+### New in 2.9
 
 - Bouncers (ZNC and soju), with a setting that is off at first (Window tab):
   played-back messages shown quietly as history, ZNC's *status as server
@@ -797,7 +828,7 @@ NEW IN 2.9
 - Fixed: after many windows had been opened, a shortcut key could stop
   working.
 
-NEW IN 2.8
+### New in 2.8
 
 - Control+R, or /channelsettings: the channel's topic, modes and bans in one
   window, which operators can change.
@@ -806,34 +837,34 @@ NEW IN 2.8
 - A setting, off at first, to show the menu's operator choices only where
   you are an operator (Window tab).
 
-NEW IN 2.7
+### New in 2.7
 
 - Control+Enter, or /addline, keeps the line you typed so you can type the
   next; Enter sends them all.
 - Settings, both off at first: ask before sending several pasted lines (Window
   tab), and say how many parts a long message was sent in (Speech tab).
 
-NEW IN 2.6
+### New in 2.6
 
 - Control+E, or /channelnoise, for each channel: show all joins, leaves and
   nickname changes, only those of people who talked in the last 10 minutes,
   or none. Not on all, a netsplit is one line each way.
 
-NEW IN 2.5
+### New in 2.5
 
 - Control+M, or /missed: every mention and private message since the program
   started, newest first. Enter goes to that place and line; Alt+C clears it.
 - A setting (Away tab, off at first): when you are marked back, hear how many
   mentions and private messages you missed while away.
 
-NEW IN 2.4
+### New in 2.4
 
 - Control+I, or /info name: who someone is, in a small window, one fact a
   line, with buttons to talk privately, ask their client, add them as a
   friend, or ignore them. On a name in the people list, it is that person.
 - A setting (Window tab, off at first) gives /whois the same window.
 
-NEW IN 2.3
+### New in 2.3
 
 - Second-choice nicknames for each server, tried in turn if yours is in use.
 - Channel passwords: #secret password in a server's channels, and /join
@@ -842,7 +873,7 @@ NEW IN 2.3
 - If someone has your nickname, the program can ask NickServ to give it back
   (off at first).
 
-NEW IN 2.2
+### New in 2.2
 
 - The first start offers a list of networks, each with a few words about it,
   and then that network's own channel to start in, or none.
@@ -850,13 +881,13 @@ NEW IN 2.2
 - /register, or File, Register your nickname: registers your nickname with
   NickServ, and saves the password so you are signed in by yourself.
 
-NEW IN 2.1
+### New in 2.1
 
 - Control+K finds anything the program can do by name: type a few words, and
   each match is read with its key. Enter does it. Also /actions, and in the
   File menu.
 
-NEW IN 2.0
+### New in 2.0
 
 - An installer: SimpleIRC-2.0-setup.exe installs for everyone or only for
   you, adds Simple IRC Client and its user guide to the Start menu, and a
@@ -866,7 +897,7 @@ NEW IN 2.0
 - An update check, ready for when there is somewhere for it to ask. It is not
   offered in this copy yet.
 
-NEW IN 1.11
+### New in 1.11
 
 - Sound packs, second version. New sounds for your own message, a notice, an
   invite, being kicked, and a file or direct chat offered to you; they play
@@ -876,7 +907,7 @@ NEW IN 1.11
   quieter, only mentions, or none. A pack can be a zip file in the sounds
   folder, unpacked for you.
 
-NEW IN 1.10
+### New in 1.10
 
 - Spelling in the typing box: switch on "Check spelling of what I type" on
   the Speech tab of settings. Then Control+D says the misspelt words in what
@@ -885,25 +916,25 @@ NEW IN 1.10
   channels and web addresses never count. It uses the spell checker built
   into Windows, in your Windows language. Off at first.
 
-NEW IN 1.9
+### New in 1.9
 
 - Reading the chat logs in the program: Control+O lists them, newest first,
   and Enter opens one to read line by line. Control+F there searches every
   log, and Enter on a result opens that day at that line.
 
-NEW IN 1.8
+### New in 1.8
 
 - Auto-away: on the Away tab of settings, choose how many minutes without
   using the computer before you are marked away on every server, and the
   message. You are marked back as soon as you use the computer. Off at first.
 
-NEW IN 1.7
+### New in 1.7
 
 - Resuming file transfers: a file that stops part way is kept, and if the
   same person offers it again, Control+Shift+Y carries on from where it
   stopped. Files you send can be carried on too.
 
-NEW IN 1.6
+### New in 1.6
 
 - A Notifications tab in settings, each choice off until you switch it on:
   a Windows notification for mentions and private messages while another
@@ -911,7 +942,7 @@ NEW IN 1.6
   flashing the taskbar button; and keeping running in the system tray when
   the window is closed.
 
-NEW IN 1.5
+### New in 1.5
 
 - A friends list: /notify add bob, and you hear when bob comes online and
   goes offline on that server. F4 says who on your list is online. The
@@ -924,17 +955,17 @@ NEW IN 1.5
   Speech, Window, Keys, Sounds, Friends, Scripts, Privacy and DCC. The
   IRCv3 tab is gone; each of its switches is on the tab it belongs with.
 
-NEW IN 1.4
+### New in 1.4
 
 - The channel list: F11, or /list, gets the server's channels. Type in the
   search box to narrow them by name and topic, then Enter joins one.
 
-NEW IN 1.3
+### New in 1.3
 
 - Double-clicking a name in the people list talks privately with them. Enter
   can too, if you choose that in settings, on the Window tab.
 
-NEW IN 1.2
+### New in 1.2
 
 - File transfers and direct chats (DCC), off until you switch them on in
   settings, as the other person learns your computer's address. /dcc send
@@ -945,7 +976,7 @@ NEW IN 1.2
   through a proxy such as Tor. Settings has a DCC tab for it, with the
   folder for received files, the ports to use, and your address.
 
-NEW IN 1.1
+### New in 1.1
 
 - Asking people things (CTCP): /version name, /ping name and /time name, or
   /ctcp name and any request. Control+Shift+V asks which client someone uses,
@@ -953,7 +984,7 @@ NEW IN 1.1
   answers are spoken in plain words, such as "bob answered your ping in 0.42
   seconds".
 
-NEW IN 1.0, SINCE VERSION 44
+### New in 1.0, since version 44
 
 - SimpleIRC.exe: a single file that runs without Python installed.
 - The first start asks for your nickname. It used to start as "Apple" in a
@@ -965,12 +996,12 @@ NEW IN 1.0, SINCE VERSION 44
   allowed, instead of the server refusing them later.
 - A security review of the newest features: a server can no longer make the
   program use ever more memory by sending endless new names.
-- A user guide (USER-GUIDE.txt), the MIT licence (LICENSE.txt), and the
-  licences of everything it is built with (THIRD-PARTY-NOTICES.txt).
+- A user guide ([USER-GUIDE.md](USER-GUIDE.md)), the MIT licence ([LICENSE.txt](LICENSE.txt)), and the
+  licences of everything it is built with ([THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
 - Tested on Python 3.13, 3.14 and 3.15 for anyone running it from the source
   code; 3.13 is now the oldest it supports.
 
-KNOWN LIMITS
+## Known limits
 
 - Windows only.
 - Sound packs are a first version and may change.

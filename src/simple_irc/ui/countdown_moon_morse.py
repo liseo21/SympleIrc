@@ -169,14 +169,25 @@ def tones(codes: list[str]) -> list[tuple[int, int]]:
 
 
 def beep(hertz: int, milliseconds: int) -> None:
-    """Play one tone, or wait in silence. Only on Windows."""
+    """Play one tone, or wait in silence. Using the system audio player."""
     import time
-    import winsound  # pyright: ignore[reportMissingModuleSource]
-
-    if hertz:
-        winsound.Beep(hertz, milliseconds)
-    else:
+    if not hertz:
         time.sleep(milliseconds / 1000)
+    elif sys.platform == "darwin":
+        import subprocess
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from simple_irc.ui.sounds import write_tone_file
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "tone.wav"
+            write_tone_file(path, [(hertz, milliseconds)])
+            subprocess.run(["/usr/bin/afplay", str(path)], check=False, timeout=3)
+    else:
+        import winsound  # pyright: ignore[reportMissingModuleSource]
+
+        winsound.Beep(hertz, milliseconds)
 
 
 class Morse:
@@ -204,7 +215,7 @@ class Morse:
         if not text:
             say(MORSE_USAGE)
             return
-        if sys.platform != "win32":
+        if sys.platform not in ("win32", "darwin"):
             say("/morse needs Windows.")
             return
         codes = to_morse(text[:MAX_MORSE])

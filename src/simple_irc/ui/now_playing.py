@@ -306,18 +306,44 @@ def error_text(stderr: str) -> str:
     return "PowerShell could not answer"
 
 
-def in_background(script: str, then: Callable[[str, str], None]) -> None:
+def in_background(script: str, then: Callable[[str, str], None], *, mac_script: str = "") -> None:
     """Run script in the background, then call then(output, problem) on the window's thread."""
 
     def work() -> None:
         try:
-            output, problem = ask_windows(script), ""
+            output, problem = (ask_music(mac_script) if sys.platform == "darwin" else ask_windows(script)), ""
         except (OSError, subprocess.SubprocessError) as error:
             output, problem = "", str(error) or "no answer"
         if wx.GetApp() is not None:  # not when the program has closed meanwhile
             wx.CallAfter(then, output, problem)
 
     threading.Thread(target=work, daemon=True).start()
+
+
+def ask_music(action: str) -> str:
+    """Query or control an already running Apple Music app."""
+    script = f'''
+if application "Music" is not running then return "NONE"
+tell application "Music"
+    {action}
+    if player state is stopped then return "NONE"
+    if player state is playing then
+        set statusText to "Playing"
+    else
+        set statusText to "Paused"
+    end if
+    set trackInfo to current track
+    return "S" & tab & "Music" & tab & statusText & tab & (name of trackInfo) & tab & ¬
+        (artist of trackInfo) & tab & (album of trackInfo)
+end tell
+'''
+    result = subprocess.run(
+        ["/usr/bin/osascript", "-e", script], capture_output=True, text=True,
+        timeout=WAIT_SECONDS, check=False,
+    )
+    if result.returncode:
+        raise OSError(result.stderr.strip() or "Apple Music could not answer")
+    return result.stdout
 
 
 def find_playing(then: Callable[[Playing | None, str], None]) -> None:
@@ -379,8 +405,8 @@ def now_playing(frame: MainFrame, argument: str) -> None:
             "/nowplaying words changes what it says."
         )
         return
-    if sys.platform != "win32":
-        say("Now playing needs Windows.")
+    if sys.platform not in ("win32", "darwin"):
+        say("Now playing needs Windows or macOS.")
         return
     conn = frame.servers.active
     channel = conn.channel if conn else None
@@ -411,7 +437,7 @@ def media_answer(output: str) -> str:
     """What you hear after /media, from what its script printed."""
     lines = output.strip().splitlines()
     if not lines or lines[0].strip() == "NONE":
-        return "No player is open, or none that Windows can control."
+        return "No player is open, or the open player is unsupported."
     if lines[0].startswith("F\t"):
         return f"{app_name(lines[0][2:].strip())} did not do that."
     found = parse(output)
@@ -493,8 +519,27 @@ def media(frame: MainFrame, argument: str) -> None:
             return
     else:
         seconds = 0
+    if sys.platform == "darwin":
+        actions = {
+            "pause": "playpause",
+            "next": "next track",
+            "back": "previous track",
+            "shuffle": "set shuffle enabled to not shuffle enabled",
+            "repeat": (
+                "if song repeat is off then\nset song repeat to all\n"
+                "else\nset song repeat to off\nend if"
+            ),
+        }
+        if word not in actions:
+            say("On macOS, /media controls Apple Music with pause, next, back, shuffle, repeat and sleep.")
+            return
+        def mac_answer(output: str, problem: str) -> None:
+            say(problem or media_answer(output))
+
+        in_background("", mac_answer, mac_script=actions[word])
+        return
     if sys.platform != "win32":
-        say("/media needs Windows.")
+        say("/media needs Windows or macOS.")
         return
     if timeline:
         delta = -seconds if word == "rewind" else seconds
@@ -536,7 +581,7 @@ class SongWatch:
 
     def apply_setting(self) -> None:
         """Start or stop looking, to follow the setting."""
-        wanted = self.frame.settings.song_changes and sys.platform == "win32"
+        wanted = self.frame.settings.song_changes and sys.platform in ("win32", "darwin")
         if wanted and not self.timer.IsRunning():
             self.started = False
             self.timer.Start(WATCH_MS)
@@ -616,8 +661,8 @@ def sleep_timer(frame: MainFrame, word: str) -> None:
     if seconds is None:
         say("Usage: /media sleep and how long, such as 30m or 1h; /media sleep off stops it. " + TIME_HELP)
         return
-    if sys.platform != "win32":
-        say("/media needs Windows.")
+    if sys.platform not in ("win32", "darwin"):
+        say("/media needs Windows or macOS.")
         return
     if running and watch.sleep is not None:
         watch.sleep.Stop()
@@ -645,4 +690,7 @@ def fall_asleep(frame: MainFrame) -> None:
             told = f"The sleep timer is up: {app} is paused."
         frame.add_message(told, speak=True)
 
-    in_background(script, then)
+    if sys.platform == "darwin":
+        in_background("", then, mac_script="pause")
+    else:
+        in_background(script, then)

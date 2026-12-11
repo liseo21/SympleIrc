@@ -26,6 +26,19 @@ TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
 os.environ["APPDATA"] = TEST_APPDATA
 os.environ["USERPROFILE"] = TEST_APPDATA  # so received files (DCC) never go in your real Downloads
 
+# Exercise encryption on macOS without creating items in the user's Keychain.
+if sys.platform == "darwin":
+    from cryptography.fernet import Fernet
+
+    from simple_irc.settings import secret
+
+    _test_cipher = Fernet(Fernet.generate_key())
+
+    def _test_mac_cipher(create: bool) -> Fernet:
+        return _test_cipher
+
+    secret.mac_cipher = _test_mac_cipher
+
 # Imported after the path is set up.
 from simple_irc.network.server_connection import ServerConnection  # noqa: E402
 from simple_irc.settings.settings_store import (  # noqa: E402
@@ -69,7 +82,7 @@ def keep_media_local() -> None:
     def refuse(script: str = "") -> str:
         raise OSError("tests never ask Windows")
 
-    def at_once(script, then) -> None:
+    def at_once(script, then, *, mac_script="") -> None:
         try:
             output, problem = now_playing.ask_windows(script), ""
         except OSError as error:
@@ -105,6 +118,7 @@ from simple_irc.ui import battery_volume as _battery_volume  # noqa: E402
 
 REAL_VOLUME = _battery_volume.Volume
 _battery_volume.Volume = PretendVolume  # type: ignore[misc]
+_battery_volume.system_volume = lambda: _battery_volume.Volume()
 
 
 class Message:

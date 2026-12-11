@@ -41,6 +41,9 @@ from simple_irc.ui.server_dialog import ServerDialog
 from simple_irc.ui.settings_dialog import TABS, SettingsDialog
 
 APP = wx.GetApp() or wx.App()
+if sys.platform == "darwin":
+    # Send wx diagnostics to the test runner instead of a modal dialog at exit.
+    wx.Log.SetActiveTarget(wx.LogStderr())
 
 
 class WindowConnection(RecordingConnection):
@@ -155,7 +158,14 @@ class WindowTestCase(unittest.TestCase):
                 speech, "voice_names", lambda choice: ["Zira", "David"] if choice in speech.ENGINES else []
             ),
             mock.patch.object(speech, "preview", side_effect=lambda *args: self.previews.append(args) or ""),
-            mock.patch.object(sounds, "winsound", None),
+            mock.patch.object(sounds, "available", return_value=False),
+            *[
+                mock.patch(
+                    f"simple_irc.ui.{module}.open_folder",
+                    side_effect=lambda path: self.opened.append(str(path)),
+                )
+                for module in ("finding_support", "scripts_support", "sound_support", "typed_commands")
+            ],
             mock.patch.object(links_support, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(typed_commands, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(saved_window, "copy_to_clipboard", side_effect=copy),
@@ -400,6 +410,8 @@ class MenuAndBoxTests(WindowTestCase):
 
     def test_menu_alt_keys_are_different(self):
         for item in self.menu_items():
+            if sys.platform == "darwin" and item.GetId() == wx.ID_EXIT:
+                continue  # Cocoa replaces the stock Quit item with its native equivalent.
             with self.subTest(item=item.GetItemLabel()):
                 self.assertIsNotNone(alt_key(item.GetItemLabel()), "a menu item has no Alt key")
         keys = [alt_key(item.GetItemLabel()) for item in self.menu_items()]
@@ -555,6 +567,8 @@ def check_labels(test: unittest.TestCase, window: wx.Window, extra_keys=()) -> N
             with test.subTest(label=child.GetLabel()):
                 test.assertIsNotNone(key, "no Alt key")
             keys.append(key)
+        if isinstance(child, wx.TextCtrl) and isinstance(child.GetParent(), wx.SpinCtrl):
+            continue  # Cocoa exposes the spin control’s internal text field as a child.
         if isinstance(child, (wx.TextCtrl, wx.ListBox)):
             with test.subTest(box=child.GetName()):
                 before = children[i - 1] if i else None

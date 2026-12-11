@@ -11,9 +11,9 @@ unpacked into packs, and said, when you look at the packs."""
 
 from __future__ import annotations
 
-import os
 from typing import TYPE_CHECKING
 
+from simple_irc.settings.paths import open_folder
 from simple_irc.settings.sound_choices import (
     EVENT_WORDS,
     EVENTS,
@@ -64,7 +64,7 @@ class SoundChoices:
         sounds.make_sound_files()  # so the folder is there, with the standard sounds to copy
         folder = sounds.sounds_folder()
         try:
-            os.startfile(folder)
+            open_folder(folder)
         except Exception:
             self.say(f"The sounds folder is {folder}")
 

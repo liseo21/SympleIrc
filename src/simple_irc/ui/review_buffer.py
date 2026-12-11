@@ -216,6 +216,8 @@ class ReviewBuffer:
             return False
         if self.frame.settings.skip_short and len(self.body_of(place).strip()) <= SHORT:
             return False  # release 4.56
+        if self.frame.settings.skip_hushed and self.hushed(place):
+            return False  # release 4.69
         if not self.frame.settings.review_here:
             return True
         where = self.history_where[place]
@@ -555,6 +557,13 @@ class ReviewBuffer:
             time=f"{self.history_times[place]:%H:%M}",
         )
         self.frame.links.open_record(record)
+
+    def hushed(self, place: int) -> bool:
+        """Whether a chat message is from someone you hushed with /hush."""
+        who = self.history_who[place]
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        return bool(who) and conn is not None and conn.is_hushed(who)
 
     def body_of(self, place: int) -> str:
         """What the sender of a chat message said, without the server, channel and name."""

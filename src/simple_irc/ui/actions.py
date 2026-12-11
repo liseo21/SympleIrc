@@ -209,7 +209,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/privatethis", "Talk privately with whoever sent the message you are on, Alt+Shift+F9"),
     ("/forwardthis ...", "Send the message you are on to someone, privately, Alt+Shift+F11"),
     ("/readon", "Read every message from the one you are on to the newest, Alt+Shift+G"),
-    ("/ago ...", "Go to the first message from a while ago, such as /ago 10m"),
+    ("/ago ...", "Go to the first message from a while ago, such as /ago 10m, or /ago at 14:00"),
     ("/return", "Go back to where you were reading before a jump, Alt+Shift+Z"),
     ("/gothere", "Go to the channel the message you are on came from, Alt+Shift+Enter"),
     ("/hidewords", "Say the words that hide messages"),

@@ -984,6 +984,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.69 to 4.71: skip hushed people, /ago at a time, and ask before a big channel
+
+**Done**, 11 December 2026, as one release (4.71), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.69: the reading keys skip people you hushed (Keys tab, Alt+Q, off at first).
+- 4.70: /ago at 14:00 goes to the first message from that time.
+- 4.71: ask before sending in a channel of more than 500 people (Keys tab, Alt+Z, off at first).
+
+**Your checklists:** in the CHANGELOG, versions 4.69 to 4.71.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

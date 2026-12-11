@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 import wx
@@ -72,7 +72,7 @@ from simple_irc.ui import (
     whois_window,
 )
 from simple_irc.ui.links_support import copy_to_clipboard
-from simple_irc.ui.reminders import TIME_HELP, how_long, parse_time
+from simple_irc.ui.reminders import CLOCK_HELP, TIME_HELP, how_long, parse_clock, parse_time
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -83,6 +83,22 @@ ADDRESSED = re.compile(r"([^\s:,]+)[:,]\s")  # "bob: hi" or "bob, hi" (release 4
 # Commands rarely the first word of a chat message, so "msg bob hi" counts as a forgotten
 # slash; other commands only alone, or before a channel name (release 4.49).
 LIKELY_COMMANDS = frozenset({"msg", "nick", "query", "whois", "notice"})
+BIG_CHANNEL = 500  # more people than this, and you can choose to be asked before sending (4.71)
+
+
+def since_clock(argument: str, now: datetime | None = None) -> int | None:
+    """/ago at 14:00: seconds since that time today, or yesterday if it is still to come
+    (release 4.70). None if it is not a time of day."""
+    words = argument.split()
+    clock = parse_clock(words[1]) if len(words) == 2 else None
+    if clock is None:
+        return None
+    now = now or datetime.now()
+    then = now.replace(hour=clock[0], minute=clock[1], second=0, microsecond=0)
+    if then > now:
+        then -= timedelta(days=1)
+    return int((now - then).total_seconds())
+
 
 HELP = (
     "Commands: /join channel, /part, /nick newname, /msg name message, "
@@ -337,6 +353,8 @@ HELP = (
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
     "and Shift Enter can send what you typed as an action, as slash me does. "
+    "The reading keys can skip people you hushed, "
+    "and you can be asked before sending in a channel of more than 500 people. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
@@ -352,7 +370,8 @@ HELP = (
     "Slash forwardthis and a name, or Alt Shift F11, sends it on to someone privately. "
     "On the Keys tab, the reading keys can skip very short messages, such as ok. "
     "Alt Shift G, or slash readon, reads every message from there to the newest. "
-    "Slash ago 10m goes to the first message from 10 minutes ago. "
+    "Slash ago 10m goes to the first message from 10 minutes ago, "
+    "and slash ago at 14:00 to the first from then. "
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
     "Alt Shift Enter, or slash gothere, goes to the channel the message you are on came from. "
     "On the Keys tab you can have the message list follow the reading keys, hear how many messages "
@@ -577,6 +596,7 @@ class TypedCommands:
         self.frame = frame
         self.slash_warned = ""  # the text you were just asked about (release 4.49)
         self.split_warned = ""  # the long message you were just asked about (release 4.60)
+        self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -598,6 +618,8 @@ class TypedCommands:
             return  # kept in the typing box: Enter again sends it (release 4.49)
         if self.split_asked(text):
             return  # kept in the typing box: Enter again sends it (release 4.60)
+        if self.big_asked(text):
+            return  # kept in the typing box: Enter again sends it (release 4.71)
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -696,6 +718,24 @@ class TypedCommands:
             return False
         self.slash_warned = text
         self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
+        return True
+
+    def big_asked(self, text: str) -> bool:
+        """A message for a channel of more than BIG_CHANNEL people, if you chose to be asked
+        (release 4.71): say how many, and keep it in the typing box. Enter again sends it."""
+        warned, self.big_warned = self.big_warned, ""
+        conn = self.frame.servers.active
+        if not self.frame.settings.ask_big or text == warned or conn is None or not conn.channel:
+            return False
+        if conn.channel[:1] not in ("#", "&") or (
+            text.startswith("/") and not text.lower().startswith("/me ")
+        ):
+            return False
+        people = len(conn.members.nicks(conn.channel))
+        if people <= BIG_CHANNEL:
+            return False
+        self.big_warned = text
+        self.say(f"{conn.channel} has {people} people. Press Enter again to send it.")
         return True
 
     def split_asked(self, text: str) -> bool:
@@ -1533,9 +1573,16 @@ class TypedCommands:
         elif command == "readon":
             frame.review.read_on()
         elif command == "ago":
-            seconds = parse_time(argument.strip())
+            seconds = since_clock(argument) if argument.strip().lower().startswith("at ") else None
+            if seconds is None and argument.strip().lower().startswith("at "):
+                frame.review.speak_now("Usage: /ago at and a time of day. " + CLOCK_HELP)
+                return
             if seconds is None:
-                frame.review.speak_now("Usage: /ago and how long, such as /ago 10m or /ago 1h. " + TIME_HELP)
+                seconds = parse_time(argument.strip())
+            if seconds is None:
+                frame.review.speak_now(
+                    "Usage: /ago and how long, such as /ago 10m, or /ago at 14:00. " + TIME_HELP
+                )
             else:
                 frame.review.ago(seconds)
         elif command == "return":

@@ -972,6 +972,18 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.67 and 4.68: Shift+Enter for an action, and the reading keys say the number
+
+**Done**, 11 December 2026, as one release (4.68), and confirmed by you with NVDA. You asked for three ideas, but the first, going to someone's messages with /from, was already close to the program's /from (release 3.64), which reads someone's last messages. So only these two were built. Each is a Keys tab choice, off at first.
+
+**What you get:**
+- 4.67: Shift+Enter sends what you typed as an action (Alt+I).
+- 4.68: the reading keys say where each message is, such as 12 of 40 (Alt+X).
+
+**Your checklists:** in the CHANGELOG, versions 4.67 and 4.68.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

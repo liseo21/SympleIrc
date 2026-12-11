@@ -335,6 +335,8 @@ HELP = (
     "Control Shift F4 and F5, or slash opback and slash opnext, step through operators' messages. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
+    "The reading keys can say where each message is, such as 12 of 40, "
+    "and Shift Enter can send what you typed as an action, as slash me does. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "

@@ -257,10 +257,13 @@ class ReviewBuffer:
         elif new_position >= len(items):
             new_position = None
             self.speak_now("End of messages." + (self.came_while() if which == "chat" else ""))
-        elif which == "chat" and self.frame.settings.say_ago:  # release 4.51
-            self.speak_now(
-                f"{items[new_position]}. {short_ago(self.history_times[new_position], datetime.now())}."
-            )
+        elif which == "chat" and (self.frame.settings.say_ago or self.frame.settings.say_number):
+            extra = []
+            if self.frame.settings.say_ago:  # release 4.51
+                extra.append(short_ago(self.history_times[new_position], datetime.now()))
+            if self.frame.settings.say_number:  # release 4.68
+                extra.append(f"{shown.index(new_position) + 1} of {len(shown)}")
+            self.speak_now(f"{items[new_position]}. {'. '.join(extra)}.")
         else:
             self.speak_now(items[new_position])
 

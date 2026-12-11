@@ -140,6 +140,9 @@ class TypingHelpers:
             return  # kept Control+Enter lines thrown away (release 2.7)
         if code == wx.WXK_ESCAPE and plain and not event.ShiftDown() and self.escape_clears():
             return
+        enter = code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
+        if enter and plain and event.ShiftDown() and self.send_as_action():
+            return
         if plain and not event.ShiftDown() and code in (wx.WXK_UP, wx.WXK_DOWN):
             box = self.frame.input_box
             line = self.history.older(box.GetValue()) if code == wx.WXK_UP else self.history.newer()
@@ -182,6 +185,17 @@ class TypingHelpers:
             self.frame.review.speak_now(f"No channel starts with {before[start:]}.")
             return True
         return self.fill()
+
+    def send_as_action(self) -> bool:
+        """Shift+Enter sends what you typed as /me, if you chose that (release 4.67).
+        True if it did. A command, starting with /, is left alone."""
+        box = self.frame.input_box
+        text = box.GetValue().strip()
+        if not self.frame.settings.shift_enter_action or not text or text.startswith("/"):
+            return False
+        box.SetValue("/me " + text)
+        self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
+        return True
 
     def escape_clears(self) -> bool:
         """Escape empties the typing box, if you chose that; Up brings the text back

@@ -460,6 +460,9 @@ class SettingsDialog(wx.Dialog):
             "Control+&J goes to the first unread message, to read on at my own pace",
             settings.jump_first_unread,
         )
+        self.say_number_box = self.check(  # release 4.68
+            page, "The reading keys say e&xactly where each message is, such as 12 of 40", settings.say_number
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -501,6 +504,9 @@ class SettingsDialog(wx.Dialog):
         self.ask_split_box = self.check(  # release 4.60
             page, "Ask before sending a message that goes in se&veral parts", settings.ask_split
         )
+        self.shift_enter_box = self.check(  # release 4.67
+            page, "Shift+Enter sends what I typed as an act&ion, as /me does", settings.shift_enter_action
+        )
         self.lay_out(
             page,
             [
@@ -516,6 +522,7 @@ class SettingsDialog(wx.Dialog):
                 self.skip_short_box,
                 self.quiet_reading_box,
                 self.jump_first_box,
+                self.say_number_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -526,6 +533,7 @@ class SettingsDialog(wx.Dialog):
                 self.forgot_slash_box,
                 self.refused_back_box,
                 self.ask_split_box,
+                self.shift_enter_box,
             ],
         )
 
@@ -880,6 +888,7 @@ class SettingsDialog(wx.Dialog):
             self.skip_short_box,
             self.quiet_reading_box,
             self.jump_first_box,
+            self.say_number_box,
         ):
             box.Enable(self.review_box.GetValue())
 
@@ -1202,6 +1211,8 @@ class SettingsDialog(wx.Dialog):
             skip_short=self.skip_short_box.GetValue(),
             quiet_reading=self.quiet_reading_box.GetValue(),
             jump_first_unread=self.jump_first_box.GetValue(),
+            say_number=self.say_number_box.GetValue(),
+            shift_enter_action=self.shift_enter_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

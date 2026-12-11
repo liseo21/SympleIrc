@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.68
+
+Two Keys tab choices, off at first:
+- Shift+Enter sends what you typed as an action, as /me does.
+- The reading keys say where each message is: "bob: hi. 12 of 40."
+
 NEW IN 4.66
 
 - Two Keys tab choices, off at first: new messages are not spoken while you

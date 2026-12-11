@@ -96,6 +96,8 @@ class Settings:
     back_on_talk: bool = False  # sending a message while away by /away marks you back (release 4.61)
     quiet_reading: bool = False  # new messages are not spoken while you read back (release 4.64)
     jump_first_unread: bool = False  # Control+J goes to the first unread, not reading them all (4.66)
+    shift_enter_action: bool = False  # Shift+Enter sends what you typed as /me (release 4.67)
+    say_number: bool = False  # the reading keys say "12 of 40" after each message (release 4.68)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

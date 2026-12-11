@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 5.2: USER GUIDE
+SIMPLE IRC CLIENT 5.4: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-5.2-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-5.4-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -169,7 +169,9 @@ still are. /hidewords says the words, and /hidewords off stops.
 first: without it, Alt+Shift+Left and Right still read them.
 
 /last bob says what bob last said, where, and how long ago, looking on the
-server you are on first. /seen bob says when bob was last around and what
+server you are on first. /lastgo bob goes there: to that channel, with your
+reading place on bob's message, so the reading keys go on from there;
+Alt+Shift+Z goes back. /seen bob says when bob was last around and what
 they did: joined, left, quit, spoke, or changed nickname; and which of your
 channels they are in now. /stats says how busy the channel you are in has
 been since the program started: how many messages, from how many people, and
@@ -301,7 +303,8 @@ and Right reached), or the newest if you have not stepped back:
   checks as Control+L. If it has more than one, /openthis 2 opens the second.
 - Alt+Shift+V, or /aboutthis, tells you about whoever sent it: whether they
   are still in the channel, and how many of the kept messages are theirs;
-  then your note about them and their own voice, if they have them.
+  then your note about them and their own voice, if they have them. It
+  starts with "bob is marked away" when the server says they are.
 - Alt+Shift+F9, or /privatethis, talks privately with whoever sent it, on
   its server.
 - Alt+Shift+F11 puts /forwardthis in the typing box: add a name and press
@@ -749,7 +752,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-5.2-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-5.4-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1602,11 +1605,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-5.2-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-5.4-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-5.2-setup.exe
+    Get-FileHash SimpleIRC-5.4-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

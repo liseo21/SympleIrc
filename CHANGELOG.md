@@ -3909,15 +3909,37 @@ You asked for a choice: the typing click for the channel in front only, or for a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
 
+### Version 5.3: go to where someone last spoke
+
+You picked the second and third ideas.
+
+- **/lastgo bob** goes to the channel or conversation where bob last spoke, with your reading place on that message. The server you are on is looked at first. Alt+Shift+Z goes back.
+
+**Your checklist**
+
+- [x] Type /lastgo and the name of someone who spoke in another channel: you are taken there and hear their message; Alt+Shift+Right reads on.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 5.4: /aboutthis says when they are away
+
+- **Alt+Shift+V**, or /aboutthis, starts with "bob is marked away" when the server says the sender is away.
+
+**Your checklist**
+
+- [x] On a message from someone who is away, press Alt+Shift+V: you hear that they are marked away.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 5.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 5.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 5.2 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 5.4 you have, braille included.
 
-## Quick reference for version 5.2
+## Quick reference for version 5.4
 
 ### Keys
 

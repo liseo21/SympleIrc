@@ -1032,6 +1032,8 @@ class ReviewBuffer:
                 parts.append(f"Your note: {note}.")
             if voice is not None:
                 parts.append(f"Spoken by {voice[0]}.")
+            if conn.members.is_away(irc_lower(who)):  # release 5.4, when the server says
+                parts.insert(0, f"{who} is marked away.")
         return " ".join(parts)
 
     def same_where(self, spot: int, where: Where | None) -> bool:
@@ -1067,6 +1069,37 @@ class ReviewBuffer:
         if not quiet:
             self.speak_now("Now in " + self.frame.places.where(conn, name) + ".")
         return True
+
+    def last_go(self, name: str) -> None:
+        """/lastgo bob: go to the channel or conversation where bob last spoke, with your
+        reading place on that message, so the reading keys go on from there (release 5.3).
+        The server you are on is looked at first."""
+        name = name.strip().lstrip("@+%&~")
+        if not name or " " in name:
+            self.speak_now("Usage: /lastgo and a nickname, such as /lastgo bob.")
+            return
+        theirs = [
+            spot for spot in range(len(self.history)) if irc_lower(self.history_who[spot]) == irc_lower(name)
+        ]
+        active = self.frame.servers.active
+        here = [spot for spot in theirs if (self.history_where[spot] or (None,))[0] is active]
+        spots = [spot for spot in (here or theirs) if self.history_where[spot] is not None]
+        if not spots:
+            self.speak_now(f"Nothing from {name} has been kept.")
+            return
+        spot = spots[-1]
+        before = self.chat_pos
+        self.chat_pos = spot
+        if not self.go_there(quiet=True):
+            self.chat_pos = before
+            return
+        self.in_view_places()  # first, as it may swap in that channel's own reading place
+        self.before_jump, self.jumped = before, True
+        self.chat_pos = spot
+        self.last_step = "chat"
+        conn, channel = self.history_where[spot] or (active, "")
+        where = self.frame.places.where(conn, channel) if conn is not None else channel
+        self.speak_now(f"Now in {where}. {self.history[spot]}")
 
     def jumping(self) -> None:
         """Remember where you were reading before a jump, for Alt+Shift+Z (release 4.39)."""

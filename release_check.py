@@ -314,6 +314,7 @@ TYPED = [
     "/personsound",
     "/personsound bob off",
     "/last bob",
+    "/lastgo bob",
     "/seen bob",
     "/stats",
     "/snooze 30m",

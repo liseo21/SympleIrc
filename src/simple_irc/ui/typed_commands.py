@@ -374,6 +374,7 @@ HELP = (
     "Slash personnote bob and words keeps a note about bob, said the first time bob talks; "
     "Shift F12, or slash notethis, says the note for whoever sent the message you are on; "
     "slash notethis and words saves one. "
+    "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
@@ -512,6 +513,7 @@ COMMANDS = (
     "speakwords",  # release 3.40
     "personsound",  # release 3.41
     "last",  # release 3.43
+    "lastgo",  # release 5.3
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
@@ -1456,6 +1458,8 @@ class TypedCommands:
             person_sounds.command(frame, argument)
         elif command == "last":
             last_said.command(frame, argument)
+        elif command == "lastgo":
+            frame.review.last_go(argument)
         elif command == "hidewords":
             self.hide_words(argument)
         elif command == "channelnote":

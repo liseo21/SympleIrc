@@ -27,6 +27,13 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 5.4
+
+- /lastgo bob goes to where bob last spoke, with your reading place on that
+  message.
+- Alt+Shift+V, or /aboutthis, says when whoever sent the message you are on
+  is marked away.
+
 NEW IN 5.2
 
 - A Speech tab choice, off at first: the typing click for every channel you

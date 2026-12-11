@@ -1142,6 +1142,18 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 5.3 and 5.4: go to where someone last spoke, and /aboutthis says away
+
+**Done**, 11 December 2026, as one release (5.4), and confirmed by you with NVDA. You picked the second and third ideas; the first, /typing all, was left out.
+
+**What you get:**
+- 5.3: /lastgo bob goes to where bob last spoke, with your reading place on that message.
+- 5.4: /aboutthis (Alt+Shift+V) says when the sender is marked away.
+
+**Your checklists:** in the CHANGELOG, versions 5.3 and 5.4.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

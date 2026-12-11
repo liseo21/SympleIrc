@@ -81,6 +81,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/personsound", "Say who has a sound of their own"),
     ("/personsound ...", "Give someone a sound of their own, such as bob join, or bob off"),
     ("/last ...", "Say what someone last said, and where"),
+    ("/lastgo ...", "Go to where someone last spoke, with your reading place on it"),
     ("/seen ...", "Say when someone was last around, and what they did"),
     ("/stats", "Say how busy this channel has been, and who said the most"),
     ("/snooze", "Say whether this channel is snoozed"),

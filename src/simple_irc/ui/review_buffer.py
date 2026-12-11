@@ -659,6 +659,51 @@ class ReviewBuffer:
         ]
         self.step_among(shown, direction, "No questions to you yet.", "question to you")
 
+    def unanswered(self) -> None:
+        """Control+F5, or /unanswered: the questions naming you, or private ones, that
+        came after you last spoke where they were asked (release 4.87)."""
+        waiting: list[str] = []
+        count = 0
+        for place in self.in_view_places():
+            if not (self.history_mention[place] and self.history[place].rstrip().endswith("?")):
+                continue
+            where = self.history_where[place]
+            if where is not None:
+                spoke = self.spoke_at.get((where[0].profile.id, irc_lower(where[1])))
+                if spoke is not None and spoke >= self.history_times[place]:
+                    continue
+            count += 1
+            who = self.history_who[place]
+            if who and who not in waiting:
+                waiting.append(who)
+        if not count:
+            self.speak_now("No questions to you waiting for an answer.")
+            return
+        names = f", from {' and '.join(waiting)}" if waiting else ""
+        many = "question" if count == 1 else "questions"
+        self.speak_now(f"{count} {many} to you not answered yet{names}. Alt+F3 goes to them.")
+
+    def talkers(self) -> None:
+        """Shift+F1, or /talkers: who spoke after the message you are on, and how many
+        messages each, busiest first (release 4.88)."""
+        shown = self.in_view_places()
+        position = self.chat_pos
+        if position is None or position >= len(self.history):
+            self.speak_now("You are past the newest message.")
+            return
+        counts: dict[str, int] = {}
+        names: dict[str, str] = {}
+        for place in shown:
+            who = self.history_who[place]
+            if place > position and who:
+                counts[irc_lower(who)] = counts.get(irc_lower(who), 0) + 1
+                names.setdefault(irc_lower(who), who)
+        if not counts:
+            self.speak_now("Nobody has spoken since.")
+            return
+        busiest = sorted(counts, key=lambda key: -counts[key])
+        self.speak_now("Since here: " + ", ".join(f"{names[key]} {counts[key]}" for key in busiest) + ".")
+
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""
         if not shown:

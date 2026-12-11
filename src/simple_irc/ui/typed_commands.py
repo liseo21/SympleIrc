@@ -364,6 +364,10 @@ HELP = (
     "Shift F9, or slash namethis, puts the name of whoever sent it where you are typing. "
     "Shift F4, or slash answered, goes to the message it answers. "
     "Alt F3 and Alt Shift F3, or slash askedback and slash askednext, step through questions to you. "
+    "Control F5, or slash unanswered, says the questions to you not answered yet. "
+    "Shift F1, or slash talkers, says who spoke since the message you are on. "
+    "Enter in an empty typing box can read the next message. "
+    "On the Away tab, your channels can be told when you go away and come back. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -598,6 +602,8 @@ COMMANDS = (
     "answered",  # release 4.85
     "askedback",  # release 4.86
     "askednext",
+    "unanswered",  # release 4.87
+    "talkers",  # release 4.88
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -650,6 +656,8 @@ class TypedCommands:
             self.send_lines(lines)
             return
         if not text:
+            if frame.settings.enter_reads:
+                frame.review.step("chat", 1)  # release 4.89
             return
         if self.slash_forgotten(text):
             return  # kept in the typing box: Enter again sends it (release 4.49)
@@ -1610,6 +1618,10 @@ class TypedCommands:
             frame.review.name_this()
         elif command == "answered":
             frame.review.answered()
+        elif command == "unanswered":
+            frame.review.unanswered()
+        elif command == "talkers":
+            frame.review.talkers()
         elif command in ("askedback", "askednext"):
             frame.review.step_asked(1 if command == "askednext" else -1)
         elif command in ("opback", "opnext"):

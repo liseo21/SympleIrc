@@ -3732,15 +3732,67 @@ You asked for all three of the next ideas, for the typing box. They are built to
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
 
+### Version 4.87: questions you have not answered
+
+- **Control+F5**, or /unanswered: "2 questions to you not answered yet, from carol and dave. Alt+F3 goes to them." One counts until you speak where it was asked.
+
+**Your checklist**
+
+- [x] After someone asks you something by name, press Control+F5: you hear it is waiting, and from whom. Answer, and press it again: none are waiting.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.88: who talked since here
+
+- **Shift+F1**, or /talkers: "Since here: bob 5, carol 3." Who spoke after the message you are on, busiest first.
+
+**Your checklist**
+
+- [x] Step back a little way with Alt+Shift+Left and press Shift+F1: you hear who spoke since, with how many messages each.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.89: Enter reads on
+
+- **"Enter in an empty typing box reads the next message"** (Keys tab, Alt+5), off at first.
+
+**Your checklist**
+
+- [x] Tick the box, step back with Alt+Shift+Left, then press Enter in the empty typing box: you hear the next message. Typed text is still sent as before.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.90: tell your channels when you go away
+
+- **"Tell my channels when I go away or come back with /away"** (Away tab, Alt+N), off at first: "* Apple is now away: sleeping" and "* Apple is back". Both wordings can be changed below the box; {reason} is your reason. Going away by yourself after idle minutes never announces.
+
+**Your checklist**
+
+- [x] Tick the box, type /away sleeping: your channels see "* Apple is now away: sleeping". /away on its own: "* Apple is back".
+- [x] Change the wordings, and try again: they see yours.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.91: say why and how long you were away
+
+- **"When I come back, also say why and how long I was away"** (Away tab, Alt+H), off at first: "* Apple is back, has been sleeping for 2 hours and 15 minutes". The back wording can use {reason} and {time}.
+
+**Your checklist**
+
+- [x] With "Tell my channels" and this box ticked, type /away sleeping, wait a few minutes, then /away: your channels see why and how long.
+- [x] Write your own back wording with {time}, such as "is back after {time}": they see yours.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.86, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.91, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.86 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.91 you have, braille included.
 
-## Quick reference for version 4.86
+## Quick reference for version 4.91
 
 ### Keys
 
@@ -3749,14 +3801,14 @@ You asked for all three of the next ideas, for the typing box. They are built to
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
-- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Alt+F3 and Alt+Shift+F3: questions to you. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
+- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
-  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+T: typing history for each channel. Alt+P: the repeat keys.
+  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+T: typing history for each channel. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away.
   Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.

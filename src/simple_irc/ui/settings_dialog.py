@@ -32,6 +32,9 @@ from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings import say_as
 from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
 from simple_irc.settings.settings_store import (
+    AWAY_SAID,
+    BACK_SAID,
+    BACK_STATS_SAID,
     DEFAULT_PROFILE,
     MAX_AWAY_MINUTES,
     MAX_NOTIFY,
@@ -78,6 +81,13 @@ TABS = (
     "Privacy",
     "DCC",
 )
+
+
+def own_wording(typed: str, *standard: str) -> str:
+    """An away or back wording as typed on the Away tab: blank if it is a standard
+    one, so a later change to the standard wording reaches you (release 4.90)."""
+    wording = clean_away_message(typed)
+    return "" if wording in standard else wording
 
 
 class SettingsDialog(wx.Dialog):
@@ -522,6 +532,9 @@ class SettingsDialog(wx.Dialog):
         self.ctrl_backspace_box = self.check(  # release 4.81
             page, "Control+Backspace deletes the word before the cursor (&4)", settings.ctrl_backspace
         )
+        self.enter_reads_box = self.check(  # release 4.89
+            page, "Enter in an empty typing box reads the next message (&5)", settings.enter_reads
+        )
         self.lay_out(
             page,
             [
@@ -554,6 +567,7 @@ class SettingsDialog(wx.Dialog):
                 self.ask_big_box,
                 self.ask_repeat_box,
                 self.ctrl_backspace_box,
+                self.enter_reads_box,
             ],
         )
 
@@ -709,6 +723,30 @@ class SettingsDialog(wx.Dialog):
         self.back_on_talk_box = self.check(  # release 4.61
             page, "Mark me back when I &talk in a channel after /away", settings.back_on_talk
         )
+        self.away_announce_box = self.check(  # release 4.90
+            page,
+            "Tell my channels when I go away or come back with /away (a&nnounce)",
+            settings.away_announce,
+        )
+        away_said_label = wx.StaticText(
+            page, label="What they see when I go a&way, after my name ({reason} is my reason)"
+        )
+        self.away_said_box = wx.TextCtrl(
+            page, value=settings.away_said or AWAY_SAID, name="What they see when I go away"
+        )
+        self.back_stats_box = self.check(  # release 4.91
+            page,
+            "When I come back, also say why and &how long I was away",
+            settings.back_stats,
+        )
+        back_said_label = wx.StaticText(
+            page, label="What they see when I come bac&k, after my name ({reason} and {time} can be used)"
+        )
+        self.back_said_box = wx.TextCtrl(
+            page,
+            value=settings.back_said or (BACK_STATS_SAID if settings.back_stats else BACK_SAID),
+            name="What they see when I come back",
+        )
         self.lay_out(
             page,
             [
@@ -719,6 +757,12 @@ class SettingsDialog(wx.Dialog):
                 self.missed_box,
                 self.away_reply_box,
                 self.back_on_talk_box,
+                self.away_announce_box,
+                away_said_label,
+                self.away_said_box,
+                self.back_stats_box,
+                back_said_label,
+                self.back_said_box,
             ],
         )
 
@@ -1240,6 +1284,11 @@ class SettingsDialog(wx.Dialog):
             ask_repeat=self.ask_repeat_box.GetValue(),
             say_gap=self.say_gap_box.GetValue(),
             ctrl_backspace=self.ctrl_backspace_box.GetValue(),
+            enter_reads=self.enter_reads_box.GetValue(),
+            away_announce=self.away_announce_box.GetValue(),
+            away_said=own_wording(self.away_said_box.GetValue(), AWAY_SAID),
+            back_said=own_wording(self.back_said_box.GetValue(), BACK_SAID, BACK_STATS_SAID),
+            back_stats=self.back_stats_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

@@ -676,6 +676,8 @@ class DialogTests(unittest.TestCase):
             notify_list=(("m1", "bob"), ("m1", "Carol")),
             away_minutes=15,
             away_message="Making tea",
+            away_said="has gone ({reason})",  # release 4.90
+            back_said="returns",
             # A voice this computer may not have: kept, not lost (release 2.11).
             speak_with="sapi",
             voice_name="Hazel",

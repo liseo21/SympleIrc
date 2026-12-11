@@ -103,6 +103,13 @@ class Settings:
     ask_repeat: bool = False  # ask before sending what you just sent in the same place (release 4.74)
     say_gap: bool = False  # the reading keys say a long quiet before a message (release 4.80)
     ctrl_backspace: bool = False  # Control+Backspace deletes the word before the cursor (release 4.81)
+    enter_reads: bool = False  # Enter in an empty typing box reads the next message (release 4.89)
+    # Release 4.90, Away tab, off at first: tell your channels when you go away or come back
+    # by hand. The wordings are sent as /me; blank means AWAY_SAID or BACK_SAID.
+    away_announce: bool = False
+    back_stats: bool = False  # coming back also says why and how long you were away (release 4.91)
+    away_said: str = ""
+    back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send
@@ -278,6 +285,9 @@ MAX_PLACE_SPEECH = 500  # most channels and conversations with their own speech 
 MAX_NOTIFY = 200  # most names on one server's friends list
 MAX_AWAY_MINUTES = 24 * 60  # the longest wait before auto-away
 MAX_AWAY_MESSAGE = 200  # the longest away message
+AWAY_SAID = "is now away: {reason}"  # what your channels see, after your name, when you go away (4.90)
+BACK_SAID = "is back"  # and when you come back
+BACK_STATS_SAID = "is back, has been {reason} for {time}"  # with back_stats (release 4.91)
 SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
 NOISE_MODES = ("all", "recent", "none")  # for /channelnoise: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
@@ -603,6 +613,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "notify_list",
             "away_minutes",
             "away_message",
+            "away_said",
+            "back_said",
             "speak_with",
             "voice_name",
             "voice_rate",
@@ -638,6 +650,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["notify_list"] = clean_notify_list(data.get("notify_list"))
     switches["away_minutes"] = clean_away_minutes(data.get("away_minutes"))
     switches["away_message"] = clean_away_message(data.get("away_message"))
+    switches["away_said"] = clean_away_message(data.get("away_said"))  # release 4.90
+    switches["back_said"] = clean_away_message(data.get("back_said"))
     switches.update(clean_speech_choice(data))
     switches["say_as"] = say_as.clean(data.get("say_as"))
     switches["place_mentions"] = clean_place_mentions(data.get("place_mentions"))

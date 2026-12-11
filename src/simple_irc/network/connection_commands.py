@@ -3,12 +3,14 @@ nicknames, messages and kicks. The main window handles everything else."""
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from simple_irc.network import account_registration, known_certificates
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
+from simple_irc.settings.settings_store import AWAY_SAID, BACK_SAID, BACK_STATS_SAID
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -57,6 +59,19 @@ CONNECTION_COMMANDS = (
 CONNECT_ALLOWED = tuple(
     name for name in CONNECTION_COMMANDS if name not in ("reconnect", "dcc", "forgetcertificate")
 )
+
+
+def away_time(seconds: float) -> str:
+    """How long you were away, in hours and minutes (release 4.91):
+    "2 hours and 15 minutes", "1 minute", "less than a minute"."""
+    minutes = int(seconds) // 60
+    hours, minutes = divmod(minutes, 60)
+    parts = [
+        f"{count} {name}{'' if count == 1 else 's'}"
+        for count, name in ((hours, "hour"), (minutes, "minute"))
+        if count
+    ]
+    return " and ".join(parts) if parts else "less than a minute"
 
 
 class ConnectionCommands:
@@ -329,11 +344,38 @@ class ConnectionCommands:
     def away(self, argument: str) -> None:
         """/away reason marks you away. /away on its own marks you back. Either way,
         auto-away (auto_away.py) leaves this server alone until /away on its own."""
+        was_away = self.conn.away_by_hand
+        was_reason, since = self.conn.away_reason, self.conn.away_since
+        if argument and not was_away:
+            self.conn.away_since = time.monotonic()
         self.conn.away_by_hand = bool(argument)
         self.conn.away_reason = argument  # for the away reply (release 3.34)
         self.conn.away_until = 0.0  # /away by hand ends an /awayfor (release 3.96)
         self.conn.auto_away = self.conn.auto_back = False
         self.conn.send_raw("AWAY :" + argument if argument else "AWAY")
+        if argument or was_away:
+            away_for = time.monotonic() - since if was_away and not argument else 0.0
+            self.announce_away(argument, was_reason, away_for)
+
+    def announce_away(self, reason: str, was_reason: str = "", away_for: float = 0.0) -> None:
+        """Tell the channels you are in that you went away, or came back, if you chose
+        that (release 4.90): "* Apple is now away: sleeping". Only /away and /awayfor
+        do this; going away by yourself after some idle minutes never does."""
+        settings = self.conn.frame.settings
+        if not settings.away_announce:
+            return
+        if reason:
+            said = (settings.away_said or AWAY_SAID).replace("{reason}", reason)
+        else:
+            said = settings.back_said or (BACK_STATS_SAID if settings.back_stats else BACK_SAID)
+            said = said.replace("{reason}", was_reason or "away").replace("{time}", away_time(away_for))
+        said = " ".join(said.split())
+        if not said:
+            return
+        for channel in list(self.conn.joined):
+            self.conn.send_chat(channel, said, action=True)
+            own = "* " + self.conn.nick + " " + said
+            self.conn.show_own(self.conn.channel_label(channel, own), channel, own)
 
     def notice(self, argument: str) -> None:
         target, _, text = argument.partition(" ")

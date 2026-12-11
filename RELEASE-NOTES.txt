@@ -27,6 +27,23 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.91
+
+- An Away tab choice, off at first: coming back tells your channels why
+  and how long you were away, such as "* Apple is back, has been sleeping
+  for 2 hours and 15 minutes". Your own back wording can use {reason} and
+  {time}.
+
+NEW IN 4.90
+
+- Control+F5, or /unanswered, says the questions to you not answered yet.
+- Shift+F1, or /talkers, says who spoke since the message you are on.
+- A Keys tab choice, off at first: Enter in an empty typing box reads the
+  next message.
+- An Away tab choice, off at first: /away sleeping tells your channels
+  "* Apple is now away: sleeping", and /away "* Apple is back". You can
+  change both wordings.
+
 NEW IN 4.86
 
 - Shift+F9, or /namethis, puts the name of whoever sent the message you are

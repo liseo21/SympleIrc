@@ -1063,6 +1063,30 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.87 to 4.90: unanswered questions, who talked since here, Enter reads on, and telling your channels when you go away
+
+**Done**, 11 December 2026, as one release (4.90), and confirmed by you with NVDA. You asked for all three ideas, and for custom away messages. /away with your own reason, /awayfor and a profile status already existed, so 4.90 adds only what was missing: telling your channels, in your own words.
+
+**What you get:**
+- 4.87: Control+F5 (/unanswered) says the questions to you not answered yet.
+- 4.88: Shift+F1 (/talkers) says who spoke since the message you are on.
+- 4.89: Enter in an empty typing box reads the next message (Keys tab, Alt+5, off at first).
+- 4.90: /away tells your channels "* Apple is now away: sleeping", and "* Apple is back" (Away tab, Alt+N, off at first, with your own wordings).
+
+**Your checklists:** in the CHANGELOG, versions 4.87 to 4.90.
+
+---
+
+## Version 4.91: say why and how long you were away
+
+**Done**, 11 December 2026, and confirmed by you with NVDA. You asked for coming back to say how long you were away, such as "apple is back, has been sleeping for 2 hours".
+
+**What you get:** "When I come back, also say why and how long I was away" (Away tab, Alt+H, off at first): "* Apple is back, has been sleeping for 2 hours and 15 minutes". Your own back wording can use {reason} and {time}. It needs "Tell my channels" ticked too.
+
+**Your checklist:** in the CHANGELOG, version 4.91.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

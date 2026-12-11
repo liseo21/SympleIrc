@@ -442,6 +442,8 @@ TYPED = [
     "/answered",
     "/askedback",
     "/askednext",
+    "/unanswered",
+    "/talkers",
     "/opback",
     "/opnext",
     "/linkback",

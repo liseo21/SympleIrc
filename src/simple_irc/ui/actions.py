@@ -211,6 +211,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/answered", "Go to the message the one you are on answers, Shift+F4"),
     ("/askedback", "The earlier question to you, Alt+F3"),
     ("/askednext", "The later question to you, Alt+Shift+F3"),
+    ("/unanswered", "Say the questions to you not answered yet, Control+F5"),
+    ("/talkers", "Say who spoke since the message you are on, Shift+F1"),
     ("/opback", "The earlier message from a channel operator, Control+Shift+F4"),
     ("/opnext", "The later message from a channel operator, Control+Shift+F5"),
     ("/linkback", "The earlier message that has a link, Alt+Shift+F1"),

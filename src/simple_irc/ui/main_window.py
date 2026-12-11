@@ -54,7 +54,7 @@ from simple_irc.settings.sound_choices import (
     volume_of,
     with_place_sound,
 )
-from simple_irc.ui import channel_settings_window, quiet_hours, sounds, speech, whois_window
+from simple_irc.ui import channel_settings_window, emoji_support, quiet_hours, sounds, speech, whois_window
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
@@ -359,6 +359,8 @@ class MainFrame(wx.Frame):
             text = ACTION_STAR.sub(r"\1", text)
         if self.settings.short_repeats:  # release 3.80
             text = LONG_RUN.sub(r"\1\1", text)
+        if self.settings.emoji_names:  # release 7.4
+            text = emoji_support.say_names(text)
         return say_as.apply(self.settings.say_as, text)
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:

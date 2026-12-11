@@ -1227,6 +1227,20 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 7.1 to 7.4: emoji
+
+**Done**, 12 December 2026, as one release (7.4), and confirmed by you with NVDA. You asked for emoji support and chose all four parts.
+
+**What you get:**
+- 7.1: Control+Shift+7 (/emoji): a list of emoji to search by name.
+- 7.2: /emoji and a word puts the best match in the typing box.
+- 7.3: a Keys tab choice (Alt+8), off at first: :smile: codes become emoji in what you send.
+- 7.4: a Speech tab choice (Alt+7), off at first: emoji said by name.
+
+**Your checklists:** in the CHANGELOG, versions 7.1 to 7.4.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

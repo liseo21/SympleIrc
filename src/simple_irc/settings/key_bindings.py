@@ -175,6 +175,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+4", "/namelast", ""),  # release 6.5
     ("Ctrl+Shift+5", "/shareclient", ""),  # release 6.7
     ("Ctrl+Shift+6", "/keyhelp", ""),  # release 6.9
+    ("Ctrl+Shift+7", "/emoji", ""),  # release 7.1
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

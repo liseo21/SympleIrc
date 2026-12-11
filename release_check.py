@@ -191,6 +191,7 @@ WAITS = {
     "/restore",
     "/missed",
     "/saved",  # Shift+F11, once something is saved (release 3.14)
+    "/emoji",  # release 7.1: the list
 }
 TYPED = [
     "/help",
@@ -362,6 +363,7 @@ TYPED = [
     "/namelast",
     "/shareclient",
     "/whatsnew",
+    "/emoji tada",
     "/keyhelp",
     "/keyhelp",
     "/awaylist",

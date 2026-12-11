@@ -115,6 +115,8 @@ class Settings:
     person_voices: tuple[tuple[str, str, str], ...] = ()
     note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
     typing_click: bool = False  # someone typing: a click and their name (release 5.0)
+    emoji_codes: bool = False  # :smile: in what you send becomes the emoji (release 7.3)
+    emoji_names: bool = False  # the program's own speech says emoji by name (release 7.4)
     people_notes: bool = False  # the people list says your /personnote after a name (release 6.6)
     place_once: bool = False  # say a channel's name only when it changes (release 6.1)
     move_counts: bool = False  # moving to a place says how many new messages it has (release 5.9)

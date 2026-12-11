@@ -190,6 +190,9 @@ class SettingsDialog(wx.Dialog):
         self.move_counts_box = self.check(  # release 5.9
             page, "When I move to a channel, say how many new messages it has (&5)", settings.move_counts
         )
+        self.emoji_names_box = self.check(  # release 7.4
+            page, "Say emoji by name, such as grinning face (&7)", settings.emoji_names
+        )
         self.place_once_box = self.check(  # release 6.1
             page,
             "Say a channel's name only when it changes, when messages come from several channels (&6)",
@@ -290,6 +293,7 @@ class SettingsDialog(wx.Dialog):
                 self.channel_wakes_box,
                 self.move_counts_box,
                 self.place_once_box,
+                self.emoji_names_box,
                 self.note_on_join_box,
                 self.reply_mentions_box,
                 self.account_notices_box,
@@ -576,6 +580,11 @@ class SettingsDialog(wx.Dialog):
         self.enter_reads_box = self.check(  # release 4.89
             page, "Enter in an empty typing box reads the next message (&5)", settings.enter_reads
         )
+        self.emoji_codes_box = self.check(  # release 7.3
+            page,
+            "Turn :smile: and other emoji codes into emoji in messages I send (&8)",
+            settings.emoji_codes,
+        )
         self.skip_hidden_box = self.check(  # release 4.92
             page, "The reading keys skip messages /hidewords hides (&6)", settings.skip_hidden
         )
@@ -614,6 +623,7 @@ class SettingsDialog(wx.Dialog):
                 self.ctrl_backspace_box,
                 self.enter_reads_box,
                 self.skip_hidden_box,
+                self.emoji_codes_box,
             ],
         )
 
@@ -1350,6 +1360,8 @@ class SettingsDialog(wx.Dialog):
             channel_wakes=self.channel_wakes_box.GetValue(),
             move_counts=self.move_counts_box.GetValue(),
             place_once=self.place_once_box.GetValue(),
+            emoji_names=self.emoji_names_box.GetValue(),
+            emoji_codes=self.emoji_codes_box.GetValue(),
             tab_words=self.tab_words_box.GetValue(),
             note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

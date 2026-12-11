@@ -41,6 +41,7 @@ from simple_irc.ui import (
     clock_rejoin_ops,
     closeall_topwords_clear,
     countdown_moon_morse,
+    emoji_support,
     fix_quote_active,
     key_help_news,
     lag_calc_dice,
@@ -385,6 +386,8 @@ HELP = (
     "in the typing box. "
     "Control Shift 6, or slash keyhelp, makes each key say what it does instead of doing it; "
     "Escape stops. Slash whatsnew says what is new in this version. "
+    "Control Shift 7, or slash emoji, opens a list of emoji to search; slash emoji and a word, "
+    "such as slash emoji smile, puts the best match in the typing box. "
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
@@ -568,6 +571,7 @@ COMMANDS = (
     "shareclient",  # release 6.7
     "keyhelp",  # release 6.9
     "whatsnew",  # release 7.0
+    "emoji",  # release 7.1
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
     "readall",  # release 3.78
@@ -742,6 +746,8 @@ class TypedCommands:
             )
             return
         private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
+        if frame.settings.emoji_codes:  # release 7.3
+            text = emoji_support.from_codes(text)
         if frame.scripting.engine is not None:
             ctx = {
                 "nick": conn.nick,
@@ -1562,6 +1568,8 @@ class TypedCommands:
             mentioned_away_uptime.mentioned(frame)
         elif command == "keyhelp":
             key_help_news.toggle(frame)
+        elif command == "emoji":
+            emoji_support.emoji_command(frame, argument)
         elif command == "whatsnew":
             key_help_news.say_whats_new(frame)
         elif command == "shareclient":

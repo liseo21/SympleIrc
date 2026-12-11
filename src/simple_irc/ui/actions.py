@@ -361,6 +361,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/help", "Say the help"),
     ("/keyhelp", "Key help: each key says what it does instead of doing it, Escape stops"),
     ("/whatsnew", "Say what is new in this version"),
+    ("/emoji", "Find an emoji by name and put it in the typing box"),
+    ("/emoji ...", "Put the emoji that best matches a word in the typing box, such as /emoji smile"),
     ("/update", "Check whether a new version is out"),
     ("/register", "Register your nickname with NickServ, or the server itself"),
     ("/verify ...", "Finish registering, with the code the server sent"),

@@ -27,6 +27,17 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 7.4
+
+- Control+Shift+7, or /emoji, opens a list of emoji to search by name.
+  Enter puts the chosen one in the typing box.
+- /emoji and a word, such as /emoji smile, puts the best match in the
+  typing box.
+- A Keys tab choice, off at first: :smile: and other emoji codes become
+  emoji in messages you send.
+- A Speech tab choice, off at first: the program's own speech says emoji
+  by name, such as "grinning face".
+
 NEW IN 7.0
 
 - Saved phrases can have {name}, {channel} and {me} in them, filled in when

@@ -111,6 +111,8 @@ class Settings:
     skip_hidden: bool = False  # the reading keys pass over messages /hidewords hides (release 4.92)
     # /personnote (release 4.93): (server id, nickname in lower case, your note) each.
     person_notes: tuple[tuple[str, str, str], ...] = ()
+    # /personvoice (release 4.94): (server id, nickname in lower case, "speed|voice") each.
+    person_voices: tuple[tuple[str, str, str], ...] = ()
     away_said: str = ""
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
@@ -632,6 +634,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "hidden_words",
             "place_notes",
             "person_notes",
+            "person_voices",
             "pinned",
             "todos",
         ):
@@ -668,6 +671,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
     switches["place_notes"] = clean_place_notes(data.get("place_notes"))
     switches["person_notes"] = clean_place_notes(data.get("person_notes"))  # release 4.93, kept the same way
+    switches["person_voices"] = clean_place_voices(data.get("person_voices"))  # release 4.94, the same way
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
 

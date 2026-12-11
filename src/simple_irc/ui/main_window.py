@@ -40,6 +40,7 @@ from simple_irc.settings.settings_store import (
     Settings,
     clean_raw_allowed,
     load_settings,
+    place_voice,
     read_settings,
     save_settings,
     with_channel_renamed,
@@ -429,6 +430,8 @@ class MainFrame(wx.Frame):
                 if chat and self.settings.speak_words:
                     said = say_as.shortened(said, self.settings.speak_words)  # release 3.40
                 voice = source.voice_for(place) if source is not None and place else None
+                if chat and sender and source is not None:  # a person's own voice first (release 4.94)
+                    voice = place_voice(self.settings.person_voices, source.profile.id, sender) or voice
                 if voice is not None:
                     speech.say_with(*voice, self.spoken(said))  # its own voice (release 3.29)
                 else:

@@ -12,7 +12,7 @@ import wx
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
-from simple_irc.settings.settings_store import place_note
+from simple_irc.settings.settings_store import MAX_PLACE_NOTE, place_note, with_place_note
 from simple_irc.ui import links_support, speech
 from simple_irc.ui.finding_support import how_long_ago
 
@@ -881,9 +881,30 @@ class ReviewBuffer:
             and has_any(words, self.body_of(place))
         )
 
-    def note_this(self) -> None:
+    def answered_by(self) -> None:
+        """Control+Shift+F11, or /answeredby: the next message after the one you are on that
+        starts with its sender's name, such as "bob: yes": the answer to it (release 4.95)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        for spot in [spot for spot in self.in_view_places() if spot > place]:
+            match = LEADING_NAME.match(self.body_of(spot))
+            if match and irc_lower(match.group(1)) == irc_lower(who):
+                self.jumping()
+                self.chat_pos = spot
+                self.last_step = "chat"
+                self.speak_now(self.history[spot])
+                return
+        self.speak_now(f"Nobody has answered {who} after this.")
+
+    def note_this(self, text: str = "") -> None:
         """Shift+F12, or /notethis: your /personnote for whoever sent the message you are
-        on (release 4.93)."""
+        on (release 4.93). /notethis and words saves a note about them (release 4.96)."""
         place = self.reading_place()
         if place is None:
             self.speak_now("Nothing here yet.")
@@ -894,6 +915,17 @@ class ReviewBuffer:
             return
         where = self.history_where[place]
         conn = where[0] if where else self.frame.servers.active
+        text = " ".join(text.split())
+        if text and conn is not None:
+            notes = with_place_note(
+                self.frame.settings.person_notes, conn.profile.id, who, text[:MAX_PLACE_NOTE]
+            )
+            conn.noted_people.discard(irc_lower(who))
+            told = f"Saved a note about {who}."
+            self.speak_now(
+                told if self.frame.change_settings(person_notes=notes) else told + " This could not be saved."
+            )
+            return
         note = place_note(self.frame.settings.person_notes, conn.profile.id, who) if conn else ""
         if note:
             self.speak_now(f"Your note for {who}: {note}", as_written=True)

@@ -1099,6 +1099,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.94 to 4.96: a voice for one person, going forward to the answer, and saving a note from a message
+
+**Done**, 11 December 2026, as one release (4.96), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 4.94: /personvoice gives one person a Windows voice of their own, as /channelvoice does for a channel; it comes before a channel's voice.
+- 4.95: Control+Shift+F11 (/answeredby) goes to the next message that starts with the sender's name: the other way from Shift+F4.
+- 4.96: /notethis and words saves a note about whoever sent the message you are on.
+
+**Your checklists:** in the CHANGELOG, versions 4.94 to 4.96.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

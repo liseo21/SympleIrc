@@ -209,6 +209,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/usethis", "Put the words of the message you are on in the typing box, Control+F9"),
     ("/namethis", "Put the name of whoever sent the message you are on where you are typing, Shift+F9"),
     ("/answered", "Go to the message the one you are on answers, Shift+F4"),
+    ("/answeredby", "Go to the next message answering the one you are on, Control+Shift+F11"),
     ("/askedback", "The earlier question to you, Alt+F3"),
     ("/askednext", "The later question to you, Alt+Shift+F3"),
     ("/unanswered", "Say the questions to you not answered yet, Control+F5"),
@@ -241,6 +242,12 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/personnote", "Say your notes about people on this server"),
     ("/personnote ...", "Save a note about someone, such as bob, said when they first talk, or off"),
     ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
+    ("/notethis ...", "Save a note about whoever sent the message you are on"),
+    ("/personvoice", "Say who has a Windows voice of their own"),
+    (
+        "/personvoice ...",
+        "Give someone a Windows voice of their own: a name, then list, a number, speed, or off",
+    ),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

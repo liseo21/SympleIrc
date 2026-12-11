@@ -51,6 +51,7 @@ from simple_irc.ui import (
     pc_flip_wifi,
     person_notes,
     person_sounds,
+    person_voice,
     phrases,
     quiet_hours,
     quietest,
@@ -371,7 +372,10 @@ HELP = (
     "On the Away tab, your channels can be told when you go away and come back. "
     "The reading keys can skip messages slash hidewords hides. "
     "Slash personnote bob and words keeps a note about bob, said the first time bob talks; "
-    "Shift F12, or slash notethis, says the note for whoever sent the message you are on. "
+    "Shift F12, or slash notethis, says the note for whoever sent the message you are on; "
+    "slash notethis and words saves one. "
+    "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
+    "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -512,6 +516,8 @@ COMMANDS = (
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
     "notethis",
+    "personvoice",  # release 4.94
+    "answeredby",  # release 4.95
     "seen",  # release 3.46
     "stats",  # release 3.47
     "snooze",  # release 3.48
@@ -1457,7 +1463,11 @@ class TypedCommands:
         elif command == "personnote":
             person_notes.command(frame, argument)
         elif command == "notethis":
-            frame.review.note_this()
+            frame.review.note_this(argument)
+        elif command == "personvoice":
+            person_voice.command(frame, argument)
+        elif command == "answeredby":
+            frame.review.answered_by()
         elif command == "seen":
             seen_stats.seen(frame, argument)
         elif command == "stats":

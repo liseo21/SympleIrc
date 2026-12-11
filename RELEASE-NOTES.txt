@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.96
+
+- /personvoice bob 2 has the second Windows voice speak bob's messages, so
+  you know who is talking. /personvoice list says the voices.
+- Control+Shift+F11, or /answeredby, goes to the next message answering the
+  one you are on: the other way from Shift+F4.
+- /notethis and words saves a note about whoever sent the message you are on.
+
 NEW IN 4.93
 
 - A Keys tab choice, off at first: the reading keys skip messages

@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 5.1
+
+Fixes from a check of versions 4.69 to 5.0:
+- The typing click keeps quiet in a channel set to speak nothing or only
+  mentions, and for people you hushed.
+- Shift+F4, Control+Shift+F11 and Control+F1 and F3 stay in the channel of
+  the message you are on.
+- An answer sent with /msg or /me counts for Control+F5 and /sincemine.
+- The user guide names the commands for the older keys.
+
 NEW IN 5.0
 
 - Alt+Shift+V, or /aboutthis, also says your note about whoever sent the

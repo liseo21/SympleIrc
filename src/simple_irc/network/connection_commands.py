@@ -187,6 +187,7 @@ class ConnectionCommands:
         self.conn.send_chat(target, message.strip())
         conn = self.conn
         conn.show_own("You to " + target + ": " + message.strip(), target, f"{conn.nick}: {message.strip()}")
+        conn.frame.spoke(conn, target)  # an answer, for Control+F5 and /sincemine (release 5.1)
 
     def amsg(self, argument: str) -> None:
         """/amsg back in 5 minutes: the message in every channel you are in on this server
@@ -217,6 +218,7 @@ class ConnectionCommands:
         conn.send_chat(conn.channel, argument, action=True)
         own = "* " + conn.nick + " " + argument
         conn.show_own(conn.channel_label(conn.channel, own), conn.channel, own)
+        conn.frame.spoke(conn, conn.channel)  # release 5.1
 
     def reconnect(self, argument: str) -> None:
         if not self.conn.running:

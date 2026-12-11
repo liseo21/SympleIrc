@@ -276,6 +276,10 @@ class Window(Protocol):
         """Open the who-is window for a /whois reply (release 2.4)."""
         ...
 
+    def spoke(self, conn: ServerConnection, place: str) -> None:
+        """You said something in place, by /msg or /me (release 5.1)."""
+        ...
+
     def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
         """Someone started typing: a click and their name (release 5.0)."""
         ...

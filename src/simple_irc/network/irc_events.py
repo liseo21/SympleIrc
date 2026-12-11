@@ -1027,6 +1027,15 @@ class EventHandler:
                 else:
                     self.conn.add_message(f"No earlier messages in {about}.", where=about)
 
+    def typing_heard(self, place: str, nick: str) -> bool:
+        """Whether someone starting to type in place may be heard: not in a channel or
+        conversation you set to speak nothing or only mentions (/speak, /snooze), and not
+        someone you hushed in a channel (release 5.1)."""
+        conn = self.conn
+        if conn.speech_mode(place) != "all":
+            return False
+        return not (place[:1] in ("#", "&") and conn.is_hushed(nick))
+
     def on_tagmsg(self, message: Message) -> None:
         """A message with only tags. Used for someone typing to you privately, which
         is said if you switched that on, and for reactions (release 3.7)."""
@@ -1043,7 +1052,12 @@ class EventHandler:
                 people[irc_lower(nick)] = (time.monotonic(), nick)
                 fresh = time.monotonic() - before < TYPING_FRESH
                 here = conn.frame.active is conn and irc_lower(conn.channel or "") == irc_lower(target)
-                if not fresh and here and conn.frame.settings.typing_click:
+                if (
+                    not fresh
+                    and here
+                    and conn.frame.settings.typing_click
+                    and self.typing_heard(target, nick)
+                ):
                     conn.frame.typing_click(conn, target, nick)  # release 5.0
             else:
                 people.pop(irc_lower(nick), None)
@@ -1057,7 +1071,8 @@ class EventHandler:
         fresh = time.monotonic() - self.typing.get(key, -TYPING_FRESH) < TYPING_FRESH
         remember(self.typing, key, time.monotonic())
         if not fresh and conn.frame.settings.typing_click:
-            conn.frame.typing_click(conn, nick, nick)  # a click and the name (release 5.0)
+            if self.typing_heard(nick, nick):
+                conn.frame.typing_click(conn, nick, nick)  # a click and the name (release 5.0)
         elif not fresh and conn.frame.settings.hear_typing:
             conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
 

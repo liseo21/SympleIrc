@@ -382,6 +382,10 @@ class MainFrame(wx.Frame):
                 percent = max(1, percent * QUIET_SHARE // 100)
             sounds.play_file(sounds.at_volume(path, percent))
 
+    def spoke(self, conn: ServerConnection, place: str) -> None:
+        """You said something in place, by /msg or /me: for Control+F5 and /sincemine (5.1)."""
+        self.review.spoke(conn, place)
+
     def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
         """Someone started typing in the channel you are in, or to you: a click and their
         name, with "a click and their name" ticked on the Speech tab (release 5.0). Not

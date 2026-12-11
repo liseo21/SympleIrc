@@ -555,10 +555,16 @@ class ReviewBuffer:
         if not who:
             self.speak_now("That message is not from one person.")
             return
+        # Only where the message you are on was said (release 5.1).
+        where = self.history_where[place]
         shown = []
         for spot in self.in_view_places():
             body = irc_lower(self.body_of(spot))
-            if body.startswith(who) and body[len(who) : len(who) + 1] in (":", ","):
+            if (
+                body.startswith(who)
+                and body[len(who) : len(who) + 1] in (":", ",")
+                and self.same_where(spot, where)
+            ):
                 shown.append(spot)
         self.step_among(
             shown,
@@ -643,8 +649,9 @@ class ReviewBuffer:
             self.speak_now("That message does not start with a name.")
             return
         name = match.group(1)
+        where = self.history_where[place]
         for spot in reversed([spot for spot in self.in_view_places() if spot < place]):
-            if irc_lower(self.history_who[spot]) == irc_lower(name):
+            if irc_lower(self.history_who[spot]) == irc_lower(name) and self.same_where(spot, where):
                 self.jumping()
                 self.chat_pos = spot
                 self.last_step = "chat"
@@ -892,9 +899,10 @@ class ReviewBuffer:
         if not who:
             self.speak_now("That message is not from one person.")
             return
+        where = self.history_where[place]
         for spot in [spot for spot in self.in_view_places() if spot > place]:
             match = LEADING_NAME.match(self.body_of(spot))
-            if match and irc_lower(match.group(1)) == irc_lower(who):
+            if match and irc_lower(match.group(1)) == irc_lower(who) and self.same_where(spot, where):
                 self.jumping()
                 self.chat_pos = spot
                 self.last_step = "chat"
@@ -1025,6 +1033,12 @@ class ReviewBuffer:
             if voice is not None:
                 parts.append(f"Spoken by {voice[0]}.")
         return " ".join(parts)
+
+    def same_where(self, spot: int, where: Where | None) -> bool:
+        """Whether the message at spot was said in where; None (a line from no one place)
+        matches only another such line (release 5.1)."""
+        other = self.history_where[spot]
+        return other is None if where is None else self.same_place(other, where)
 
     @staticmethod
     def same_place(one: Where | None, other: Where) -> bool:

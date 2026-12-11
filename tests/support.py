@@ -178,6 +178,9 @@ class FakeFrame:
 
     chosen_file = ""  # what choose_file answers
 
+    def spoke(self, conn, place):
+        pass
+
     def typing_click(self, source, place, nick):
         self.clicks = [*getattr(self, "clicks", []), (place, nick)]
 

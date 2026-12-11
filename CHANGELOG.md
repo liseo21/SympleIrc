@@ -3880,15 +3880,31 @@ You asked for this with the three ideas: "a little click when people are typing,
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
 
+### Version 5.1: fixes from an audit of 4.69 to 5.0
+
+You asked for an audit of the code and a wiring check. The wiring was all joined up. These were fixed:
+
+- **The typing click** kept talking in a channel set to speak nothing or only mentions (Control+Shift+B, /snooze), and for hushed people. It keeps quiet there now.
+- **Shift+F4, Control+Shift+F11, and Control+F1 and F3** could jump to a message in another channel, when the reading keys go through every channel. They stay in the channel of the message you are on now.
+- **Control+F5** (questions not answered) and /sincemine only counted what you typed in the channel itself. /msg and /me count too now.
+- **The user guide** did not name 27 older commands, such as /find, /links and /people. It names them now, with their keys.
+
+**Your checklist**
+
+- [x] With the typing click on, set a channel to speak nothing (Control+Shift+B): no click when someone types there.
+- [x] On a message that starts with a name, Shift+F4 finds that person's message in the same channel only.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 5.0, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 5.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 5.0 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 5.1 you have, braille included.
 
-## Quick reference for version 5.0
+## Quick reference for version 5.1
 
 ### Keys
 

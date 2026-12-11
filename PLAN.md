@@ -1126,6 +1126,14 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 5.1: fixes from an audit of 4.69 to 5.0
+
+**Done**, 11 December 2026, and confirmed by you with NVDA. You asked for an audit of the code and bugs, and a wiring check. Every command, key, menu item and setting was joined up. Fixed: the typing click ignored a channel's speech choice and hushed people; the answer keys could jump to another channel; /msg and /me did not count as answering; and the user guide did not name 27 older commands.
+
+**Your checklist:** in the CHANGELOG, version 5.1.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 6.7: USER GUIDE
+SIMPLE IRC CLIENT 7.0: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-6.7-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-7.0-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -462,7 +462,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 6.7
+typing box: "This client is the latest version of Simple IRC, version 7.0
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -790,7 +790,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-6.7-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-7.0-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -829,6 +829,15 @@ message to the channel or person you are talking to.
 New messages are spoken as they arrive. Alt+S turns that on and off, and it
 is remembered next time (it is also in settings, on the Speech tab).
 F1, or /help, says the most useful keys. /keys lists every key.
+
+Key help: Control+Shift+6, or /keyhelp, turns it on. Then each key you press
+says what it does, such as "Control+Shift+4: Put the name of whoever last
+spoke here in the typing box", instead of doing it, like NVDA's own input
+help (Insert+1). Escape, or Control+Shift+6 again, turns it off. Alt+F4
+still closes the window.
+
+/whatsnew says what is new in the version you have, from the release notes
+that come with the program.
 
 The commands for the older keys, to type instead (release 5.1):
 - Reading: /speech (Alt+S) and /speakown (Alt+W) turn speaking on or off;
@@ -909,6 +918,7 @@ HEARING MESSAGES AGAIN
     Control+Shift+3         its link to the typing box (/linkthis)
     Control+Shift+4         the last talker's name to the typing box (/namelast)
     Control+Shift+5         a message about this program (/shareclient)
+    Control+Shift+6         key help: keys say what they do, Escape stops (/keyhelp)
     Alt+Shift+V             about whoever sent it (/aboutthis)
     Alt+Shift+F9            talk privately with whoever sent it (/privatethis)
     Alt+Shift+F11           pass it on to someone privately (/forwardthis name)
@@ -1294,6 +1304,11 @@ then Enter sends it. /phrase 2 or /phrase hi does the same. /phrase on its own
 says them, numbered, and /phrase remove 2 takes one away. They are kept in
 your settings.
 
+A phrase can have words that are filled in when it is put in the typing box:
+{name} is whoever sent the message you are on, or else whoever last spoke in
+the channel you are in; {channel} is the channel you are in; and {me} is your
+nickname. /phrase add thanks = thanks {name}! puts "thanks bob!".
+
 
 HEARING ANOTHER CHANNEL
 
@@ -1650,11 +1665,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-6.7-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-7.0-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-6.7-setup.exe
+    Get-FileHash SimpleIRC-7.0-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

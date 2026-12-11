@@ -8,7 +8,11 @@
   /phrase remove 2                       takes one away
 
 Alt+Shift+1 to Alt+Shift+9 put phrases 1 to 9 in the typing box. They are kept
-in the settings."""
+in the settings.
+
+Fill-in words (release 6.8): {name} becomes whoever sent the message you are on,
+or else whoever last spoke where you are; {channel} the channel you are in; and
+{me} your nickname. A word with nothing to put in is left as it is."""
 
 from __future__ import annotations
 
@@ -28,6 +32,20 @@ USAGE = (
 
 def described(number: int, name: str, text: str) -> str:
     return f"{number}, {name}: {text}" if name else f"{number}, {text}"
+
+
+def filled_in(frame: MainFrame, text: str) -> str:
+    """text with {name}, {channel} and {me} put in, where they are known."""
+    conn = frame.servers.active
+    words = {
+        "{name}": frame.review.who_here(),
+        "{channel}": conn.channel if conn is not None else "",
+        "{me}": conn.nick if conn is not None else "",
+    }
+    for word, value in words.items():
+        if value:
+            text = text.replace(word, value)
+    return text
 
 
 def find(phrases: tuple[tuple[str, str], ...], word: str) -> int | None:
@@ -96,7 +114,7 @@ def command(frame: MainFrame, argument: str) -> None:
             f"There is no phrase {first}. /phrase says them." if phrases else "You have no saved phrases yet."
         )
         return
-    text = phrases[index][1]
+    text = filled_in(frame, phrases[index][1])
     box = frame.input_box
     box.ChangeValue(text)
     box.SetInsertionPointEnd()

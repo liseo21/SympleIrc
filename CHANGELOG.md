@@ -4073,15 +4073,47 @@ You asked for a command and key that put a message about the program in the typi
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
 
+### Version 6.8: fill-in words in saved phrases
+
+You asked for all three ideas.
+
+- **{name}, {channel} and {me}** in a saved phrase are filled in when it is put in the typing box. {name} is whoever sent the message you are on, or else whoever last spoke there.
+
+**Your checklist**
+
+- [x] Type /phrase add thanks = thanks {name}!, go to someone's message, and press its Alt+Shift key: "thanks" and their name is in the typing box.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 6.9: key help
+
+- **Control+Shift+6**, or /keyhelp: each key you press says what it does instead of doing it, like NVDA's input help. Escape, or Control+Shift+6 again, turns it off.
+
+**Your checklist**
+
+- [x] Press Control+Shift+6, then a few keys such as F4 and Control+Shift+4: each says what it does, and nothing happens. Escape turns it off.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 7.0: what is new
+
+- **/whatsnew** says what is new in the version you have, from the release notes that come with the program.
+
+**Your checklist**
+
+- [x] Type /whatsnew: you hear what is new in 7.0.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 6.7, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 7.0, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 6.7 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 7.0 you have, braille included.
 
-## Quick reference for version 6.7
+## Quick reference for version 7.0
 
 ### Keys
 
@@ -4090,7 +4122,7 @@ You asked for a command and key that put a message about the program in the typi
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
-- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
+- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.

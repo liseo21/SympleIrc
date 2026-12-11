@@ -359,6 +359,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/bind ...", "Give a key a command, such as /bind F2 /join #python"),
     ("/unbind ...", "Put a key back as it came"),
     ("/help", "Say the help"),
+    ("/keyhelp", "Key help: each key says what it does instead of doing it, Escape stops"),
+    ("/whatsnew", "Say what is new in this version"),
     ("/update", "Check whether a new version is out"),
     ("/register", "Register your nickname with NickServ, or the server itself"),
     ("/verify ...", "Finish registering, with the code the server sent"),

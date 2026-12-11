@@ -42,6 +42,7 @@ from simple_irc.ui import (
     closeall_topwords_clear,
     countdown_moon_morse,
     fix_quote_active,
+    key_help_news,
     lag_calc_dice,
     last_said,
     letters_comings,
@@ -382,6 +383,9 @@ HELP = (
     "Control Shift 4, or slash namelast, puts the name of whoever last spoke here in the typing box. "
     "Control Shift 5, or slash shareclient, puts a message about this program and where to get it "
     "in the typing box. "
+    "Control Shift 6, or slash keyhelp, makes each key say what it does instead of doing it; "
+    "Escape stops. Slash whatsnew says what is new in this version. "
+    "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
@@ -562,6 +566,8 @@ COMMANDS = (
     "mentioned",  # release 3.72
     "namelast",  # release 6.5
     "shareclient",  # release 6.7
+    "keyhelp",  # release 6.9
+    "whatsnew",  # release 7.0
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
     "readall",  # release 3.78
@@ -1554,6 +1560,10 @@ class TypedCommands:
             frame.review.name_last()
         elif command == "mentioned":
             mentioned_away_uptime.mentioned(frame)
+        elif command == "keyhelp":
+            key_help_news.toggle(frame)
+        elif command == "whatsnew":
+            key_help_news.say_whats_new(frame)
         elif command == "shareclient":
             mentioned_away_uptime.share_client(frame)
         elif command == "awaylist":

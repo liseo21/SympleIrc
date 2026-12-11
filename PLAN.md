@@ -1214,6 +1214,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 6.8 to 7.0: fill-in words in phrases, key help, and /whatsnew
+
+**Done**, 11 December 2026, as one release (7.0), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 6.8: {name}, {channel} and {me} in saved phrases are filled in.
+- 6.9: Control+Shift+6 (/keyhelp): keys say what they do instead of doing it, until Escape.
+- 7.0: /whatsnew says what is new in the version you have.
+
+**Your checklists:** in the CHANGELOG, versions 6.8 to 7.0.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

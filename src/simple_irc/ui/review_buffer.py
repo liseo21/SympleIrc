@@ -220,6 +220,11 @@ class ReviewBuffer:
         through every line the client printed. Alt+Shift+Left and Right step through
         just the messages from other people (release 3.75: they were Control+Left and
         Right, which now always jump by word, as in any text box)."""
+        if self.frame.key_help:  # release 6.9: say what the key does instead
+            from simple_irc.ui import key_help_news
+
+            if key_help_news.on_key(self.frame, event):
+                return
         settings = self.frame.settings
         code = event.GetKeyCode()
         control, alt, shift = event.ControlDown(), event.AltDown(), event.ShiftDown()
@@ -673,6 +678,18 @@ class ReviewBuffer:
         box.WriteText(who)
         box.SetFocus()
         self.speak_now(f"{who} put in the typing box.")
+
+    def who_here(self) -> str:
+        """Whoever sent the message you are on, or else whoever last spoke in the
+        channel you are in; "" if no one (for phrases' {name}, release 6.8)."""
+        place = self.reading_place()
+        if place is not None and self.history_who[place]:
+            return self.history_who[place]
+        conn = self.frame.servers.active
+        if conn is None or not conn.channel:
+            return ""
+        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        return next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
 
     def name_last(self) -> None:
         """Control+Shift+4, or /namelast: the name of whoever last spoke in the channel you

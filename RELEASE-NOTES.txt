@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 7.0
+
+- Saved phrases can have {name}, {channel} and {me} in them, filled in when
+  the phrase is put in the typing box.
+- Control+Shift+6, or /keyhelp: key help. Each key says what it does
+  instead of doing it, until Escape.
+- /whatsnew says what is new in the version you have.
+
 NEW IN 6.7
 
 - Control+Shift+5, or /shareclient, puts a message about this program, with

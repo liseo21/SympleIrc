@@ -1134,6 +1134,14 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 5.2: the typing click in every channel
+
+**Done**, 11 December 2026, and confirmed by you with NVDA. You asked for a choice of the typing click for the channel in front only, or for every channel. A Speech tab choice (Alt+3), off at first, adds every channel, with the channel's name.
+
+**Your checklist:** in the CHANGELOG, version 5.2.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

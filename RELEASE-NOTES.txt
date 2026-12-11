@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 5.2
+
+- A Speech tab choice, off at first: the typing click for every channel you
+  are in, not only the one in front, with the channel's name.
+
 NEW IN 5.1
 
 Fixes from a check of versions 4.69 to 5.0:

@@ -177,6 +177,11 @@ class SettingsDialog(wx.Dialog):
             "When someone starts typing to me or in the channel I am in, just a click and their name (&1)",
             settings.typing_click,
         )
+        self.typing_everywhere_box = self.check(  # release 5.2
+            page,
+            "The typing click for every channel I am in, not only the one in front, with its name (&3)",
+            settings.typing_everywhere,
+        )
         self.note_on_join_box = self.check(  # release 4.98
             page, "Say my note about someone when they join a channel I am in (&2)", settings.note_on_join
         )
@@ -268,6 +273,7 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_own_box,
                 self.hear_typing_box,
                 self.typing_click_box,
+                self.typing_everywhere_box,
                 self.note_on_join_box,
                 self.reply_mentions_box,
                 self.account_notices_box,
@@ -1312,6 +1318,7 @@ class SettingsDialog(wx.Dialog):
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             typing_click=self.typing_click_box.GetValue(),
+            typing_everywhere=self.typing_everywhere_box.GetValue(),
             note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),

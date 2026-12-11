@@ -115,6 +115,7 @@ class Settings:
     person_voices: tuple[tuple[str, str, str], ...] = ()
     note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
     typing_click: bool = False  # someone typing: a click and their name (release 5.0)
+    typing_everywhere: bool = False  # ...in every channel you are in, not only the one in front (5.2)
     away_said: str = ""
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0

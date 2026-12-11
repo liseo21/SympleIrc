@@ -1052,13 +1052,12 @@ class EventHandler:
                 people[irc_lower(nick)] = (time.monotonic(), nick)
                 fresh = time.monotonic() - before < TYPING_FRESH
                 here = conn.frame.active is conn and irc_lower(conn.channel or "") == irc_lower(target)
-                if (
-                    not fresh
-                    and here
-                    and conn.frame.settings.typing_click
-                    and self.typing_heard(target, nick)
-                ):
-                    conn.frame.typing_click(conn, target, nick)  # release 5.0
+                settings = conn.frame.settings
+                if not fresh and settings.typing_click and self.typing_heard(target, nick):
+                    if here:
+                        conn.frame.typing_click(conn, target, nick)  # release 5.0
+                    elif settings.typing_everywhere:  # another channel: its name too (release 5.2)
+                        conn.frame.typing_click(conn, target, f"{nick}, {target}")
             else:
                 people.pop(irc_lower(nick), None)
             return

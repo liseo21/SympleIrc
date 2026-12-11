@@ -85,6 +85,9 @@ class ReviewBuffer:
         self.review_pos: int | None = None
         self.to_who = ""  # whose answers Control+F1 and F3 follow (release 4.79)
         self.to_place: int | None = None  # where they last landed
+        # /betweenback and /betweennext (release 5.5): the two people, and where they last landed.
+        self.between_pair: tuple[str, str] = ("", "")
+        self.between_place: int | None = None
         self._chat_pos: int | None = None  # chat_pos, below
         self.arrived = 0  # chat messages that came while you were reading back (release 4.43)
         self.saved_places: dict[tuple[str, str], int | None] = {}  # each channel's place (4.44)
@@ -733,6 +736,62 @@ class ReviewBuffer:
         self.chat_pos = place
         self.last_step = "chat"
         self.speak_now(self.history[place])
+
+    def step_between(self, direction: int) -> None:
+        """Control+Shift+1 and 2, or /betweenback and /betweennext: on a message such as
+        "erin: carol: yes", step through only erin's and carol's messages in that place,
+        the one before (-1) or after (+1) (release 5.5). On a message this found, it
+        keeps following the same two."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        if place == self.between_place and all(self.between_pair):
+            pair = self.between_pair
+        else:
+            who = self.history_who[place]
+            match = LEADING_NAME.match(self.body_of(place))
+            if not who or not match or irc_lower(match.group(1)) == irc_lower(who):
+                self.speak_now(
+                    "Go to a message that starts with the name of whoever it is to, such as bob: yes."
+                )
+                return
+            pair = (who, match.group(1))
+        names = {irc_lower(pair[0]), irc_lower(pair[1])}
+        where = self.history_where[place]
+        shown = [
+            spot
+            for spot in self.in_view_places()
+            if irc_lower(self.history_who[spot]) in names and self.same_where(spot, where)
+        ]
+        self.step_among(
+            shown, direction, "Nothing between them yet.", f"message between {pair[0]} and {pair[1]}"
+        )
+        self.between_pair, self.between_place = pair, self.chat_pos
+
+    def link_this(self, number: int = 1) -> None:
+        """Control+Shift+3, or /linkthis: put the link in the message you are on in the
+        typing box, where the cursor is; /linkthis 2 its second link (release 5.7)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        urls = find_links(self.history[place])
+        if not urls:
+            self.speak_now("That message has no link.")
+            return
+        if not 1 <= number <= len(urls):
+            self.speak_now(f"That message has only {len(urls)} link{'s' if len(urls) != 1 else ''}.")
+            return
+        box = self.frame.input_box
+        box.WriteText(urls[number - 1])
+        box.SetFocus()
+        more = (
+            f" It has {len(urls)} links; /linkthis 2 puts the second."
+            if number == 1 and len(urls) > 1
+            else ""
+        )
+        self.speak_now(f"Link put in the typing box.{more}")
 
     def step_speaker(self, direction: int) -> None:
         """Alt+Shift+F7 and F8, or /speakerback and /speakernext: past the messages in a

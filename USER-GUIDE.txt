@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 5.4: USER GUIDE
+SIMPLE IRC CLIENT 5.7: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-5.4-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-5.7-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -299,8 +299,13 @@ and Right reached), or the newest if you have not stepped back:
 - Control+Shift+F11, or /answeredby, goes the other way: to the next message
   that starts with the name of whoever sent this one, such as "erin: carol:
   yes" after carol's question.
+- Control+Shift+1 and 2, or /betweenback and /betweennext: on a message such
+  as "erin: carol: yes", step through only erin's and carol's messages in
+  that channel, skipping everyone else, to follow their conversation.
 - Alt+Shift+U, or /openthis, opens its link in your browser, with the same
   checks as Control+L. If it has more than one, /openthis 2 opens the second.
+- Control+Shift+3, or /linkthis, puts its link in the typing box, where the
+  cursor is, to share or talk about; /linkthis 2 puts its second link.
 - Alt+Shift+V, or /aboutthis, tells you about whoever sent it: whether they
   are still in the channel, and how many of the kept messages are theirs;
   then your note about them and their own voice, if they have them. It
@@ -395,6 +400,11 @@ can have its own typing.wav, or /sound typing off keeps only the name.
 "The typing click for every channel I am in, not only the one in front, with
 its name" (Speech tab, Alt+3), off at first, also clicks for your other
 channels, saying "bob, #python". It needs the click choice (Alt+1) ticked.
+
+"Say #python wakes up when a channel talks after 10 minutes of quiet"
+(Speech tab, Alt+4), off at first: the first message after a quiet spell in
+a channel comes with "#python wakes up." Your own messages count as talking,
+but never wake it.
 
 Alt+Shift+F, or /faster, makes the program's own Windows voice a step
 faster, and Alt+Shift+S, or /slower, a step slower; the speed is kept, as
@@ -752,7 +762,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-5.4-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-5.7-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -865,7 +875,10 @@ HEARING MESSAGES AGAIN
     Shift+F9                their name where you are typing (/namethis)
     Shift+F4                the message it answers (/answered)
     Control+Shift+F11       the next message answering it (/answeredby)
+    Control+Shift+1, 2      back or on through two people's conversation
+                            (/betweenback, /betweennext)
     Alt+Shift+U             open its link (/openthis)
+    Control+Shift+3         its link to the typing box (/linkthis)
     Alt+Shift+V             about whoever sent it (/aboutthis)
     Alt+Shift+F9            talk privately with whoever sent it (/privatethis)
     Alt+Shift+F11           pass it on to someone privately (/forwardthis name)
@@ -1605,11 +1618,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-5.4-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-5.7-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-5.4-setup.exe
+    Get-FileHash SimpleIRC-5.7-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

@@ -169,6 +169,9 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Shift+F1", "/talkers", ""),  # release 4.88
     ("Shift+F12", "/notethis", ""),  # release 4.93
     ("Ctrl+Shift+F11", "/answeredby", ""),  # release 4.95, beside Shift+F4's /answered
+    ("Ctrl+Shift+1", "/betweenback", ""),  # release 5.5
+    ("Ctrl+Shift+2", "/betweennext", ""),
+    ("Ctrl+Shift+3", "/linkthis", ""),  # release 5.7
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

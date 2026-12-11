@@ -375,6 +375,8 @@ HELP = (
     "Shift F12, or slash notethis, says the note for whoever sent the message you are on; "
     "slash notethis and words saves one. "
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
+    "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
+    "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
@@ -514,6 +516,9 @@ COMMANDS = (
     "personsound",  # release 3.41
     "last",  # release 3.43
     "lastgo",  # release 5.3
+    "betweenback",  # release 5.5
+    "betweennext",
+    "linkthis",  # release 5.7
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
@@ -1460,6 +1465,14 @@ class TypedCommands:
             last_said.command(frame, argument)
         elif command == "lastgo":
             frame.review.last_go(argument)
+        elif command in ("betweenback", "betweennext"):
+            frame.review.step_between(-1 if command == "betweenback" else 1)
+        elif command == "linkthis":
+            word = argument.strip()
+            if word and not word.isdigit():
+                frame.review.speak_now("Usage: /linkthis, or /linkthis and which link, such as 2.")
+            else:
+                frame.review.link_this(int(word) if word else 1)
         elif command == "hidewords":
             self.hide_words(argument)
         elif command == "channelnote":

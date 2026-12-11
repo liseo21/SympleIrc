@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 5.7
+
+- Control+Shift+1 and 2, or /betweenback and /betweennext, follow two
+  people's conversation, on a message such as "erin: carol: yes".
+- A Speech tab choice, off at first: "#python wakes up" when a channel talks
+  after 10 minutes of quiet.
+- Control+Shift+3, or /linkthis, puts the link in the message you are on in
+  the typing box.
+
 NEW IN 5.4
 
 - /lastgo bob goes to where bob last spoke, with your reading place on that

@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 IGNORABLE = frozenset({"PRIVMSG", "NOTICE", "INVITE", "TAGMSG", "REDACT"})
 HISTORY_BATCHES = ("chathistory", "draft/chathistory")
 TYPING_TAGS = ("+typing", "+draft/typing")
+WAKE = 600  # seconds of quiet in a channel before "#python wakes up" (release 5.6)
 BOT_TAGS = ("bot", "draft/bot")  # the server marks a bot's messages (release 3.19)
 CONTEXT_TAGS = ("+draft/channel-context", "+channel-context")  # release 3.20
 NICKS_KEPT = 20  # nicknames kept for each person, for /nicks (release 3.71)
@@ -806,6 +807,18 @@ class EventHandler:
 
     # ---- messages ---------------------------------------------------------------
 
+    def wake_up(self, channel: str, quietly: bool) -> None:
+        """A message in channel: after WAKE seconds or more of quiet there, say "#python
+        wakes up" first, if you chose that (release 5.6). Your own messages, and hidden
+        ones, count as the channel talking but say nothing."""
+        conn = self.conn
+        now = time.monotonic()
+        before = conn.heard_at.get(irc_lower(channel))
+        conn.heard_at[irc_lower(channel)] = now
+        if quietly or before is None or now - before < WAKE or not conn.frame.settings.channel_wakes:
+            return
+        conn.add_message(f"{channel} wakes up.", speak=True, skippable=True, place=channel)
+
     def say_person_note(self, nick: str) -> None:
         """Your /personnote for someone, said the first time they talk after the program
         starts (release 4.93)."""
@@ -898,6 +911,8 @@ class EventHandler:
             elif not conn.replaying:
                 conn.private_count += 1  # /uptime (release 3.74)
         waited = place and not conn.replaying and not self.is_me(nick) and irc_lower(nick) in conn.waiting_for
+        if channel and not conn.replaying:
+            self.wake_up(target, hidden or self.is_me(nick))
         conn.add_message(
             line,
             hidden=hidden,

@@ -1154,6 +1154,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 5.5 to 5.7: two people's conversation, a channel waking up, and the link to the typing box
+
+**Done**, 11 December 2026, as one release (5.7), and confirmed by you with NVDA. You asked for all three ideas. Control+Alt keys were planned, but the program keeps them for NVDA, so Control+Shift+1, 2 and 3 are used.
+
+**What you get:**
+- 5.5: Control+Shift+1 and 2 (/betweenback, /betweennext) follow two people's conversation.
+- 5.6: a Speech tab choice (Alt+4), off at first: "#python wakes up" after 10 minutes of quiet.
+- 5.7: Control+Shift+3 (/linkthis) puts a message's link in the typing box.
+
+**Your checklists:** in the CHANGELOG, versions 5.5 to 5.7.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

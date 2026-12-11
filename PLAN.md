@@ -1024,6 +1024,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.78 to 4.80: where conversations start, answers to someone, and long quiets
+
+**Done**, 11 December 2026, as one release (4.80), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.78: Alt+F11 and F12 (/gapback, /gapnext) step through messages after 10 minutes of quiet.
+- 4.79: Control+F1 and F3 (/toback, /tonext) step through messages to whoever sent the one you are on.
+- 4.80: the reading keys say a quiet of 10 minutes or more (Keys tab, Alt+3, off at first).
+
+**Your checklists:** in the CHANGELOG, versions 4.78 to 4.80.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

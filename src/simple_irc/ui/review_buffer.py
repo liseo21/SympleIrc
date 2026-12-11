@@ -24,6 +24,7 @@ MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
 SHORT = 3  # messages this long or shorter, such as "ok" and "lol", can be skipped (release 4.56)
 JUMP = 10  # how many messages Shift+F5 and F6 move (release 4.72)
 LONG = 200  # messages longer than this are found by Alt+F7 and F8 (release 4.77)
+GAP = 600  # seconds of quiet in a place before a message starts a new conversation (release 4.78)
 # "* bob waves", at the start or after where it was (release 4.76).
 ACTION = re.compile(r"(^|, )\* (?=\S)")
 # "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
@@ -47,6 +48,18 @@ def short_ago(when: datetime, now: datetime) -> str:
     return f"{days} day{'s' if days != 1 else ''} ago"
 
 
+def quiet_for(seconds: float) -> str:
+    """How long a quiet spell was, the short way (release 4.80): "25 minutes", "2 hours"."""
+    minutes = int(seconds) // 60
+    if minutes < 60:
+        return f"{minutes} minute{'s' if minutes != 1 else ''}"
+    hours = minutes // 60
+    if hours < 24:
+        return f"{hours} hour{'s' if hours != 1 else ''}"
+    days = hours // 24
+    return f"{days} day{'s' if days != 1 else ''}"
+
+
 class ReviewBuffer:
     """Everything the window printed, and your reading places in it."""
 
@@ -64,6 +77,8 @@ class ReviewBuffer:
         # Your reading places. None means "past the newest line", which is
         # where you are until you start stepping back.
         self.review_pos: int | None = None
+        self.to_who = ""  # whose answers Control+F1 and F3 follow (release 4.79)
+        self.to_place: int | None = None  # where they last landed
         self._chat_pos: int | None = None  # chat_pos, below
         self.arrived = 0  # chat messages that came while you were reading back (release 4.43)
         self.saved_places: dict[tuple[str, str], int | None] = {}  # each channel's place (4.44)
@@ -266,13 +281,18 @@ class ReviewBuffer:
         elif new_position >= len(items):
             new_position = None
             self.speak_now("End of messages." + (self.came_while() if which == "chat" else ""))
-        elif which == "chat" and (self.frame.settings.say_ago or self.frame.settings.say_number):
+        elif which == "chat" and (
+            self.frame.settings.say_ago or self.frame.settings.say_number or self.frame.settings.say_gap
+        ):
             extra = []
+            quiet = self.gap_before(new_position) if self.frame.settings.say_gap else None
+            if quiet is not None and quiet >= GAP:  # release 4.80
+                extra.append(f"After {quiet_for(quiet)} of quiet")
             if self.frame.settings.say_ago:  # release 4.51
                 extra.append(short_ago(self.history_times[new_position], datetime.now()))
             if self.frame.settings.say_number:  # release 4.68
                 extra.append(f"{shown.index(new_position) + 1} of {len(shown)}")
-            self.speak_now(f"{items[new_position]}. {'. '.join(extra)}.")
+            self.speak_now(f"{items[new_position]}. {'. '.join(extra)}." if extra else items[new_position])
         else:
             self.speak_now(items[new_position])
 
@@ -490,6 +510,55 @@ class ReviewBuffer:
         the one you are on that is longer than LONG letters (release 4.77)."""
         shown = [place for place in self.in_view_places() if len(self.body_of(place)) > LONG]
         self.step_among(shown, direction, "No long messages yet.", "long message")
+
+    def gap_before(self, place: int) -> float | None:
+        """Seconds since the message before this one in the same place, or None if it
+        is the first there (releases 4.78 and 4.80)."""
+        where = self.history_where[place]
+        key = (where[0], irc_lower(where[1])) if where else None
+        for earlier in range(place - 1, -1, -1):
+            other = self.history_where[earlier]
+            if (other[0], irc_lower(other[1])) == key if other else key is None:
+                return (self.history_times[place] - self.history_times[earlier]).total_seconds()
+        return None
+
+    def step_gap(self, direction: int) -> None:
+        """Alt+F11 and F12, or /gapback and /gapnext: the message before (-1) or after (+1)
+        the one you are on that came after GAP seconds or more of quiet in its place,
+        where a new conversation often starts (release 4.78)."""
+        shown = []
+        for place in self.in_view_places():
+            quiet = self.gap_before(place)
+            if quiet is not None and quiet >= GAP:
+                shown.append(place)
+        self.step_among(shown, direction, "No quiet spells yet.", "message after a quiet spell")
+
+    def step_to(self, direction: int) -> None:
+        """Control+F1 and F3, or /toback and /tonext: the message before (-1) or after (+1)
+        the one you are on that starts with the name of whoever sent the one you are on,
+        such as "bob: yes", to follow what people said back to them (release 4.79)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        # On a message this found, keep following the same person.
+        name = self.to_who if self.to_who and place == self.to_place else self.history_who[place]
+        who = irc_lower(name)
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        shown = []
+        for spot in self.in_view_places():
+            body = irc_lower(self.body_of(spot))
+            if body.startswith(who) and body[len(who) : len(who) + 1] in (":", ","):
+                shown.append(spot)
+        self.step_among(
+            shown,
+            direction,
+            f"No messages to {name} yet.",
+            f"message to {name}",
+        )
+        self.to_who, self.to_place = name, self.chat_pos
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

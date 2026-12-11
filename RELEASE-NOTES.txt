@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.80
+
+- Alt+F11 and F12, or /gapback and /gapnext, step through messages that
+  came after 10 minutes or more of quiet, where conversations start.
+- Control+F1 and Control+F3, or /toback and /tonext, step through messages
+  to whoever sent the one you are on, such as "bob: yes".
+- A Keys tab choice, off at first: the reading keys say a quiet of 10
+  minutes or more before a message.
+
 NEW IN 4.77
 
 - Alt+F1 and F2, or /mineback and /minenext, step through the messages you

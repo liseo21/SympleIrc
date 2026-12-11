@@ -149,9 +149,9 @@ class KeyWindowTests(WindowTestCase):
         self.assertTrue(self.speaker.spoken[-1].startswith("Commands:"))
 
     def test_bind_a_script_alias(self):
-        self.typed("/bind Ctrl+F3 /hi")
-        self.assertEqual(self.speaker.spoken[-1], "Control+F3 now does /hi.")
-        self.press("Ctrl+F3")
+        self.typed("/bind Ctrl+F9 /hi")
+        self.assertEqual(self.speaker.spoken[-1], "Control+F9 now does /hi.")
+        self.press("Ctrl+F9")
         self.assertIn("script alias works", self.lines()[-1])
 
     def test_bind_refuses(self):

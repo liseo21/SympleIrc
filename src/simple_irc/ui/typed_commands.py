@@ -354,6 +354,10 @@ HELP = (
     "Alt F1 and F2, or slash mineback and slash minenext, step through your own messages. "
     "Alt F5 and F6, or slash actionback and slash actionnext, step through actions. "
     "Alt F7 and F8, or slash longback and slash longnext, step through long messages. "
+    "Alt F11 and F12, or slash gapback and slash gapnext, step through messages after 10 minutes of quiet. "
+    "Control F1 and F3, or slash toback and slash tonext, step through messages to whoever sent "
+    "the one you are on. "
+    "The reading keys can say a long quiet before a message. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -578,6 +582,10 @@ COMMANDS = (
     "actionnext",
     "longback",  # release 4.77
     "longnext",
+    "gapback",  # release 4.78
+    "gapnext",
+    "toback",  # release 4.79
+    "tonext",
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -1578,6 +1586,10 @@ class TypedCommands:
             frame.review.step_action(1 if command == "actionnext" else -1)
         elif command in ("longback", "longnext"):
             frame.review.step_long(1 if command == "longnext" else -1)
+        elif command in ("gapback", "gapnext"):
+            frame.review.step_gap(1 if command == "gapnext" else -1)
+        elif command in ("toback", "tonext"):
+            frame.review.step_to(1 if command == "tonext" else -1)
         elif command in ("opback", "opnext"):
             frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):

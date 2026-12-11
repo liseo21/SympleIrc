@@ -466,6 +466,9 @@ class SettingsDialog(wx.Dialog):
         self.skip_hushed_box = self.check(  # release 4.69
             page, "The reading keys skip people I hushed with /hush (&q)", settings.skip_hushed
         )
+        self.say_gap_box = self.check(  # release 4.80
+            page, "The reading keys say a quiet of 10 minutes or more before a message (&3)", settings.say_gap
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -533,6 +536,7 @@ class SettingsDialog(wx.Dialog):
                 self.jump_first_box,
                 self.say_number_box,
                 self.skip_hushed_box,
+                self.say_gap_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -902,6 +906,7 @@ class SettingsDialog(wx.Dialog):
             self.jump_first_box,
             self.say_number_box,
             self.skip_hushed_box,
+            self.say_gap_box,
         ):
             box.Enable(self.review_box.GetValue())
 
@@ -1229,6 +1234,7 @@ class SettingsDialog(wx.Dialog):
             skip_hushed=self.skip_hushed_box.GetValue(),
             ask_big=self.ask_big_box.GetValue(),
             ask_repeat=self.ask_repeat_box.GetValue(),
+            say_gap=self.say_gap_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

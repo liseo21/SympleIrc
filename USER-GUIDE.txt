@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.77: USER GUIDE
+SIMPLE IRC CLIENT 4.80: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.77-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.80-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -247,6 +247,15 @@ Alt+F1 and F2, or /mineback and /minenext, step through the messages you
 sent, to check how you worded something. Your own messages are kept among
 all the printed lines, so Control+Up and Down go on from there.
 
+Alt+F11 and F12, or /gapback and /gapnext, step through the messages that
+came after 10 minutes or more of quiet in their channel or conversation,
+where a new conversation often starts.
+
+Control+F1 and Control+F3, or /toback and /tonext, step through the
+messages that start with the name of whoever sent the message you are on,
+such as "bob: yes", to follow what people said back to them. They keep
+following that person as you go.
+
 Control+Shift+F3, or /sincemine, goes to the first message after the last
 thing you said in the channel or conversation you are in: "3 since you last
 spoke. bob: I agree". Alt+Shift+Right then reads on.
@@ -328,6 +337,8 @@ Three more Keys tab choices for the reading keys, all off at first:
   both are said.
 - "The reading keys skip people I hushed with /hush" (Alt+Q): their
   messages are passed over, as well as not being spoken when they come.
+- "The reading keys say a quiet of 10 minutes or more before a message"
+  (Alt+3): you hear "dave: anyone around?. After 39 minutes of quiet."
 
 Favourite channels: /pin makes the channel or conversation you are in a
 favourite, /unpin stops, and /pinned lists them. Alt+Shift+P, or
@@ -684,7 +695,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.77-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.80-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -759,6 +770,8 @@ HEARING MESSAGES AGAIN
     Alt+F1, F2              your own messages (/mineback, /minenext)
     Alt+F5, F6              actions, such as * bob waves (/actionback, /actionnext)
     Alt+F7, F8              long messages (/longback, /longnext)
+    Alt+F11, F12            messages after 10 minutes of quiet (/gapback, /gapnext)
+    Control+F1, F3          messages to whoever sent this one (/toback, /tonext)
     Alt+Shift+F5, F6        step through questions (/questionback, /questionnext)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
@@ -1486,11 +1499,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.77-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.80-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.77-setup.exe
+    Get-FileHash SimpleIRC-4.80-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

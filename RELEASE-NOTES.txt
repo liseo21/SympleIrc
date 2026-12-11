@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.74
+
+- Shift+F5 and F6, or /tenback and /tennext, move 10 messages back or on.
+- Shift+F7 and F8, or /firstback and /firstnext, step through the first
+  thing each person has said, such as a newcomer's hello.
+- A Keys tab choice, off at first: ask before sending the same message
+  twice in a row.
+
 NEW IN 4.71
 
 - /ago at 14:00, or /ago at 3pm, goes to the first message from that time.

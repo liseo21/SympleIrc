@@ -349,12 +349,15 @@ HELP = (
     "Control Shift F1 and F2, or slash friendback and slash friendnext, step through friends' messages. "
     "Control Shift F3, or slash sincemine, goes to the first message since you last spoke here. "
     "Control Shift F4 and F5, or slash opback and slash opnext, step through operators' messages. "
+    "Shift F5 and F6, or slash tenback and slash tennext, move 10 messages back or on. "
+    "Shift F7 and F8, or slash firstback and slash firstnext, step through each person's first message. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
     "and Shift Enter can send what you typed as an action, as slash me does. "
     "The reading keys can skip people you hushed, "
-    "and you can be asked before sending in a channel of more than 500 people. "
+    "and you can be asked before sending in a channel of more than 500 people, "
+    "or before sending the same message twice in a row. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
@@ -562,6 +565,10 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "tenback",  # release 4.72
+    "tennext",
+    "firstback",  # release 4.73
+    "firstnext",
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -597,6 +604,7 @@ class TypedCommands:
         self.slash_warned = ""  # the text you were just asked about (release 4.49)
         self.split_warned = ""  # the long message you were just asked about (release 4.60)
         self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
+        self.repeat_warned = ""  # the repeated message you were just asked about (release 4.74)
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -620,6 +628,8 @@ class TypedCommands:
             return  # kept in the typing box: Enter again sends it (release 4.60)
         if self.big_asked(text):
             return  # kept in the typing box: Enter again sends it (release 4.71)
+        if self.repeat_asked(text):
+            return  # kept in the typing box: Enter again sends it (release 4.74)
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -718,6 +728,19 @@ class TypedCommands:
             return False
         self.slash_warned = text
         self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
+        return True
+
+    def repeat_asked(self, text: str) -> bool:
+        """The same message you just sent in the same place, if you chose to be asked
+        (release 4.74): say so, and keep it in the typing box. Enter again sends it."""
+        warned, self.repeat_warned = self.repeat_warned, ""
+        conn = self.frame.servers.active
+        if not self.frame.settings.ask_repeat or text == warned or conn is None or not conn.channel:
+            return False
+        if text.startswith("/") or conn.last_sent.get(irc_lower(conn.channel)) != text:
+            return False
+        self.repeat_warned = text
+        self.say("You just sent that. Press Enter again to send it again.")
         return True
 
     def big_asked(self, text: str) -> bool:
@@ -1536,6 +1559,10 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command in ("tenback", "tennext"):
+            frame.review.step_ten(1 if command == "tennext" else -1)
+        elif command in ("firstback", "firstnext"):
+            frame.review.step_first(1 if command == "firstnext" else -1)
         elif command in ("opback", "opnext"):
             frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):

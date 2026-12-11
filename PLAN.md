@@ -997,6 +997,20 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.72 to 4.74: ten at a time, first messages, and ask before repeating
+
+**Done**, 11 December 2026, as one release (4.74), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.72: Shift+F5 and F6 (/tenback, /tennext) move 10 messages back or on.
+- 4.73: Shift+F7 and F8 (/firstback, /firstnext) step through each person's first message.
+- 4.74: ask before sending the same message twice in a row (Keys tab, Alt+2, off at first). The Keys tab has
+  no free letters left, so this one uses a digit.
+
+**Your checklists:** in the CHANGELOG, versions 4.72 to 4.74.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -513,6 +513,9 @@ class SettingsDialog(wx.Dialog):
         self.ask_big_box = self.check(  # release 4.71
             page, "Ask before sending in a channel of more than 500 people (si&ze)", settings.ask_big
         )
+        self.ask_repeat_box = self.check(  # release 4.74
+            page, "Ask before sending the same message twice in a row (&2)", settings.ask_repeat
+        )
         self.lay_out(
             page,
             [
@@ -542,6 +545,7 @@ class SettingsDialog(wx.Dialog):
                 self.ask_split_box,
                 self.shift_enter_box,
                 self.ask_big_box,
+                self.ask_repeat_box,
             ],
         )
 
@@ -1224,6 +1228,7 @@ class SettingsDialog(wx.Dialog):
             shift_enter_action=self.shift_enter_box.GetValue(),
             skip_hushed=self.skip_hushed_box.GetValue(),
             ask_big=self.ask_big_box.GetValue(),
+            ask_repeat=self.ask_repeat_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

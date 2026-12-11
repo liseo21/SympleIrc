@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
 SHORT = 3  # messages this long or shorter, such as "ok" and "lol", can be skipped (release 4.56)
+JUMP = 10  # how many messages Shift+F5 and F6 move (release 4.72)
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
 MAX_READ_ON = 100  # messages Alt+Shift+G reads at most, the newest ones
@@ -404,6 +405,42 @@ class ReviewBuffer:
         self.last_step = "chat"
         count = len(after)
         self.speak_now(f"{count} since you last spoke. {self.history[after[0]]}")
+
+    def step_ten(self, direction: int) -> None:
+        """Shift+F5 and F6, or /tenback and /tennext: 10 messages back (-1) or on (+1)
+        from your reading place (release 4.72)."""
+        shown = self.in_view_places()
+        if not shown:
+            self.speak_now("Nothing here yet.")
+            return
+        position = self.chat_pos
+        index = shown.index(position) if position in shown else len(shown)
+        target = index + direction * JUMP
+        if direction > 0 and index >= len(shown):
+            self.speak_now("End of messages." + self.came_while())
+            return
+        self.jumping()
+        self.last_step = "chat"
+        if target >= len(shown):
+            self.chat_pos = None
+            self.speak_now("End of messages." + self.came_while())
+            return
+        target = max(0, target)
+        self.chat_pos = shown[target]
+        self.speak_now(("Oldest. " if target == 0 else "") + self.history[shown[target]])
+
+    def step_first(self, direction: int) -> None:
+        """Shift+F7 and F8, or /firstback and /firstnext: the message before (-1) or after
+        (+1) the one you are on that is the first someone has said since the program
+        started, such as a newcomer's hello (release 4.73)."""
+        seen: set[str] = set()
+        shown = []
+        for place in self.in_view_places():
+            who = irc_lower(self.history_who[place])
+            if who and who not in seen:
+                seen.add(who)
+                shown.append(place)
+        self.step_among(shown, direction, "No messages yet.", "first message from someone")
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

@@ -100,6 +100,7 @@ class Settings:
     say_number: bool = False  # the reading keys say "12 of 40" after each message (release 4.68)
     skip_hushed: bool = False  # the reading keys pass over people you hushed (release 4.69)
     ask_big: bool = False  # ask before sending in a channel of more than BIG_CHANNEL people (4.71)
+    ask_repeat: bool = False  # ask before sending what you just sent in the same place (release 4.74)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

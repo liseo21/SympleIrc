@@ -6,13 +6,16 @@
   /awaylist    who in the channel you are in is marked away, on servers that
                say so (away-notify, or after the people list asked)
   /uptime      how long the program has been open, how long each server has
-               been connected, and how many messages have come in"""
+               been connected, and how many messages have come in
+  /shareclient Control+Shift+5: puts a message about this program, its version,
+               your nickname and where to get it, in the typing box (release 6.7)"""
 
 from __future__ import annotations
 
 import time
 from typing import TYPE_CHECKING
 
+from simple_irc.app_info import UPDATE_PAGE, VERSION
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui.reminders import how_long
 
@@ -38,6 +41,21 @@ def mentioned(frame: MainFrame) -> None:
     box.SetInsertionPointEnd()
     box.SetFocus()
     say(f"Answering {nick}.")
+
+
+def share_client(frame: MainFrame) -> None:
+    """/shareclient: a message about this program in the typing box, to send with
+    Enter or change first. "by" is your nickname on the server you are on."""
+    conn = frame.servers.active
+    nick = f" by {conn.nick}" if conn is not None and conn.nick else ""
+    box = frame.input_box
+    box.SetValue(
+        f"This client is the latest version of Simple IRC, version {VERSION}{nick}. "
+        f"It can be found at {UPDATE_PAGE}"
+    )
+    box.SetInsertionPointEnd()
+    box.SetFocus()
+    frame.review.speak_now("A message about this program is in the typing box. Enter sends it.")
 
 
 def away_list(frame: MainFrame) -> None:

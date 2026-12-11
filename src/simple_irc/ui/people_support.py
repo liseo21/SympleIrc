@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.settings.settings_store import place_note
 from simple_irc.ui.buffers_support import ALL
 from simple_irc.ui.names_dialog import spoken_name
 
@@ -110,6 +111,13 @@ class PeopleList:
             if where != self.where:
                 self.refresh(force=True)
 
+    def note_for(self, conn: ServerConnection | None, nick: str) -> str:
+        """ ", note: met at the meetup" after a name, if you chose that (release 6.6)."""
+        if conn is None or not self.frame.settings.people_notes:
+            return ""
+        note = place_note(self.frame.settings.person_notes, conn.profile.id, nick)
+        return f", note: {note}" if note else ""
+
     def refresh(self, force: bool = False) -> None:
         if not self.enabled:
             return
@@ -137,6 +145,7 @@ class PeopleList:
             spoken_name(name, marks)
             + (", away" if members and members.is_away(name.lstrip(marks)) else "")
             + (", bot" if bots and members and members.is_bot(name.lstrip(marks)) else "")
+            + self.note_for(found[0] if found else None, name.lstrip(marks))
             for name in names
         ]
         if names != self.names or shown != self.shown:

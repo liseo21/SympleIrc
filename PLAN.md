@@ -1193,6 +1193,27 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 6.4 to 6.6: /speak friends, the last talker's name, and notes in the people list
+
+**Done**, 11 December 2026, as part of release 6.7, and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 6.4: /speak friends speaks only your friends, and mentions, in one channel.
+- 6.5: Control+Shift+4 (/namelast) puts the last talker's name in the typing box.
+- 6.6: a Window tab choice (Alt+1), off at first: the people list says your notes.
+
+**Your checklists:** in the CHANGELOG, versions 6.4 to 6.6.
+
+---
+
+## Version 6.7: tell people about the program
+
+**Done**, 11 December 2026, and confirmed by you with NVDA. You asked for it while 6.4 to 6.6 were being built.
+
+**What you get:** Control+Shift+5 (/shareclient) puts a message about the program, by your nickname, with the link to the newest release, in the typing box.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

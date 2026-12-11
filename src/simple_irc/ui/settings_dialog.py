@@ -337,6 +337,9 @@ class SettingsDialog(wx.Dialog):
             "&Enter on a name in the people list talks privately with them, instead of typing the name",
             settings.people_enter_query,
         )
+        self.people_notes_box = self.check(  # release 6.6
+            page, "The people list says my note about someone after their name (&1)", settings.people_notes
+        )
         self.bouncers_box = self.check(
             page,
             "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
@@ -432,6 +435,7 @@ class SettingsDialog(wx.Dialog):
                 self.shown_only_box,
                 self.people_box,
                 self.people_enter_box,
+                self.people_notes_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -940,6 +944,7 @@ class SettingsDialog(wx.Dialog):
         # What Enter does in the people list only matters with the list on.
         self.people_enter_box.Enable(self.people_box.GetValue())
         self.op_menu_box.Enable(self.people_box.GetValue())
+        self.people_notes_box.Enable(self.people_box.GetValue())
 
     def on_toasts_toggle(self, event: wx.CommandEvent | None) -> None:
         # Showing the message only matters with notifications on.
@@ -1280,6 +1285,7 @@ class SettingsDialog(wx.Dialog):
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
+            people_notes=self.people_notes_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),

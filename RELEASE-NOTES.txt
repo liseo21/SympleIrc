@@ -27,6 +27,21 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 6.7
+
+- Control+Shift+5, or /shareclient, puts a message about this program, with
+  your nickname and the GitHub address of the newest release, in the typing
+  box, to send with Enter.
+
+NEW IN 6.6
+
+- /speak friends: in the channel you are in, only your friends and messages
+  that name you are spoken.
+- Control+Shift+4, or /namelast, puts the name of whoever last spoke in the
+  channel you are in in the typing box.
+- A Window tab choice, off at first: the people list says your note about
+  someone after their name.
+
 NEW IN 6.3
 
 - A Speech tab choice, off at first: say a channel's name only when it

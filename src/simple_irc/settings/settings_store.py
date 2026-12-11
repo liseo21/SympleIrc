@@ -115,6 +115,7 @@ class Settings:
     person_voices: tuple[tuple[str, str, str], ...] = ()
     note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
     typing_click: bool = False  # someone typing: a click and their name (release 5.0)
+    people_notes: bool = False  # the people list says your /personnote after a name (release 6.6)
     place_once: bool = False  # say a channel's name only when it changes (release 6.1)
     move_counts: bool = False  # moving to a place says how many new messages it has (release 5.9)
     tab_words: bool = False  # Tab finishes words people used in the channel (release 6.0)
@@ -300,7 +301,9 @@ MAX_AWAY_MESSAGE = 200  # the longest away message
 AWAY_SAID = "is now away: {reason}"  # what your channels see, after your name, when you go away (4.90)
 BACK_SAID = "is back"  # and when you come back
 BACK_STATS_SAID = "is back, has been {reason} for {time}"  # with back_stats (release 4.91)
-SPEECH_MODES = ("all", "mentions", "off")  # for /speak: "all" is the default, and is not saved
+# For /speak: "all" is the default, and is not saved. "friends" (release 6.4) is only typed:
+# Control+Shift+B, /speak next, goes through the first three, as before.
+SPEECH_MODES = ("all", "mentions", "off", "friends")
 NOISE_MODES = ("all", "recent", "none")  # for /channelnoise: "all" is the default, and is not saved
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server

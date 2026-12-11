@@ -25,7 +25,11 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
 
-SPOKEN = {"mentions": "only mentions are spoken", "off": "nothing is spoken"}
+SPOKEN = {
+    "mentions": "only mentions are spoken",
+    "off": "nothing is spoken",
+    "friends": "only friends and mentions are spoken",  # release 6.4
+}
 
 
 def is_pinned(frame: MainFrame, conn: ServerConnection, place: str) -> bool:

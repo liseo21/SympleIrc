@@ -674,6 +674,28 @@ class ReviewBuffer:
         box.SetFocus()
         self.speak_now(f"{who} put in the typing box.")
 
+    def name_last(self) -> None:
+        """Control+Shift+4, or /namelast: the name of whoever last spoke in the channel you
+        are in, to the typing box: "bob: " in an empty box, else just the name where the
+        cursor is (release 6.5)."""
+        conn = self.frame.servers.active
+        if conn is None or not conn.channel:
+            self.speak_now("Go to a channel or conversation first.")
+            return
+        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        who = next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
+        if not who:
+            self.speak_now(f"No one has spoken in {conn.channel} since the program started.")
+            return
+        box = self.frame.input_box
+        if box.GetValue().strip():
+            box.WriteText(who)
+        else:
+            box.SetValue(f"{who}: ")
+            box.SetInsertionPointEnd()
+        box.SetFocus()
+        self.speak_now(f"{who} put in the typing box.")
+
     def answered(self) -> None:
         """Shift+F4, or /answered: on a message starting with a name, such as "bob: yes",
         go to the last message from bob before it: the one it answers (release 4.85)."""

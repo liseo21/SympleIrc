@@ -172,6 +172,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+1", "/betweenback", ""),  # release 5.5
     ("Ctrl+Shift+2", "/betweennext", ""),
     ("Ctrl+Shift+3", "/linkthis", ""),  # release 5.7
+    ("Ctrl+Shift+4", "/namelast", ""),  # release 6.5
+    ("Ctrl+Shift+5", "/shareclient", ""),  # release 6.7
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

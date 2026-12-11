@@ -115,6 +115,12 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/whoami", "Say your nickname, server, away and channels"),
     ("/nicks ...", "Say the nicknames someone has used, such as bob"),
     ("/mentioned", "Start an answer to whoever last mentioned you here"),
+    ("/namelast", "Put the name of whoever last spoke here in the typing box, Control+Shift+4"),
+    (
+        "/shareclient",
+        "Put a message about this program and where to get it in the typing box, Control+Shift+5",
+    ),
+    ("/speak friends", "Speak only your friends, and mentions, in this channel"),
     ("/awaylist", "Say who in this channel is away"),
     ("/uptime", "Say how long the program and each server have been running"),
     ("/readall", "Mark every channel and conversation read"),

@@ -378,6 +378,10 @@ HELP = (
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
     "Slash myquestion says whether anyone answered the last question you asked here. "
+    "Slash speak friends speaks only your friends, and mentions, where you are. "
+    "Control Shift 4, or slash namelast, puts the name of whoever last spoke here in the typing box. "
+    "Control Shift 5, or slash shareclient, puts a message about this program and where to get it "
+    "in the typing box. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
@@ -556,6 +560,8 @@ COMMANDS = (
     "whoami",  # release 3.70
     "nicks",  # release 3.71
     "mentioned",  # release 3.72
+    "namelast",  # release 6.5
+    "shareclient",  # release 6.7
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
     "readall",  # release 3.78
@@ -1236,7 +1242,7 @@ class TypedCommands:
         /speak on its own says which it is, and /speak next goes on to the next."""
         choice = argument.strip().lower()
         if choice not in ("", "next", *SPEECH_MODES):
-            self.say("Usage: /speak all, /speak mentions, /speak off, or /speak next")
+            self.say("Usage: /speak all, /speak mentions, /speak friends, /speak off, or /speak next")
             return
         conn = self.frame.servers.active
         if conn is None:
@@ -1250,13 +1256,16 @@ class TypedCommands:
             "all": f"Everything in {place} is spoken.",
             "mentions": f"In {place}, only messages that mention you are spoken.",
             "off": f"Nothing in {place} is spoken.",
+            "friends": f"In {place}, only your friends and messages that mention you are spoken.",
         }
         if not choice:
-            self.say(what[conn.speech_mode(place)] + " Change it with /speak all, mentions or off.")
+            self.say(what[conn.speech_mode(place)] + " Change it with /speak all, mentions, friends or off.")
             return
-        if choice == "next":
-            current = SPEECH_MODES.index(conn.speech_mode(place))
-            choice = SPEECH_MODES[(current + 1) % len(SPEECH_MODES)]
+        if choice == "next":  # the first three, as before release 6.4; friends goes on to all
+            cycle = SPEECH_MODES[:3]
+            mode = conn.speech_mode(place)
+            current = cycle.index(mode) if mode in cycle else -1
+            choice = cycle[(current + 1) % len(cycle)]
         saved = self.frame.set_place_speech(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
@@ -1541,8 +1550,12 @@ class TypedCommands:
             busiest_whoami_nicks.whoami(frame)
         elif command == "nicks":
             busiest_whoami_nicks.nicks(frame, argument)
+        elif command == "namelast":
+            frame.review.name_last()
         elif command == "mentioned":
             mentioned_away_uptime.mentioned(frame)
+        elif command == "shareclient":
+            mentioned_away_uptime.share_client(frame)
         elif command == "awaylist":
             mentioned_away_uptime.away_list(frame)
         elif command == "uptime":

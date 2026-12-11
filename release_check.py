@@ -359,6 +359,8 @@ TYPED = [
     "/whoami",
     "/nicks bob",
     "/mentioned",
+    "/namelast",
+    "/shareclient",
     "/awaylist",
     "/uptime",
     "/readall",

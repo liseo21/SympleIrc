@@ -482,7 +482,9 @@ class ServerConnection:
             speak, sound, mention = False, None, False
         if place:
             mode = self.speech_mode(place)
-            if mode == "off" or (mode == "mentions" and not mention):
+            # "friends" (release 6.4): mentions, and messages from your friends list.
+            friend = mode == "friends" and bool(who and who[0] and self.notify.watching(who[0]))
+            if mode == "off" or (mode in ("mentions", "friends") and not mention and not friend):
                 speak, sound = False, None
         window = where if where is not None else place
         reading = read_codes if self.frame.settings.read_formatting else strip_codes  # release 2.12

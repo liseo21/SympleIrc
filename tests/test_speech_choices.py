@@ -171,7 +171,7 @@ class SpeakCommandTests(unittest.TestCase):
         conn.switch_to("#a")
         self.assertEqual(
             self.typed(frame, "/speak"),
-            "Everything in #a is spoken. Change it with /speak all, mentions or off.",
+            "Everything in #a is spoken. Change it with /speak all, mentions, friends or off.",
         )
         self.assertEqual(
             self.typed(frame, "/speak MENTIONS"), "In #a, only messages that mention you are spoken."
@@ -187,7 +187,8 @@ class SpeakCommandTests(unittest.TestCase):
         frame, conn = connected()
         conn.switch_to("#a")
         self.assertEqual(
-            self.typed(frame, "/speak loud"), "Usage: /speak all, /speak mentions, /speak off, or /speak next"
+            self.typed(frame, "/speak loud"),
+            "Usage: /speak all, /speak mentions, /speak friends, /speak off, or /speak next",
         )
         conn.channel = None
         self.assertEqual(

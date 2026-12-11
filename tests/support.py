@@ -181,6 +181,9 @@ class FakeFrame:
     def spoke(self, conn, place):
         pass
 
+    def moved_to(self, conn, place, count, mentions):
+        self.moves = [*getattr(self, "moves", []), (place, count, mentions)]
+
     def typing_click(self, source, place, nick):
         self.clicks = [*getattr(self, "clicks", []), (place, nick)]
 

@@ -1167,6 +1167,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 5.8 to 6.0: a channel by part of its name, new messages when you move, Tab finishes words
+
+**Done**, 11 December 2026, as one release (6.0), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 5.8: /channel py goes to #python when only one has py in its name.
+- 5.9: a Speech tab choice (Alt+5), off at first: moving to a channel says how many new messages it has.
+- 6.0: a Keys tab choice (Alt+7), off at first: Tab finishes long words people used in the channel.
+
+**Your checklists:** in the CHANGELOG, versions 5.8 to 6.0.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

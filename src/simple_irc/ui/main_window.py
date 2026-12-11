@@ -382,6 +382,22 @@ class MainFrame(wx.Frame):
                 percent = max(1, percent * QUIET_SHARE // 100)
             sounds.play_file(sounds.at_volume(path, percent))
 
+    def moved_to(self, conn: ServerConnection, place: str, count: int, mentions: int) -> None:
+        """You moved to place, which had count new messages: say so after what moving
+        says, such as "Now talking in #python" (release 5.9)."""
+        many = f"{count} new message{'s' if count != 1 else ''}"
+        named = f", {mentions} mentioning you" if mentions else ""
+        wx.CallAfter(self.say_after, f"{many}{named}.")
+
+    def say_after(self, text: str) -> None:
+        """Speak text after what is being said now, without cutting it off."""
+        if speech.SPEAKER is None:
+            return
+        try:
+            speech.say(text, interrupt=False, braille=self.settings.braille)
+        except Exception as error:
+            self.append_line("Speech error: " + str(error))
+
     def spoke(self, conn: ServerConnection, place: str) -> None:
         """You said something in place, by /msg or /me: for Control+F5 and /sincemine (5.1)."""
         self.review.spoke(conn, place)

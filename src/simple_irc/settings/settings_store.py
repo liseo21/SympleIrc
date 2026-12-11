@@ -115,6 +115,8 @@ class Settings:
     person_voices: tuple[tuple[str, str, str], ...] = ()
     note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
     typing_click: bool = False  # someone typing: a click and their name (release 5.0)
+    move_counts: bool = False  # moving to a place says how many new messages it has (release 5.9)
+    tab_words: bool = False  # Tab finishes words people used in the channel (release 6.0)
     channel_wakes: bool = False  # "#python wakes up" after 10 minutes of quiet there (release 5.6)
     typing_everywhere: bool = False  # ...in every channel you are in, not only the one in front (5.2)
     away_said: str = ""

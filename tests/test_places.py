@@ -401,6 +401,7 @@ class TabTests(unittest.TestCase):
         frame = mock.Mock()
         frame.active = self.conn
         frame.input_box = self.box = FakeBox()
+        frame.settings.tab_words = False  # off at first (release 6.0)
         self.helpers = TypingHelpers(frame)
         self.spoken = frame.review.speak_now
 

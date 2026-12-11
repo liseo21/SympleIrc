@@ -147,8 +147,16 @@ class ConnectionCommands:
         if found is None:
             wanted = parse_channels(argument)[0]
             found = conn.find_place(wanted)
-            if found is None:
-                self.usage("You are not in " + wanted + ".")
+        if found is None:  # part of a name, such as py for #python (release 5.8)
+            part = irc_lower(word.lstrip("#&"))
+            matches = [name for name in [*conn.joined, *conn.queries] if part and part in irc_lower(name)]
+            if len(matches) == 1:
+                found = matches[0]
+            elif matches:
+                self.usage(f"{len(matches)} have {word} in their names: {', '.join(matches)}.")
+                return
+            else:
+                self.usage("You are not in " + parse_channels(argument)[0] + ".")
                 return
         conn.switch_to(found)
         conn.add_message("Now talking in " + found + ".", speak=True)

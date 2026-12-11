@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 6.0
+
+- /channel py goes to #python when only one of your channels or
+  conversations has py in its name.
+- A Speech tab choice, off at first: moving to a channel says how many new
+  messages it has.
+- A Keys tab choice, off at first: Tab finishes long words people used in
+  the channel, such as kubern to kubernetes.
+
 NEW IN 5.7
 
 - Control+Shift+1 and 2, or /betweenback and /betweennext, follow two

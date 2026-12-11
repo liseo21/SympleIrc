@@ -276,6 +276,10 @@ class Window(Protocol):
         """Open the who-is window for a /whois reply (release 2.4)."""
         ...
 
+    def moved_to(self, conn: ServerConnection, place: str, count: int, mentions: int) -> None:
+        """You moved to place, which had count new messages (release 5.9)."""
+        ...
+
     def spoke(self, conn: ServerConnection, place: str) -> None:
         """You said something in place, by /msg or /me (release 5.1)."""
         ...
@@ -717,10 +721,13 @@ class ServerConnection:
                 return name
         return None
 
-    def switch_to(self, name: str) -> None:
-        """Type to this channel or conversation from now on. Its messages are read."""
+    def switch_to(self, name: str, quiet: bool = False) -> None:
+        """Type to this channel or conversation from now on. Its messages are read.
+        Unless quiet, how many new messages it had is said, if you chose that (5.9)."""
         self.channel = name
-        self.unread.pop(irc_lower(name), None)
+        waiting = self.unread.pop(irc_lower(name), None)
+        if waiting and waiting[0] and not quiet and self.frame.settings.move_counts:
+            self.frame.moved_to(self, name, waiting[0], waiting[1])
         self.unread_lines.pop(irc_lower(name), None)
         self.mark_read(name, now=True)
 

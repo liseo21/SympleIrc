@@ -69,7 +69,7 @@ class Places:
         lines = conn.unread_lines.get(irc_lower(name), [])
         if conn is not self.frame.active:
             self.frame.servers.active = conn
-        conn.switch_to(name)
+        conn.switch_to(name, quiet=True)  # this says how many itself
         text = f"Now talking in {self.where(conn, name)}. It had {count} new"
         if self.frame.settings.jump_first_unread:  # release 4.66: read them at your own pace
             first = self.frame.review.first_unread(conn, name, count)

@@ -8,6 +8,7 @@ out of the box. Shift+Tab always moves back."""
 from __future__ import annotations
 
 import difflib
+import re
 from typing import TYPE_CHECKING
 
 import wx
@@ -81,6 +82,12 @@ class TypedHistory:
             self.position = None
             return self.draft
         return self.lines[self.position]
+
+
+WORD = re.compile(r"[^\W_][\w'-]*[^\W_]")  # a word in a message, for Tab (release 6.0)
+WORD_LONGEST = 5  # Tab finishes only words this long or longer
+MIN_TYPED = 3  # once this many letters are typed
+MAX_WORDS = 20  # most words offered
 
 
 def complete(text: str, cursor: int, names: list[str]) -> list[str]:
@@ -182,6 +189,25 @@ class TypingHelpers:
             return True
         return self.fill()
 
+    def word_choices(self, text: str, cursor: int, conn: ServerConnection) -> list[str]:
+        """Words of WORD_LONGEST or more letters people used in the place you are in,
+        newest first, that finish the word before cursor (release 6.0). Only from
+        MIN_TYPED letters typed, and never a word you typed out already."""
+        before = text[:cursor]
+        start = before.rfind(" ") + 1
+        typed = before[start:]
+        if len(typed) < MIN_TYPED or not conn.channel:
+            return []
+        key = typed.lower()
+        found: list[str] = []
+        for _, said, _ in reversed(conn.said_lines.get(irc_lower(conn.channel), ())):
+            for word in WORD.findall(said):
+                lowered = word.lower()
+                long_enough = len(word) >= WORD_LONGEST and lowered != key
+                if long_enough and lowered.startswith(key) and lowered not in (w.lower() for w in found):
+                    found.append(word)
+        return [before[:start] + word + " " for word in found[:MAX_WORDS]]
+
     def finish_channel(self, text: str, cursor: int, conn: ServerConnection) -> bool:
         """Tab on "#py": "#python ", from the channels you are in first, then the ones /list
         found; Tab again, the next (release 4.45)."""
@@ -265,11 +291,14 @@ class TypingHelpers:
                     names = [n for n in names if irc_lower(n) != irc_lower(conn.nick)]
                 names += [q for q in conn.queries if q not in names]
             self.choices = complete(text, cursor, names)
+            if self.frame.settings.tab_words and conn is not None:  # release 6.0
+                self.choices += [c for c in self.word_choices(text, cursor, conn) if c not in self.choices]
             self.choice = 0
             self.after = text[cursor:]
             if not self.choices:
                 word = text[:cursor].split(" ")[-1]
-                self.frame.review.speak_now(f"No name starts with {word}.")
+                what = "name or word" if self.frame.settings.tab_words else "name"
+                self.frame.review.speak_now(f"No {what} starts with {word}.")
                 return True
         return self.fill()
 

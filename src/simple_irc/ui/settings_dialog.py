@@ -187,6 +187,9 @@ class SettingsDialog(wx.Dialog):
             'Say "#python wakes up" when a channel talks after 10 minutes of quiet (&4)',
             settings.channel_wakes,
         )
+        self.move_counts_box = self.check(  # release 5.9
+            page, "When I move to a channel, say how many new messages it has (&5)", settings.move_counts
+        )
         self.note_on_join_box = self.check(  # release 4.98
             page, "Say my note about someone when they join a channel I am in (&2)", settings.note_on_join
         )
@@ -280,6 +283,7 @@ class SettingsDialog(wx.Dialog):
                 self.typing_click_box,
                 self.typing_everywhere_box,
                 self.channel_wakes_box,
+                self.move_counts_box,
                 self.note_on_join_box,
                 self.reply_mentions_box,
                 self.account_notices_box,
@@ -518,6 +522,11 @@ class SettingsDialog(wx.Dialog):
         self.tab_channels_box = self.check(  # release 4.45
             page, "Tab finishes channel &names too, such as #py to #python", settings.tab_channels
         )
+        self.tab_words_box = self.check(  # release 6.0
+            page,
+            "Tab finishes long words people used in the channel, such as kubern to kubernetes (&7)",
+            settings.tab_words,
+        )
         self.escape_clears_box = self.check(  # release 4.46
             page, "&Escape empties the typing box; Up brings it back", settings.escape_clears
         )
@@ -582,6 +591,7 @@ class SettingsDialog(wx.Dialog):
                 self.typed_history_box,
                 self.tab_commands_box,
                 self.tab_channels_box,
+                self.tab_words_box,
                 self.escape_clears_box,
                 self.warn_not_here_box,
                 self.suggest_commands_box,
@@ -1326,6 +1336,8 @@ class SettingsDialog(wx.Dialog):
             typing_click=self.typing_click_box.GetValue(),
             typing_everywhere=self.typing_everywhere_box.GetValue(),
             channel_wakes=self.channel_wakes_box.GetValue(),
+            move_counts=self.move_counts_box.GetValue(),
+            tab_words=self.tab_words_box.GetValue(),
             note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),

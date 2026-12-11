@@ -4147,15 +4147,47 @@ You asked for emoji support, and chose all four parts.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 7.5: the emoji you used last come first
+
+You asked for all three ideas.
+
+- The emoji list (Control+Shift+7) puts the emoji you used last first, up to 10, newest first, kept between runs.
+
+**Your checklist**
+
+- [x] Put in a fire with /emoji fire, then open Control+Shift+7: the fire is first.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
+### Version 7.6: any emoji as a reaction
+
+- Shift+F2's reactions end with **"Other emoji"**, which opens the emoji list. **/react fire** sends the best match by name.
+
+**Your checklist**
+
+- [x] With reactions on, press Shift+F2 on a message, choose Other emoji, and pick one: it is sent as your reaction.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
+### Version 7.7: Tab finishes emoji codes
+
+- With emoji codes ticked on the Keys tab (Alt+8), **Tab** finishes :thu to :thumbsup:, said with its emoji; Tab again goes to the next.
+
+**Your checklist**
+
+- [x] Type :thu and press Tab: you hear ":thumbsup:" and the emoji, and it is in the typing box.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 7.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 7.7, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 7.4 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 7.7 you have, braille included.
 
-## Quick reference for version 7.4
+## Quick reference for version 7.7
 
 ### Keys
 

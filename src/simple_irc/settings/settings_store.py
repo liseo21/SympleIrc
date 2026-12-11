@@ -279,6 +279,7 @@ class Settings:
     song_changes: bool = False
     # Release 4.8, /todo: your to-do list, in the order added.
     todos: tuple[str, ...] = ()
+    recent_emoji: tuple[str, ...] = ()  # the emoji you used last, newest first (release 7.5)
     # Release 4.14, /slap words: your own words instead of the trout; "" for those.
     slap_words: str = ""
     # Release 4.18, Notifications tab, off at first: say the time on the hour (time_tools.py).
@@ -649,6 +650,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "person_voices",
             "pinned",
             "todos",
+            "recent_emoji",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -686,6 +688,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["person_voices"] = clean_place_voices(data.get("person_voices"))  # release 4.94, the same way
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
+    switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -734,6 +737,20 @@ def clean_ignored(raw: object) -> tuple[str, ...]:
                 seen.add(key)
                 nicks.append(nick)
     return tuple(nicks[:MAX_IGNORED])
+
+
+MAX_RECENT_EMOJI = 10
+
+
+def clean_recent_emoji(raw: object) -> tuple[str, ...]:
+    """The emoji you used last, from the settings file: short strings, no repeats."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    kept: list[str] = []
+    for item in raw:
+        if isinstance(item, str) and 0 < len(item) <= 8 and not item.isascii() and item not in kept:
+            kept.append(item)
+    return tuple(kept[:MAX_RECENT_EMOJI])
 
 
 def clean_mention_words(raw: object) -> tuple[str, ...]:

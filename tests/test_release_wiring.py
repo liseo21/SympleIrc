@@ -75,6 +75,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "hidden_words": "/hidewords",
         "now_playing_words": "/nowplaying",
         "todos": "/todo",
+        "recent_emoji": "/emoji",
         "slap_words": "/slap",
         "place_notes": "/channelnote",
         "person_notes": "/personnote",  # release 4.93

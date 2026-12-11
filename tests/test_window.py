@@ -661,6 +661,7 @@ class DialogTests(unittest.TestCase):
             pinned=(("m1", "#a", "pin"),),
             now_playing_words="is jamming to",
             todos=("buy milk", "call the bank"),
+            recent_emoji=("🎉", "👍"),
             slap_words="hugs {nick}",
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),

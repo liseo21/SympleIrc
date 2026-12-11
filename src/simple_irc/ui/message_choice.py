@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.network.message_refs import MessageRef
+from simple_irc.ui import emoji_support
 from simple_irc.ui.thread_window import ThreadDialog
 
 if TYPE_CHECKING:
@@ -44,6 +45,7 @@ REACTIONS = (
     ("done", "✅"),
     ("thank you", "🙏"),
 )
+OTHER_EMOJI = "Other emoji, from the emoji list"
 OFF = {"replies": "Replies are off", "reactions": "Reactions are off", "deleting": "Deleting messages is off"}
 SETTINGS = {
     "replies": "Show which message a message replies to, and let me reply to one",
@@ -185,7 +187,15 @@ class MessageChoice:
         if found is None:
             return
         conn, ref = found
-        reaction = argument or self.choose_reaction(ref)
+        reaction = argument.strip()
+        if reaction and reaction.isascii():  # a name, such as /react fire (release 7.6)
+            found = emoji_support.find_one(self.frame, reaction)
+            if found is None:
+                self.say(f"No emoji called {reaction}.")
+                return
+            reaction = found[2]
+            emoji_support.used(self.frame, reaction)
+        reaction = reaction or self.choose_reaction(ref)
         if reaction:
             self.say(conn.message_actions.send_reaction(ref, reaction))
 
@@ -206,12 +216,16 @@ class MessageChoice:
             + (", yours, choose it to take it back" if conn and conn.message_actions.gave(ref, emoji) else "")
             for name, emoji in REACTIONS
         ]
+        names.append(OTHER_EMOJI)  # release 7.6: the emoji list
         with wx.SingleChoiceDialog(
             self.frame, f"React to {ref.whose()}: {ref.short()}", "React", names
         ) as dialog:
             if dialog.ShowModal() != wx.ID_OK:
                 return ""
-            return REACTIONS[dialog.GetSelection()][1]
+            choice = dialog.GetSelection()
+        if choice >= len(REACTIONS):
+            return emoji_support.choose(self.frame)
+        return REACTIONS[choice][1]
 
     # ---- deleting (release 3.6) ----------------------------------------------------
 

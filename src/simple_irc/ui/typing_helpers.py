@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.ui import emoji_support
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -284,6 +285,8 @@ class TypingHelpers:
             word = text[:cursor].split(" ")[-1]
             if self.frame.settings.tab_channels and word[:1] in ("#", "&") and conn is not None:
                 return self.finish_channel(text, cursor, conn)  # release 4.45
+            if self.frame.settings.emoji_codes and word[:1] == ":" and word[1:2].isalnum():
+                return self.finish_emoji(text, cursor, word)  # release 7.7
             names: list[str] = []
             if conn is not None:
                 if conn.channel and conn.channel[:1] in ("#", "&"):
@@ -302,6 +305,17 @@ class TypingHelpers:
                 return True
         return self.fill()
 
+    def finish_emoji(self, text: str, cursor: int, word: str) -> bool:
+        """Tab on ":thu": ":thumbsup: ", and Tab again the next code starting so (release 7.7)."""
+        start = text[:cursor][: -len(word)]
+        self.choices = [f"{start}{code} " for code in emoji_support.code_choices(word)]
+        self.choice = 0
+        self.after = text[cursor:]
+        if not self.choices:
+            self.frame.review.speak_now(f"No emoji code starts with {word}.")
+            return True
+        return self.fill()
+
     def fill(self) -> bool:
         """Put the chosen name or command in the box, and say it."""
         box = self.frame.input_box
@@ -310,6 +324,9 @@ class TypingHelpers:
         box.SetValue(self.filled)
         box.SetInsertionPoint(len(finished))
         name = finished.rstrip(": ").split(" ")[-1] if not finished.startswith("/") else finished.strip()
+        code = finished.rstrip().split(" ")[-1]
+        if len(code) > 2 and code[0] == code[-1] == ":" and code[1:-1] in emoji_support.codes():
+            name = f"{code} {emoji_support.codes()[code[1:-1]]}"  # an emoji code (release 7.7)
         many = f", {self.choice + 1} of {len(self.choices)}" if len(self.choices) > 1 else ""
         self.frame.review.speak_now(name + many)
         return True

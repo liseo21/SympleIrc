@@ -1241,6 +1241,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 7.5 to 7.7: recent emoji, any emoji as a reaction, Tab for emoji codes
+
+**Done**, 12 December 2026, as one release (7.7), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 7.5: the emoji list puts the ones you used last first, and keeps them.
+- 7.6: "Other emoji" in Shift+F2's reactions, and /react with a name.
+- 7.7: Tab finishes emoji codes, with the Keys tab's emoji codes choice ticked.
+
+**Your checklists:** in the CHANGELOG, versions 7.5 to 7.7.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

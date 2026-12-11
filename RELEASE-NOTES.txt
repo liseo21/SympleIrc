@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 7.7
+
+- The emoji list puts the emoji you used last first, and keeps them.
+- Any emoji as a reaction: Shift+F2's list ends with "Other emoji", and
+  /react takes a name, such as /react fire.
+- With emoji codes ticked on the Keys tab, Tab finishes :thu to
+  :thumbsup:.
+
 NEW IN 7.4
 
 - Control+Shift+7, or /emoji, opens a list of emoji to search by name.

@@ -804,6 +804,15 @@ class EventHandler:
 
     # ---- messages ---------------------------------------------------------------
 
+    def say_person_note(self, nick: str) -> None:
+        """Your /personnote for someone, said the first time they talk after the program
+        starts (release 4.93)."""
+        conn = self.conn
+        note = place_note(conn.frame.settings.person_notes, conn.profile.id, nick)
+        if note and irc_lower(nick) not in conn.noted_people:
+            conn.noted_people.add(irc_lower(nick))
+            conn.add_message(f"Your note for {nick}: {note}", speak=True)
+
     def on_privmsg(self, message: Message) -> None:
         if len(message.params) < 2:
             return
@@ -899,6 +908,8 @@ class EventHandler:
             ref=ref,
             who=(nick, bare),
         )
+        if place and not hidden and not conn.replaying and not self.is_me(nick):
+            self.say_person_note(nick)
         if waited:  # release 3.92
             conn.waiting_for.discard(irc_lower(nick))
             where = f"in {place}" if channel else "privately"

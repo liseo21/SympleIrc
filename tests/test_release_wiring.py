@@ -77,6 +77,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "todos": "/todo",
         "slap_words": "/slap",
         "place_notes": "/channelnote",
+        "person_notes": "/personnote",  # release 4.93
         "pinned": "/pin",
     }
 

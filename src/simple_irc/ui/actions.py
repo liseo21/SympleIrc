@@ -238,6 +238,9 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/hidewords ...", "Hide channel messages with these words, or off"),
     ("/channelnote", "Say your note for this channel"),
     ("/channelnote ...", "Save a note for this channel, said when you go there, or off"),
+    ("/personnote", "Say your notes about people on this server"),
+    ("/personnote ...", "Save a note about someone, such as bob, said when they first talk, or off"),
+    ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
     # Reading
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),

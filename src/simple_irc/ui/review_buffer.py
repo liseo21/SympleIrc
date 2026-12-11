@@ -11,6 +11,8 @@ import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
+from simple_irc.settings.say_as import has_any
+from simple_irc.settings.settings_store import place_note
 from simple_irc.ui import links_support, speech
 from simple_irc.ui.finding_support import how_long_ago
 
@@ -244,6 +246,8 @@ class ReviewBuffer:
             return False  # release 4.56
         if self.frame.settings.skip_hushed and self.hushed(place):
             return False  # release 4.69
+        if self.frame.settings.skip_hidden and self.hidden_by_words(place):
+            return False  # release 4.92
         if not self.frame.settings.review_here:
             return True
         where = self.history_where[place]
@@ -863,6 +867,38 @@ class ReviewBuffer:
         where = self.history_where[place]
         conn = where[0] if where else self.frame.servers.active
         return bool(who) and conn is not None and conn.is_hushed(who)
+
+    def hidden_by_words(self, place: int) -> bool:
+        """Whether /hidewords hides a message: a channel message, not naming you, with one
+        of the words (release 4.92)."""
+        where = self.history_where[place]
+        private = where is not None and where[1][:1] not in ("#", "&")
+        words = self.frame.settings.hidden_words
+        return (
+            bool(words)
+            and not private
+            and not self.history_mention[place]
+            and has_any(words, self.body_of(place))
+        )
+
+    def note_this(self) -> None:
+        """Shift+F12, or /notethis: your /personnote for whoever sent the message you are
+        on (release 4.93)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        note = place_note(self.frame.settings.person_notes, conn.profile.id, who) if conn else ""
+        if note:
+            self.speak_now(f"Your note for {who}: {note}", as_written=True)
+        else:
+            self.speak_now(f"No note for {who}. /personnote {who} and words saves one.")
 
     def body_of(self, place: int) -> str:
         """What the sender of a chat message said, without the server, channel and name."""

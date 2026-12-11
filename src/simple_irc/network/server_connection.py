@@ -375,6 +375,7 @@ class ServerConnection:
         # Away (auto_away.py): marked by /away, marked by auto-away, and auto-away's
         # coming back not yet answered. The server forgets all of it on reconnecting.
         self.away_by_hand = False
+        self.noted_people: set[str] = set()  # whose /personnote was said since the program started (4.93)
         self.away_since = 0.0  # when /away by hand began, by time.monotonic, for "back after" (4.91)
         self.auto_away = False
         self.auto_back = False

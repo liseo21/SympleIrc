@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.93
+
+- A Keys tab choice, off at first: the reading keys skip messages
+  /hidewords hides.
+- /personnote bob met at the meetup keeps a note about someone, said the
+  first time they talk. Shift+F12, or /notethis, says the note for whoever
+  sent the message you are on.
+
 NEW IN 4.91
 
 - An Away tab choice, off at first: coming back tells your channels why

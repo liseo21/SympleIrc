@@ -1087,6 +1087,18 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.92 and 4.93: the reading keys skip hidden messages, and notes about people
+
+**Done**, 11 December 2026, as one release (4.93), and confirmed by you with NVDA. You asked for all three ideas. The first, quiet words, was not built: /hidewords (release 3.44) already keeps a subject out. Checking it showed the reading keys still read what it hides, so 4.92 offers to skip those.
+
+**What you get:**
+- 4.92: the reading keys skip messages /hidewords hides (Keys tab, Alt+6, off at first).
+- 4.93: /personnote keeps notes about people, said the first time they talk; Shift+F12 (/notethis) says the note for whoever sent the message you are on.
+
+**Your checklists:** in the CHANGELOG, versions 4.92 and 4.93.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

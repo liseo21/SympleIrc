@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.91: USER GUIDE
+SIMPLE IRC CLIENT 4.93: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.91-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.93-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -165,6 +165,8 @@ To keep out a subject instead of a person, /hidewords spoiler, crypto hides
 channel messages with any of those words, matched whole, in any case: they
 are not shown or spoken. A message that mentions you, and a private message,
 still are. /hidewords says the words, and /hidewords off stops.
+"The reading keys skip messages /hidewords hides" (Keys tab, Alt+6), off at
+first: without it, Alt+Shift+Left and Right still read them.
 
 /last bob says what bob last said, where, and how long ago, looking on the
 server you are on first. /seen bob says when bob was last around and what
@@ -733,7 +735,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.91-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.93-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -814,6 +816,7 @@ HEARING MESSAGES AGAIN
     Alt+F3, Alt+Shift+F3    questions to you (/askedback, /askednext)
     Control+F5              the questions to you not answered yet (/unanswered)
     Shift+F1                who spoke since the message you are on (/talkers)
+    Shift+F12               your note for whoever sent it (/notethis)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
     Alt+Shift+H             where you are reading (/position)
@@ -1101,6 +1104,12 @@ A note of your own for a channel: /channelnote ask about the meetup saves a
 note for the channel or conversation you are in. It is said when you join
 that channel, and when you move to it, until /channelnote off takes it away.
 /channelnote on its own says it. It follows a channel the server renames.
+
+A note of your own about a person: /personnote bob met at the meetup saves
+one. You hear "Your note for bob" the first time bob talks after the program
+starts. Shift+F12, or /notethis, says the note for whoever sent the message
+you are on. /personnote bob says it, /personnote bob off takes it away, and
+/personnote on its own says every note on the server you are on.
 
 Two choices on the Speech tab of settings, both off at first. "Say how many
 people are in a channel when I join it" (Alt+J there): joining says, for
@@ -1547,11 +1556,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.91-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.93-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.91-setup.exe
+    Get-FileHash SimpleIRC-4.93-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

@@ -49,6 +49,7 @@ from simple_irc.ui import (
     message_length,
     now_playing,
     pc_flip_wifi,
+    person_notes,
     person_sounds,
     phrases,
     quiet_hours,
@@ -368,6 +369,9 @@ HELP = (
     "Shift F1, or slash talkers, says who spoke since the message you are on. "
     "Enter in an empty typing box can read the next message. "
     "On the Away tab, your channels can be told when you go away and come back. "
+    "The reading keys can skip messages slash hidewords hides. "
+    "Slash personnote bob and words keeps a note about bob, said the first time bob talks; "
+    "Shift F12, or slash notethis, says the note for whoever sent the message you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -506,6 +510,8 @@ COMMANDS = (
     "last",  # release 3.43
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
+    "personnote",  # release 4.93
+    "notethis",
     "seen",  # release 3.46
     "stats",  # release 3.47
     "snooze",  # release 3.48
@@ -1448,6 +1454,10 @@ class TypedCommands:
             self.hide_words(argument)
         elif command == "channelnote":
             channel_notes.command(frame, argument)
+        elif command == "personnote":
+            person_notes.command(frame, argument)
+        elif command == "notethis":
+            frame.review.note_this()
         elif command == "seen":
             seen_stats.seen(frame, argument)
         elif command == "stats":

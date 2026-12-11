@@ -167,6 +167,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+F3", "/askednext", ""),
     ("Ctrl+F5", "/unanswered", ""),  # release 4.87
     ("Shift+F1", "/talkers", ""),  # release 4.88
+    ("Shift+F12", "/notethis", ""),  # release 4.93
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

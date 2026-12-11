@@ -535,6 +535,9 @@ class SettingsDialog(wx.Dialog):
         self.enter_reads_box = self.check(  # release 4.89
             page, "Enter in an empty typing box reads the next message (&5)", settings.enter_reads
         )
+        self.skip_hidden_box = self.check(  # release 4.92
+            page, "The reading keys skip messages /hidewords hides (&6)", settings.skip_hidden
+        )
         self.lay_out(
             page,
             [
@@ -568,6 +571,7 @@ class SettingsDialog(wx.Dialog):
                 self.ask_repeat_box,
                 self.ctrl_backspace_box,
                 self.enter_reads_box,
+                self.skip_hidden_box,
             ],
         )
 
@@ -1285,6 +1289,7 @@ class SettingsDialog(wx.Dialog):
             say_gap=self.say_gap_box.GetValue(),
             ctrl_backspace=self.ctrl_backspace_box.GetValue(),
             enter_reads=self.enter_reads_box.GetValue(),
+            skip_hidden=self.skip_hidden_box.GetValue(),
             away_announce=self.away_announce_box.GetValue(),
             away_said=own_wording(self.away_said_box.GetValue(), AWAY_SAID),
             back_said=own_wording(self.back_said_box.GetValue(), BACK_SAID, BACK_STATS_SAID),

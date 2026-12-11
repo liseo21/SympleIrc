@@ -678,6 +678,7 @@ class DialogTests(unittest.TestCase):
             away_message="Making tea",
             away_said="has gone ({reason})",  # release 4.90
             back_said="returns",
+            person_notes=(("m1", "bob", "met at the meetup"),),  # release 4.93
             # A voice this computer may not have: kept, not lost (release 2.11).
             speak_with="sapi",
             voice_name="Hazel",

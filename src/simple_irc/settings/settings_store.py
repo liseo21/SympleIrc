@@ -108,6 +108,9 @@ class Settings:
     # by hand. The wordings are sent as /me; blank means AWAY_SAID or BACK_SAID.
     away_announce: bool = False
     back_stats: bool = False  # coming back also says why and how long you were away (release 4.91)
+    skip_hidden: bool = False  # the reading keys pass over messages /hidewords hides (release 4.92)
+    # /personnote (release 4.93): (server id, nickname in lower case, your note) each.
+    person_notes: tuple[tuple[str, str, str], ...] = ()
     away_said: str = ""
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
@@ -628,6 +631,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "person_sounds",
             "hidden_words",
             "place_notes",
+            "person_notes",
             "pinned",
             "todos",
         ):
@@ -663,6 +667,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["person_sounds"] = clean_person_sounds(data.get("person_sounds"))
     switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
     switches["place_notes"] = clean_place_notes(data.get("place_notes"))
+    switches["person_notes"] = clean_place_notes(data.get("person_notes"))  # release 4.93, kept the same way
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
 

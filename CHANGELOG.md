@@ -3837,15 +3837,58 @@ You asked for all three of the next ideas, for the typing box. They are built to
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
 
+### Version 4.97: /aboutthis says your note and their voice
+
+- **Alt+Shift+V**, or /aboutthis, now ends with your note about whoever sent the message you are on, and the Windows voice they have, if they have them.
+
+**Your checklist**
+
+- [x] On a message from someone with a note, press Alt+Shift+V: you hear the note at the end.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.98: hear a note when they join
+
+- **"Say my note about someone when they join a channel I am in"** (Speech tab, Alt+2), off at first. Still only once each time the program runs.
+
+**Your checklist**
+
+- [x] Tick it. When someone with a note joins, you hear the note after the join.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 4.99: /personnote here
+
+- **/personnote here** says the notes for only the people in the channel you are in.
+
+**Your checklist**
+
+- [x] In a channel, type /personnote here: you hear the notes for the people in it, and no others.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
+### Version 5.0: a click and the name when someone types
+
+You asked for this with the three ideas: "a little click when people are typing, so it just clicks and says bob". After 4.99 the numbers go on from 5.0.
+
+- **"When someone starts typing to me or in the channel I am in, just a click and their name"** (Speech tab, Alt+1), off at first. A new sound, typing.wav, that packs can change; not put in the message list; quiet mode and quiet hours keep it quiet.
+
+**Your checklist**
+
+- [x] Tick it. When someone starts typing in the channel you are in, you hear a click and their name.
+- [x] When someone starts typing to you privately, the same, instead of "is typing to you".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 11 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 4.96, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 5.0, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 4.96 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 5.0 you have, braille included.
 
-## Quick reference for version 4.96
+## Quick reference for version 5.0
 
 ### Keys
 
@@ -3859,7 +3902,7 @@ You asked for all three of the next ideas, for the typing box. They are built to
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
+  Alt+T: say when someone is typing to you. Alt+1: just a click and their name. Alt+2: your note when they join. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it.
   Window tab, Alt+B: separate windows. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+6: skip /hidewords messages. Alt+T: typing history for each channel. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away.

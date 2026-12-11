@@ -477,6 +477,7 @@ TYPED = [
     "/personnote bob met at the meetup",
     "/personnote bob",
     "/personnote",
+    "/personnote here",
     "/personnote bob off",
     "/notethis",
     "/personvoice list",

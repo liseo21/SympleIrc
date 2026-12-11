@@ -1112,6 +1112,20 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.97 to 5.0: more about people, and a click when someone types
+
+**Done**, 11 December 2026, as one release (5.0), and confirmed by you with NVDA. You asked for all three ideas, and for a click and the name when someone types.
+
+**What you get:**
+- 4.97: /aboutthis (Alt+Shift+V) also says your note and their voice.
+- 4.98: a Speech tab choice (Alt+2), off at first: your note when they join a channel you are in.
+- 4.99: /personnote here.
+- 5.0: a Speech tab choice (Alt+1), off at first: someone starting to type to you, or in the channel you are in, is a click (typing.wav) and their name.
+
+**Your checklists:** in the CHANGELOG, versions 4.97 to 5.0.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

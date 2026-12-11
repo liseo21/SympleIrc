@@ -4,6 +4,8 @@
   /personnote bob                       says it
   /personnote bob off                   takes it away
   /personnote                           says every note on this server
+  /personnote here                      says the notes for the people in this
+                                        channel (release 4.99)
 
 The note is said the first time that person talks after the program starts.
 Shift+F12, or /notethis, says the note for whoever sent the message you are
@@ -43,6 +45,19 @@ def command(frame: MainFrame, argument: str) -> None:
             return
         listed = ". ".join(f"{name}: {note}" for name, note in here)
         say(f"{len(here)} {'note' if len(here) == 1 else 'notes'}. {listed}.", as_written=True)
+        return
+    if who.lower() == "here" and not text:  # release 4.99: the people in this channel only
+        channel = conn.channel or ""
+        people = conn.members.channels.get(irc_lower(channel), {}) if channel[:1] in ("#", "&") else {}
+        if not people:
+            say("Go to a channel first: /personnote here says the notes for the people in it.")
+            return
+        here = [(name, note) for s, name, note in notes if s == server and irc_lower(name) in people]
+        if not here:
+            say(f"None of the people in {channel} have a note.")
+            return
+        listed = ". ".join(f"{name}: {note}" for name, note in here)
+        say(f"{len(here)} in {channel} with a note. {listed}.", as_written=True)
         return
     current = place_note(notes, server, who)
     if not text:

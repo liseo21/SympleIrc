@@ -276,6 +276,10 @@ class Window(Protocol):
         """Open the who-is window for a /whois reply (release 2.4)."""
         ...
 
+    def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
+        """Someone started typing: a click and their name (release 5.0)."""
+        ...
+
     def away_changed(self, conn: ServerConnection, away: bool) -> None:
         """The server marked you away, or back (release 2.5)."""
         ...

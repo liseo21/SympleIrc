@@ -36,6 +36,7 @@ EVENTS = (
     "reply",
     "reaction",
     "action",
+    "typing",
 )
 # Release 1.11's events, and what played for each before: "" for nothing. Release 3.9's
 # reply and reaction play nothing of their own until you choose a sound or a pack has one:
@@ -49,6 +50,7 @@ FALLBACK = {
     "reply": "",
     "reaction": "",
     "action": "",  # release 3.75: someone's /me, only once you choose a sound
+    "typing": "",  # release 5.0: plays only with "a click and their name" ticked, never otherwise
 }
 STANDARD = "standard"
 OFF = "off"
@@ -100,6 +102,7 @@ SPOKEN = {
     "reply": "Sound when someone replies to your message",
     "reaction": "Sound when someone reacts to your message",
     "action": "Sound when someone does an action, with /me",
+    "typing": 'Sound when someone starts typing, with "a click and their name" ticked',
 }
 
 MAX_NAME = 100  # longest pack name kept

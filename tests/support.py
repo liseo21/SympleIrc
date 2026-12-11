@@ -178,6 +178,9 @@ class FakeFrame:
 
     chosen_file = ""  # what choose_file answers
 
+    def typing_click(self, source, place, nick):
+        self.clicks = [*getattr(self, "clicks", []), (place, nick)]
+
     def away_changed(self, conn, away):
         self.away_changes = [*getattr(self, "away_changes", []), away]
 

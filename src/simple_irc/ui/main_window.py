@@ -382,6 +382,19 @@ class MainFrame(wx.Frame):
                 percent = max(1, percent * QUIET_SHARE // 100)
             sounds.play_file(sounds.at_volume(path, percent))
 
+    def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
+        """Someone started typing in the channel you are in, or to you: a click and their
+        name, with "a click and their name" ticked on the Speech tab (release 5.0). Not
+        in the message list; quiet mode and quiet hours keep it quiet."""
+        if self.settings.quiet_mode or self.quiet_now():
+            return
+        self.play_sound("typing", source, place)
+        if self.settings.speak_new and speech.SPEAKER is not None:
+            try:
+                speech.say(nick, interrupt=False, braille=self.settings.braille)
+            except Exception as error:
+                self.append_line("Speech error: " + str(error))
+
     def show_message(
         self,
         text: str,

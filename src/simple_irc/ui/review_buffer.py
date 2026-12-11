@@ -12,7 +12,7 @@ import wx
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
-from simple_irc.settings.settings_store import MAX_PLACE_NOTE, place_note, with_place_note
+from simple_irc.settings.settings_store import MAX_PLACE_NOTE, place_note, place_voice, with_place_note
 from simple_irc.ui import links_support, speech
 from simple_irc.ui.finding_support import how_long_ago
 
@@ -1015,6 +1015,15 @@ class ReviewBuffer:
         ]
         count = f"{len(theirs)} of the messages kept {'is' if len(theirs) == 1 else 'are'} from {who}"
         parts.append(f"{count}, the newest at {how_long_ago(self.history_times[theirs[-1]], now)}.")
+        conn = where[0] if where else self.frame.servers.active
+        if conn is not None:  # release 4.97: your note about them, and their own voice
+            settings = self.frame.settings
+            note = place_note(settings.person_notes, conn.profile.id, who)
+            voice = place_voice(settings.person_voices, conn.profile.id, who)
+            if note:
+                parts.append(f"Your note: {note}.")
+            if voice is not None:
+                parts.append(f"Spoken by {voice[0]}.")
         return " ".join(parts)
 
     @staticmethod

@@ -385,6 +385,8 @@ class EventHandler:
                 place=where,
                 hidden=hidden,
             )
+            if conn.frame.settings.note_on_join and not conn.replaying and not hidden:
+                self.say_person_note(who)  # after the join, said once (release 4.98)
         conn.fire_script_event("JOIN", nick=who, chan=where, target=where, text="")
 
     def on_part(self, message: Message) -> None:
@@ -1037,7 +1039,12 @@ class EventHandler:
         if state and not conn.replaying and target[:1] in ("#", "&") and nick and not self.is_me(nick):
             people = self.channel_typing.setdefault(irc_lower(target), {})  # /typing (release 3.60)
             if state == "active":
+                before = people.get(irc_lower(nick), (-TYPING_FRESH, nick))[0]
                 people[irc_lower(nick)] = (time.monotonic(), nick)
+                fresh = time.monotonic() - before < TYPING_FRESH
+                here = conn.frame.active is conn and irc_lower(conn.channel or "") == irc_lower(target)
+                if not fresh and here and conn.frame.settings.typing_click:
+                    conn.frame.typing_click(conn, target, nick)  # release 5.0
             else:
                 people.pop(irc_lower(nick), None)
             return
@@ -1049,7 +1056,9 @@ class EventHandler:
             return
         fresh = time.monotonic() - self.typing.get(key, -TYPING_FRESH) < TYPING_FRESH
         remember(self.typing, key, time.monotonic())
-        if not fresh and conn.frame.settings.hear_typing:
+        if not fresh and conn.frame.settings.typing_click:
+            conn.frame.typing_click(conn, nick, nick)  # a click and the name (release 5.0)
+        elif not fresh and conn.frame.settings.hear_typing:
             conn.add_message(f"{nick} is typing to you.", speak=True, skippable=True, place=nick)
 
     def on_standard_reply(self, message: Message) -> None:

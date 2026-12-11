@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 5.0
+
+- Alt+Shift+V, or /aboutthis, also says your note about whoever sent the
+  message you are on, and their own voice.
+- A Speech tab choice, off at first: hear your note about someone when they
+  join a channel you are in.
+- /personnote here says the notes for the people in the channel you are in.
+- A Speech tab choice, off at first: when someone starts typing to you or in
+  the channel you are in, just a click and their name.
+
 NEW IN 4.96
 
 - /personvoice bob 2 has the second Windows voice speak bob's messages, so

@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.96: USER GUIDE
+SIMPLE IRC CLIENT 5.0: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.96-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-5.0-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -300,7 +300,8 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+U, or /openthis, opens its link in your browser, with the same
   checks as Control+L. If it has more than one, /openthis 2 opens the second.
 - Alt+Shift+V, or /aboutthis, tells you about whoever sent it: whether they
-  are still in the channel, and how many of the kept messages are theirs.
+  are still in the channel, and how many of the kept messages are theirs;
+  then your note about them and their own voice, if they have them.
 - Alt+Shift+F9, or /privatethis, talks privately with whoever sent it, on
   its server.
 - Alt+Shift+F11 puts /forwardthis in the typing box: add a name and press
@@ -381,6 +382,13 @@ the command, such as /roll send 2d6, which sends the result to the channel.
 
 /typing says who is typing in the channel or conversation you are in right
 now. Only servers that share typing (IRCv3) say so.
+
+On the Speech tab, "When someone starts typing to me or in the channel I am
+in, just a click and their name" (Alt+1), off at first: you hear a short click
+and "bob", instead of "bob is typing to you". It also tells you about the
+channel you are in, which is otherwise only said by /typing. It is not put in
+the message list, and quiet mode and quiet hours keep it quiet. A sound pack
+can have its own typing.wav, or /sound typing off keeps only the name.
 
 Alt+Shift+F, or /faster, makes the program's own Windows voice a step
 faster, and Alt+Shift+S, or /slower, a step slower; the speed is kept, as
@@ -738,7 +746,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.96-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-5.0-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1114,7 +1122,10 @@ one. You hear "Your note for bob" the first time bob talks after the program
 starts. Shift+F12, or /notethis, says the note for whoever sent the message
 you are on, and /notethis and words saves a note about them, without typing
 their name. /personnote bob says it, /personnote bob off takes it away, and
-/personnote on its own says every note on the server you are on.
+/personnote on its own says every note on the server you are on, and
+/personnote here only the notes for the people in the channel you are in.
+On the Speech tab, "Say my note about someone when they join a channel I am
+in" (Alt+2), off at first, says it when they join, too; still once.
 
 Two choices on the Speech tab of settings, both off at first. "Say how many
 people are in a channel when I join it" (Alt+J there): joining says, for
@@ -1373,7 +1384,8 @@ message sound, a reaction nothing) until a pack has them or you choose one,
 on the Sounds tab or with /sound reply standard. Since version 3.75 there is also
 action.wav, for someone doing an action with /me, such as "* bob waves". It
 too plays only once you choose it: on the Sounds tab, or /sound me standard;
-until then an action plays the message sound, as before. A pack
+until then an action plays the message sound, as before. Since version 5.0
+there is typing.wav, the click for someone starting to type. A pack
 can also be a zip file put in the sounds folder; it is unpacked for you.
     Alt+Shift+O             sounds off for 30 minutes, or back on (/soundsoff;
                             /soundsoff 10m for 10 minutes); they come back
@@ -1568,11 +1580,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.96-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-5.0-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.96-setup.exe
+    Get-FileHash SimpleIRC-5.0-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

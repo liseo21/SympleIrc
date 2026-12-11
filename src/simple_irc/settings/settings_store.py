@@ -113,6 +113,8 @@ class Settings:
     person_notes: tuple[tuple[str, str, str], ...] = ()
     # /personvoice (release 4.94): (server id, nickname in lower case, "speed|voice") each.
     person_voices: tuple[tuple[str, str, str], ...] = ()
+    note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
+    typing_click: bool = False  # someone typing: a click and their name (release 5.0)
     away_said: str = ""
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0

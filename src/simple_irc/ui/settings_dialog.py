@@ -172,6 +172,14 @@ class SettingsDialog(wx.Dialog):
         self.hear_typing_box = self.check(
             page, "Say when someone is &typing to you privately (IRCv3)", settings.hear_typing
         )
+        self.typing_click_box = self.check(  # release 5.0; every letter is taken on this tab
+            page,
+            "When someone starts typing to me or in the channel I am in, just a click and their name (&1)",
+            settings.typing_click,
+        )
+        self.note_on_join_box = self.check(  # release 4.98
+            page, "Say my note about someone when they join a channel I am in (&2)", settings.note_on_join
+        )
         self.reply_mentions_box = self.check(
             page,
             "&Replies and reactions to my messages count as mentions (IRCv3, needs echo on the Window tab)",
@@ -259,6 +267,8 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_box,
                 self.quiet_own_box,
                 self.hear_typing_box,
+                self.typing_click_box,
+                self.note_on_join_box,
                 self.reply_mentions_box,
                 self.account_notices_box,
                 self.invite_notices_box,
@@ -1301,6 +1311,8 @@ class SettingsDialog(wx.Dialog):
             place_per_channel=self.place_per_channel_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
+            typing_click=self.typing_click_box.GetValue(),
+            note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),

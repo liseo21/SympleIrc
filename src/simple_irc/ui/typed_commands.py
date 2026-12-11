@@ -361,6 +361,9 @@ HELP = (
     "Alt F9, or slash jointhis, joins the channel named in the message you are on. "
     "Control F9, or slash usethis, puts its words in the typing box. "
     "Control Backspace can delete the word before the cursor. "
+    "Shift F9, or slash namethis, puts the name of whoever sent it where you are typing. "
+    "Shift F4, or slash answered, goes to the message it answers. "
+    "Alt F3 and Alt Shift F3, or slash askedback and slash askednext, step through questions to you. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -591,6 +594,10 @@ COMMANDS = (
     "tonext",
     "jointhis",  # release 4.82
     "usethis",  # release 4.83
+    "namethis",  # release 4.84
+    "answered",  # release 4.85
+    "askedback",  # release 4.86
+    "askednext",
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -1599,6 +1606,12 @@ class TypedCommands:
             frame.review.join_this()
         elif command == "usethis":
             frame.review.use_this()
+        elif command == "namethis":
+            frame.review.name_this()
+        elif command == "answered":
+            frame.review.answered()
+        elif command in ("askedback", "askednext"):
+            frame.review.step_asked(1 if command == "askednext" else -1)
         elif command in ("opback", "opnext"):
             frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):

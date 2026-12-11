@@ -28,6 +28,8 @@ GAP = 600  # seconds of quiet in a place before a message starts a new conversat
 # "* bob waves", at the start or after where it was (release 4.76).
 ACTION = re.compile(r"(^|, )\* (?=\S)")
 # "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
+# "bob: yes" or "bob, yes": the name a message starts with, the one it answers (release 4.85).
+LEADING_NAME = re.compile(r"^([^\s:,]+)[:,]\s")
 # "#python-help" in a message, not "C#" or "#1" on its own; a full stop after it is left off (release 4.82).
 CHANNEL_NAME = re.compile(r"(?<![\w#&])[#&][^\s,:;!?'\"()<>\x07]*[^\s,:;!?'\"()<>\x07.]")
 YOURS = re.compile(r"(^|, )You( to [^:]+)?: ")
@@ -607,6 +609,55 @@ class ReviewBuffer:
         box.SetInsertionPointEnd()
         box.SetFocus()
         self.speak_now(f"In the typing box: {words}")
+
+    def name_this(self) -> None:
+        """Shift+F9, or /namethis: put the name of whoever sent the message you are on in
+        the typing box, where the cursor is, partway through what you are typing
+        (release 4.84)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        box = self.frame.input_box
+        box.WriteText(who)
+        box.SetFocus()
+        self.speak_now(f"{who} put in the typing box.")
+
+    def answered(self) -> None:
+        """Shift+F4, or /answered: on a message starting with a name, such as "bob: yes",
+        go to the last message from bob before it: the one it answers (release 4.85)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        match = LEADING_NAME.match(self.body_of(place))
+        if not match:
+            self.speak_now("That message does not start with a name.")
+            return
+        name = match.group(1)
+        for spot in reversed([spot for spot in self.in_view_places() if spot < place]):
+            if irc_lower(self.history_who[spot]) == irc_lower(name):
+                self.jumping()
+                self.chat_pos = spot
+                self.last_step = "chat"
+                self.speak_now(self.history[spot])
+                return
+        self.speak_now(f"No earlier message from {name}.")
+
+    def step_asked(self, direction: int) -> None:
+        """Alt+F3 and Alt+Shift+F3, or /askedback and /askednext: the message before (-1)
+        or after (+1) the one you are on that is a question naming you, or a private one
+        (release 4.86)."""
+        shown = [
+            place
+            for place in self.in_view_places()
+            if self.history_mention[place] and self.history[place].rstrip().endswith("?")
+        ]
+        self.step_among(shown, direction, "No questions to you yet.", "question to you")
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

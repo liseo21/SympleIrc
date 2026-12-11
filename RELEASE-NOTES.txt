@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.86
+
+- Shift+F9, or /namethis, puts the name of whoever sent the message you are
+  on where you are typing.
+- Shift+F4, or /answered, goes to the message the one you are on answers.
+- Alt+F3 and Alt+Shift+F3, or /askedback and /askednext, step through
+  questions that name you or came privately.
+
 NEW IN 4.83
 
 - Alt+F9, or /jointhis, joins the channel named in the message you are on.

@@ -1050,6 +1050,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.84 to 4.86: their name where you type, what a message answers, and questions to you
+
+**Done**, 11 December 2026, as one release (4.86), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.84: Shift+F9 (/namethis) puts the name of whoever sent the message you are on where you are typing.
+- 4.85: Shift+F4 (/answered) goes to the message the one you are on answers.
+- 4.86: Alt+F3 and Alt+Shift+F3 (/askedback, /askednext) step through questions to you.
+
+**Your checklists:** in the CHANGELOG, versions 4.84 to 4.86.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

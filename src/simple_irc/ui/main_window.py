@@ -151,6 +151,7 @@ class MainFrame(wx.Frame):
         self.sounds_off_until = 0.0  # /soundsoff: no sounds until then (release 3.88)
         self.song_watch = SongWatch(self)  # says a new song, if you chose that (release 4.1)
         self.last_talker: tuple[tuple[str, str], str] | None = None  # release 4.26: window, who
+        self.last_place_said: tuple[str, str] | None = None  # release 6.1: the window last spoken
         self.hour_chime = HourChime(self)  # the time on the hour, if you chose that (release 4.18)
         self.pomodoro = Pomodoro(self)  # /pomodoro (release 4.20)
         self.breathe = Breathe(self)  # /breathe (release 4.21)
@@ -447,6 +448,15 @@ class MainFrame(wx.Frame):
         if talker and who and who[1] and self.settings.name_once and talker == self.last_talker:
             said = who[1]
         self.last_talker = talker
+        # Say a channel's name only when it changes (release 6.1): the list still shows it.
+        if chat and source is not None and place and place[:1] in ("#", "&"):
+            lead = source.name + ", " if len(self.connections) > 1 else ""
+            label = lead + place.lstrip("#&") + ", "
+            if self.settings.place_once and key == self.last_place_said and said.startswith(label):
+                said = said[len(label) :]
+            self.last_place_said = key
+        elif not chat or place:
+            self.last_place_said = None
         if chat:
             self.peek.record(source, place, text)
         if chat and mention:

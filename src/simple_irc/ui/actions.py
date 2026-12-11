@@ -230,6 +230,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/copythis", "Copy the message you are on, Alt+Shift+E"),
     ("/openthis", "Open the link in the message you are on, Alt+Shift+U"),
     ("/linkthis", "Put the link in the message you are on in the typing box, Control+Shift+3"),
+    ("/myquestion", "Say whether anyone answered the last question you asked here, and go to it"),
     ("/betweenback", "Go back through two people's conversation, Control+Shift+1"),
     ("/betweennext", "Go on through two people's conversation, Control+Shift+2"),
     ("/aboutthis", "About whoever sent the message you are on, Alt+Shift+V"),

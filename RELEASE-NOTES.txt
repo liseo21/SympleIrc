@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 6.3
+
+- A Speech tab choice, off at first: say a channel's name only when it
+  changes.
+- Alt+Shift+V, or /aboutthis, says when the sender joined the channel.
+- /myquestion says whether anyone answered the last question you asked in
+  the channel you are in, and goes to the answer.
+
 NEW IN 6.0
 
 - /channel py goes to #python when only one of your channels or

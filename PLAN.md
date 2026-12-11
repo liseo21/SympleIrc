@@ -1180,6 +1180,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 6.1 to 6.3: a channel's name only when it changes, when they joined, and /myquestion
+
+**Done**, 11 December 2026, as one release (6.3), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 6.1: a Speech tab choice (Alt+6), off at first: a channel's name is said only when it changes.
+- 6.2: /aboutthis (Alt+Shift+V) says when the sender joined the channel.
+- 6.3: /myquestion says whether anyone answered your last question here, and goes to the answer.
+
+**Your checklists:** in the CHANGELOG, versions 6.1 to 6.3.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

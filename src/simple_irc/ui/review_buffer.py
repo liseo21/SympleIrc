@@ -92,6 +92,7 @@ class ReviewBuffer:
         self.arrived = 0  # chat messages that came while you were reading back (release 4.43)
         self.saved_places: dict[tuple[str, str], int | None] = {}  # each channel's place (4.44)
         self.spoke_at: dict[tuple[str, str], datetime] = {}  # when you last spoke in each place (4.63)
+        self.asked: dict[tuple[str, str], tuple[datetime, str]] = {}  # your last question there (6.3)
         self.place_key: tuple[str, str] | None = None  # the channel whose place chat_pos is
         self.mark_pos: int | None = None  # the message you marked with Alt+Shift+X (release 4.31)
         self.before_jump: int | None = None  # where you were before a jump, for Alt+Shift+Z (4.39)
@@ -413,9 +414,42 @@ class ReviewBuffer:
         self.last_step = "chat"
         return self.history[first]
 
-    def spoke(self, conn: ServerConnection, place: str) -> None:
-        """You just sent a message in place, for /sincemine (release 4.63)."""
+    def spoke(self, conn: ServerConnection, place: str, text: str = "") -> None:
+        """You just sent a message in place, for /sincemine (release 4.63). A question
+        is kept for /myquestion (release 6.3)."""
         self.spoke_at[(conn.profile.id, irc_lower(place))] = datetime.now()
+        if text.rstrip().endswith("?"):
+            self.asked[(conn.profile.id, irc_lower(place))] = (datetime.now(), text.strip())
+
+    def my_question(self) -> None:
+        """/myquestion: whether anyone answered the last question you asked in the place
+        you are in, by starting a message with your name. The first answer becomes your
+        reading place (release 6.3)."""
+        conn = self.frame.servers.active
+        if conn is None or not conn.channel:
+            self.speak_now("Go to a channel or conversation first.")
+            return
+        asked = self.asked.get((conn.profile.id, irc_lower(conn.channel)))
+        if asked is None:
+            self.speak_now(f"You have not asked a question in {conn.channel} since the program started.")
+            return
+        when, question = asked
+        ago = how_long_ago(when, datetime.now())
+        for spot in range(len(self.history)):
+            where = self.history_where[spot]
+            if self.history_times[spot] < when or where is None or where[0] is not conn:
+                continue
+            if irc_lower(where[1]) != irc_lower(conn.channel):
+                continue
+            match = LEADING_NAME.match(self.body_of(spot))
+            private = conn.channel[:1] not in ("#", "&")
+            if private or (match and irc_lower(match.group(1)) == irc_lower(conn.nick)):
+                self.jumping()
+                self.chat_pos = spot
+                self.last_step = "chat"
+                self.speak_now(f"{self.history_who[spot]} answered: {self.history[spot]}")
+                return
+        self.speak_now(f"No one has answered yet. You asked at {ago}: {question}")
 
     def since_mine(self) -> None:
         """Control+Shift+F3, or /sincemine: go to the first message after the last thing you
@@ -1093,6 +1127,14 @@ class ReviewBuffer:
                 parts.append(f"Spoken by {voice[0]}.")
             if conn.members.is_away(irc_lower(who)):  # release 5.4, when the server says
                 parts.insert(0, f"{who} is marked away.")
+            if where and where[1][:1] in ("#", "&"):  # release 6.2: when they joined, if seen
+                joins = [
+                    seen
+                    for seen, nick, what in conn.comings.get(irc_lower(where[1]), ())
+                    if what == "joined" and irc_lower(nick) == irc_lower(who)
+                ]
+                if joins:
+                    parts.append(f"{who} joined at {how_long_ago(datetime.fromtimestamp(joins[-1]), now)}.")
         return " ".join(parts)
 
     def same_where(self, spot: int, where: Where | None) -> bool:

@@ -190,6 +190,11 @@ class SettingsDialog(wx.Dialog):
         self.move_counts_box = self.check(  # release 5.9
             page, "When I move to a channel, say how many new messages it has (&5)", settings.move_counts
         )
+        self.place_once_box = self.check(  # release 6.1
+            page,
+            "Say a channel's name only when it changes, when messages come from several channels (&6)",
+            settings.place_once,
+        )
         self.note_on_join_box = self.check(  # release 4.98
             page, "Say my note about someone when they join a channel I am in (&2)", settings.note_on_join
         )
@@ -284,6 +289,7 @@ class SettingsDialog(wx.Dialog):
                 self.typing_everywhere_box,
                 self.channel_wakes_box,
                 self.move_counts_box,
+                self.place_once_box,
                 self.note_on_join_box,
                 self.reply_mentions_box,
                 self.account_notices_box,
@@ -1337,6 +1343,7 @@ class SettingsDialog(wx.Dialog):
             typing_everywhere=self.typing_everywhere_box.GetValue(),
             channel_wakes=self.channel_wakes_box.GetValue(),
             move_counts=self.move_counts_box.GetValue(),
+            place_once=self.place_once_box.GetValue(),
             tab_words=self.tab_words_box.GetValue(),
             note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

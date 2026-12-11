@@ -461,6 +461,7 @@ TYPED = [
     "/copythis",
     "/openthis",
     "/linkthis",
+    "/myquestion",
     "/betweenback",
     "/betweennext",
     "/aboutthis",

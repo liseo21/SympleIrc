@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 6.0: USER GUIDE
+SIMPLE IRC CLIENT 6.3: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-6.0-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-6.3-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -233,6 +233,10 @@ Control+F5, or /unanswered, says how many of them you have not answered yet,
 and from whom: "2 questions to you not answered yet, from carol and dave."
 One counts until you speak where it was asked.
 
+The other way round, /myquestion is about the last question you asked in
+the channel you are in: "No one has answered yet", or who answered by
+starting a message with your name, which becomes your reading place.
+
 Shift+F1, or /talkers, says who spoke after the message you are on, busiest
 first: "Since here: bob 5, carol 3." It helps you choose whether to read on.
 
@@ -310,7 +314,8 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+V, or /aboutthis, tells you about whoever sent it: whether they
   are still in the channel, and how many of the kept messages are theirs;
   then your note about them and their own voice, if they have them. It
-  starts with "bob is marked away" when the server says they are.
+  starts with "bob is marked away" when the server says they are, and says
+  when they joined the channel, if the program saw them join.
 - Alt+Shift+F9, or /privatethis, talks privately with whoever sent it, on
   its server.
 - Alt+Shift+F11 puts /forwardthis in the typing box: add a name and press
@@ -538,6 +543,12 @@ several messages in a row" (Alt+Z), off at first. With it ticked, you hear
 in the same place. The name comes back as soon as someone else speaks, or
 anything else is shown, such as someone joining. /me actions always say
 the name, and the messages are still shown with it.
+
+"Say a channel's name only when it changes" (Speech tab, Alt+6), off at
+first, does the same for channels: in several channels, you hear "python,
+bob: hi", then just "carol: yes" while messages stay in #python. The name
+comes back when a message comes from another channel or something else is
+said. The message list still shows it every time.
 
 /topicwho says who set the topic of the channel you are in, and how long
 ago, as the server told it when you joined, or as you saw it change.
@@ -770,7 +781,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-6.0-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-6.3-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1626,11 +1637,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-6.0-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-6.3-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-6.0-setup.exe
+    Get-FileHash SimpleIRC-6.3-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

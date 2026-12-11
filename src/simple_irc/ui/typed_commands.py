@@ -377,6 +377,7 @@ HELP = (
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
+    "Slash myquestion says whether anyone answered the last question you asked here. "
     "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
@@ -519,6 +520,7 @@ COMMANDS = (
     "betweenback",  # release 5.5
     "betweennext",
     "linkthis",  # release 5.7
+    "myquestion",  # release 6.3
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
@@ -763,7 +765,7 @@ class TypedCommands:
                 frame.review.speak_now(f"Sent in {parts} parts.")
             if frame.settings.back_on_talk and conn.away_by_hand and not private:
                 conn.handle_command("away", "")  # marked back when you talk (release 4.61)
-            frame.review.spoke(conn, conn.channel)  # for /sincemine (release 4.63)
+            frame.review.spoke(conn, conn.channel, text)  # for /sincemine (4.63) and /myquestion (6.3)
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
@@ -1467,6 +1469,8 @@ class TypedCommands:
             frame.review.last_go(argument)
         elif command in ("betweenback", "betweennext"):
             frame.review.step_between(-1 if command == "betweenback" else 1)
+        elif command == "myquestion":
+            frame.review.my_question()
         elif command == "linkthis":
             word = argument.strip()
             if word and not word.isdigit():

@@ -3,6 +3,7 @@ Ctrl with the arrow keys steps through history."""
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
@@ -22,6 +23,11 @@ if TYPE_CHECKING:
 MAX_LINES = 2000  # lines kept for Ctrl+Up and Ctrl+Down
 SHORT = 3  # messages this long or shorter, such as "ok" and "lol", can be skipped (release 4.56)
 JUMP = 10  # how many messages Shift+F5 and F6 move (release 4.72)
+LONG = 200  # messages longer than this are found by Alt+F7 and F8 (release 4.77)
+# "* bob waves", at the start or after where it was (release 4.76).
+ACTION = re.compile(r"(^|, )\* (?=\S)")
+# "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
+YOURS = re.compile(r"(^|, )You( to [^:]+)?: ")
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
 MAX_READ_ON = 100  # messages Alt+Shift+G reads at most, the newest ones
@@ -441,6 +447,49 @@ class ReviewBuffer:
                 seen.add(who)
                 shown.append(place)
         self.step_among(shown, direction, "No messages yet.", "first message from someone")
+
+    def mine(self, text: str) -> bool:
+        """Whether a printed line is a message you sent: "You: hi", "You to bob: hi",
+        or your own action (release 4.75)."""
+        if YOURS.search(text):
+            return True
+        conn = self.frame.servers.active
+        match = ACTION.search(text)
+        if conn is None or not conn.nick or not match:
+            return False
+        return irc_lower(text[match.end() :]).startswith(irc_lower(conn.nick) + " ")
+
+    def step_mine(self, direction: int) -> None:
+        """Alt+F1 and F2, or /mineback and /minenext: the line before (-1) or after (+1)
+        that is a message you sent. Your own messages are among all the printed lines,
+        so Control+Up and Down go on from there (release 4.75)."""
+        shown = [place for place, text in enumerate(self.all_lines) if self.mine(text)]
+        if not shown:
+            self.speak_now("You have not said anything yet.")
+            return
+        position = self.review_pos if self.last_step == "all" else None
+        if position is None or position > len(self.all_lines):
+            position = len(self.all_lines)
+        found = [place for place in shown if (place < position if direction < 0 else place > position)]
+        if not found:
+            self.speak_now(f"No {'earlier' if direction < 0 else 'later'} message of yours.")
+            return
+        place = found[-1] if direction < 0 else found[0]
+        self.last_step = "all"
+        self.review_pos = place
+        self.speak_now(self.all_lines[place])
+
+    def step_action(self, direction: int) -> None:
+        """Alt+F5 and F6, or /actionback and /actionnext: the message before (-1) or after
+        (+1) the one you are on that is an action, such as "* bob waves" (release 4.76)."""
+        shown = [place for place in self.in_view_places() if ACTION.search(self.history[place])]
+        self.step_among(shown, direction, "No actions yet.", "action")
+
+    def step_long(self, direction: int) -> None:
+        """Alt+F7 and F8, or /longback and /longnext: the message before (-1) or after (+1)
+        the one you are on that is longer than LONG letters (release 4.77)."""
+        shown = [place for place in self.in_view_places() if len(self.body_of(place)) > LONG]
+        self.step_among(shown, direction, "No long messages yet.", "long message")
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

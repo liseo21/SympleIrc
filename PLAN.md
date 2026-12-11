@@ -1011,6 +1011,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.75 to 4.77: your own messages, actions, and long messages
+
+**Done**, 11 December 2026, as one release (4.77), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.75: Alt+F1 and F2 (/mineback, /minenext) step through the messages you sent, among all printed lines.
+- 4.76: Alt+F5 and F6 (/actionback, /actionnext) step through actions.
+- 4.77: Alt+F7 and F8 (/longback, /longnext) step through messages longer than 200 letters.
+
+**Your checklists:** in the CHANGELOG, versions 4.75 to 4.77.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

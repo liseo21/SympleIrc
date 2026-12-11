@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.74: USER GUIDE
+SIMPLE IRC CLIENT 4.77: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.74-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.77-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -238,6 +238,14 @@ hello.
 
 Shift+F5 and F6, or /tenback and /tennext, move your reading place 10
 messages back or on, to skim a long stretch quickly.
+
+Alt+F5 and F6, or /actionback and /actionnext, do the same for actions,
+such as "* bob waves". Alt+F7 and F8, or /longback and /longnext, do the
+same for messages longer than 200 letters, where the real content often is.
+
+Alt+F1 and F2, or /mineback and /minenext, step through the messages you
+sent, to check how you worded something. Your own messages are kept among
+all the printed lines, so Control+Up and Down go on from there.
 
 Control+Shift+F3, or /sincemine, goes to the first message after the last
 thing you said in the channel or conversation you are in: "3 since you last
@@ -676,7 +684,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.74-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.77-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -748,6 +756,9 @@ HEARING MESSAGES AGAIN
     Control+Shift+F4, F5    step through operators' messages (/opback, /opnext)
     Shift+F5, F6            10 messages back or on (/tenback, /tennext)
     Shift+F7, F8            each person's first message (/firstback, /firstnext)
+    Alt+F1, F2              your own messages (/mineback, /minenext)
+    Alt+F5, F6              actions, such as * bob waves (/actionback, /actionnext)
+    Alt+F7, F8              long messages (/longback, /longnext)
     Alt+Shift+F5, F6        step through questions (/questionback, /questionnext)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
@@ -1475,11 +1486,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.74-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.77-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.74-setup.exe
+    Get-FileHash SimpleIRC-4.77-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

@@ -351,6 +351,9 @@ HELP = (
     "Control Shift F4 and F5, or slash opback and slash opnext, step through operators' messages. "
     "Shift F5 and F6, or slash tenback and slash tennext, move 10 messages back or on. "
     "Shift F7 and F8, or slash firstback and slash firstnext, step through each person's first message. "
+    "Alt F1 and F2, or slash mineback and slash minenext, step through your own messages. "
+    "Alt F5 and F6, or slash actionback and slash actionnext, step through actions. "
+    "Alt F7 and F8, or slash longback and slash longnext, step through long messages. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -569,6 +572,12 @@ COMMANDS = (
     "tennext",
     "firstback",  # release 4.73
     "firstnext",
+    "mineback",  # release 4.75
+    "minenext",
+    "actionback",  # release 4.76
+    "actionnext",
+    "longback",  # release 4.77
+    "longnext",
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -1563,6 +1572,12 @@ class TypedCommands:
             frame.review.step_ten(1 if command == "tennext" else -1)
         elif command in ("firstback", "firstnext"):
             frame.review.step_first(1 if command == "firstnext" else -1)
+        elif command in ("mineback", "minenext"):
+            frame.review.step_mine(1 if command == "minenext" else -1)
+        elif command in ("actionback", "actionnext"):
+            frame.review.step_action(1 if command == "actionnext" else -1)
+        elif command in ("longback", "longnext"):
+            frame.review.step_long(1 if command == "longnext" else -1)
         elif command in ("opback", "opnext"):
             frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):

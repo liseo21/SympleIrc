@@ -144,11 +144,17 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+F2", "/friendnext", ""),
     ("Ctrl+Shift+F3", "/sincemine", ""),  # release 4.63
     ("Ctrl+Shift+F4", "/opback", ""),  # release 4.65
+    ("Ctrl+Shift+F5", "/opnext", ""),
     ("Shift+F5", "/tenback", ""),  # release 4.72
     ("Shift+F6", "/tennext", ""),
     ("Shift+F7", "/firstback", ""),  # release 4.73
     ("Shift+F8", "/firstnext", ""),
-    ("Ctrl+Shift+F5", "/opnext", ""),
+    ("Alt+F1", "/mineback", ""),  # release 4.75
+    ("Alt+F2", "/minenext", ""),
+    ("Alt+F5", "/actionback", ""),  # release 4.76
+    ("Alt+F6", "/actionnext", ""),
+    ("Alt+F7", "/longback", ""),  # release 4.77
+    ("Alt+F8", "/longnext", ""),
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

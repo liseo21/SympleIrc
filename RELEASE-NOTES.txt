@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.77
+
+- Alt+F1 and F2, or /mineback and /minenext, step through the messages you
+  sent.
+- Alt+F5 and F6, or /actionback and /actionnext, step through actions,
+  such as "* bob waves".
+- Alt+F7 and F8, or /longback and /longnext, step through messages longer
+  than 200 letters.
+
 NEW IN 4.74
 
 - Shift+F5 and F6, or /tenback and /tennext, move 10 messages back or on.

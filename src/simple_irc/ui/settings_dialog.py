@@ -450,6 +450,16 @@ class SettingsDialog(wx.Dialog):
         self.skip_short_box = self.check(  # release 4.56
             page, "The reading keys skip very sh&ort messages, such as ok and lol", settings.skip_short
         )
+        self.quiet_reading_box = self.check(  # release 4.64
+            page,
+            "&Do not speak new messages while I am reading back; mentions still are",
+            settings.quiet_reading,
+        )
+        self.jump_first_box = self.check(  # release 4.66
+            page,
+            "Control+&J goes to the first unread message, to read on at my own pace",
+            settings.jump_first_unread,
+        )
         self.repeat_box = self.check(
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
@@ -504,6 +514,8 @@ class SettingsDialog(wx.Dialog):
                 self.skip_bots_box,
                 self.say_ago_box,
                 self.skip_short_box,
+                self.quiet_reading_box,
+                self.jump_first_box,
                 self.repeat_box,
                 self.typed_history_box,
                 self.tab_commands_box,
@@ -866,6 +878,8 @@ class SettingsDialog(wx.Dialog):
             self.skip_bots_box,
             self.say_ago_box,
             self.skip_short_box,
+            self.quiet_reading_box,
+            self.jump_first_box,
         ):
             box.Enable(self.review_box.GetValue())
 
@@ -1186,6 +1200,8 @@ class SettingsDialog(wx.Dialog):
             skip_bots=self.skip_bots_box.GetValue(),
             say_ago=self.say_ago_box.GetValue(),
             skip_short=self.skip_short_box.GetValue(),
+            quiet_reading=self.quiet_reading_box.GetValue(),
+            jump_first_unread=self.jump_first_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

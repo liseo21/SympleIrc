@@ -959,6 +959,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.64 to 4.66: quiet while reading back, operators' messages, and Control+J to the first unread
+
+**Done**, 11 December 2026, as one release (4.66), and confirmed by you with NVDA. You asked for all three.
+
+**What you get:**
+- 4.64: new messages are not spoken while you read back (Keys tab, Alt+D, off at first).
+- 4.65: Control+Shift+F4 and F5 (/opback, /opnext) step through operators' messages.
+- 4.66: Control+J goes to the first unread message (Keys tab, Alt+J, off at first).
+
+**Your checklists:** in the CHANGELOG, versions 4.64 to 4.66.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

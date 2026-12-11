@@ -421,6 +421,8 @@ class MainFrame(wx.Frame):
         if sound and not (skippable and self.quiet_now()):
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)
+        if chat and not mention and self.settings.quiet_reading and self.review.reading_back():
+            speak = False  # quiet while you read back (release 4.64); mentions are still spoken
         quiet = (self.settings.quiet_mode or self.quiet_now()) and skippable
         if speak and not quiet and speech.SPEAKER is not None and self.settings.speak_new:
             try:

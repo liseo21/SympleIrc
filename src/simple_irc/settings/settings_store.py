@@ -94,6 +94,8 @@ class Settings:
     refused_back: bool = False  # a message a channel refused goes back in the typing box (release 4.59)
     ask_split: bool = False  # ask before sending a message that goes in several parts (release 4.60)
     back_on_talk: bool = False  # sending a message while away by /away marks you back (release 4.61)
+    quiet_reading: bool = False  # new messages are not spoken while you read back (release 4.64)
+    jump_first_unread: bool = False  # Control+J goes to the first unread, not reading them all (4.66)
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send

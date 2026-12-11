@@ -332,6 +332,9 @@ HELP = (
     "Alt Shift F1 and F2, or slash linkback and slash linknext, step through messages with links. "
     "Control Shift F1 and F2, or slash friendback and slash friendnext, step through friends' messages. "
     "Control Shift F3, or slash sincemine, goes to the first message since you last spoke here. "
+    "Control Shift F4 and F5, or slash opback and slash opnext, step through operators' messages. "
+    "On the Keys tab, new messages can stay quiet while you read back, "
+    "and Control J can go to the first unread message instead of reading them all. "
     "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
@@ -538,6 +541,8 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "opback",  # release 4.65
+    "opnext",
     "friendback",  # release 4.62
     "friendnext",
     "sincemine",  # release 4.63
@@ -1489,6 +1494,8 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command in ("opback", "opnext"):
+            frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):
             frame.review.step_friend(1 if command == "friendnext" else -1)
         elif command == "sincemine":

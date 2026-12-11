@@ -191,6 +191,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/friendback", "The earlier message from someone on your friends list, Control+Shift+F1"),
     ("/friendnext", "The later message from someone on your friends list, Control+Shift+F2"),
     ("/sincemine", "The first message here since you last spoke, Control+Shift+F3"),
+    ("/opback", "The earlier message from a channel operator, Control+Shift+F4"),
+    ("/opnext", "The later message from a channel operator, Control+Shift+F5"),
     ("/linkback", "The earlier message that has a link, Alt+Shift+F1"),
     ("/linknext", "The later message that has a link, Alt+Shift+F2"),
     ("/questionback", "The earlier message that asks a question, Alt+Shift+F5"),

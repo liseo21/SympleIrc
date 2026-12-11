@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.66
+
+- Two Keys tab choices, off at first: new messages are not spoken while you
+  read back (mentions still are), and Control+J goes to the first unread
+  message instead of reading them all.
+- Control+Shift+F4 and F5, or /opback and /opnext, step through messages
+  from channel operators.
+
 NEW IN 4.63
 
 - On the Away tab, "Mark me back when I talk in a channel after /away", off

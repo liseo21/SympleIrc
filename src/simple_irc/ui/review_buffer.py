@@ -111,12 +111,18 @@ class ReviewBuffer:
         self.arrived = 0
 
     def came_while(self) -> str:
-        """ " 3 came while you were reading.", for "End of messages.", if you chose that (4.43)."""
-        if not self.frame.settings.say_arrived or not self.arrived:
+        """ " 3 came while you were reading.", for "End of messages.", if you chose that (4.43),
+        or chose not to hear new messages while reading back (4.64)."""
+        settings = self.frame.settings
+        if not (settings.say_arrived or settings.quiet_reading) or not self.arrived:
             return ""
         first = max(0, len(self.history) - self.arrived)
         count = sum(1 for place in range(first, len(self.history)) if self.in_view(place))
         return f" {count} came while you were reading." if count else ""
+
+    def reading_back(self) -> bool:
+        """Whether your reading place is on an older message, not past the newest."""
+        return self._chat_pos is not None
 
     def record(
         self,
@@ -338,6 +344,31 @@ class ReviewBuffer:
 
         shown = [place for place in self.in_view_places() if friend(place)]
         self.step_among(shown, direction, "No messages from your friends yet.", "message from a friend")
+
+    def step_operator(self, direction: int) -> None:
+        """Control+Shift+F4 and F5, or /opback and /opnext: the message before (-1) or after
+        (+1) the one you are on from an operator of its channel (release 4.65)."""
+
+        def operator(place: int) -> bool:
+            who = self.history_who[place]
+            where = self.history_where[place]
+            return bool(who) and where is not None and where[0].members.is_operator(where[1], who)
+
+        shown = [place for place in self.in_view_places() if operator(place)]
+        self.step_among(shown, direction, "No messages from operators yet.", "message from an operator")
+
+    def first_unread(self, conn: ServerConnection, place: str, count: int) -> str | None:
+        """Control+J with "goes to the first unread message" on (release 4.66): put your
+        reading place on the first of the count newest messages in place, and give it."""
+        here = (conn, place)
+        mine = [spot for spot in self.in_view_places() if self.same_place(self.history_where[spot], here)]
+        if not mine or count < 1:
+            return None
+        first = mine[-min(count, len(mine))]
+        self.jumping()
+        self.chat_pos = first
+        self.last_step = "chat"
+        return self.history[first]
 
     def spoke(self, conn: ServerConnection, place: str) -> None:
         """You just sent a message in place, for /sincemine (release 4.63)."""

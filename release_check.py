@@ -422,6 +422,8 @@ TYPED = [
     "/friendback",
     "/friendnext",
     "/sincemine",
+    "/opback",
+    "/opnext",
     "/linkback",
     "/linknext",
     "/questionback",

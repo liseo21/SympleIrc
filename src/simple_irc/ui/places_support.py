@@ -71,6 +71,11 @@ class Places:
             self.frame.servers.active = conn
         conn.switch_to(name)
         text = f"Now talking in {self.where(conn, name)}. It had {count} new"
+        if self.frame.settings.jump_first_unread:  # release 4.66: read them at your own pace
+            first = self.frame.review.first_unread(conn, name, count)
+            if first is not None:
+                self.say(f"{text}. The first: {first}")
+                return
         if not lines:
             self.say(text + ".")
         elif count > len(lines):

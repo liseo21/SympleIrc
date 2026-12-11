@@ -1248,6 +1248,10 @@ Once in about 64 full test runs, the tests crashed. The tests now record where a
 
 **Found, 8 December 2026: not the program.** The record always pointed inside Python's own code (dataclasses.fields), never the program's. A 40-line script with no project code at all crashes or goes wrong within a second, nearly every run, on Python 3.15.2 and 3.14.3, on the fast cores and the efficiency cores alike. Python 3.13 never failed the same script. It goes wrong at a different moment each run, even with Python's random seed fixed, which a bug in Python would not do, and nobody else reports anything like it. The computer has an Intel Core i9-14900KF, a processor family known to become unstable; Intel's fix (microcode 0x12F) is loaded, but it cannot undo damage done before it. So the likely cause is the processor, and the program needs no change. Until it is sorted out, a rare crash in the tests is not a reason to hold back a version.
 
+**Getting worse, 11 December 2026.** It broke about one full test run in three, and refused commits twice in a row. Windows logged the processor reporting its own errors on 3 and 8 December ("Corrected Machine Check, Internal parity error, Processor Core"), and other programs crash too, Microsoft Defender among them. The real fix is a replacement processor: Intel's warranty for this fault runs 5 years from purchase.
+
+**Until then, check.py copes with it** (you asked for this). When the tests fail only the way this fault does (Python crashing inside its own files, or failures that all happened in its dataclasses code), check.py says so and runs the tests again, at most twice more. Any other failure still fails at once, so a real bug still stops a commit. tests/test_check_script.py checks it tells the two apart.
+
 ---
 
 ## The order, and why

@@ -34,6 +34,17 @@ def closest_commands(word: str) -> list[str]:
     return difflib.get_close_matches(word.lower(), command_names(), n=2, cutoff=0.7)
 
 
+def word_before(text: str, cursor: int) -> int:
+    """Where the word before cursor starts, with any spaces after it: what
+    Control+Backspace deletes (release 4.81)."""
+    start = cursor
+    while start > 0 and text[start - 1].isspace():
+        start -= 1
+    while start > 0 and not text[start - 1].isspace():
+        start -= 1
+    return start
+
+
 class TypedHistory:
     """The lines you typed, newest last, and where Up and Down have got to."""
 
@@ -140,6 +151,10 @@ class TypingHelpers:
             return  # kept Control+Enter lines thrown away (release 2.7)
         if code == wx.WXK_ESCAPE and plain and not event.ShiftDown() and self.escape_clears():
             return
+        word_key = code == wx.WXK_BACK and event.ControlDown() and not event.AltDown()
+        if word_key and not event.ShiftDown() and self.frame.settings.ctrl_backspace:
+            self.delete_word()  # release 4.81
+            return
         enter = code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
         if enter and plain and event.ShiftDown() and self.send_as_action():
             return
@@ -196,6 +211,22 @@ class TypingHelpers:
         box.SetValue("/me " + text)
         self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
         return True
+
+    def delete_word(self) -> None:
+        """Control+Backspace, if you chose it: delete the word before the cursor, or what
+        is selected, and say what went (release 4.81). Without this, Windows puts an
+        invisible character in the box instead."""
+        box = self.frame.input_box
+        text = box.GetValue()
+        start, end = box.GetSelection()
+        if start == end:
+            start, end = word_before(text, end), end
+        if start == end:
+            self.frame.review.speak_now("Nothing before the cursor.")
+            return
+        box.SetValue(text[:start] + text[end:])
+        box.SetInsertionPoint(start)
+        self.frame.review.speak_now(f"Deleted {text[start:end].strip() or 'spaces'}.")
 
     def escape_clears(self) -> bool:
         """Escape empties the typing box, if you chose that; Up brings the text back

@@ -159,6 +159,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+F12", "/gapnext", ""),
     ("Ctrl+F1", "/toback", ""),  # release 4.79
     ("Ctrl+F3", "/tonext", ""),
+    ("Alt+F9", "/jointhis", ""),  # release 4.82
+    ("Ctrl+F9", "/usethis", ""),  # release 4.83
     ("Alt+Shift+F1", "/linkback", ""),  # release 4.58
     ("Alt+Shift+F2", "/linknext", ""),
     ("Alt+Shift+F5", "/questionback", ""),  # release 4.53

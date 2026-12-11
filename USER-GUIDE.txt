@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 4.80: USER GUIDE
+SIMPLE IRC CLIENT 4.83: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-4.80-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-4.83-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -275,6 +275,11 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+Y, or /answerthis, puts "bob: " in the typing box for whoever
   sent it, so you can answer. It is sent where you are typing.
 - Alt+Shift+E, or /copythis, copies it.
+- Control+F9, or /usethis, puts its words in the typing box, without who
+  said them, to send on or change. What you had typed is kept: Up brings
+  it back.
+- Alt+F9, or /jointhis, joins the channel it names, such as "come to
+  #python-help". If it names several, you hear them, and the first is joined.
 - Alt+Shift+U, or /openthis, opens its link in your browser, with the same
   checks as Control+L. If it has more than one, /openthis 2 opens the second.
 - Alt+Shift+V, or /aboutthis, tells you about whoever sent it: whether they
@@ -452,6 +457,10 @@ Two more Keys tab choices for sending, both off at first:
 "Ask before sending the same message twice in a row" (Keys tab, Alt+2), off
 at first: sending exactly what you just sent in the same place says "You
 just sent that. Press Enter again to send it again."
+
+"Control+Backspace deletes the word before the cursor" (Keys tab, Alt+4),
+off at first: you hear "Deleted friend." Left off, Windows puts an
+invisible character in the box instead, as before.
 
 "Shift+Enter sends what I typed as an action, as /me does" (Keys tab,
 Alt+I), off at first: type "waves" and press Shift+Enter, and it goes out
@@ -695,7 +704,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-4.80-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-4.83-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -780,6 +789,8 @@ HEARING MESSAGES AGAIN
                             (/mark, /gomark)
     Alt+Shift+Y             answer whoever sent it (/answerthis)
     Alt+Shift+E             copy it (/copythis)
+    Control+F9              put its words in the typing box (/usethis)
+    Alt+F9                  join the channel it names (/jointhis)
     Alt+Shift+U             open its link (/openthis)
     Alt+Shift+V             about whoever sent it (/aboutthis)
     Alt+Shift+F9            talk privately with whoever sent it (/privatethis)
@@ -1499,11 +1510,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-4.80-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-4.83-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-4.80-setup.exe
+    Get-FileHash SimpleIRC-4.83-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

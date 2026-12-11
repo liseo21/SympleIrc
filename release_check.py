@@ -436,6 +436,8 @@ TYPED = [
     "/gapnext",
     "/toback",
     "/tonext",
+    "/jointhis",
+    "/usethis",
     "/opback",
     "/opnext",
     "/linkback",

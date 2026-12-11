@@ -519,6 +519,9 @@ class SettingsDialog(wx.Dialog):
         self.ask_repeat_box = self.check(  # release 4.74
             page, "Ask before sending the same message twice in a row (&2)", settings.ask_repeat
         )
+        self.ctrl_backspace_box = self.check(  # release 4.81
+            page, "Control+Backspace deletes the word before the cursor (&4)", settings.ctrl_backspace
+        )
         self.lay_out(
             page,
             [
@@ -550,6 +553,7 @@ class SettingsDialog(wx.Dialog):
                 self.shift_enter_box,
                 self.ask_big_box,
                 self.ask_repeat_box,
+                self.ctrl_backspace_box,
             ],
         )
 
@@ -1235,6 +1239,7 @@ class SettingsDialog(wx.Dialog):
             ask_big=self.ask_big_box.GetValue(),
             ask_repeat=self.ask_repeat_box.GetValue(),
             say_gap=self.say_gap_box.GetValue(),
+            ctrl_backspace=self.ctrl_backspace_box.GetValue(),
             review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),

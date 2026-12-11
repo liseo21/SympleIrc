@@ -205,6 +205,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/gapnext", "The later message after 10 minutes of quiet, Alt+F12"),
     ("/toback", "The earlier message to whoever sent the one you are on, Control+F1"),
     ("/tonext", "The later message to whoever sent the one you are on, Control+F3"),
+    ("/jointhis", "Join the channel named in the message you are on, Alt+F9"),
+    ("/usethis", "Put the words of the message you are on in the typing box, Control+F9"),
     ("/opback", "The earlier message from a channel operator, Control+Shift+F4"),
     ("/opnext", "The later message from a channel operator, Control+Shift+F5"),
     ("/linkback", "The earlier message that has a link, Alt+Shift+F1"),

@@ -1037,6 +1037,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 4.81 to 4.83: Control+Backspace, join the channel named, and a message's words to the typing box
+
+**Done**, 11 December 2026, as one release (4.83), and confirmed by you with NVDA. You asked for all three, with the first as a choice.
+
+**What you get:**
+- 4.81: Control+Backspace deletes the word before the cursor (Keys tab, Alt+4, off at first).
+- 4.82: Alt+F9 (/jointhis) joins the channel named in the message you are on.
+- 4.83: Control+F9 (/usethis) puts the words of the message you are on in the typing box.
+
+**Your checklists:** in the CHANGELOG, versions 4.81 to 4.83.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

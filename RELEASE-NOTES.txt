@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 4.83
+
+- Alt+F9, or /jointhis, joins the channel named in the message you are on.
+- Control+F9, or /usethis, puts the words of the message you are on in the
+  typing box.
+- A Keys tab choice, off at first: Control+Backspace deletes the word
+  before the cursor.
+
 NEW IN 4.80
 
 - Alt+F11 and F12, or /gapback and /gapnext, step through messages that

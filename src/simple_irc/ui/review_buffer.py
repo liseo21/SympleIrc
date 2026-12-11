@@ -28,6 +28,8 @@ GAP = 600  # seconds of quiet in a place before a message starts a new conversat
 # "* bob waves", at the start or after where it was (release 4.76).
 ACTION = re.compile(r"(^|, )\* (?=\S)")
 # "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
+# "#python-help" in a message, not "C#" or "#1" on its own; a full stop after it is left off (release 4.82).
+CHANNEL_NAME = re.compile(r"(?<![\w#&])[#&][^\s,:;!?'\"()<>\x07]*[^\s,:;!?'\"()<>\x07.]")
 YOURS = re.compile(r"(^|, )You( to [^:]+)?: ")
 MAX_HISTORY = 200  # chat messages kept for Ctrl+1 to 9 and Alt+Shift+Left and Right
 MAX_MENTIONS = 50
@@ -559,6 +561,52 @@ class ReviewBuffer:
             f"message to {name}",
         )
         self.to_who, self.to_place = name, self.chat_pos
+
+    def words_of(self, place: int) -> str:
+        """What a chat message said, without who said it, even for an action (release 4.83)."""
+        text = self.history[place]
+        who = self.history_who[place]
+        match = ACTION.search(text)
+        if match and who and text[match.end() :].startswith(who + " "):
+            return text[match.end() + len(who) + 1 :]
+        return self.body_of(place)
+
+    def join_this(self) -> None:
+        """Alt+F9, or /jointhis: join the channel named in the message you are on, on its
+        server. If it names several, say them and join the first (release 4.82)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        names = list(dict.fromkeys(CHANNEL_NAME.findall(self.words_of(place))))
+        if not names:
+            self.speak_now("That message names no channel.")
+            return
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        if conn is None:
+            self.speak_now("Not connected.")
+            return
+        others = f" It also names {', '.join(names[1:])}." if len(names) > 1 else ""
+        self.speak_now(f"Joining {names[0]}.{others}")
+        conn.handle_command("join", names[0])
+
+    def use_this(self) -> None:
+        """Control+F9, or /usethis: put the words of the message you are on in the typing
+        box, without who said them, to send on or change (release 4.83). What you had
+        typed is kept: Up brings it back."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        words = self.words_of(place).strip()
+        box = self.frame.input_box
+        if box.GetValue().strip():
+            self.frame.typing.history.add(box.GetValue())
+        box.SetValue(words)
+        box.SetInsertionPointEnd()
+        box.SetFocus()
+        self.speak_now(f"In the typing box: {words}")
 
     def step_among(self, shown: list[int], direction: int, nothing: str, noun: str) -> None:
         """Go to the chat message in shown before (-1) or after (+1) your reading place."""

@@ -358,6 +358,9 @@ HELP = (
     "Control F1 and F3, or slash toback and slash tonext, step through messages to whoever sent "
     "the one you are on. "
     "The reading keys can say a long quiet before a message. "
+    "Alt F9, or slash jointhis, joins the channel named in the message you are on. "
+    "Control F9, or slash usethis, puts its words in the typing box. "
+    "Control Backspace can delete the word before the cursor. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
@@ -586,6 +589,8 @@ COMMANDS = (
     "gapnext",
     "toback",  # release 4.79
     "tonext",
+    "jointhis",  # release 4.82
+    "usethis",  # release 4.83
     "opback",  # release 4.65
     "opnext",
     "friendback",  # release 4.62
@@ -1590,6 +1595,10 @@ class TypedCommands:
             frame.review.step_gap(1 if command == "gapnext" else -1)
         elif command in ("toback", "tonext"):
             frame.review.step_to(1 if command == "tonext" else -1)
+        elif command == "jointhis":
+            frame.review.join_this()
+        elif command == "usethis":
+            frame.review.use_this()
         elif command in ("opback", "opnext"):
             frame.review.step_operator(1 if command == "opnext" else -1)
         elif command in ("friendback", "friendnext"):

@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.4
+
+- Fixed: closing the channel list (F11) with Escape could crash the whole
+  program.
+
 NEW IN 9.3
 
 Security fixes, from reports on GitHub (issues 16 to 18):

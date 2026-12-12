@@ -4371,15 +4371,29 @@ You asked me to fix the new issues 16, 17 and 18. Each was checked against the c
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 9.4: closing the channel list no longer crashes
+
+You found that opening the channel list with its key and closing it with Escape crashed the whole program. I made it happen again in a test: the search timer could go off after the window was gone, and touching the list that was no longer there damaged the program's memory (Windows code 0xc0000374), with no message in the log.
+
+- **The channel list** (F11): both its timers now belong to the window and are stopped before it closes, whether by Escape, Close or joining; and they do nothing once it is closing. 20 rounds of opening and closing it while the list arrives no longer crash.
+
+**Your checklist**
+
+- [x] Press F11, wait a moment, and press Escape: the program keeps running.
+- [x] Press F11, type a few letters in the search box, and press Escape at once: the program keeps running.
+- [x] Press F11, choose a channel and press Enter: you join it, as before.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.3, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.3 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.4 you have, braille included.
 
-## Quick reference for version 9.3
+## Quick reference for version 9.4
 
 ### Keys
 

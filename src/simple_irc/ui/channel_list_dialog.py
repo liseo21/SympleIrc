@@ -47,6 +47,7 @@ class ChannelListDialog(wx.Dialog):
         self.found: list[ListedChannel] = []
         self.seen = -1  # how many channels had arrived when the list was last shown
         self.was_fetching = listing.fetching
+        self.closing = False
 
         search_label = wx.StaticText(self, label="&Search by name or topic")
         self.search_box = wx.TextCtrl(
@@ -65,11 +66,14 @@ class ChannelListDialog(wx.Dialog):
         self.channel_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.join())
         self.join_button.Bind(wx.EVT_BUTTON, lambda event: self.join())
         self.refresh_button.Bind(wx.EVT_BUTTON, lambda event: self.refresh_from_server())
-        self.search_timer = wx.CallLater(SEARCH_DELAY_MS, self.show_found)
-        self.search_timer.Stop()
+        # Both timers belong to the window and are stopped before it goes (release 9.4:
+        # a search timer going off after Escape closed the window crashed the program).
+        self.search_timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda event: self.when_alive(self.show_found), self.search_timer)
         self.check_timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, lambda event: self.check(), self.check_timer)
+        self.Bind(wx.EVT_TIMER, lambda event: self.when_alive(self.check), self.check_timer)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
+        self.Bind(wx.EVT_CLOSE, self.on_close)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         for button in (self.join_button, self.refresh_button):
@@ -88,10 +92,29 @@ class ChannelListDialog(wx.Dialog):
         self.search_box.SetFocus()
         self.search_box.SetInsertionPointEnd()
 
+    def stop_timers(self) -> None:
+        """Stop looking for more of the list and searching: the window is going."""
+        self.closing = True
+        for timer in (self.check_timer, self.search_timer):
+            if timer.IsRunning():
+                timer.Stop()
+
+    def when_alive(self, then: Callable[[], None]) -> None:
+        """Run then, unless the window is closing or gone."""
+        if not self.closing and self and self.channel_list:
+            then()
+
+    def on_close(self, event: wx.CloseEvent) -> None:
+        self.stop_timers()
+        event.Skip()
+
+    def EndModal(self, retCode: int) -> None:  # noqa: N802 (wx's own name)
+        self.stop_timers()  # Escape, Close, or joining
+        super().EndModal(retCode)
+
     def on_destroy(self, event: wx.WindowDestroyEvent) -> None:
         if event.GetEventObject() is self:
-            self.check_timer.Stop()
-            self.search_timer.Stop()
+            self.stop_timers()
         event.Skip()
 
     # ---- showing what matches ------------------------------------------------------
@@ -154,7 +177,8 @@ class ChannelListDialog(wx.Dialog):
     # ---- what you do ----------------------------------------------------------------
 
     def on_text(self, event: wx.CommandEvent) -> None:
-        self.search_timer.Start(SEARCH_DELAY_MS)
+        if not self.closing:
+            self.search_timer.StartOnce(SEARCH_DELAY_MS)
 
     def on_search_key(self, event: wx.KeyEvent) -> None:
         if event.GetKeyCode() == wx.WXK_DOWN:
@@ -200,6 +224,7 @@ def open_list(frame: MainFrame, text: str) -> None:
             return
         chosen = dialog.chosen
     finally:
+        dialog.stop_timers()
         dialog.Destroy()
         frame.input_box.SetFocus()
     conn.handle_command("join", chosen)

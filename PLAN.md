@@ -1351,6 +1351,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.4: closing the channel list no longer crashes
+
+**Done**, 12 December 2026, as one release (9.4), and confirmed by you with NVDA. You found that Escape on the channel list crashed the program.
+
+**What you get:** the channel list's timers stop before the window closes, so Escape no longer crashes it.
+
+**Your checklist:** in the CHANGELOG, version 9.4.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

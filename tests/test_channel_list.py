@@ -211,6 +211,44 @@ class CommandTests(WindowTestCase):
     def test_the_key(self):
         self.assertIn(("F11", "/list", ""), DEFAULT_KEYS)
 
+    def test_escape_stops_the_timers_first(self):
+        # Release 9.4: a search timer going off after Escape closed the window crashed
+        # the whole program.
+        running = []
+
+        def escape(dialog):
+            if isinstance(dialog, ChannelListDialog):
+                dialog.search_box.SetValue("py")  # starts the search timer
+                self.assertTrue(dialog.search_timer.IsRunning())
+                real_destroy = dialog.Destroy
+
+                def destroy():
+                    running.append(dialog.search_timer.IsRunning() or dialog.check_timer.IsRunning())
+                    return real_destroy()
+
+                dialog.Destroy = destroy
+                return wx.ID_CANCEL
+            return super(CommandTests, self).show_modal(dialog)
+
+        self.sign_in()
+        with mock.patch.object(self, "show_modal", side_effect=escape):
+            self.frame.commands.handle("/list")
+        settle()
+        self.assertEqual(running, [False])
+
+
+class ClosingTests(WindowTests):
+    def test_nothing_runs_once_closing(self):
+        self.dialog.search_box.SetValue("rust")
+        self.dialog.stop_timers()
+        self.assertFalse(self.dialog.search_timer.IsRunning())
+        self.assertFalse(self.dialog.check_timer.IsRunning())
+        ran = []
+        self.dialog.when_alive(lambda: ran.append(1))
+        self.dialog.on_text(mock.Mock())
+        self.assertEqual(ran, [])
+        self.assertFalse(self.dialog.search_timer.IsRunning())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,7 @@ from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
 from simple_irc.settings.settings_store import MAX_PLACE_NOTE, place_note, place_voice, with_place_note
-from simple_irc.ui import links_support, speech
+from simple_irc.ui import links_support, speech, typed_kept
 from simple_irc.ui.finding_support import how_long_ago
 
 if TYPE_CHECKING:
@@ -656,7 +656,7 @@ class ReviewBuffer:
         words = self.words_of(place).strip()
         box = self.frame.input_box
         if box.GetValue().strip():
-            self.frame.typing.history.add(box.GetValue())
+            typed_kept.add_to_history(self.frame, box.GetValue())
         box.SetValue(words)
         box.SetInsertionPointEnd()
         box.SetFocus()

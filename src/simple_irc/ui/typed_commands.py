@@ -705,7 +705,7 @@ class TypedCommands:
             frame.input_box.Clear()
             lines = [*kept, text] if text else kept
             for line in lines:
-                frame.typing.history.add(line)
+                typed_kept.add_to_history(frame, line)  # checked for NickServ too (release 9.3)
             self.send_lines(lines)
             return
         if not text:
@@ -724,8 +724,7 @@ class TypedCommands:
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
         frame.input_box.Clear()
-        frame.typing.history.add(text)
-        typed_kept.note_typed(frame, text)  # not kept if typed to NickServ (release 9.1)
+        typed_kept.add_to_history(frame, text)  # not kept if typed to NickServ (release 9.1)
         if text.startswith("/"):
             self.handle(text)
             return

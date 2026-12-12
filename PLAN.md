@@ -1339,6 +1339,18 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.3: security fixes from GitHub issues 16 to 18
+
+**Done**, 12 December 2026, as one release (9.3), and confirmed by you with NVDA. You asked me to fix the new issues 16, 17 and 18.
+
+**What you get:** link titles really kept off your home network and stopped on time; files you offer safe on shared Wi-Fi; nothing typed to NickServ kept, however it was sent.
+
+**Left for you:** issue 15 (GitHub settings) and issue 19 (a lock file, which needs pip-tools installed) wait for your OK. Pull request 14 (Mac support) waits for your decision.
+
+**Your checklist:** in the CHANGELOG, version 9.3.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

@@ -380,10 +380,14 @@ def plain_address(
 
 
 def from_expected(
-    writer: asyncio.StreamWriter, expected: ipaddress.IPv4Address | ipaddress.IPv6Address | None
+    writer: asyncio.StreamWriter,
+    expected: ipaddress.IPv4Address | ipaddress.IPv6Address | None,
+    local_ok: bool = False,
 ) -> bool:
     """Whether a connection to a port you opened comes from the person it was for. Unknown,
-    or a different kind of address (IPv4 against IPv6), is let through, as before."""
+    or a different kind of address (IPv4 against IPv6), is let through, as before. One from
+    your own network only when local_ok: there is reason to think they are on it (release 9.3),
+    as on café or school Wi-Fi everyone else counts as local too."""
     if expected is None:
         return True
     peer = writer.get_extra_info("peername")
@@ -394,8 +398,22 @@ def from_expected(
     if far is None:
         return False
     if not far.is_global:
-        return True  # someone on your own network, such as a second computer at home
+        return local_ok  # someone on your own network, such as a second computer at home
     return far.version != expected.version or far == expected
+
+
+def local_reason(
+    expected: ipaddress.IPv4Address | ipaddress.IPv6Address | None, shown: str, server_private: bool
+) -> bool:
+    """Whether the person you offered to may really be on your own network (release 9.3):
+    the server sees them at a private address, the server itself is on your network, or the
+    server sees them at the same public address as yours, so you share a router."""
+    if expected is None or not expected.is_global or server_private:
+        return True
+    try:
+        return plain_address(ipaddress.ip_address(shown)) == expected
+    except ValueError:
+        return False
 
 
 def home_network(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
@@ -964,13 +982,14 @@ class Dcc:
         )
 
         expected = self.expected_address(transfer.nick)
+        local_ok = local_reason(expected, shown, server_is_private(self.conn))
         refused_said = [False]
 
         def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
             if arrived.done():
                 writer.close()  # only the first one
                 return
-            if not from_expected(writer, expected):  # release 9.1
+            if not from_expected(writer, expected, local_ok):  # release 9.1
                 writer.close()
                 if not refused_said[0]:
                     refused_said[0] = True

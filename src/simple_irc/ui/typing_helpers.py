@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.ui import emoji_support
+from simple_irc.ui import emoji_support, typed_kept
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -265,7 +265,7 @@ class TypingHelpers:
         text = box.GetValue()
         if not self.frame.settings.escape_clears or not text:
             return False
-        self.history.add(text)
+        typed_kept.add_to_history(self.frame, text)
         box.SetValue("")
         self.frame.review.speak_now("Cleared. Up brings it back.")
         return True

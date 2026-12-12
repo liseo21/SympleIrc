@@ -67,6 +67,13 @@ def is_services(place: str) -> bool:
     return bool(place) and place[:1] not in ("#", "&") and place.lower().endswith("serv")
 
 
+def add_to_history(frame: MainFrame, line: str) -> None:
+    """Put a line in the typing history, for Up and Down. Every way in comes through here
+    (release 9.3), so a line typed to NickServ is never kept, however it got there."""
+    frame.typing.history.add(line)
+    note_typed(frame, line)
+
+
 def note_typed(frame: MainFrame, line: str) -> None:
     """A line was typed: remember not to keep it if it was typed to a services nick."""
     conn = frame.servers.active

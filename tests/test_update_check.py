@@ -154,7 +154,7 @@ class DailyCheckTests(WindowTestCase):
         self.frame.updates.look()
         self.assertEqual(self.asked, 2)
         self.assertEqual(len(self.lines()), 1, "the same new version is said only once")
-        self.answer = "99.2"
+        self.answer = "99.3"
         self.time = NOON + timedelta(days=2)
         self.frame.updates.look()
         self.assertEqual(len(self.lines()), 2, "a newer one is said")

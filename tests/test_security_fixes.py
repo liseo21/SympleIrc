@@ -3,6 +3,7 @@ internet or another computer: connections are pretend ones."""
 
 import asyncio
 import json
+import time
 import unittest
 import urllib.request
 from dataclasses import replace
@@ -190,16 +191,24 @@ class DccTests(unittest.TestCase):
         self.assertTrue(any("your own network" in m.text for m in conn.frame.messages))
 
     def test_only_the_person_offered_to(self):
-        expected = dcc.parse_address("203.0.113.5")
-        self.assertTrue(dcc.from_expected(writer("203.0.113.5"), expected))
-        self.assertTrue(dcc.from_expected(writer("::ffff:203.0.113.5"), expected))
+        expected = dcc.parse_address("1.0.0.1")
+        self.assertTrue(dcc.from_expected(writer("1.0.0.1"), expected))
+        self.assertTrue(dcc.from_expected(writer("::ffff:1.0.0.1"), expected))
         self.assertFalse(dcc.from_expected(writer("8.8.4.4"), expected))
         self.assertTrue(dcc.from_expected(writer("8.8.4.4"), None))  # hidden: as before
-        self.assertTrue(dcc.from_expected(writer("192.168.1.20"), expected))  # a second computer at home
-        self.assertTrue(dcc.from_expected(writer("2001:db8::1"), expected))  # IPv6 against IPv4
+        # Release 9.3: someone on your own network only with a reason to think it is them.
+        public = dcc.parse_address("1.1.1.1")
+        self.assertFalse(dcc.from_expected(writer("192.168.1.20"), public))  # café Wi-Fi
+        self.assertTrue(dcc.from_expected(writer("192.168.1.20"), public, local_ok=True))
+        self.assertTrue(dcc.local_reason(public, "1.1.1.1", False))  # behind the same router
+        self.assertFalse(dcc.local_reason(public, "9.9.9.9", False))
+        self.assertTrue(dcc.local_reason(public, "9.9.9.9", True))  # the server is on your network
+        self.assertTrue(dcc.local_reason(dcc.parse_address("10.0.0.7"), "9.9.9.9", False))
+        self.assertTrue(dcc.local_reason(None, "9.9.9.9", False))
+        self.assertTrue(dcc.from_expected(writer("2606:4700::1111"), expected))  # IPv6 against IPv4
         conn = make_connection(FakeFrame(dcc=True))
         registered(conn)
-        conn.handle_line(":bob!u@203.0.113.5 PRIVMSG Apple :hi")
+        conn.handle_line(":bob!u@1.0.0.1 PRIVMSG Apple :hi")
         conn.handle_line(":carol!u@cloaked/carol PRIVMSG Apple :hi")
         self.assertEqual(conn.dcc.expected_address("Bob"), expected)
         self.assertIsNone(conn.dcc.expected_address("carol"))
@@ -304,3 +313,88 @@ class SpeakToggleTests(WindowTestCase):
         self.assertEqual(conn.chosen_speech_mode("#test"), "all")
         keys = {key: command for key, command, _ in DEFAULT_KEYS}
         self.assertEqual(keys["Ctrl+Shift+9"], "/speak toggle")
+
+
+class SlowSiteTests(unittest.TestCase):
+    """Release 9.3 (issue 17): the time limit covers a site's first reply too."""
+
+    def test_a_slow_first_reply_is_cut(self):
+        import socket
+        import threading
+
+        server = socket.socket()
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        port = server.getsockname()[1]
+        stop = threading.Event()
+
+        def drip():
+            client, _ = server.accept()
+            with client:
+                for byte in b"HTTP/1.1 200 OK\r\n":
+                    if stop.wait(0.5):
+                        return
+                    try:
+                        client.send(bytes([byte]))
+                    except OSError:
+                        return
+
+        threading.Thread(target=drip, daemon=True).start()
+        started = time.monotonic()
+        with (
+            mock.patch.object(link_titles, "public", return_value=True),
+            mock.patch.object(link_titles, "DEADLINE", 1.5),
+            self.assertRaises(OSError),
+        ):
+            link_titles.fetch_title(f"http://127.0.0.1:{port}/")
+        stop.set()
+        server.close()
+        self.assertLess(time.monotonic() - started, 4)
+
+
+class EveryTypingPathTests(WindowTestCase):
+    """Release 9.3 (issue 18): every way into the typing history is checked for NickServ."""
+
+    settings_changes = {"keep_typed": True}
+
+    def test_only_one_way_in(self):
+        source = Path(support.SRC) / "simple_irc"
+        found = [
+            f"{path.name}:{number}"
+            for path in source.rglob("*.py")
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+            if "history.add(" in line
+        ]
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].startswith("typed_kept.py"), found)
+
+    def test_control_enter_and_escape_in_nickserv(self):
+        conn = self.sign_in()
+        conn.switch_to(conn.open_query("NickServ"))
+        self.frame.several.kept.append("VERIFY REGISTER Apple code1")
+        self.frame.input_box.SetValue("second secret")
+        self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
+        typed_kept.add_to_history(self.frame, "cleared secret")
+        conn.switch_to("#test")
+        typed_kept.add_to_history(self.frame, "hello all")
+        typed_kept.save(self.frame)
+        self.assertEqual(self.frame.settings.typed_lines, ("hello all",))
+
+
+class RealFetchTests(unittest.TestCase):
+    """Release 9.3: the address check is really used by a fetch, not only on its own."""
+
+    def test_your_own_computer_is_refused(self):
+        import socket
+
+        server = socket.socket()
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        try:
+            with self.assertRaises(OSError) as caught:
+                link_titles.fetch_title(f"http://127.0.0.1:{server.getsockname()[1]}/")
+            self.assertIn("not a public address", str(caught.exception))
+            for kind in (link_titles.CheckedHTTP, link_titles.CheckedHTTPS):
+                self.assertIs(kind("example.com")._create_connection, link_titles.checked_connection)
+        finally:
+            server.close()

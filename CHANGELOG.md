@@ -4355,15 +4355,31 @@ You asked for keys to turn speech off and on for each channel. Control+Shift+B a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 9.3: security fixes from GitHub issues 16 to 18
+
+You asked me to fix the new issues 16, 17 and 18. Each was checked against the code, and each was real. Fixing 17 turned up a worse mistake of mine from 9.1.
+
+- **Link titles** (#17): the check that keeps titles off your own computer and home network never actually ran in 9.1, because Python replaced it on each connection; the test only checked it on its own. It runs now, and a test fetches from this computer to prove it is refused. The 8 second limit now covers a site's slow first reply too: its connection is cut when time is up.
+- **File transfers** (#16): a computer on your own network can take a file you offered only when the person seems to be on it too: the server sees them at a private address or at the same address as you, or the server itself is on your network.
+- **Remember what I typed** (#18): every way a line reaches Up and Down (Enter, Control+Enter, Escape clearing, /usethis) now goes through one check, and a test stops a new way being added without it.
+
+**Your checklist**
+
+- [x] With "Remember what I typed" on, in a NickServ window type a line, press Control+Enter, type another and press Enter. Close the program: neither is in settings.json.
+- [x] With link titles on, someone posts a normal web link: its title is still said.
+- [x] Send a file to someone: it still arrives.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.3, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.2 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.3 you have, braille included.
 
-## Quick reference for version 9.2
+## Quick reference for version 9.3
 
 ### Keys
 

@@ -27,6 +27,16 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.3
+
+Security fixes, from reports on GitHub (issues 16 to 18):
+- Link titles: the check that keeps them off your home network now really
+  works, and the 8 second limit covers a slow site from the start.
+- File transfers: on café or school Wi-Fi, a stranger on the same network
+  can no longer take a file you offered.
+- "Remember what I typed" never keeps lines typed to NickServ, even when sent
+  with Control+Enter or cleared with Escape.
+
 NEW IN 9.2
 
 - Control+Shift+9, or /speak toggle, turns speech in the channel you are in

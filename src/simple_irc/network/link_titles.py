@@ -20,6 +20,7 @@ seconds; and at most MAX_AT_ONCE are fetched at a time, the rest left out."""
 
 from __future__ import annotations
 
+import contextlib
 import html
 import http.client
 import ipaddress
@@ -46,6 +47,7 @@ PROXY_NOTE = (
     "and fetching would show your real address."
 )
 BUSY = threading.BoundedSemaphore(MAX_AT_ONCE)
+_sockets = threading.local()  # the connections of this thread's fetch, cut at DEADLINE (9.3)
 MAX_BYTES = 256 * 1024
 MAX_TITLE = 150  # characters said
 TITLE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
@@ -83,15 +85,34 @@ def checked_connection(address: tuple[str, int], *args: Any, **kwargs: Any) -> s
     if not public(far):
         sock.close()
         raise OSError("not a public address")
+    opened = getattr(_sockets, "open", None)
+    if opened is not None:
+        opened.append(sock)
     return sock
 
 
+def cut(opened: list[socket.socket]) -> None:
+    """Time is up: close a fetch's connections, so a read that is waiting, even for the
+    site's first reply, stops at once (release 9.3)."""
+    for sock in list(opened):
+        with contextlib.suppress(OSError):
+            sock.shutdown(socket.SHUT_RDWR)
+        with contextlib.suppress(OSError):
+            sock.close()
+
+
 class CheckedHTTP(http.client.HTTPConnection):
-    _create_connection = staticmethod(checked_connection)
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # http.client sets its own on each connection, so it is replaced here, after that
+        # (release 9.3: in 9.1 it was set on the class, and so never used).
+        self._create_connection = checked_connection
 
 
 class CheckedHTTPS(http.client.HTTPSConnection):
-    _create_connection = staticmethod(checked_connection)
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._create_connection = checked_connection
 
 
 class CheckedHTTPHandler(urllib.request.HTTPHandler):
@@ -128,6 +149,24 @@ def fetch_title(url: str) -> str:
     request = urllib.request.Request(
         url, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}", "Accept": "text/html"}
     )
+    opened: list[socket.socket] = []
+    _sockets.open = opened
+    timer = threading.Timer(DEADLINE, cut, args=(opened,))
+    timer.daemon = True
+    timer.start()
+    try:
+        return read_title(request)
+    except (OSError, ValueError, http.client.HTTPException):
+        raise
+    except Exception as error:  # a connection cut part way can fail in odd ways
+        raise OSError("the fetch was stopped") from error
+    finally:
+        timer.cancel()
+        _sockets.open = None
+
+
+def read_title(request: urllib.request.Request) -> str:
+    """The fetching itself, for fetch_title, which stops it at DEADLINE."""
     stop = time.monotonic() + DEADLINE
     with opener().open(request, timeout=TIMEOUT) as answer:
         kind = answer.headers.get_content_type()

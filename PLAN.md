@@ -1254,6 +1254,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 7.8 to 8.0: hush for a while, capitals, take back a message
+
+**Done**, 12 December 2026, as one release (8.0), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 7.8: /hush bob 30m hushes someone only for a while.
+- 7.9: words in capitals said in ordinary letters (Speech tab, Alt+8), off at first.
+- 8.0: wait 3 seconds before sending, so Escape or /takeback can take it back (Keys tab, Alt+9), off at first.
+
+**Your checklists:** in the CHANGELOG, versions 7.8 to 8.0.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

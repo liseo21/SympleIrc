@@ -280,6 +280,7 @@ class SpeakOwnCommandTests(unittest.TestCase):
             frame.buffers.in_status_window.return_value = False
             frame.several.take.return_value = []  # no lines kept with Control+Enter
             frame.message_choice.take_reply.return_value = None  # not replying (release 3.5)
+            frame.settings.wait_to_send = False  # sent at once (release 8.0)
             TypedCommands(frame).on_enter(None)  # pyright: ignore[reportArgumentType]
             self.assertEqual(conn.sent, ["PRIVMSG #test :hello all"])
             self.assertEqual(conn.frame.last().text, "You: hello all")

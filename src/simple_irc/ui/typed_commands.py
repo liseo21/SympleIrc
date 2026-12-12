@@ -61,6 +61,7 @@ from simple_irc.ui import (
     read_all,
     register_dialog,
     seen_stats,
+    send_wait,
     slap,
     snooze,
     snooze_from_copy,
@@ -282,6 +283,7 @@ HELP = (
     "puts it in the typing box. Slash quiethours and two times, such as 22:00 7:00, "
     "makes it quiet between them every day. "
     "Slash hush and a name: their messages are shown but not spoken. Slash unhush undoes it. "
+    "Add a time, such as slash hush bob 30m, to hush them only for a while. "
     "Slash speakwords 40 says at most 40 words of a long new message, and slash speakwords off all of it. "
     "Slash personsound and a name, then a sound such as join, plays that sound when they speak. "
     "Slash last and a name says what they last said, and slash seen and a name when they were last around. "
@@ -387,6 +389,8 @@ HELP = (
     "in the typing box. "
     "Control Shift 6, or slash keyhelp, makes each key say what it does instead of doing it; "
     "Escape stops. Slash whatsnew says what is new in this version. "
+    "With Wait 3 seconds before sending ticked on the Keys tab, Escape, or slash takeback, "
+    "puts a message that is still waiting back in the typing box. "
     "Control Shift 7, or slash emoji, opens a list of emoji to search; slash emoji and a word, "
     "such as slash emoji smile, puts the best match in the typing box. "
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
@@ -572,6 +576,7 @@ COMMANDS = (
     "shareclient",  # release 6.7
     "keyhelp",  # release 6.9
     "whatsnew",  # release 7.0
+    "takeback",  # release 8.0
     "emoji",  # release 7.1
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
@@ -678,6 +683,7 @@ class TypedCommands:
         self.split_warned = ""  # the long message you were just asked about (release 4.60)
         self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
         self.repeat_warned = ""  # the repeated message you were just asked about (release 4.74)
+        self.waiting = send_wait.SendWait(self)  # a message that can be taken back (release 8.0)
 
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
@@ -712,6 +718,9 @@ class TypedCommands:
         frame.typing.history.add(text)
         if text.startswith("/"):
             self.handle(text)
+            return
+        if frame.settings.wait_to_send:  # release 8.0
+            self.waiting.wait(text)
             return
         self.send_text(text)
 
@@ -985,20 +994,46 @@ class TypedCommands:
         mention you. Private messages from them are still spoken."""
         hushed = self.frame.settings.hushed
         say = self.frame.review.speak_now
-        nick = argument.split()[0].lstrip("@+%&~") if argument.split() else ""
+        words = argument.split()
+        nick = words[0].lstrip("@+%&~") if words else ""
+        timed = self.timed_hushes()
         if not nick:
             if not add:
                 say("Usage: /unhush name")
-            elif hushed:
-                say("Hushed: " + ", ".join(hushed) + ". /unhush and a name undoes one.")
+            elif hushed or timed:
+                names = [
+                    *hushed,
+                    *(f"{who} for {how_long(until - time.time())} more" for who, until in timed),
+                ]
+                say("Hushed: " + ", ".join(names) + ". /unhush and a name undoes one.")
             else:
                 say("No one is hushed. /hush and a name keeps their messages quiet.")
             return
         if any(c in nick for c in "!@*?.#"):
             say("Type just the nickname, like /hush bob.")
             return
+        seconds = parse_time(words[1]) if add and len(words) > 1 else None  # /hush bob 30m (release 7.8)
+        if add and len(words) > 1 and seconds is None:
+            say("Usage: /hush name, or /hush name and a time such as 30m. " + TIME_HELP)
+            return
         key = irc_lower(nick)
         kept = tuple(name for name in hushed if irc_lower(name) != key)
+        was_timed = any(key in each.hushed_until for each in self.frame.connections)
+        for each in self.frame.connections:
+            each.hushed_until.pop(key, None)
+        if seconds is not None:
+            until = time.time() + seconds
+            for each in self.frame.connections:
+                each.hushed_until[key] = (until, nick)
+            at = datetime.fromtimestamp(until).strftime("%H:%M")
+            say(
+                f"{nick} is hushed for {how_long(seconds)}, until {at}, or until you close the program. "
+                f"/unhush {nick} undoes it sooner."
+            )
+            return
+        if not add and len(kept) == len(hushed) and was_timed:
+            say(f"{nick} is spoken again.")
+            return
         if add:
             saved = self.frame.change_settings(hushed=(*kept, nick)[-MAX_IGNORED:])
             told = f"{nick} is hushed: their messages are shown, but not spoken unless they mention you."
@@ -1065,6 +1100,15 @@ class TypedCommands:
             f"Ignoring {nick}. Nothing they send you will be shown or spoken. "
             f"/unignore {nick} undoes it.{note}"
         )
+
+    def timed_hushes(self) -> list[tuple[str, float]]:
+        """Who is hushed for a while (release 7.8): (nick, until), soonest first."""
+        found: dict[str, tuple[str, float]] = {}
+        for each in self.frame.connections:
+            each.is_hushed("")  # forgets those whose time is up
+            for key, (until, nick) in each.hushed_until.items():
+                found[key] = (nick, until)
+        return sorted(found.values(), key=lambda item: item[1])
 
     def timed_ignores(self) -> list[tuple[str, float]]:
         """Who is ignored for a while (release 3.67): (nick, until), soonest first."""
@@ -1573,6 +1617,8 @@ class TypedCommands:
             emoji_support.emoji_command(frame, argument)
         elif command == "whatsnew":
             key_help_news.say_whats_new(frame)
+        elif command == "takeback":
+            self.waiting.take_back(asked=True)
         elif command == "shareclient":
             mentioned_away_uptime.share_client(frame)
         elif command == "awaylist":

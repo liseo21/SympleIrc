@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 7.7: USER GUIDE
+SIMPLE IRC CLIENT 8.0: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-7.7-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-8.0-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -163,6 +163,9 @@ stops by itself (closing the program stops it too). If you only want
 them quiet, /hush bob still shows bob's messages but does not speak them or
 play their sound, unless bob mentions you; private messages from bob are
 still spoken. /hush on its own says who is hushed, and /unhush bob undoes it.
+To hush them only for a while, add a time: /hush bob 30m hushes bob for 30
+minutes, then they are spoken again by themselves (closing the program stops
+it too).
 
 To keep out a subject instead of a person, /hidewords spoiler, crypto hides
 channel messages with any of those words, matched whole, in any case: they
@@ -462,7 +465,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 7.7
+typing box: "This client is the latest version of Simple IRC, version 8.0
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -533,6 +536,14 @@ can read on with one key without leaving the typing box.
 Alt+I), off at first: type "waves" and press Shift+Enter, and it goes out
 as "* Apple waves". A line starting with / is left alone.
 
+"Wait 3 seconds before sending a message, so Escape can take it back" (Keys
+tab, Alt+9), off at first: Enter says "Sending. Escape takes it back.", and
+the message goes 3 seconds later. Escape, or /takeback, puts it back in the
+typing box instead. Pressing Enter on another message sends the waiting one
+at once. Commands, starting with /, are never kept waiting. If you move to
+another channel before it goes, it is not sent, and comes back to the typing
+box.
+
 "Ask before sending in a channel of more than 500 people" (Keys tab,
 Alt+Z), off at first: you hear "#python has 1500 people. Press Enter again
 to send it." It stays in the typing box until you do.
@@ -545,6 +556,12 @@ On the Speech tab, "Say long runs of one letter shorter" (Alt+X) says
 "loooool" as "lool" and "!!!!!!" as "!!": four or more of one letter or
 mark are said as two. Numbers are left alone, and the message is still
 shown as written. It is off at first.
+
+Also on the Speech tab, "Say words written in capitals in ordinary letters,
+such as I AM SO HAPPY" (Alt+8), off at first: two or more words in a row in
+capitals are said in small letters, so NVDA does not spell short ones out.
+A single word, such as USB, is left alone, and the message is still shown
+as written.
 
 Also on the Speech tab, "Say a name only once when the same person sends
 several messages in a row" (Alt+Z), off at first. With it ticked, you hear
@@ -790,7 +807,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-7.7-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-8.0-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1695,11 +1712,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-7.7-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-8.0-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-7.7-setup.exe
+    Get-FileHash SimpleIRC-8.0-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

@@ -418,6 +418,7 @@ class ServerConnection:
         self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
         self.snoozed: dict[str, float] = {}
         self.ignored_until: dict[str, tuple[float, str]] = {}  # /ignore bob 1h (release 3.67)
+        self.hushed_until: dict[str, tuple[float, str]] = {}  # /hush bob 30m (release 7.8)
         # channel (irc_lower) -> (when, nick, "joined", "left" or "quit"), for /joined (release 3.68)
         self.comings: dict[str, deque[tuple[float, str, str]]] = {}
         # nick (irc_lower) -> the nicknames that person has used, in order, for /nicks (release 3.71)
@@ -630,6 +631,12 @@ class ServerConnection:
     def is_hushed(self, nick: str) -> bool:
         """Whether nick is hushed (/hush, release 3.37): shown, but not spoken."""
         key = irc_lower(nick)
+        if self.hushed_until:
+            for who, (until, _) in list(self.hushed_until.items()):
+                if until <= time.time():
+                    del self.hushed_until[who]  # the time is up: spoken again (release 7.8)
+            if key in self.hushed_until:
+                return True
         return any(irc_lower(name) == key for name in self.frame.settings.hushed)
 
     def show_own(self, text: str, place: str | None = None, logged: str = "") -> None:

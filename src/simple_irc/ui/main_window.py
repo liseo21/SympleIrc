@@ -109,6 +109,19 @@ MOST_WAIT = 1.0  # seconds the network waits for the window, at most, for each l
 ACTION_STAR = re.compile(r"(^|, )\* (?=\S)")
 # Four or more of one letter or mark, said as two if you chose (release 3.80). Not digits or spaces.
 LONG_RUN = re.compile(r"([^\d\s])\1{3,}")
+# Two or more words in a row written in capitals, such as I AM SO HAPPY (release 7.9)
+CAPITAL_RUN = re.compile(r"\b[A-Z][A-Z']*(?:[ ,.!?]+[A-Z][A-Z']*)+\b")
+
+
+def calm_capitals(text: str) -> str:
+    """Words written in capitals in ordinary letters (release 7.9), so a screen reader does
+    not spell short ones out. A single word, such as USB or NASA, is left alone."""
+
+    def calm(match: re.Match[str]) -> str:
+        words = match.group(0)
+        return words.lower() if sum(c.isalpha() for c in words) >= 4 else words
+
+    return CAPITAL_RUN.sub(calm, text)
 
 
 class MainFrame(wx.Frame):
@@ -361,6 +374,8 @@ class MainFrame(wx.Frame):
             text = LONG_RUN.sub(r"\1\1", text)
         if self.settings.emoji_names:  # release 7.4
             text = emoji_support.say_names(text)
+        if self.settings.calm_capitals:  # release 7.9
+            text = calm_capitals(text)
         return say_as.apply(self.settings.say_as, text)
 
     def play_sound(self, name: str, source: ServerConnection | None = None, place: str | None = None) -> None:

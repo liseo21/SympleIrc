@@ -155,6 +155,8 @@ class TypingHelpers:
             self.frame.input_box.Navigate(wx.NavigationKeyEvent.IsBackward)
             return
         self.choices = []
+        if code == wx.WXK_ESCAPE and plain and self.frame.commands.waiting.take_back():
+            return  # a message waiting to be sent, back in the typing box (release 8.0)
         if code == wx.WXK_ESCAPE and plain and self.frame.several.discard():
             return  # kept Control+Enter lines thrown away (release 2.7)
         if code == wx.WXK_ESCAPE and plain and not event.ShiftDown() and self.escape_clears():

@@ -27,6 +27,15 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 8.0
+
+- /hush bob 30m hushes someone only for a while.
+- "Say words written in capitals in ordinary letters" (Speech tab, Alt+8),
+  off at first: I AM SO HAPPY is said in small letters.
+- "Wait 3 seconds before sending a message" (Keys tab, Alt+9), off at
+  first: Escape, or /takeback, puts a waiting message back in the typing
+  box.
+
 NEW IN 7.7
 
 - The emoji list puts the emoji you used last first, and keeps them.

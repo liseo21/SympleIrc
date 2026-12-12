@@ -363,6 +363,7 @@ TYPED = [
     "/namelast",
     "/shareclient",
     "/whatsnew",
+    "/takeback",
     "/emoji tada",
     "/keyhelp",
     "/keyhelp",

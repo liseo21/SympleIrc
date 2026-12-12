@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 8.3
+
+- /autofix teh = the fixes a word in every message you send.
+- "Start the messages I send with a capital letter" (Keys tab, Alt+1), off
+  at first.
+- "Ask before closing when something is not sent yet" (Window tab, Alt+2),
+  off at first: typed words, a waiting message or a file transfer.
+
 NEW IN 8.0
 
 - /hush bob 30m hushes someone only for a while.

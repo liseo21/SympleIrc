@@ -1267,6 +1267,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 8.1 to 8.3: automatic fixes, a capital to start, ask before closing
+
+**Done**, 12 December 2026, as one release (8.3), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 8.1: /autofix teh = the fixes a word in every message you send.
+- 8.2: start the messages you send with a capital letter (Keys tab, Alt+1), off at first.
+- 8.3: ask before closing when something is not sent yet (Window tab, Alt+2), off at first.
+
+**Your checklists:** in the CHANGELOG, versions 8.1 to 8.3.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

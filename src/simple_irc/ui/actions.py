@@ -53,6 +53,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/setname ...", "Change your real name while connected"),
     ("/sayas", "List the words and names said another way"),
     ("/sayas ...", "Change how a word or name is spoken, such as ty = thank you"),
+    ("/autofix", "List the words fixed in what you send"),
+    ("/autofix ...", "Fix a word in every message you send, such as teh = the"),
     (
         "/remind ...",
         "Remind me of something later, such as 10m check the oven, at 15:30 call mum, or every 1h stretch",

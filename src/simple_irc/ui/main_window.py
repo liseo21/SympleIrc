@@ -54,7 +54,15 @@ from simple_irc.settings.sound_choices import (
     volume_of,
     with_place_sound,
 )
-from simple_irc.ui import channel_settings_window, emoji_support, quiet_hours, sounds, speech, whois_window
+from simple_irc.ui import (
+    channel_settings_window,
+    close_check,
+    emoji_support,
+    quiet_hours,
+    sounds,
+    speech,
+    whois_window,
+)
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
@@ -864,6 +872,8 @@ class MainFrame(wx.Frame):
     def on_close(self, event: wx.CloseEvent) -> None:
         if self.alerts.closing(event):
             return  # only hidden, in the system tray
+        if not close_check.may_close(self, event):
+            return  # something is not sent yet, and you chose not to close (release 8.3)
         self.alerts.stop()
         self.auto_away.stop()
         self.updates.stop()

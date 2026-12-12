@@ -282,6 +282,8 @@ TYPED = [
     "/setname Lisa",
     "/verify 123456",
     "/sayas",  # releases 3.22 to 3.24
+    "/autofix teh = the",  # release 8.1
+    "/autofix",
     "/remind 1h the release check",
     "/later 1h hello",
     "/remind at 23:59 the clock",

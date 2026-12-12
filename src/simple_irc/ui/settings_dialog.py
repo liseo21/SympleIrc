@@ -350,6 +350,11 @@ class SettingsDialog(wx.Dialog):
         self.people_notes_box = self.check(  # release 6.6
             page, "The people list says my note about someone after their name (&1)", settings.people_notes
         )
+        self.ask_close_box = self.check(  # release 8.3
+            page,
+            "Ask before closing when something is not sent yet: typed words, a waiting message, a file (&2)",
+            settings.ask_close,
+        )
         self.bouncers_box = self.check(
             page,
             "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
@@ -446,6 +451,7 @@ class SettingsDialog(wx.Dialog):
                 self.people_box,
                 self.people_enter_box,
                 self.people_notes_box,
+                self.ask_close_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -591,6 +597,9 @@ class SettingsDialog(wx.Dialog):
             "Turn :smile: and other emoji codes into emoji in messages I send (&8)",
             settings.emoji_codes,
         )
+        self.capital_start_box = self.check(  # release 8.2
+            page, "Start the messages I send with a capital letter (&1)", settings.capital_start
+        )
         self.wait_to_send_box = self.check(  # release 8.0
             page,
             "Wait 3 seconds before sending a message, so Escape can take it back (&9)",
@@ -636,6 +645,7 @@ class SettingsDialog(wx.Dialog):
                 self.skip_hidden_box,
                 self.emoji_codes_box,
                 self.wait_to_send_box,
+                self.capital_start_box,
             ],
         )
 
@@ -1308,6 +1318,7 @@ class SettingsDialog(wx.Dialog):
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
             people_notes=self.people_notes_box.GetValue(),
+            ask_close=self.ask_close_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),
@@ -1376,6 +1387,7 @@ class SettingsDialog(wx.Dialog):
             calm_capitals=self.calm_capitals_box.GetValue(),
             emoji_codes=self.emoji_codes_box.GetValue(),
             wait_to_send=self.wait_to_send_box.GetValue(),
+            capital_start=self.capital_start_box.GetValue(),
             tab_words=self.tab_words_box.GetValue(),
             note_on_join=self.note_on_join_box.GetValue(),
             reply_mentions=self.reply_mentions_box.GetValue(),

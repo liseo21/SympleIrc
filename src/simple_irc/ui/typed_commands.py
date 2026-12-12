@@ -30,6 +30,7 @@ from simple_irc.ui import (
     actions_dialog,
     again_awayfor_lastprivate,
     answer,
+    autofix_capital,
     back_place,
     battery_volume,
     busiest_whoami_nicks,
@@ -263,6 +264,8 @@ HELP = (
     "Slash sayas word equals how to say it changes how a word or name is spoken, "
     "such as slash sayas ty = thank you; slash sayas remove word takes it away, "
     "and the Speech tab has the whole list. "
+    "Slash autofix teh = the fixes teh in every message you send; slash autofix remove teh "
+    "takes it away, and slash autofix on its own lists them. "
     "Slash remind and a time, such as 10m, then words, reminds you then. "
     "Slash remind at 15:30 and words reminds you at that time of day, "
     "and slash remind every 1h and words, every hour. "
@@ -577,6 +580,7 @@ COMMANDS = (
     "keyhelp",  # release 6.9
     "whatsnew",  # release 7.0
     "takeback",  # release 8.0
+    "autofix",  # release 8.1
     "emoji",  # release 7.1
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
@@ -756,6 +760,7 @@ class TypedCommands:
             )
             return
         private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
+        text = autofix_capital.fixed(frame.settings, text)  # releases 8.1 and 8.2
         if frame.settings.emoji_codes:  # release 7.3
             text = emoji_support.from_codes(text)
         if frame.scripting.engine is not None:
@@ -1619,6 +1624,8 @@ class TypedCommands:
             key_help_news.say_whats_new(frame)
         elif command == "takeback":
             self.waiting.take_back(asked=True)
+        elif command == "autofix":
+            autofix_capital.autofix_command(frame, argument)
         elif command == "shareclient":
             mentioned_away_uptime.share_client(frame)
         elif command == "awaylist":

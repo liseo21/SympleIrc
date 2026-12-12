@@ -118,6 +118,10 @@ class Settings:
     emoji_codes: bool = False  # :smile: in what you send becomes the emoji (release 7.3)
     emoji_names: bool = False  # the program's own speech says emoji by name (release 7.4)
     wait_to_send: bool = False  # Enter waits 3 seconds before sending; Escape takes it back (release 8.0)
+    capital_start: bool = False  # what you send starts with a capital letter (release 8.2)
+    ask_close: bool = False  # ask before closing with something not sent yet (release 8.3)
+    # (wrong, right) word fixes made in what you send, with /autofix (release 8.1)
+    auto_fixes: tuple[tuple[str, str], ...] = ()
     calm_capitals: bool = False  # words written in capitals are said in ordinary letters (release 7.9)
     people_notes: bool = False  # the people list says your /personnote after a name (release 6.6)
     place_once: bool = False  # say a channel's name only when it changes (release 6.1)
@@ -639,6 +643,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "voice_name",
             "voice_rate",
             "say_as",
+            "auto_fixes",
             "place_mentions",
             "place_voices",
             "phrases",
@@ -677,6 +682,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["back_said"] = clean_away_message(data.get("back_said"))
     switches.update(clean_speech_choice(data))
     switches["say_as"] = say_as.clean(data.get("say_as"))
+    switches["auto_fixes"] = say_as.clean(data.get("auto_fixes"))  # release 8.1
     switches["place_mentions"] = clean_place_mentions(data.get("place_mentions"))
     switches["place_voices"] = clean_place_voices(data.get("place_voices"))
     switches["phrases"] = clean_phrases(data.get("phrases"))

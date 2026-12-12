@@ -76,6 +76,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "now_playing_words": "/nowplaying",
         "todos": "/todo",
         "recent_emoji": "/emoji",
+        "auto_fixes": "/autofix",
         "slap_words": "/slap",
         "place_notes": "/channelnote",
         "person_notes": "/personnote",  # release 4.93

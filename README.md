@@ -12,12 +12,13 @@ USER-GUIDE.md explains how to use the program.
 
 From this source code instead:
 1. Open a Command Prompt in this folder.
-2. Type:  python main.py   and press Enter.
+2. Type:  'uv run simple-irc'   and press Enter.
 
-You need Python 3.13 or newer, plus two things installed once:
-    python -m pip install wxPython
-    python -m pip install prismatoid
 
+You need Python 3.13 or newer, plus uv installed. You can install uv as follows.
+- windows: Type 'winget install uv'
+- Mac: Type 'brew install python3 uv'
+    
 The first time it runs, it asks for your nickname.
 
 Your settings, sounds and scripts are kept in the SimpleIRC folder inside

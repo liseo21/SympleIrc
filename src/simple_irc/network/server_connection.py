@@ -1260,7 +1260,8 @@ class ServerConnection:
             channels = parse_channels(self.profile.channels)
             self.channel_keys = {}
             wanted, self.start_place = self.start_place, None  # where you left off (release 8.5)
-            if wanted and irc_lower(wanted) not in [irc_lower(c) for c in channels]:
+            is_channel = bool(wanted) and wanted[:1] in ("#", "&")
+            if wanted and is_channel and irc_lower(wanted) not in [irc_lower(c) for c in channels]:
                 channels.append(wanted)
             self.last_joined = []
             self.last_channel = None

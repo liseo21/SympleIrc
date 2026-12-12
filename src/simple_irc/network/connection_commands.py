@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from simple_irc.network import account_registration, known_certificates
 from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
+from simple_irc.settings import say_as
 from simple_irc.settings.settings_store import AWAY_SAID, BACK_SAID, BACK_STATS_SAID
 
 if TYPE_CHECKING:
@@ -223,6 +224,8 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /me does something")
             return
+        # Your /autofix fixes, as in messages (release 8.8). No capital: it follows your name.
+        argument = say_as.fixed_words(conn.frame.settings.auto_fixes, argument)
         conn.send_chat(conn.channel, argument, action=True)
         own = "* " + conn.nick + " " + argument
         conn.show_own(conn.channel_label(conn.channel, own), conn.channel, own)

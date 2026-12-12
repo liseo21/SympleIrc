@@ -79,6 +79,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "auto_fixes": "/autofix",
         "send_wait": "/sendwait",
         "last_place": "closing the program, with start where you left off ticked",
+        "typed_lines": "closing the program, with remember what I typed ticked",
         "slap_words": "/slap",
         "place_notes": "/channelnote",
         "person_notes": "/personnote",  # release 4.93

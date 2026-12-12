@@ -81,6 +81,22 @@ def apply(pairs: tuple[tuple[str, str], ...], text: str) -> str:
     return regex.sub(lambda match: said.get(match.group(0).lower(), match.group(0)), text)
 
 
+def fixed_words(pairs: tuple[tuple[str, str], ...], text: str) -> str:
+    """text with your /autofix fixes made (release 8.1): matched whole, in any case, and a
+    word starting with a capital keeps it, so Teh becomes The."""
+    found = pattern(pairs)
+    if found is None:
+        return text
+    regex, right = found
+
+    def fix(match: re.Match[str]) -> str:
+        wrong = match.group(0)
+        better = right.get(wrong.lower(), wrong)
+        return better[:1].upper() + better[1:] if wrong[:1].isupper() else better
+
+    return regex.sub(fix, text)
+
+
 def shortened(text: str, words: int) -> str:
     """At most words words of text, then "and more" (release 3.40, /speakwords)."""
     parts = text.split()

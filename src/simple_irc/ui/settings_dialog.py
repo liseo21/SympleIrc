@@ -357,7 +357,7 @@ class SettingsDialog(wx.Dialog):
         )
         self.start_where_left_box = self.check(  # release 8.5
             page,
-            "When the program starts, go back to the channel I was in when I closed it (&3)",
+            "When the program starts, go back to the channel or private chat I was in when I closed it (&3)",
             settings.start_where_left,
         )
         self.bouncers_box = self.check(
@@ -548,6 +548,11 @@ class SettingsDialog(wx.Dialog):
             "Up and Down in the typing box bring back only what I &typed in the channel I am in",
             settings.history_per_place,
         )
+        self.keep_typed_box = self.check(  # release 8.7
+            page,
+            "Remember what I typed after the program closes, for Up and Down (&0)",
+            settings.keep_typed,
+        )
         self.tab_commands_box = self.check(  # release 3.77
             page, "Tab finishes &commands as well as names, such as /jo to /join", settings.tab_commands
         )
@@ -634,6 +639,7 @@ class SettingsDialog(wx.Dialog):
                 self.say_gap_box,
                 self.repeat_box,
                 self.typed_history_box,
+                self.keep_typed_box,
                 self.tab_commands_box,
                 self.tab_channels_box,
                 self.tab_words_box,
@@ -1353,6 +1359,7 @@ class SettingsDialog(wx.Dialog):
             join_count=self.join_count_box.GetValue(),
             topic_on_move=self.topic_on_move_box.GetValue(),
             history_per_place=self.typed_history_box.GetValue(),
+            keep_typed=self.keep_typed_box.GetValue(),
             actions_without_star=self.star_box.GetValue(),
             short_repeats=self.repeats_box.GetValue(),
             name_once=self.name_once_box.GetValue(),

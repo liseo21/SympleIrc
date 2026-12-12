@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 8.6: USER GUIDE
+SIMPLE IRC CLIENT 8.9: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-8.6-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-8.9-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -198,7 +198,9 @@ message there had "teh" in it; /fix the sends "*the" without checking.
 To have a typo you often make fixed before it is sent, /autofix teh = the
 changes teh to the in every message you send, matched whole, so "tehran" is
 left alone; "Teh" becomes "The". /autofix on its own lists your fixes, and
-/autofix remove teh takes one away. Commands are left as you typed them.
+/autofix remove teh takes one away. Commands are left as you typed them,
+but actions, with /me or Shift+Enter, are fixed too. An action never gets
+the capital letter the Keys tab can add, as it follows your name.
 
 Alt+Shift+Q, or /cite, puts the message you are on in the message list, or
 else the newest one where you are, in the typing box in quotes, so you can
@@ -470,7 +472,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 8.6
+typing box: "This client is the latest version of Simple IRC, version 8.9
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -812,6 +814,12 @@ already paused stays paused.
 Up and Down in the typing box bring back what you typed before. On the Keys
 tab of Settings, "Up and Down in the typing box bring back only what I typed
 in the channel I am in" (Alt+T) keeps a list for each channel instead.
+"Remember what I typed after the program closes, for Up and Down" (Keys
+tab, Alt+0), off at first, keeps the last 100 lines for next time.
+Commands that can carry a password or a private message, such as /msg,
+/nickserv, /identify, /join and /quote, are never kept, nor is any line
+with the word password in it. Untick it and the kept lines are forgotten
+when you close the program.
 
 That is all you need to start. Part two explains each of these in more
 detail, and everything else the program can do.
@@ -822,7 +830,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-8.6-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-8.9-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1061,11 +1069,12 @@ kept with Control+Enter, a message waiting to be sent, or a file still being
 sent or received asks "Close anyway?" first. No, the first choice, keeps the
 program open.
 
-"When the program starts, go back to the channel I was in when I closed it"
-(Window tab, Alt+3), off at first: closing keeps the server and channel you
-were in, and the next start puts that server in front and goes to the
-channel once it connects, joining it if it is not one of the server's
-channels. A private conversation is not kept.
+"When the program starts, go back to the channel or private chat I was in
+when I closed it" (Window tab, Alt+3), off at first: closing keeps the
+server and the channel or private conversation you were in, and the next
+start puts that server in front and goes there once it connects, joining
+the channel if it is not one of the server's channels. A direct chat (DCC)
+is not kept.
 
 If you are an operator, the menu can also make someone an operator, give
 them voice, kick them, kick them with a reason (it asks the reason), or ban
@@ -1740,11 +1749,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-8.6-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-8.9-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-8.6-setup.exe
+    Get-FileHash SimpleIRC-8.9-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

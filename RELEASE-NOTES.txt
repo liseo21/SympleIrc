@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 8.9
+
+- "Remember what I typed after the program closes, for Up and Down" (Keys
+  tab, Alt+0), off at first. Commands that can carry a password are never
+  kept.
+- /autofix fixes actions too, with /me or Shift+Enter.
+- Starting where you left off also goes back to a private conversation.
+
 NEW IN 8.6
 
 - "Mark me away when I lock the computer" (Away tab, Alt+L), off at first.

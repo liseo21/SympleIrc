@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.main_window import MainFrame
 
-MAX_TYPED = 100  # lines remembered for Up and Down. Kept only while the program runs.
+MAX_TYPED = 100  # lines remembered for Up and Down (kept after closing only if you chose that, 8.7)
 
 
 def command_names() -> list[str]:

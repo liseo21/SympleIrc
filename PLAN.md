@@ -1293,6 +1293,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 8.7 to 8.9: typed lines kept, /autofix in actions, private chats at start
+
+**Done**, 12 December 2026, as one release (8.9), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 8.7: remember what you typed after closing, for Up and Down (Keys tab, Alt+0), off at first.
+- 8.8: /autofix fixes /me and Shift+Enter actions too (with no capital letter added).
+- 8.9: starting where you left off also goes back to a private conversation.
+
+**Your checklists:** in the CHANGELOG, versions 8.7 to 8.9.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

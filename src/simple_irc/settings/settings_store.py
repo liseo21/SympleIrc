@@ -122,6 +122,8 @@ class Settings:
     start_where_left: bool = False  # open on the place you were in when you closed (release 8.5)
     last_place: tuple[str, ...] = ()  # (server id, channel) you were in when you closed (release 8.5)
     send_wait: int = 3  # seconds a message waits before it is sent, 1 to 10, /sendwait (release 8.6)
+    keep_typed: bool = False  # what you typed is there for Up and Down after a restart (release 8.7)
+    typed_lines: tuple[str, ...] = ()  # those lines, oldest first (release 8.7)
     capital_start: bool = False  # what you send starts with a capital letter (release 8.2)
     ask_close: bool = False  # ask before closing with something not sent yet (release 8.3)
     # (wrong, right) word fixes made in what you send, with /autofix (release 8.1)
@@ -664,6 +666,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "recent_emoji",
             "last_place",
             "send_wait",
+            "typed_lines",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -705,6 +708,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
     switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
     switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
+    switches["typed_lines"] = clean_typed_lines(data.get("typed_lines"))  # release 8.7
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -768,13 +772,26 @@ def clean_send_wait(raw: object) -> int:
     return 3
 
 
+MAX_TYPED_KEPT = 100  # lines kept for Up and Down (release 8.7)
+
+
+def clean_typed_lines(raw: object) -> tuple[str, ...]:
+    """The lines you typed, kept between runs: non-blank text of one line each, at most
+    MAX_TYPED_KEPT of the newest."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    kept = [line for line in raw if isinstance(line, str) and line.strip() and "\n" not in line]
+    return tuple(line[:2000] for line in kept[-MAX_TYPED_KEPT:])
+
+
 def clean_last_place(raw: object) -> tuple[str, ...]:
-    """(server id, channel) you were in when you closed (release 8.5), or nothing."""
+    """(server id, channel or private conversation) you were in when you closed (releases
+    8.5 and 8.9), or nothing."""
     if (
         isinstance(raw, list | tuple)
         and len(raw) == 2
         and all(isinstance(part, str) and 0 < len(part) <= 200 for part in raw)
-        and raw[1][:1] in ("#", "&")
+        and raw[1][:1] != "="  # a direct chat (DCC) cannot be gone back to
         and not any(c in raw[1] for c in " ,\x07\r\n")
     ):
         return (raw[0], raw[1])

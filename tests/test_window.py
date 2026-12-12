@@ -664,6 +664,7 @@ class DialogTests(unittest.TestCase):
             recent_emoji=("🎉", "👍"),
             auto_fixes=(("teh", "the"),),
             send_wait=5,
+            typed_lines=("hello", "/whois bob"),
             last_place=("abc", "#python"),
             slap_words="hugs {nick}",
             place_speech=(("m1", "#a", "off"),),

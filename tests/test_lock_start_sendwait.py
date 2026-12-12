@@ -61,7 +61,10 @@ class StartPlaceTests(WindowTestCase):
         conn.switch_to("#test")
         start_place.remember(self.frame)
         self.assertEqual(self.frame.settings.last_place, ("loc1", "#test"))
-        conn.channel = "bob"  # a private conversation is not kept
+        conn.channel = "bob"  # a private conversation is kept too (release 8.9)
+        start_place.remember(self.frame)
+        self.assertEqual(self.frame.settings.last_place, ("loc1", "bob"))
+        conn.channel = "=bob"  # a direct chat is not
         start_place.remember(self.frame)
         self.assertEqual(self.frame.settings.last_place, ())
 
@@ -82,7 +85,8 @@ class StartPlaceTests(WindowTestCase):
 
     def test_kept_in_settings(self):
         self.assertEqual(settings_from_data({"last_place": ["a", "#b"]}, []).last_place, ("a", "#b"))
-        for wrong in (["a", "b"], ["a"], "a", ["", "#b"], ["a", "#b c"], 5):
+        self.assertEqual(settings_from_data({"last_place": ["a", "bob"]}, []).last_place, ("a", "bob"))
+        for wrong in (["a", "=b"], ["a"], "a", ["", "#b"], ["a", "#b c"], 5):
             self.assertEqual(settings_from_data({"last_place": wrong}, []).last_place, ())
 
 
@@ -111,3 +115,50 @@ class SendWaitTests(WindowTestCase):
             settle()
         self.assertEqual(later.call_args.args[0], 7000)
         self.frame.commands.waiting.stop()
+
+
+class KeptTypingTests(WindowTestCase):
+    """Releases 8.7 to 8.9: what you typed kept between runs (keep_typed), /autofix in actions,
+    and a private conversation as where you left off."""
+
+    settings_changes = {"keep_typed": True, "start_where_left": True}
+
+    def test_kept_and_put_back(self):
+        from simple_irc.ui import typed_kept
+
+        history = self.frame.typing.shared
+        for line in (
+            "hello all",
+            "/msg nickserv identify secret",
+            "/join #x key",
+            "my password is x",
+            "/whois bob",
+        ):
+            history.add(line)
+        typed_kept.save(self.frame)
+        self.assertEqual(self.frame.settings.typed_lines, ("hello all", "/whois bob"))
+        history.lines = []
+        typed_kept.load(self.frame)
+        self.assertEqual(history.older(""), "/whois bob")
+        self.frame.settings = replace(self.frame.settings, keep_typed=False)
+        typed_kept.save(self.frame)
+        self.assertEqual(self.frame.settings.typed_lines, ())  # unticked: forgotten
+        loaded = settings_from_data({"typed_lines": ["a", "", 5, "b\nc", "d"]}, [])
+        self.assertEqual(loaded.typed_lines, ("a", "d"))
+        self.assertFalse(DEFAULT_SETTINGS.keep_typed)
+
+    def test_autofix_in_actions(self):
+        conn = self.sign_in()
+        self.frame.commands.handle("/autofix teh = the")
+        self.frame.settings = replace(self.frame.settings, capital_start=True)
+        conn.sent.clear()
+        self.frame.commands.handle("/me eats teh cake")
+        self.assertEqual(conn.sent, ["PRIVMSG #test :\x01ACTION eats the cake\x01"])  # no capital
+
+    def test_private_chat_at_start(self):
+        self.frame.settings = replace(self.frame.settings, last_place=("oth1", "bob"))
+        start_place.choose(self.frame)
+        other = self.frame.servers.connections[1]
+        self.assertIs(self.frame.servers.active, other)
+        self.assertIn("bob", other.queries)
+        self.assertEqual(other.start_place, "bob")

@@ -4,7 +4,6 @@ I send with a capital letter" on the Keys tab (release 8.2)."""
 
 from __future__ import annotations
 
-import re
 from typing import TYPE_CHECKING
 
 from simple_irc.settings import say_as
@@ -30,16 +29,7 @@ def capital_first(text: str) -> str:
 
 def fixed(settings: Settings, text: str) -> str:
     """What you typed, the way it is sent: with your fixes made, and a capital to start."""
-    found = say_as.pattern(settings.auto_fixes)
-    if found is not None:
-        regex, right = found
-
-        def fix(match: re.Match[str]) -> str:
-            wrong = match.group(0)
-            better = right.get(wrong.lower(), wrong)
-            return better[:1].upper() + better[1:] if wrong[:1].isupper() else better  # Teh to The
-
-        text = regex.sub(fix, text)
+    text = say_as.fixed_words(settings.auto_fixes, text)
     if settings.capital_start:
         text = capital_first(text)
     return text

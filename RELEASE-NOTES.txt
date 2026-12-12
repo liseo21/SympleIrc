@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.0
+
+- The channel list (F11) leaves out the fake channels some servers show
+  new connections to stop spam bots, says how many, and reminds you to
+  refresh in a minute or two for the real list.
+
 NEW IN 8.9
 
 - "Remember what I typed after the program closes, for Up and Down" (Keys

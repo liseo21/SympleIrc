@@ -1306,6 +1306,17 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.0: fake channels left out of the channel list
+
+**Built**, 12 December 2026, as one release (9.0), and waiting for your checklist. You reported the channel list showing only fake channels.
+
+**What you get:**
+- 9.0: the channel list leaves out fake channels made to stop spam bots, says how many, and reminds you to refresh later.
+
+**Your checklist:** in the CHANGELOG, version 9.0.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

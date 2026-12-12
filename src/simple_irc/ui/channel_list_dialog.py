@@ -103,6 +103,8 @@ class ChannelListDialog(wx.Dialog):
             got = f"getting the list from the server, {total:,} so far"
         elif total == 0:
             got = "none" if listing.complete else "not received. Refresh asks again"
+            if listing.fakes:
+                got += ", only fake channels so far: refresh in a minute or two"
         else:
             got = f"{total:,} on the server" + (", more than could be kept" if listing.cut_short else "")
         if self.search_box.GetValue().strip() and total:
@@ -142,7 +144,11 @@ class ChannelListDialog(wx.Dialog):
         if self.was_fetching and not listing.fetching:
             if reading:
                 self.show_found()
-            self.say(f"Channel list: {len(listing.channels):,} channels on {self.server}.")
+            note = listing.fake_note()  # release 9.0
+            self.say(
+                f"Channel list: {len(listing.channels):,} channels on {self.server}."
+                + (f" {note}" if note else "")
+            )
         self.was_fetching = listing.fetching
 
     # ---- what you do ----------------------------------------------------------------

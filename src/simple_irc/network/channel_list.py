@@ -25,6 +25,9 @@ MAX_NAME = 100
 REUSE_FOR = 600  # seconds a list is used again before it is fetched fresh
 GIVE_UP = 60  # seconds without a word from the server before asking again is allowed
 MODES = re.compile(r"^\[\+[^\]]*\]\s*")  # some servers start each topic with the channel's modes
+# Some servers list made-up channels to a new connection, to confuse spam bots, and the
+# real list only after you have been connected a while (release 9.0): these are left out.
+FAKE = re.compile(r"\bfake channel\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,7 @@ class ChannelList:
         self.fetched_at = 0.0
         self.cut_short = False  # more than MAX_CHANNELS arrived
         self.heard_at = 0.0  # when the server last sent part of the list
+        self.fakes = 0  # made-up channels left out (release 9.0)
 
     def fresh_enough(self) -> bool:
         return self.complete and time.time() - self.fetched_at < REUSE_FOR
@@ -75,6 +79,7 @@ class ChannelList:
             return False
         self.channels = []
         self.complete = self.cut_short = False
+        self.fakes = 0
         self.fetching = True
         self.heard_at = time.time()
         self.conn.send_raw("LIST")
@@ -83,6 +88,7 @@ class ChannelList:
     def on_start(self) -> None:
         """321: the list starts."""
         self.channels = []
+        self.fakes = 0
         self.fetching = True
         self.complete = self.cut_short = False
 
@@ -97,13 +103,28 @@ class ChannelList:
         users = int(params[2]) if params[2].isdigit() else 0
         topic = " ".join(strip_codes(params[3] if len(params) > 3 else "").split())
         topic = MODES.sub("", topic)[:MAX_TOPIC]
+        if FAKE.search(topic):
+            self.fakes += 1
+            return
         self.channels.append(ListedChannel(params[1][:MAX_NAME], users, topic))
 
     def on_end(self) -> None:
         """323: the end of the list."""
         self.fetching = False
         self.complete = True
-        self.fetched_at = time.time()
+        # Only made-up channels: the next /list asks again, rather than using this one.
+        self.fetched_at = 0.0 if self.fakes and not self.channels else time.time()
+
+    def fake_note(self) -> str:
+        """What to say about made-up channels left out, or nothing."""
+        if not self.fakes:
+            return ""
+        many = "1 fake channel" if self.fakes == 1 else f"{self.fakes:,} fake channels"
+        return (
+            f"{many} left out. This server shows new connections fake channels to stop spam bots, "
+            "and the real list after you have been connected a while. "
+            "Press Refresh from the server in a minute or two."
+        )
 
     def stopped(self) -> None:
         """The connection ended part way, or the server refused: what arrived is kept

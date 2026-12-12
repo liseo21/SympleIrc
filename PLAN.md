@@ -1329,6 +1329,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.2: one key for a channel's speech, off and on
+
+**Done**, 12 December 2026, as one release (9.2), and confirmed by you with NVDA. You asked for keys to turn speech off and on per channel.
+
+**What you get:** Control+Shift+9, or /speak toggle, turns the channel you are in silent, or back as it was.
+
+**Your checklist:** in the CHANGELOG, version 9.2.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

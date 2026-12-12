@@ -4341,15 +4341,29 @@ You asked me to review and fix the issues on GitHub. Each was checked against th
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 9.2: one key for a channel's speech, off and on
+
+You asked for keys to turn speech off and on for each channel. Control+Shift+B already went through everything, mentions and nothing; going back from nothing took two presses.
+
+- **Control+Shift+9**, or `/speak toggle`, turns speech in the channel you are in off, and pressed again puts it back how it was (everything, mentions or friends). Saved per channel, like /speak.
+
+**Your checklist**
+
+- [x] In a busy channel, press Control+Shift+9: you hear that nothing there is spoken, and new messages are silent.
+- [x] Press Control+Shift+9 again: speech comes back as it was.
+- [x] In another channel, nothing has changed.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.1 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.2 you have, braille included.
 
-## Quick reference for version 9.1
+## Quick reference for version 9.2
 
 ### Keys
 
@@ -4391,7 +4405,7 @@ You asked me to review and fix the issues on GitHub. Each was checked against th
 - Control+R: the channel's settings: topic, modes, bans.
 - Control+B: start or end bold in what you type.
 - Control+G: a colour for what you type next.
-- F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off.
+- F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off. Control+Shift+9: this channel silent, or back on.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
 - F9: ask the server for the latest messages where you are talking (IRCv3 history).

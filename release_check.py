@@ -240,6 +240,8 @@ TYPED = [
     "/speak",
     "/speak off",
     "/speak next",
+    "/speak toggle",
+    "/speak toggle",
     "/speak all",
     "/find SEE HTTPS",
     "/findnext",

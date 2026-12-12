@@ -207,6 +207,7 @@ HELP = (
     "Keys for commands that need a name or text put the command in the typing box for you to finish, "
     "such as Control Shift J for slash join. F1 is slash help. "
     "Slash speak next, or Control Shift B, goes on to the next of all, mentions and off. "
+    "Slash speak toggle, or Control Shift 9, turns speech in this channel off, or back on. "
     "Sounds and quiet mode are in settings. "
     "Slash soundpack lists the sound packs and chooses one, and F6 goes to the next pack. "
     "A pack is a folder of WAV files in the sounds folder, which slash soundsfolder opens. "
@@ -687,6 +688,7 @@ class TypedCommands:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.slash_warned = ""  # the text you were just asked about (release 4.49)
+        self.speech_before: dict[tuple[str, str], str] = {}  # what /speak toggle turns back on (9.2)
         self.split_warned = ""  # the long message you were just asked about (release 4.60)
         self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
         self.repeat_warned = ""  # the repeated message you were just asked about (release 4.74)
@@ -1305,10 +1307,14 @@ class TypedCommands:
 
     def speak_place(self, argument: str) -> None:
         """/speak all|mentions|off: what is spoken in the channel or conversation you are in.
-        /speak on its own says which it is, and /speak next goes on to the next."""
+        /speak on its own says which it is, and /speak next goes on to the next. /speak toggle
+        (Control+Shift+9, release 9.2) turns it off, or back to what it was before."""
         choice = argument.strip().lower()
-        if choice not in ("", "next", *SPEECH_MODES):
-            self.say("Usage: /speak all, /speak mentions, /speak friends, /speak off, or /speak next")
+        if choice not in ("", "next", "toggle", *SPEECH_MODES):
+            self.say(
+                "Usage: /speak all, /speak mentions, /speak friends, /speak off, "
+                "/speak next, or /speak toggle"
+            )
             return
         conn = self.frame.servers.active
         if conn is None:
@@ -1332,6 +1338,12 @@ class TypedCommands:
             mode = conn.speech_mode(place)
             current = cycle.index(mode) if mode in cycle else -1
             choice = cycle[(current + 1) % len(cycle)]
+        key = (conn.profile.id, irc_lower(place))
+        if choice == "toggle":
+            mode = conn.chosen_speech_mode(place)
+            choice = self.speech_before.pop(key, "all") if mode == "off" else "off"
+            if choice == "off":
+                self.speech_before[key] = mode
         saved = self.frame.set_place_speech(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 

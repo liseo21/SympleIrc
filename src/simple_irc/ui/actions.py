@@ -316,6 +316,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/speech", "Speak new messages, on or off"),
     ("/speakown", "Speak your own messages, on or off"),
     ("/speak next", "Change how much is spoken in this channel: all, mentions, or nothing"),
+    ("/speak toggle", "Turn speech in this channel off, or back on"),
     # Sounds
     ("/soundpack next", "Change to the next sound pack"),
     ("/soundpack", "List the sound packs"),

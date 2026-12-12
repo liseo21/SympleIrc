@@ -16,6 +16,7 @@ from support import FakeFrame, make_connection, registered
 from simple_irc.network import dcc, link_titles, scram
 from simple_irc.scripting.script_host import ScriptHost
 from simple_irc.settings import backup
+from simple_irc.settings.key_bindings import DEFAULT_KEYS
 from simple_irc.ui import scripts_support, typed_kept
 from test_scram import NONCE, SERVER_FIRST, encoded
 from test_window import WindowTestCase, settle
@@ -280,3 +281,26 @@ class ScriptTests(WindowTestCase):
         resolve.assert_not_called()
         engine.load_file.assert_not_called()  # Windows never looks at the network path
         self.assertIn("only be loaded from your scripts folder", self.speaker.spoken[-1])
+
+
+class SpeakToggleTests(WindowTestCase):
+    """Release 9.2: /speak toggle, Control+Shift+9, turns one channel off and back again."""
+
+    def test_off_and_back(self):
+        conn = self.sign_in()
+        self.frame.commands.handle("/speak mentions")
+        self.frame.commands.handle("/speak toggle")
+        settle()
+        self.assertEqual(conn.chosen_speech_mode("#test"), "off")
+        self.assertIn("Nothing in #test is spoken.", self.speaker.spoken[-1])
+        self.frame.commands.handle("/speak toggle")
+        settle()
+        self.assertEqual(conn.chosen_speech_mode("#test"), "mentions")
+        self.frame.commands.handle("/speak toggle")
+        self.frame.commands.handle("/speak toggle")
+        self.assertEqual(conn.chosen_speech_mode("#test"), "mentions")
+        self.frame.commands.handle("/speak off")
+        self.frame.commands.handle("/speak toggle")  # nothing remembered: everything
+        self.assertEqual(conn.chosen_speech_mode("#test"), "all")
+        keys = {key: command for key, command, _ in DEFAULT_KEYS}
+        self.assertEqual(keys["Ctrl+Shift+9"], "/speak toggle")

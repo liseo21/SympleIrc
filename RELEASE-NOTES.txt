@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.2
+
+- Control+Shift+9, or /speak toggle, turns speech in the channel you are in
+  off, or back to how it was, in one key press.
+
 NEW IN 9.1
 
 Security fixes, from reports on GitHub (issues 1 to 11):

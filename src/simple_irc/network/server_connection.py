@@ -311,6 +311,7 @@ class ServerConnection:
         self.channel: str | None = None  # the channel your typing goes to, on this server
         self.joined: list[str] = []  # every channel you are in, on this server
         self.pending_switch: str | None = None  # a channel to type to once it is joined
+        self.start_place: str | None = None  # where you left off, joined first time (release 8.5)
         # Connection state, used by the reconnect logic.
         self.connected = False  # True once the server has welcomed you
         self.registered = False
@@ -1258,7 +1259,9 @@ class ServerConnection:
             self.nick = self.profile.nick
             channels = parse_channels(self.profile.channels)
             self.channel_keys = {}
-            wanted = None
+            wanted, self.start_place = self.start_place, None  # where you left off (release 8.5)
+            if wanted and irc_lower(wanted) not in [irc_lower(c) for c in channels]:
+                channels.append(wanted)
             self.last_joined = []
             self.last_channel = None
         else:

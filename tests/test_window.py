@@ -663,6 +663,8 @@ class DialogTests(unittest.TestCase):
             todos=("buy milk", "call the bank"),
             recent_emoji=("🎉", "👍"),
             auto_fixes=(("teh", "the"),),
+            send_wait=5,
+            last_place=("abc", "#python"),
             slap_words="hugs {nick}",
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),

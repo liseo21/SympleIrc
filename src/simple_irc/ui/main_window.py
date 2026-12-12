@@ -61,6 +61,7 @@ from simple_irc.ui import (
     quiet_hours,
     sounds,
     speech,
+    start_place,
     whois_window,
 )
 from simple_irc.ui.alerts import Alerts
@@ -874,6 +875,7 @@ class MainFrame(wx.Frame):
             return  # only hidden, in the system tray
         if not close_check.may_close(self, event):
             return  # something is not sent yet, and you chose not to close (release 8.3)
+        start_place.remember(self)  # where you left off, if you chose that (release 8.5)
         self.alerts.stop()
         self.auto_away.stop()
         self.updates.stop()

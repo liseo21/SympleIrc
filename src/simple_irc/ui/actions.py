@@ -364,6 +364,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/keyhelp", "Key help: each key says what it does instead of doing it, Escape stops"),
     ("/whatsnew", "Say what is new in this version"),
     ("/takeback", "Put a message that is still waiting to be sent back in the typing box"),
+    ("/sendwait", "Say how long a message waits before it is sent"),
+    ("/sendwait ...", "Choose how many seconds a message waits before it is sent, 1 to 10"),
     ("/emoji", "Find an emoji by name and put it in the typing box"),
     ("/emoji ...", "Put the emoji that best matches a word in the typing box, such as /emoji smile"),
     ("/update", "Check whether a new version is out"),

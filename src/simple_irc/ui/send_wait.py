@@ -1,4 +1,4 @@
-"""Taking back a message (release 8.0): with "Wait 3 seconds before sending a message" ticked
+"""Taking back a message (release 8.0): with "Wait before sending a message" ticked
 on the Keys tab, Enter waits before sending what you typed, and Escape, or /takeback, puts it
 back in the typing box instead."""
 
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.ui.typed_commands import TypedCommands
 
-WAIT_MS = 3000
+from simple_irc.settings.settings_store import MAX_SEND_WAIT, MIN_SEND_WAIT
 
 
 class SendWait:
@@ -33,7 +33,7 @@ class SendWait:
         self.send_now()
         self.text = text
         self.place = self.here()
-        self.timer = wx.CallLater(WAIT_MS, self.send_now)
+        self.timer = wx.CallLater(self.commands.frame.settings.send_wait * 1000, self.send_now)
         self.commands.frame.review.speak_now("Sending. Escape takes it back.")
 
     def stop(self) -> str:
@@ -64,6 +64,31 @@ class SendWait:
         box.SetInsertionPointEnd()
         say(f"{why} It is back in the typing box.")
 
+    def set_wait(self, argument: str) -> None:
+        """/sendwait says how long a message waits; /sendwait 5 makes it 5 seconds (release 8.6)."""
+        frame = self.commands.frame
+        say = frame.review.speak_now
+        words = argument.split()
+        on = (
+            ""
+            if frame.settings.wait_to_send
+            else ' Tick "Wait before sending a message" on the Keys tab to use it.'
+        )
+        if not words:
+            say(f"Messages wait {frame.settings.send_wait} seconds before they are sent.{on}")
+            return
+        word = words[0].lower().removesuffix("s")
+        if not word.isdigit() or not MIN_SEND_WAIT <= int(word) <= MAX_SEND_WAIT:
+            say(
+                f"Usage: /sendwait and a number of seconds from {MIN_SEND_WAIT} to {MAX_SEND_WAIT}, "
+                "such as /sendwait 5."
+            )
+            return
+        seconds = int(word)
+        saved = frame.change_settings(send_wait=seconds)
+        told = f"Messages now wait {seconds} second{'' if seconds == 1 else 's'} before they are sent.{on}"
+        say(told if saved else told + " This could not be saved.")
+
     def take_back(self, asked: bool = False) -> bool:
         """Escape or /takeback: put the waiting message back in the typing box. Whether there
         was one; asked says that there is none, for /takeback."""
@@ -72,7 +97,7 @@ class SendWait:
             self.put_back(text, "Taken back.")
         elif asked:
             self.commands.frame.review.speak_now(
-                'Nothing is waiting to be sent. Tick "Wait 3 seconds before sending a message" '
+                'Nothing is waiting to be sent. Tick "Wait before sending a message" '
                 "on the Keys tab to be able to take messages back."
             )
         return bool(text)

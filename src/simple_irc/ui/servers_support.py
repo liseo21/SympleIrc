@@ -8,6 +8,7 @@ import concurrent.futures
 from typing import TYPE_CHECKING
 
 from simple_irc.network.server_connection import GOODBYE_WAIT, ServerConnection
+from simple_irc.ui import start_place
 
 if TYPE_CHECKING:
     from simple_irc.settings.settings_store import Settings
@@ -32,6 +33,7 @@ class ServerList:
         """Make a connection for every saved server, and start the ones that connect at startup."""
         self.connections = [ServerConnection(self.frame, p) for p in self.frame.settings.servers]
         self.active = self.connections[0] if self.connections else None
+        start_place.choose(self.frame)  # where you left off, if you chose that (release 8.5)
         if not self.connections:
             self.say("No servers are set up. Press Control+comma to add one.")
             return

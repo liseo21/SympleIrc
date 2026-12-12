@@ -355,6 +355,11 @@ class SettingsDialog(wx.Dialog):
             "Ask before closing when something is not sent yet: typed words, a waiting message, a file (&2)",
             settings.ask_close,
         )
+        self.start_where_left_box = self.check(  # release 8.5
+            page,
+            "When the program starts, go back to the channel I was in when I closed it (&3)",
+            settings.start_where_left,
+        )
         self.bouncers_box = self.check(
             page,
             "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
@@ -452,6 +457,7 @@ class SettingsDialog(wx.Dialog):
                 self.people_enter_box,
                 self.people_notes_box,
                 self.ask_close_box,
+                self.start_where_left_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -602,7 +608,7 @@ class SettingsDialog(wx.Dialog):
         )
         self.wait_to_send_box = self.check(  # release 8.0
             page,
-            "Wait 3 seconds before sending a message, so Escape can take it back (&9)",
+            "Wait before sending a message (3 seconds, or /sendwait), so Escape can take it back (&9)",
             settings.wait_to_send,
         )
         self.skip_hidden_box = self.check(  # release 4.92
@@ -788,6 +794,9 @@ class SettingsDialog(wx.Dialog):
         )
         message_label = wx.StaticText(page, label="Away &message (blank for: Away from the computer)")
         self.away_message_box = wx.TextCtrl(page, value=settings.away_message, name="Away message")
+        self.away_on_lock_box = self.check(  # release 8.4
+            page, "Mark me away when I &lock the computer, and back when I unlock it", settings.away_on_lock
+        )
         self.missed_box = self.check(
             page,
             "When I am marked &back, say how many mentions and private messages I missed",
@@ -832,6 +841,7 @@ class SettingsDialog(wx.Dialog):
                 self.away_minutes_box,
                 message_label,
                 self.away_message_box,
+                self.away_on_lock_box,
                 self.missed_box,
                 self.away_reply_box,
                 self.back_on_talk_box,
@@ -1319,6 +1329,7 @@ class SettingsDialog(wx.Dialog):
             people_enter_query=self.people_enter_box.GetValue(),
             people_notes=self.people_notes_box.GetValue(),
             ask_close=self.ask_close_box.GetValue(),
+            start_where_left=self.start_where_left_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),
@@ -1413,6 +1424,7 @@ class SettingsDialog(wx.Dialog):
             missed_summary=self.missed_box.GetValue(),
             away_reply=self.away_reply_box.GetValue(),
             back_on_talk=self.back_on_talk_box.GetValue(),
+            away_on_lock=self.away_on_lock_box.GetValue(),
             away_message=clean_away_message(self.away_message_box.GetValue()),
         )
 

@@ -392,8 +392,9 @@ HELP = (
     "in the typing box. "
     "Control Shift 6, or slash keyhelp, makes each key say what it does instead of doing it; "
     "Escape stops. Slash whatsnew says what is new in this version. "
-    "With Wait 3 seconds before sending ticked on the Keys tab, Escape, or slash takeback, "
+    "With Wait before sending ticked on the Keys tab, Escape, or slash takeback, "
     "puts a message that is still waiting back in the typing box. "
+    "Slash sendwait 5 makes messages wait 5 seconds, from 1 to 10. "
     "Control Shift 7, or slash emoji, opens a list of emoji to search; slash emoji and a word, "
     "such as slash emoji smile, puts the best match in the typing box. "
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
@@ -581,6 +582,7 @@ COMMANDS = (
     "whatsnew",  # release 7.0
     "takeback",  # release 8.0
     "autofix",  # release 8.1
+    "sendwait",  # release 8.6
     "emoji",  # release 7.1
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
@@ -1624,6 +1626,8 @@ class TypedCommands:
             key_help_news.say_whats_new(frame)
         elif command == "takeback":
             self.waiting.take_back(asked=True)
+        elif command == "sendwait":
+            self.waiting.set_wait(argument)
         elif command == "autofix":
             autofix_capital.autofix_command(frame, argument)
         elif command == "shareclient":

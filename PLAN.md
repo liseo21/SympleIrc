@@ -1280,6 +1280,19 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Versions 8.4 to 8.6: away when locked, start where you left off, /sendwait
+
+**Done**, 12 December 2026, as one release (8.6), and confirmed by you with NVDA. You asked for all three ideas.
+
+**What you get:**
+- 8.4: marked away while the computer is locked (Away tab, Alt+L), off at first.
+- 8.5: start in the channel you were in when you closed (Window tab, Alt+3), off at first.
+- 8.6: /sendwait chooses how many seconds a message waits before it is sent.
+
+**Your checklists:** in the CHANGELOG, versions 8.4 to 8.6.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

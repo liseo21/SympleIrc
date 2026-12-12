@@ -118,6 +118,10 @@ class Settings:
     emoji_codes: bool = False  # :smile: in what you send becomes the emoji (release 7.3)
     emoji_names: bool = False  # the program's own speech says emoji by name (release 7.4)
     wait_to_send: bool = False  # Enter waits 3 seconds before sending; Escape takes it back (release 8.0)
+    away_on_lock: bool = False  # locking the computer marks you away (release 8.4)
+    start_where_left: bool = False  # open on the place you were in when you closed (release 8.5)
+    last_place: tuple[str, ...] = ()  # (server id, channel) you were in when you closed (release 8.5)
+    send_wait: int = 3  # seconds a message waits before it is sent, 1 to 10, /sendwait (release 8.6)
     capital_start: bool = False  # what you send starts with a capital letter (release 8.2)
     ask_close: bool = False  # ask before closing with something not sent yet (release 8.3)
     # (wrong, right) word fixes made in what you send, with /autofix (release 8.1)
@@ -658,6 +662,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "pinned",
             "todos",
             "recent_emoji",
+            "last_place",
+            "send_wait",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -697,6 +703,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
+    switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
+    switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
 
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
@@ -748,6 +756,29 @@ def clean_ignored(raw: object) -> tuple[str, ...]:
 
 
 MAX_RECENT_EMOJI = 10
+
+
+MIN_SEND_WAIT, MAX_SEND_WAIT = 1, 10  # seconds, /sendwait (release 8.6)
+
+
+def clean_send_wait(raw: object) -> int:
+    """Seconds a message waits before it is sent, 1 to 10; 3 if missing or wrong."""
+    if isinstance(raw, int) and not isinstance(raw, bool) and MIN_SEND_WAIT <= raw <= MAX_SEND_WAIT:
+        return raw
+    return 3
+
+
+def clean_last_place(raw: object) -> tuple[str, ...]:
+    """(server id, channel) you were in when you closed (release 8.5), or nothing."""
+    if (
+        isinstance(raw, list | tuple)
+        and len(raw) == 2
+        and all(isinstance(part, str) and 0 < len(part) <= 200 for part in raw)
+        and raw[1][:1] in ("#", "&")
+        and not any(c in raw[1] for c in " ,\x07\r\n")
+    ):
+        return (raw[0], raw[1])
+    return ()
 
 
 def clean_recent_emoji(raw: object) -> tuple[str, ...]:

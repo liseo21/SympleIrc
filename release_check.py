@@ -366,6 +366,8 @@ TYPED = [
     "/shareclient",
     "/whatsnew",
     "/takeback",
+    "/sendwait",
+    "/sendwait 3",
     "/emoji tada",
     "/keyhelp",
     "/keyhelp",

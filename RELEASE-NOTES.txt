@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 8.6
+
+- "Mark me away when I lock the computer" (Away tab, Alt+L), off at first.
+- "When the program starts, go back to the channel I was in when I closed
+  it" (Window tab, Alt+3), off at first.
+- /sendwait 5 makes a message wait 5 seconds before it is sent, so there is
+  longer to take it back.
+
 NEW IN 8.3
 
 - /autofix teh = the fixes a word in every message you send.

@@ -16,8 +16,10 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from typing import TYPE_CHECKING
 
+from simple_irc.ui.battery_volume import mac_control
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
 
@@ -88,6 +90,12 @@ def pc_facts() -> tuple[float | None, tuple[int, int, int] | None, tuple[str, in
         status.dwLength = ctypes.sizeof(MemoryStatus)
         if kernel.GlobalMemoryStatusEx(ctypes.byref(status)):
             memory = (status.dwMemoryLoad, status.ullTotalPhys, status.ullAvailPhys)
+    elif sys.platform == "darwin":
+        import psutil
+
+        up = max(0, time.time() - psutil.boot_time())
+        ram = psutil.virtual_memory()
+        memory = (round(ram.percent), ram.total, ram.available)
     drive = os.environ.get("SYSTEMDRIVE", "C:") if sys.platform == "win32" else "/"
     try:
         usage = shutil.disk_usage(drive + "\\" if sys.platform == "win32" else drive)
@@ -154,8 +162,22 @@ def ask_netsh() -> str:
 def wifi(frame: MainFrame) -> None:
     """/wifi."""
     say = frame.review.speak_now
+    if sys.platform == "darwin":
+        try:
+            ports = mac_control("/usr/sbin/networksetup", "-listallhardwareports")
+            device = re.search(r"Hardware Port: Wi-Fi\nDevice: (en\d+)", ports)
+            if device:
+                state = mac_control("/usr/sbin/networksetup", "-getairportnetwork", device[1])
+                network = state.removeprefix("Current Wi-Fi Network: ")
+                if network != state:
+                    say(f"Connected to {network}.", as_written=True)
+                    return
+            say("macOS did not report a connected Wi-Fi network.")
+        except OSError as error:
+            say(f"Could not ask macOS about Wi-Fi: {error}")
+        return
     if sys.platform != "win32":
-        say("/wifi needs Windows.")
+        say("/wifi needs Windows or macOS.")
         return
     try:
         say(wifi_text(ask_netsh()), as_written=True)

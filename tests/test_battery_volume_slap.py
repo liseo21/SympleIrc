@@ -44,7 +44,8 @@ class BatteryTests(unittest.TestCase):
             battery_text(status(flag=255, percent=255)),
             "This computer has no battery: it runs on mains power.",
         )
-        self.assertEqual(battery_text(None), "Windows did not say about the battery.")
+        system = "macOS" if sys.platform == "darwin" else "Windows"
+        self.assertEqual(battery_text(None), f"{system} did not say about the battery.")
 
     @unittest.skipUnless(sys.platform == "win32", "asks Windows")
     def test_windows_answers(self):

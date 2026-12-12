@@ -22,6 +22,7 @@ Some switches only work on servers that offer them (IRCv3, capabilities.py):
 history and echo (Window), hearing typing (Speech), sharing typing and read
 markers (Privacy). Alt keys only reach the tab you are on, so each tab has its own."""
 
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -257,19 +258,21 @@ class SettingsDialog(wx.Dialog):
         )
         # Release 2.11: what speaks, a Windows voice's voice and speed, and braille.
         with_label = wx.StaticText(page, label="Speak wit&h")
+        self.speech_choices = speech.platform_choices(settings.speak_with)
         self.speak_with = wx.Choice(
-            page, choices=[label for _, label, _ in speech.CHOICES], name="Speak with"
+            page, choices=[label for _, label, _ in self.speech_choices], name="Speak with"
         )
-        self.speak_with.SetSelection(speech.CHOICE_KEYS.index(settings.speak_with))
+        keys = [key for key, _, _ in self.speech_choices]
+        self.speak_with.SetSelection(keys.index(settings.speak_with) if settings.speak_with in keys else 0)
         self.speak_with.Bind(wx.EVT_CHOICE, lambda event: self.fill_voices())
-        voice_label = wx.StaticText(page, label="&Voice, for a Windows voice")
-        self.voice_choice = wx.Choice(page, name="Voice, for a Windows voice")
+        voice_label = wx.StaticText(page, label="Speech synthesis &voice")
+        self.voice_choice = wx.Choice(page, name="Speech synthesis voice")
         self.saved_voice = settings.voice_name
         rate_label = wx.StaticText(
-            page, label="Speed of a Windows voice, from 0 to 100 (50 is its own spee&d)"
+            page, label="Speech synthesis speed, from 0 to 100 (50 is its own spee&d)"
         )
         self.rate_box = wx.SpinCtrl(
-            page, min=0, max=100, initial=settings.voice_rate, name="Speed of a Windows voice"
+            page, min=0, max=100, initial=settings.voice_rate, name="Speech synthesis speed"
         )
         self.test_voice_button = wx.Button(page, label="Try this voic&e")
         self.test_voice_button.Bind(wx.EVT_BUTTON, self.on_test_voice)
@@ -716,7 +719,7 @@ class SettingsDialog(wx.Dialog):
         page = pages["Notifications"]
         self.toasts_box = self.check(
             page,
-            "Show a &Windows notification for mentions and private messages when the program is not in front",
+            "&Show a desktop notification for mentions and private messages when the program is not in front",
             settings.toasts,
         )
         self.toast_message_box = self.check(
@@ -734,7 +737,9 @@ class SettingsDialog(wx.Dialog):
         )
         self.song_changes_box = self.check(  # release 4.1
             page,
-            "Tell me when the song &playing changes, in Spotify, YouTube and others (nothing is sent)",
+            "Tell me when the song &playing in Apple Music changes"
+            if sys.platform == "darwin"
+            else "Tell me when the song &playing changes, in Spotify, YouTube and others (nothing is sent)",
             settings.song_changes,
         )
         self.hourly_time_box = self.check(  # release 4.18
@@ -1159,7 +1164,7 @@ class SettingsDialog(wx.Dialog):
         self.server_list.SetFocus()
 
     def chosen_speech(self) -> str:
-        return speech.CHOICE_KEYS[max(0, self.speak_with.GetSelection())]
+        return self.speech_choices[max(0, self.speak_with.GetSelection())][0]
 
     def chosen_voice(self) -> str:
         index = self.voice_choice.GetSelection()

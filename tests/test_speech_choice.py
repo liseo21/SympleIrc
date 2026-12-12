@@ -2,6 +2,7 @@
 the Speech tab's Speak with, voice and speed, and braille. A pretend speech
 library stands in for the real one, so nothing here really speaks."""
 
+import sys
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
@@ -107,6 +108,8 @@ class ChoiceTests(unittest.TestCase):
 
 
 class SpeechTabTests(WindowTestCase):
+    engine = "avspeech" if sys.platform == "darwin" else "sapi"
+
     def dialog(self, settings):
         dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
         self.addCleanup(dialog.Destroy)
@@ -115,7 +118,7 @@ class SpeechTabTests(WindowTestCase):
     def test_voices_follow_the_choice(self):
         dialog = self.dialog(DEFAULT_SETTINGS)
         self.assertEqual(dialog.voice_choice.GetString(0), "The screen reader's own voice")
-        dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index("sapi"))
+        dialog.speak_with.SetSelection([key for key, _, _ in dialog.speech_choices].index(self.engine))
         dialog.fill_voices()
         self.assertEqual(
             [dialog.voice_choice.GetString(i) for i in range(dialog.voice_choice.GetCount())],
@@ -124,14 +127,15 @@ class SpeechTabTests(WindowTestCase):
         dialog.voice_choice.SetSelection(2)
         dialog.rate_box.SetValue(65)
         got = dialog.get_settings()
-        self.assertEqual((got.speak_with, got.voice_name, got.voice_rate), ("sapi", "David", 65))
+        self.assertEqual((got.speak_with, got.voice_name, got.voice_rate), (self.engine, "David", 65))
         press(dialog.test_voice_button)
-        self.assertEqual(self.previews, [("sapi", "David", 65, "This is how new messages will sound.")])
+        self.assertEqual(self.previews, [(self.engine, "David", 65, "This is how new messages will sound.")])
 
     def test_changing_it_switches_speech(self):
         def choose_sapi(dialog):
             if isinstance(dialog, SettingsDialog):
-                dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index("sapi"))
+                keys = [key for key, _, _ in dialog.speech_choices]
+                dialog.speak_with.SetSelection(keys.index(self.engine))
                 dialog.fill_voices()
                 return wx.ID_OK
             return wx.ID_CANCEL
@@ -139,8 +143,8 @@ class SpeechTabTests(WindowTestCase):
         with mock.patch.object(self, "show_modal", side_effect=choose_sapi):
             self.frame.open_settings()
         settle()
-        self.assertEqual(getattr(self, "speech_used", []), ["sapi"])
-        self.assertIn("Speaking with sapi.", self.speaker.spoken)
+        self.assertEqual(getattr(self, "speech_used", []), [self.engine])
+        self.assertIn(f"Speaking with {self.engine}.", self.speaker.spoken)
 
     def test_nothing_changed_nothing_switched(self):
         with mock.patch.object(self, "show_modal", return_value=wx.ID_OK):

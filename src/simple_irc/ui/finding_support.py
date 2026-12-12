@@ -4,13 +4,13 @@ says when the line you are on arrived. /logs opens the chat logs folder."""
 
 from __future__ import annotations
 
-import os
 from datetime import datetime
 from typing import TYPE_CHECKING
 
 import wx
 
 from simple_irc.settings.chat_logs import logs_folder
+from simple_irc.settings.paths import open_folder
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -149,7 +149,7 @@ class Finding:
         note = "" if self.frame.settings.chat_logs else " Chat logs are off; switch them on in settings."
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            os.startfile(folder)
+            open_folder(folder)
         except Exception:
             self.frame.add_message(f"The chat logs folder is {folder}.{note}", speak=True)
             return

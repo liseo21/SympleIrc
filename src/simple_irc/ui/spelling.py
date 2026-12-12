@@ -16,6 +16,7 @@ language; if there is none, Control+D says so."""
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -23,6 +24,7 @@ import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.ui.mac_spelling import MacSpelling
 from simple_irc.ui.windows_spelling import Misspelt, WindowsSpelling
 
 if TYPE_CHECKING:
@@ -173,7 +175,7 @@ class Spelling:
 
     def get_checker(self) -> Checker:
         if self.checker is None:
-            self.checker = WindowsSpelling()
+            self.checker = MacSpelling() if sys.platform == "darwin" else WindowsSpelling()
         return self.checker
 
     def get_own_words(self) -> set[str]:
@@ -200,7 +202,7 @@ class Spelling:
             return
         checker = self.get_checker()
         if not checker.ready:
-            self.say(f"Spelling cannot be checked: {checker.problem or 'Windows has no spell checker'}.")
+            self.say(f"Spelling cannot be checked: {checker.problem or 'the system has no spell checker'}.")
             return
         if argument.strip():
             self.say(describe(argument, self.find(argument, checker)))

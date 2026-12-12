@@ -8,13 +8,13 @@ It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
 the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
+    dist\\SimpleIRC-5.0\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,
                                LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
-    dist\\SimpleIRC-3.14.zip     the same, zipped, to run without installing
-    dist\\SimpleIRC-3.14-setup.exe   the installer (installer.iss)
+    dist\\SimpleIRC-5.0.zip     the same, zipped, to run without installing
+    dist\\SimpleIRC-5.0-setup.exe   the installer (installer.iss)
     dist\\latest-version.txt   just the version number: put it on the GitHub
                                release too, for the update check to find
-    dist\\SimpleIRC-3.14-checksums.txt   the SHA-256 checksum of the zip and the
+    dist\\SimpleIRC-5.0-checksums.txt   the SHA-256 checksum of the zip and the
                                installer (since release 3.3): put it on the release
                                too, so people can check what they downloaded
 
@@ -40,7 +40,7 @@ from simple_irc.app_info import VERSION  # noqa: E402
 
 NAME = "SimpleIRC"
 RELEASE = HERE / "dist" / f"{NAME}-{VERSION}"
-DOCUMENTS = ("USER-GUIDE.txt", "RELEASE-NOTES.txt", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt")
+DOCUMENTS = ("USER-GUIDE.md", "RELEASE-NOTES.md", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt")
 PACKAGES = ("wxPython", "prismatoid", "cffi", "pycparser", "pyinstaller")
 INSTALLER_SCRIPT = HERE / "installer.iss"
 

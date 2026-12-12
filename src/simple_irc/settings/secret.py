@@ -15,7 +15,9 @@ import sys
 
 logger = logging.getLogger(__name__)
 
-PREFIX = "dpapi:"  # what a locked password starts with in settings.json
+WINDOWS_PREFIX = "dpapi:"
+MAC_PREFIX = "keychain:"
+PREFIX = MAC_PREFIX if sys.platform == "darwin" else WINDOWS_PREFIX
 _ENTROPY = b"SimpleIRC server password"  # so other programs' locked data is not mixed up with ours
 _UI_FORBIDDEN = 0x1  # never pop up a window asking about it
 
@@ -61,8 +63,38 @@ def _crypt(name: str, data: bytes) -> bytes | None:
         kernel32.LocalFree(ctypes.cast(out.data, ctypes.c_void_p))
 
 
+def mac_cipher(create: bool):
+    """Use one Keychain-backed encryption key for this user's settings."""
+    import fcntl
+
+    from cryptography.fernet import Fernet
+    from keyring.backends.macOS import Keyring
+
+    from simple_irc.settings.paths import data_folder
+
+    folder = data_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / ".keychain-lock").open("a") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        keychain = Keyring()
+        service, account = "org.simpleirc.client", "settings-encryption"
+        key = keychain.get_password(service, account)
+        if key is None and create:
+            key = Fernet.generate_key().decode("ascii")
+            keychain.set_password(service, account, key)
+        return Fernet(key.encode("ascii")) if key else None
+
+
 def lock(password: str) -> str | None:
     """Lock a password for saving. None if Windows could not lock it."""
+    if sys.platform == "darwin":
+        try:
+            cipher = mac_cipher(create=True)
+            if cipher is not None:
+                return MAC_PREFIX + cipher.encrypt(password.encode("utf-8")).decode("ascii")
+        except Exception:
+            logger.warning("The macOS Keychain could not protect a saved setting.")
+        return None
     locked = _crypt("CryptProtectData", password.encode("utf-8"))
     if locked is None:
         logger.warning("A password could not be locked, so it is saved as it is.")
@@ -73,10 +105,18 @@ def lock(password: str) -> str | None:
 def unlock(saved: str) -> str | None:
     """Unlock a saved password. None if it cannot be: it was locked by another
     Windows account or on another computer, or the file was damaged."""
-    if not saved.startswith(PREFIX):
+    if saved.startswith(MAC_PREFIX) and sys.platform == "darwin":
+        try:
+            cipher = mac_cipher(create=False)
+            if cipher is not None:
+                return cipher.decrypt(saved[len(MAC_PREFIX) :].encode("ascii")).decode("utf-8")
+        except Exception:
+            logger.warning("A Keychain-protected setting could not be unlocked.")
+        return None
+    if not saved.startswith(WINDOWS_PREFIX):
         return None
     try:
-        data = base64.b64decode(saved[len(PREFIX) :], validate=True)
+        data = base64.b64decode(saved[len(WINDOWS_PREFIX) :], validate=True)
     except (binascii.Error, ValueError):
         return None
     plain = _crypt("CryptUnprotectData", data)

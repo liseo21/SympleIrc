@@ -141,7 +141,7 @@ class MainFrame(wx.Frame):
         super().__init__(None, title=TITLE, size=(700, 500))
 
         self.settings, settings_problem = read_settings()
-        self.sound_files = sounds.make_sound_files() if sounds.winsound else {}
+        self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
         self.review = ReviewBuffer(self)
         self.links = LinkList(self)

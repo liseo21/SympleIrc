@@ -25,14 +25,18 @@ import zlib
 from array import array
 from pathlib import Path
 
+import wx.adv
+
 from simple_irc.settings.paths import data_folder
 from simple_irc.settings.sound_choices import FALLBACK, OFF, STANDARD, clean_choice
 
-# Sounds. winsound comes with Python on Windows. Elsewhere there are no sounds.
+# Windows uses winsound. macOS keeps the current asynchronous wx sound alive.
 try:
     import winsound
 except ImportError:
     winsound = None
+
+_current_sound: wx.adv.Sound | None = None
 
 
 # Each sound is a list of (pitch in Hz, length in milliseconds). Pitch 0 is a pause.
@@ -139,12 +143,16 @@ def event_choice(event: str, pack: str, event_sounds: tuple[tuple[str, str], ...
 
 def pack_file(pack: str, event: str) -> Path | None:
     """The pack's own file for event, or None if the pack or the file is not there.
-    Played for every message, so it only looks for that one file: the sounds
-    folder is listed, and zips unpacked, only when the packs are listed."""
+    Try the selected folder directly before looking for a case-insensitive match."""
     name = clean_choice(pack)
     if name is None or name in (STANDARD, OFF) or name.startswith("."):
         return None
-    path = sounds_folder() / name / (event + ".wav")
+    folder = sounds_folder() / name
+    if sys.platform == "darwin" and not folder.is_dir():
+        picker_name = find_pack(name)
+        if picker_name is not None:
+            folder = folder.with_name(picker_name)
+    path = folder / (event + ".wav")
     return path if path.is_file() else None
 
 
@@ -172,12 +180,22 @@ def pack_of(path: Path) -> str:
     return STANDARD if path.parent == sounds_folder() else path.parent.name
 
 
+def available() -> bool:
+    return sys.platform == "darwin" or winsound is not None
+
+
 def play_file(path: Path) -> None:
-    """Play a WAV file in the background. Does nothing where there is no winsound."""
-    if winsound is None:
-        return
+    """Play a WAV file in the background."""
+    global _current_sound
     with contextlib.suppress(Exception):
-        winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+        if sys.platform == "darwin":
+            sound = wx.adv.Sound(str(path))
+            if sound.IsOk():
+                wx.adv.Sound.Stop()
+                _current_sound = sound
+                sound.Play(wx.adv.SOUND_ASYNC)
+        elif winsound is not None:
+            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
 
 # ---- volume (release 1.11) ----------------------------------------------------------

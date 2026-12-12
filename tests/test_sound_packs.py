@@ -96,7 +96,9 @@ class PackLookupTests(FolderTestCase):
         birds = make_pack("Birds", "join", "message")
         make_pack("Retro", "leave")
         pack = "birds"  # capitals do not matter
-        self.assertEqual(sounds.choose("join", pack, (), self.standard), birds / "join.wav")
+        chosen = sounds.choose("join", pack, (), self.standard)
+        assert chosen is not None
+        self.assertTrue(chosen.samefile(birds / "join.wav"))
         self.assertEqual(
             sounds.choose("leave", pack, (), self.standard), self.standard["leave"], "Birds has none"
         )

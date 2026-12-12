@@ -231,6 +231,7 @@ class DependencyTests(unittest.TestCase):
 
         project = pathlib.Path(support.SRC).parent / "pyproject.toml"
         needed = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["dependencies"]
+<<<<<<< HEAD
         self.assertEqual(len(needed), 2)
         for requirement in needed:
             name, _, pinned = requirement.partition("==")  # exact since release 9.1

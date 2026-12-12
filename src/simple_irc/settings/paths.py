@@ -9,6 +9,7 @@ for running from a USB stick. Only the built program looks for it, and the
 installer never makes one."""
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,7 +19,12 @@ PORTABLE_FOLDER = "SimpleIRC-data"
 
 def program_folder() -> Path | None:
     """The folder SimpleIRC.exe is in, or None when run from the source code."""
-    return Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+    if not getattr(sys, "frozen", False):
+        return None
+    executable = Path(sys.executable)
+    if sys.platform == "darwin" and executable.parents[2].suffix == ".app":
+        return executable.parents[3]
+    return executable.parent
 
 
 def portable_folder() -> Path | None:
@@ -35,7 +41,17 @@ def data_folder() -> Path:
     if portable is not None:
         return portable
     base = os.environ.get("APPDATA")
+    if sys.platform == "darwin" and not base:
+        return Path.home() / "Library" / "Application Support" / "SimpleIRC"
     return (Path(base) if base else Path.home()) / "SimpleIRC"
+
+
+def open_folder(folder: Path) -> None:
+    """Open a folder in Finder or Explorer."""
+    if sys.platform == "darwin":
+        subprocess.run(["/usr/bin/open", str(folder.resolve())], check=True, timeout=5)
+    else:
+        os.startfile(folder)
 
 
 def write_safely(path: Path, text: str) -> None:

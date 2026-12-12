@@ -13,7 +13,10 @@ this program's own sounds (/soundvolume)."""
 from __future__ import annotations
 
 import ctypes
+import re
+import subprocess
 import sys
+from contextlib import nullcontext
 from ctypes import POINTER, byref, c_float, c_int, c_void_p
 from typing import TYPE_CHECKING
 
@@ -43,6 +46,23 @@ class PowerStatus(ctypes.Structure):
 
 def power_status() -> PowerStatus | None:
     """What Windows says about power, or None if it would not say."""
+    if sys.platform == "darwin":
+        try:
+            output = mac_control("/usr/bin/pmset", "-g", "batt")
+        except OSError:
+            return None
+        status = PowerStatus()
+        match = re.search(r"(\d+)%\s*;\s*([^;]+)", output)
+        if match is None:
+            status.BatteryFlag = NO_BATTERY
+        else:
+            status.BatteryLifePercent = int(match[1])
+            status.ACLineStatus = int("AC Power" in output)
+            status.BatteryFlag = CHARGING if match[2].strip() == "charging" else 0
+            duration = re.search(r"(\d+):(\d+) remaining", output)
+            if duration:
+                status.BatteryLifeTime = int(duration[1]) * 3600 + int(duration[2]) * 60
+        return status
     if sys.platform != "win32":
         return None
     status = PowerStatus()
@@ -54,7 +74,8 @@ def power_status() -> PowerStatus | None:
 def battery_text(status: PowerStatus | None) -> str:
     """What you hear for /battery."""
     if status is None:
-        return "Windows did not say about the battery."
+        system = "macOS" if sys.platform == "darwin" else "Windows"
+        return f"{system} did not say about the battery."
     if (
         status.BatteryFlag & NO_BATTERY
         or status.BatteryFlag == UNKNOWN
@@ -197,6 +218,42 @@ class Volume:
         call(self.endpoint, SET_MUTE, int(on), None, types=(c_int, c_void_p))
 
 
+def mac_control(*command: str) -> str:
+    try:
+        return subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL, timeout=5).strip()
+    except subprocess.SubprocessError as error:
+        raise OSError("macOS could not read or change the requested setting") from error
+
+
+class MacVolume:
+    @property
+    def level(self) -> int:
+        value = mac_control("/usr/bin/osascript", "-e", "output volume of (get volume settings)")
+        if not value.isdecimal():
+            raise OSError("the current audio output has no volume control")
+        return int(value)
+
+    @level.setter
+    def level(self, percent: int) -> None:
+        mac_control("/usr/bin/osascript", "-e", f"set volume output volume {max(0, min(100, percent))}")
+
+    @property
+    def muted(self) -> bool:
+        value = mac_control("/usr/bin/osascript", "-e", "output muted of (get volume settings)")
+        if value not in ("true", "false"):
+            raise OSError("the current audio output has no mute control")
+        return value == "true"
+
+    @muted.setter
+    def muted(self, on: bool) -> None:
+        mode = "with" if on else "without"
+        mac_control("/usr/bin/osascript", "-e", f"set volume {mode} output muted")
+
+
+def system_volume() -> Volume | nullcontext[MacVolume]:
+    return nullcontext(MacVolume()) if sys.platform == "darwin" else Volume()
+
+
 def volume_text(level: int, muted: bool) -> str:
     return f"The computer's volume is {level}{', and muted' if muted else ''}."
 
@@ -209,7 +266,7 @@ def volume(frame: MainFrame, argument: str) -> None:
         say("Usage: /volume says the computer's volume; /volume 40 sets it; /volume up, down or mute.")
         return
     try:
-        with Volume() as sound:
+        with system_volume() as sound:
             if word == "mute":
                 sound.muted = not sound.muted
                 say("The computer's sound is off." if sound.muted else f"Sound back on, at {sound.level}.")

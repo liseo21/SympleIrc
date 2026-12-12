@@ -1,28 +1,24 @@
-SIMPLE IRC CLIENT 9.1: USER GUIDE
+# Simple IRC Client 9.5: user guide
 
-Simple IRC Client is a chat program for IRC, made for people who use the NVDA
-screen reader on Windows. New messages are spoken as they arrive, everything
+Simple IRC Client is an accessible IRC chat program for Windows and macOS.
+It works with NVDA on Windows and VoiceOver or a macOS voice on macOS. New messages are spoken as they arrive, everything
 has a hotkey, and every hotkey is also a command you can type.
 
-This guide is plain text. Each section starts with a heading in capitals, so
-you can move between them with NVDA's find (NVDA+Control+F) or by searching
-for the heading.
+Use the heading navigation in your Markdown reader or search to move between sections.
 
 It has two parts. Part one is four short lessons, to read in order the first
 time: they take you from installing the program to talking in a channel. Part
 two, after them, explains everything in detail, to look things up later.
 
+## Part one: learning it
 
-PART ONE: LEARNING IT
+### Your first five minutes
 
-
-YOUR FIRST FIVE MINUTES
-
-1. Install it. Run SimpleIRC-9.1-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-9.5-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
-   "Run anyway".
+   "Run anyway". On macOS, extract the ZIP in Finder and open `SimpleIRC.app`.
 
 2. Choose your nickname. The program asks for the name people will see you
    as. Type one, such as your first name and a number, and press Enter. If
@@ -52,11 +48,10 @@ YOUR FIRST FIVE MINUTES
    program can do: type a word or two, such as "join", arrow down, and press
    Enter.
 
-To leave, close the window with Alt+F4. Next time it connects you to the same
+To leave, use Alt+F4 on Windows or Command+Q on macOS. Next time it connects you to the same
 place on its own.
 
-
-TALKING TO SOMEONE PRIVATELY
+### Talking to someone privately
 
 A private conversation is just you and one other person; nobody else in the
 channel sees it.
@@ -90,8 +85,7 @@ and the message, such as:  /amsg back in 5 minutes
 It goes to each channel, not to private conversations, and you hear "Sent to
 3 channels."
 
-
-FINDING CHANNELS
+### Finding channels
 
 Each network has thousands of channels. To find some about what you like:
 
@@ -119,8 +113,7 @@ To be put back in your channels each time you start the program, open
 settings with Control+comma, and on the Servers tab choose your server and
 Edit; its channels box lists them, separated by commas.
 
-
-MAKING IT QUIETER
+### Making it quieter
 
 A busy channel can speak more than you want to hear. From the smallest step
 to the biggest:
@@ -304,6 +297,7 @@ instead.
 
 These act on the message your reading place is on (the one Alt+Shift+Left
 and Right reached), or the newest if you have not stepped back:
+
 - Alt+Shift+X, or /mark, marks it; Alt+Shift+J, or /gomark, goes back to it
   later, and Alt+Shift+Left and Right go on from there.
 - Alt+Shift+Y, or /answerthis, puts "bob: " in the typing box for whoever
@@ -364,6 +358,7 @@ keys stay in the channel I am in" (Alt+H), off at first, makes them skip
 messages from anywhere but the channel or conversation you are in.
 
 Three more Keys tab choices for the reading keys, all off at first:
+
 - "The message list follows the reading keys" (Alt+F): the message you hear
   is selected in the message list (Alt+M), so the keys for the line you are
   on there, such as reacting or saving, act on it.
@@ -499,6 +494,7 @@ On the Keys tab, "Tab finishes commands as well as names" (Alt+C) finishes
 the same. It is off at first.
 
 Three more Keys tab choices for the typing box, all off at first:
+
 - "Tab finishes channel names too" (Alt+N): #py and Tab gives #python, from
   the channels you are in first, then the ones /list found. Tab again gives
   the next.
@@ -523,6 +519,7 @@ asks when the first word is a command on its own or before a channel name,
 and for msg, nick, query, whois and notice before anything.
 
 Two more Keys tab choices for sending, both off at first:
+
 - "Put a message a channel refuses back in the typing box" (Alt+U): when a
   channel will not take your message, for example because only people with
   voice may talk, you hear "#python did not take your message: Cannot send
@@ -612,7 +609,7 @@ how long until then: "2 hours and 15 minutes until 5:00 PM", or "tomorrow"
 if that time has passed today. /until on its own says how long until
 midnight.
 
-YOUR TO-DO LIST
+### Your to-do list
 
 /todo and words, such as /todo buy milk, adds them to a to-do list of your
 own, kept between runs. /todo on its own reads the list, numbered: "2 things
@@ -620,7 +617,7 @@ to do: 1, buy milk; 2, call the bank." /todo done 1 crosses off number 1,
 and /todo done all empties the list. It holds up to 50. Alt+Shift+D reads
 the list, the same as /todo.
 
-CONVERTING UNITS
+### Converting units
 
 /convert 5 km to miles says "5 kilometres is 3.11 miles", with no internet.
 It knows length (mm, cm, m, km, inches, feet, yards, miles), weight (mg, g,
@@ -649,7 +646,7 @@ own words changes it, such as /slap words gives {nick} a cookie: {nick} is
 where the name goes, or else it goes at the end. /slap words on its own
 says the words, and /slap words off goes back to the trout.
 
-THE COMPUTER, A COIN, AND THE WI-FI
+### The computer, a coin, and the Wi-Fi
 
 /pc says how long the computer has been on since it last started, how much
 of its memory is used, and how much space is free on the drive Windows is
@@ -665,7 +662,7 @@ it says you are not on Wi-Fi. Newer Windows only tells programs the network
 with location turned on for apps; if it is off, /wifi says where to turn
 it on.
 
-TIME, DATES AND A FOCUS TIMER
+### Time, dates and a focus timer
 
 With "Say the time every hour" ticked on the Notifications tab of settings
 (Alt+T there, off at first), the program says the time on the hour: "It is
@@ -686,7 +683,7 @@ is left and how many rounds are done, and /pomodoro stop ends it.
 the end. /breathe 3 goes on for three minutes (up to 10), and /breathe stop
 ends it early.
 
-COUNTDOWN, MOON AND MORSE
+### Countdown, moon and morse
 
 /countdown 10 counts down out loud, a number a second, then plays the notify
 sound and says "Go!" From 1 to 60; /countdown alone counts from 10, and
@@ -762,7 +759,7 @@ and {time} too, such as "is back after {time}".
 /lastprivate says the last private message you got: who sent it, how long
 ago, and what it said. Control+Shift+F9 then answers it.
 
-NOW PLAYING
+### Now playing
 
 /nowplaying, or /np, says in the channel you are in what you are playing,
 as an action, such as "* Apple is listening to Song by Artist on YouTube".
@@ -788,9 +785,13 @@ going on again after a pause is not said.
 
 Control your player without leaving the chat, in whichever player Windows
 says is in use:
-    Alt+Shift+K             play or pause (/media pause)
-    Alt+Shift+Page Down     the next song (/media next)
-    Alt+Shift+Page Up       the song before (/media back)
+
+```
+Alt+Shift+K             play or pause (/media pause)
+Alt+Shift+Page Down     the next song (/media next)
+Alt+Shift+Page Up       the song before (/media back)
+```
+
 After each you hear what is playing now.
 
 /media shuffle turns shuffle on or off, and /media repeat goes from repeat
@@ -830,13 +831,11 @@ when you close the program.
 That is all you need to start. Part two explains each of these in more
 detail, and everything else the program can do.
 
+## Part two: everything in detail
 
-PART TWO: EVERYTHING IN DETAIL
+### Starting it
 
-
-STARTING IT
-
-Run SimpleIRC-9.1-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-9.5-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -862,12 +861,14 @@ and its name, such as:  /join #python
 Your settings are kept in the SimpleIRC folder inside your AppData folder, not
 next to the program, so a new version keeps them.
 
-
-THE WINDOW
+### The window
 
 There are two places to be:
-    Alt+M      the message list: everything that has happened, newest at the bottom
-    Alt+T      the typing box: type a message and press Enter to send it
+
+```
+Alt+M      the message list: everything that has happened, newest at the bottom
+Alt+T      the typing box: type a message and press Enter to send it
+```
 
 A line starting with / is a command, such as /join #python. Anything else is a
 message to the channel or person you are talking to.
@@ -911,8 +912,82 @@ goes to the list; Enter does the one chosen (the first, until you choose
 another). One that needs more, such as joining a channel, is put in the
 typing box for you to finish. It is also in the File menu.
 
+### Hearing messages again
 
-HEARING MESSAGES AGAIN
+```
+Control+1 to 9          repeat the latest messages (1 is the newest)
+Alt+Shift+A             say the last thing said again (/sayagain)
+Alt+Shift+N             hear what is playing (/nowplaying me)
+Alt+Shift+K             play or pause your player (/media pause)
+Alt+Shift+Page Down, Up the next or previous song (/media next, back)
+Alt+Shift+I             how far through the song (/media where)
+Alt+Shift+D             read your to-do list (/todo)
+Control+0               repeat the last time someone mentioned you
+Control+Up and Down     step through everything printed, without moving
+Alt+Shift+Left, Right   step through messages from other people only
+Alt+Shift+Up, Down      step through messages from the same person as
+                        the one you are on (/follow, /follow next)
+Alt+Shift+Home, End     the oldest or newest message (/oldest, /newest)
+Control+Shift+Page Up, Page Down
+                        step through messages that name you
+                        (/mentionback, /mentionnext)
+Alt+Shift+F1, F2        step through messages with links (/linkback, /linknext)
+Control+Shift+F1, F2    step through messages from friends (/friendback, /friendnext)
+Control+Shift+F3        the first message since you last spoke here (/sincemine)
+Control+Shift+F4, F5    step through operators' messages (/opback, /opnext)
+Alt+Shift+F5, F6        step through questions (/questionback, /questionnext)
+Alt+Shift+F7, F8        back or on to where someone else starts talking
+                        (/speakerback, /speakernext)
+Alt+Shift+H             where you are reading (/position)
+Alt+Shift+X, J          mark the message you are on, go back to it
+                        (/mark, /gomark)
+Alt+Shift+Y             answer whoever sent it (/answerthis)
+Alt+Shift+E             copy it (/copythis)
+Alt+Shift+U             open its link (/openthis)
+Alt+Shift+V             about whoever sent it (/aboutthis)
+Alt+Shift+F9            talk privately with whoever sent it (/privatethis)
+Alt+Shift+F11           pass it on to someone privately (/forwardthis name)
+Alt+Shift+G             read on from there to the newest (/readon)
+Alt+Shift+Z             back to where you were before a jump (/return)
+Alt+Shift+Enter         go to the channel it came from (/gothere)
+                        (Control+Left and Right jump by word, as usual)
+Control+F               find in the messages; F3 and Shift+F3 find again
+Control+T               when the line you are on arrived
+Control+O               read your chat logs, newest first (/readlog); Enter
+                        opens one, and Control+F there searches every log
+Control+D               the misspelt words in what you have typed (/spell),
+                        once spell checking is on (Speech tab); Control+D
+                        again offers spellings for the word you are on,
+                        Enter puts one in, Alt+A adds the word to yours
+Control+U               what is unread, and where
+Control+J               go to where there is something unread, and hear it
+Control+E               in a busy channel, go through: show all joins,
+                        leaves and nickname changes; only those of people
+                        who talked there in the last 10 minutes; or none
+                        (/channelnoise; on its own it says which). Not on
+                        "all", a netsplit is one line, "Netsplit: 43 people
+                        left". Hidden lines are still there with
+                        Control+Up and Down.
+Control+Enter           keep the line you typed and type the next; Enter
+                        sends them all, one message each, and Escape throws
+                        the kept lines away (/addline)
+Control+R               the channel's settings: its topic, its modes as
+                        tick boxes (invite only, moderated, no messages
+                        from outside, only operators change the topic,
+                        secret), a key and a limit on people, and its bans,
+                        exceptions and invite list with Remove buttons.
+                        You can change them if you are an operator there;
+                        nothing is sent until OK (/channelsettings)
+Control+B               in the typing box, start or end bold; you hear
+                        "Bold on" or "Bold off" (/bold)
+Control+G               choose a colour for what you type next, from a
+                        list, or end it (/colour red, /colour off)
+Control+M               what you missed: every mention and private message
+                        since the program started, newest first, such as
+                        "bob in #python, 3 minutes ago: Apple, are you
+                        there?" Enter goes to that place and that line;
+                        Alt+C clears the list (/missed; also in the File menu)
+```
 
     Control+1 to 9          repeat the latest messages (1 is the newest)
     Alt+Shift+A             say the last thing said again (/sayagain)
@@ -1011,7 +1086,7 @@ HEARING MESSAGES AGAIN
                             Alt+C clears the list (/missed; also in the File menu)
 
 
-TALKING
+## TALKING
 
     /join #channel          join a channel (Control+Shift+J starts it for you)
     F11                     find channels: the server's list, to search and join (/list)
@@ -1042,24 +1117,30 @@ The channel list (F11) has a search box first: type words, and only channels
 with all of them in the name or topic stay. Down goes to the list, busiest
 first, and Enter joins. /list python opens it already searched.
 
+### People
 
-PEOPLE
+```
+Control+N               who is in the channel
+/whois name             who someone is
+Control+I               who someone is, in a window (/info name)
+/version name           which client they use (Control+Shift+V)
+/ping name              how long their answer takes to come back (Control+Shift+H)
+/time name              the time where they are
+/ctcp name request      ask anything else, such as /ctcp bob clientinfo
+```
 
-    Control+N               who is in the channel
-    /whois name             who someone is
-    Control+I               who someone is, in a window (/info name)
-    /version name           which client they use (Control+Shift+V)
-    /ping name              how long their answer takes to come back (Control+Shift+H)
-    /time name              the time where they are
-    /ctcp name request      ask anything else, such as /ctcp bob clientinfo
 Their answers are spoken. In a private conversation, you can leave out the
 name. Other people's programs can ask yours the same things; that can be
 switched off in settings, on the Privacy tab.
-    /ignore name            hide someone's messages; /unignore name to stop
-    /ignore name 1h         the same, for an hour
-    /hush name              show someone's messages without speaking them; /unhush name to stop
-    /notify add name        your friends list: hear when they come online and go offline
-    F4                      who on your friends list is online (/notify)
+
+```
+/ignore name            hide someone's messages; /unignore name to stop
+/ignore name 1h         the same, for an hour
+/hush name              show someone's messages without speaking them; /unhush name to stop
+/notify add name        your friends list: hear when they come online and go offline
+F4                      who on your friends list is online (/notify)
+```
+
 In settings, on the Window tab, you can have the people list beside the
 messages all the time (Alt+I there). Then Alt+P goes to it, and the
 Applications key on a name gives a menu of what you can do. Double-clicking
@@ -1120,8 +1201,7 @@ With it on, other people's messages of several lines also come as one, and
 each new line in them is shown and spoken as a slash, such as
 "bob: first line / second line".
 
-
-REPLYING, REACTING AND DELETING
+### Replying, reacting and deleting
 
 On servers that give each message an ID (IRCv3, such as irc.ergo.chat), you
 can reply to one message, react to one, and delete your own. Each is off at
@@ -1169,8 +1249,7 @@ off at first: they are then spoken in quiet mode, play the mention sound,
 are listed by Control+M, and are said in notifications. Like everything
 about your own messages here, it needs echo ticked.
 
-
-SAVED MESSAGES
+### Saved messages
 
 Control+F11, or /savemessage, saves the line you are on in the message list
 (Alt+M) to keep; from the typing box, it saves the newest line. You hear
@@ -1195,7 +1274,6 @@ offered first. With Find, only the ones it shows. /exportsaved does the same
 for all of them, and /exportsaved and a file name writes them there without
 asking; a name without a folder is in Documents.
 
-
 THE SERVER'S WARNINGS AND NOTES
 
 Some newer servers send short lines of their own when something could not be
@@ -1205,8 +1283,7 @@ shown at first. Tick "Say the server's warnings and notes" on the Window tab
 do NICK: That nickname is reserved." or "Server note: Restarting in ten
 minutes." A message that could not be deleted is always said.
 
-
-WHEN A SERVER RENAMES A CHANNEL
+### When a server renames a channel
 
 Some servers can give a channel a new name. Tick "Follow a channel when the
 server renames it" on the Window tab (Alt+L there), and you hear "#old is now
@@ -1216,7 +1293,6 @@ channels for the server, and your speech, sounds and joins-and-leaves
 choices for it, move to the new name too, and you hear that they did.
 Unticked, the server makes it look as if you left the old channel and joined
 the new one, as before.
-
 
 PEOPLE'S PROFILES, REAL NAMES AND ACCOUNTS
 
@@ -1252,8 +1328,7 @@ channel a private message is about" (Alt+U). Some programs say which channel
 someone was in when they wrote to you privately; you then hear "Private
 message from bob, about #python: did you see that?".
 
-
-JOINING AND MOVING BETWEEN CHANNELS
+### Joining and moving between channels
 
 A note of your own for a channel: /channelnote ask about the meetup saves a
 note for the channel or conversation you are in. It is said when you join
@@ -1276,8 +1351,7 @@ example, "214 people in #python." "Say a channel's topic when I move to it"
 (Alt+M there): going back to a channel you are in says its topic once, after
 where you moved, or "No topic." Joining a channel says its topic anyway.
 
-
-WHAT SPEAKS, AND BRAILLE
+### What speaks, and braille
 
 At first the program speaks through your screen reader if one is running,
 and otherwise through a Windows voice. To choose, use "Speak with" on the
@@ -1302,8 +1376,7 @@ shows what is said): the messages, logs and anything you copy keep the words as
 they were written. A word is matched whole, in any case, so "ty" does not
 change "type".
 
-
-REMINDERS, AND SENDING LATER
+### Reminders, and sending later
 
 /remind and a time, then words, reminds you then: /remind 10m check the oven
 says "Reminder: check the oven" in 10 minutes, with the mention sound, and
@@ -1327,8 +1400,7 @@ saved when the program closes" (Alt+V there). Then a reminder that came due whil
 program was closed is said when it starts. A message for later that came due
 then is not sent late: you are told instead.
 
-
-KEEPING HALF-TYPED TEXT
+### Keeping half-typed text
 
 At first, what is in the typing box stays there when you move to another
 channel, so it would go to the new one. Tick "Keep half-typed text for each
@@ -1337,8 +1409,7 @@ channel you left instead: the box is empty in the new place, or has what you
 left there, and your words come back when you return. It is kept only while
 the program runs.
 
-
-A MESSAGE FOR WHEN SOMEONE IS BACK
+### A message for when someone is back
 
 Control+Shift+F8 puts "/tell " in the typing box. /tell bob see you at 8
 waits until bob is next seen on the server you are on, then sends them "see
@@ -1350,15 +1421,13 @@ them. They are kept only while the program runs, unless you ticked "Keep
 reminders, messages for later and /tell messages saved when the program
 closes" on the Window tab (Alt+V there): then they wait again when it starts.
 
-
-ANSWERING YOUR LAST PRIVATE MESSAGE
+### Answering your last private message
 
 Control+Shift+F9 puts "/answer " in the typing box. Type your words and
 Enter: they go privately to whoever last sent you a private message, on any
 server, and you stay where you are. /answer on its own says who that is.
 
-
-EMOJI
+### EMOJI
 
 Control+Shift+7, or /emoji, opens the emoji list. Type in the search box to
 narrow it, such as "smile" or "heart"; Down goes to the list. Each emoji is
@@ -1385,7 +1454,7 @@ already names emoji on its own; this is for when the program speaks some
 other way, such as a Windows voice. The message list still shows the emoji.
 
 
-SAVED PHRASES
+### SAVED PHRASES
 
 /phrase add Hello everyone, welcome! saves a phrase; /phrase add hi = Hello
 everyone saves one with a name, hi. You can have 9. Alt+Shift+1 to Alt+Shift+9
@@ -1400,7 +1469,7 @@ the channel you are in; {channel} is the channel you are in; and {me} is your
 nickname. /phrase add thanks = thanks {name}! puts "thanks bob!".
 
 
-HEARING ANOTHER CHANNEL
+### Hearing another channel
 
 Control+Shift+F12 puts "/peek " in the typing box. /peek #python says the
 last 3 messages in #python, on the server you are on, without going there;
@@ -1408,8 +1477,7 @@ the # can be left out, and /peek python 5 says the last 5 (at most 10).
 /peek and a nickname does the same for your conversation with them. Only
 messages from people count, from when the program started.
 
-
-A VOICE OF ITS OWN FOR ONE CHANNEL
+### A voice of its own for one channel
 
 Control+Shift+F7 puts "/channelvoice " in the typing box. /channelvoice list
 says the Windows voices on your computer, numbered. /channelvoice 2 has the
@@ -1430,7 +1498,7 @@ channel's. /personvoice bob says bob's voice, /personvoice bob off goes back
 to your usual speech, and /personvoice on its own says who has a voice.
 
 
-BOLD AND COLOURS
+### Bold and colours
 
 Other people can make words bold, coloured or underlined. At first the
 program leaves that out, as it always has. Tick "Say formatting in messages"
@@ -1438,8 +1506,7 @@ on the Speech tab of settings (Alt+F there) to hear it instead, such as
 "this is [bold: important]" or "[red on yellow: warning]". Control+B and
 Control+G put bold and colours in what you type, and other people see them.
 
-
-TAKING YOUR SETTINGS WITH YOU
+### Taking your settings with you
 
 On the Servers tab of settings, "Back up my settings..." (Alt+B), or
 /backup, makes one zip file of your settings, sounds, scripts, spelling
@@ -1461,12 +1528,12 @@ SimpleIRC-data folder beside it, instead of in your AppData folder. The
 installer never does this. Saved passwords are locked to the Windows account
 that saved them, so on another computer, type them again.
 
-
-BOUNCERS (ZNC AND SOJU)
+### Bouncers (znc and soju)
 
 A bouncer stays connected for you, and plays back what you missed when you
 come back. Tick "Bouncers" on the Window tab of settings (Alt+U there), then
 connect again:
+
 - The messages it plays back are shown as history, not spoken one by one,
   and then said as one line: "112 messages played back in #python". F9 and
   the review keys read them.
@@ -1476,18 +1543,21 @@ connect again:
   name adds one as a server of its own, connected through the same bouncer.
   The network is in that server's window, as "Bouncer network" (Alt+U).
 
-
-FILES AND DIRECT CHATS (DCC)
+### Files and direct chats (DCC)
 
 Off until you switch it on, in settings on the DCC tab (Alt+A there), because
 the other person learns your computer's address. It is never used on a server
 you reach through a proxy such as Tor.
-    /dcc send name          offer someone a file; a window asks which (Control+Shift+F)
-    /dcc chat name          offer to talk directly, in a conversation called =name
-    Control+Shift+Y         take what you were offered (/dcc accept)
-    /dcc close              turn an offer down, or stop a transfer or chat
-    F12                     what is going on, and how far each file has got (/dcc)
-    /downloads              open the folder received files go in (Downloads\SimpleIRC)
+
+```
+/dcc send name          offer someone a file; a window asks which (Control+Shift+F)
+/dcc chat name          offer to talk directly, in a conversation called =name
+Control+Shift+Y         take what you were offered (/dcc accept)
+/dcc close              turn an offer down, or stop a transfer or chat
+F12                     what is going on, and how far each file has got (/dcc)
+/downloads              open the folder received files go in (Downloads\SimpleIRC)
+```
+
 Nothing is taken without you. Files that can run programs, such as .exe, are
 named as such when offered, and so are archives such as .zip, which may have
 programs inside; Windows warns before running one. If the downloads folder is
@@ -1515,19 +1585,20 @@ set your router to let people in on them. The tab also has the folder for
 received files (Alt+F) and your internet address (Alt+I), for when the program
 cannot work it out. Leave them blank and the program chooses.
 
+### What you hear
 
-WHAT YOU HEAR
+```
+Alt+S                   speech on or off
+Alt+W                   speak your own messages too, or not
+Control+Shift+B         in this channel: speak everything, only mentions, or nothing
+```
 
-    Alt+S                   speech on or off
-    Alt+W                   speak your own messages too, or not
-    Control+Shift+B         in this channel: speak everything, only mentions, or nothing
 In settings, on the Speech tab: quiet mode (only mentions, private messages
 and important notices are spoken), saying when someone is typing to you,
 other words that count as mentions, and saying web addresses as just their
 site ("link to example.com").
 
-
-SOUNDS
+### Sounds
 
 There are sounds for messages, mentions, private messages, people joining and
 leaving, connecting, and friends coming and going. Turn them on or off in
@@ -1540,24 +1611,27 @@ notify. A message that mentions you, and a private message, keep their own
 sounds. /personsound bob off takes it away, and /personsound on its own says
 who has one.
 
-NOTIFICATIONS AND THE SYSTEM TRAY
+### Notifications and the system tray
 
 On the Notifications tab of settings, each off until you switch it on:
-    Windows notification    while another program is in front, a mention or
-                            private message shows a notification NVDA reads.
-                            It says who and where, not what was said, unless
-                            you tick "Show the message in notifications".
-                            Choosing it brings this program forward, there.
-                            At most one every 5 seconds; more become one.
-    Flash the taskbar       the program's taskbar button flashes for the same
-    System tray             closing the window keeps the program running, and
-                            still talking. Windows+B goes to the tray: Enter on
-                            its icon brings the window back, and its menu
-                            (Applications key) has Show and Quit. /quit, or
-                            Exit on the File menu, really closes.
-    Song changes            tells you when a new song or video starts playing
-                            in Spotify, YouTube and others (see NOW PLAYING).
-    The time every hour     says the time on the hour, not in quiet hours.
+
+```
+Windows notification    while another program is in front, a mention or
+                        private message shows a notification NVDA reads.
+                        It says who and where, not what was said, unless
+                        you tick "Show the message in notifications".
+                        Choosing it brings this program forward, there.
+                        At most one every 5 seconds; more become one.
+Flash the taskbar       the program's taskbar button flashes for the same
+System tray             closing the window keeps the program running, and
+                        still talking. Windows+B goes to the tray: Enter on
+                        its icon brings the window back, and its menu
+                        (Applications key) has Show and Quit. /quit, or
+                        Exit on the File menu, really closes.
+Song changes            tells you when a new song or video starts playing
+                        in Spotify, YouTube and others (see NOW PLAYING).
+The time every hour     says the time on the hour, not in quiet hours.
+```
 
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
@@ -1574,27 +1648,32 @@ too plays only once you choose it: on the Sounds tab, or /sound me standard;
 until then an action plays the message sound, as before. Since version 5.0
 there is typing.wav, the click for someone starting to type. A pack
 can also be a zip file put in the sounds folder; it is unpacked for you.
-    Alt+Shift+O             sounds off for 30 minutes, or back on (/soundsoff;
-                            /soundsoff 10m for 10 minutes); they come back
-                            by themselves
-    F6                      the next sound pack
-    F7                      the next sound for people joining (including off)
-    F8                      the next sound for people leaving (including off)
-    Control+F7, Control+F8  the pack quieter or louder (/soundvolume down, up)
-    Control+F6              the sounds in the channel you are in: every sound,
-                            quieter, only mentions, or none (/channelsound)
 
+```
+Alt+Shift+O             sounds off for 30 minutes, or back on (/soundsoff;
+                        /soundsoff 10m for 10 minutes); they come back
+                        by themselves
+F6                      the next sound pack
+F7                      the next sound for people joining (including off)
+F8                      the next sound for people leaving (including off)
+Control+F7, Control+F8  the pack quieter or louder (/soundvolume down, up)
+Control+F6              the sounds in the channel you are in: every sound,
+                        quieter, only mentions, or none (/channelsound)
+```
 
-LINKS
+### Links
 
 Every web address people post is remembered, newest first.
-    Control+L               the list of links: Enter copies, or open it in your browser
-    Control+Shift+C         copy the newest link
-    Control+Shift+O         open the newest link
+
+```
+Control+L               the list of links: Enter copies, or open it in your browser
+Control+Shift+C         copy the newest link
+Control+Shift+O         open the newest link
+```
+
 A link is only ever opened when you choose to, and only ordinary web pages.
 
-
-SEVERAL SERVERS
+### Several servers
 
 Control+comma opens settings. The Servers tab lists your servers, with Add,
 Add from the list of networks (Alt+W), Edit and Remove. Add from the list
@@ -1602,6 +1681,7 @@ fills in the network's address, a secure port, your nickname and its own
 channel, for you to check and press OK. Each server has its address, port,
 nickname, the channels to join, whether to connect at the start, and how to
 sign in. It can also have:
+
 - Second-choice nicknames (Alt+I), such as Apple_, Apple2: tried one after
   another if your nickname is in use when connecting.
 - Channel passwords: write a channel that needs one as  #secret password  in
@@ -1628,15 +1708,18 @@ sign in. It can also have:
   /forgetcertificate forgets the old one. /servercertificate says the whole
   fingerprint, to check with the server's owner. Certificates that an
   authority vouches for are checked as always.
-    Control+Page Down and Up  the next and previous server
-    /servers                  your servers and whether each is connected
-    /connect name             connect one; /disconnect name to stop
+
+```
+Control+Page Down and Up  the next and previous server
+/servers                  your servers and whether each is connected
+/connect name             connect one; /disconnect name to stop
+```
+
 With more than one server, each message starts with its server's name.
 
 If the connection drops, it reconnects by itself and joins your channels again.
 
-
-SIGNING IN TO YOUR ACCOUNT
+### Signing in to your account
 
 On networks such as Libera.Chat you can register your nickname, so nobody else
 can use it. Type /register while connected (or File, Register your nickname):
@@ -1667,18 +1750,19 @@ your account, your password is sent the usual way, over the secure connection,
 and the program says so. If the server cannot prove it knows your password,
 the program stops signing in and sends nothing.
 
-
-SEPARATE WINDOWS
+### Separate windows
 
 Normally there is one message list for everything. In settings, on the Window
 tab, "Separate windows" (Alt+B) gives each server, channel and conversation its
 own window instead.
-    Alt+N                   the list of windows, with how many new messages each has
-    Control+Tab             the next window (Control+Shift+Tab the one before)
-    Alt+1 to 9              straight to a window
 
+```
+Alt+N                   the list of windows, with how many new messages each has
+Control+Tab             the next window (Control+Shift+Tab the one before)
+Alt+1 to 9              straight to a window
+```
 
-SETTINGS
+### Settings
 
 Control+comma opens settings, in eleven tabs, each about one thing.
 Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
@@ -1740,14 +1824,15 @@ tab you are on.
                             at most 2 at a time
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
+
+```
 Switches marked IRCv3 only work on servers that offer them, and are off until
 you choose them.
 
 Changing a hotkey: /bind key /command, such as  /bind Ctrl+F2 /join #python
 /unbind key removes one, and /keys reset puts them all back.
 
-
-SCRIPTS
+### Scripts
 
 Simple IRC Client can run small mIRC-style scripts (.mrc files) from the
 scripts folder (/scriptsfolder opens it). They are off until you switch them on
@@ -1758,8 +1843,7 @@ error is cleaned and cut short, and each script's errors are spoken at most
 once every 10 seconds. A script can ask people things
 with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 
-
-PRIVACY
+### Privacy
 
 - Nothing is sent anywhere except to the IRC servers you set up.
 - Chat logs are off until you switch them on.
@@ -1773,9 +1857,9 @@ PRIVACY
   a password too, such as /msg NickServ identify. A backup always leaves them
   out, locked or not: type them again after restoring.
 
-CHECKING WHAT YOU DOWNLOADED
+### Checking what you downloaded
 
-Each release on GitHub has a checksums file, such as SimpleIRC-9.1-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-9.5-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
@@ -1783,7 +1867,7 @@ with the file, type:
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 
-CHECKING A SERVER'S CERTIFICATE
+### Checking a server's certificate
 
 /servercertificate says the whole fingerprint of the certificate the server
 showed when you connected, and whether an authority vouches for it. With
@@ -1792,8 +1876,7 @@ owner after the first connection: if it is not the same, type
 /forgetcertificate, untick the setting, and do not connect again until you
 know why.
 
-
-IF SOMETHING GOES WRONG
+### If something goes wrong
 
 - No speech: check NVDA is running. The first message says whether speech is
   ready. The program works without speech; Alt+M reads the messages.
@@ -1804,8 +1887,7 @@ IF SOMETHING GOES WRONG
 - If the settings file is ever damaged, the program says so, starts with the
   defaults, and keeps a copy as settings.broken.json.
 
+### Licence
 
-LICENCE
-
-Simple IRC Client is free software under the MIT licence; see LICENSE.txt. The
-software it is built with is listed in THIRD-PARTY-NOTICES.txt.
+Simple IRC Client is free software under the MIT licence; see [LICENSE.txt](LICENSE.txt). The
+software it is built with is listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

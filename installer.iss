@@ -48,15 +48,15 @@ Name: "desktopicon"; Description: "Put a shortcut on the &desktop"; Flags: unche
 
 [Files]
 Source: "{#SourceDir}\SimpleIRC.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\USER-GUIDE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\RELEASE-NOTES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\USER-GUIDE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\RELEASE-NOTES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Simple IRC Client"; Filename: "{app}\SimpleIRC.exe"
-Name: "{autoprograms}\Simple IRC Client user guide"; Filename: "{app}\USER-GUIDE.txt"
+Name: "{autoprograms}\Simple IRC Client user guide"; Filename: "{sys}\notepad.exe"; Parameters: """{app}\USER-GUIDE.md"""
 Name: "{autodesktop}\Simple IRC Client"; Filename: "{app}\SimpleIRC.exe"; Tasks: desktopicon
 
 [Run]

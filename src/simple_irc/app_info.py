@@ -9,5 +9,6 @@ TITLE = f"Simple IRC Client version {VERSION}"
 # update check is not offered. Since release 3.1 it asks GitHub: every release
 # there carries latest-version.txt (build_exe.py makes it), and GitHub hands out
 # the one from the newest release.
-UPDATE_ADDRESS = "https://github.com/liseo21/SympleIrc/releases/latest/download/latest-version.txt"
-UPDATE_PAGE = "https://github.com/liseo21/SympleIrc/releases/latest"
+UPDATE_ADDRESS = "https://github.com/arfy8820/SimpleIrc/releases/latest/download/latest-version.txt"
+UPDATE_PAGE = "https://github.com/arfy8820/SimpleIrc/releases/latest"
+ 

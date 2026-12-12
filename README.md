@@ -1,28 +1,32 @@
-SIMPLE IRC CLIENT, version 9.1
+# Simple irc client, version 9.5
+
 An accessible IRC client for Windows, built for NVDA users. It can be connected
 to several IRC servers at the same time.
 
-HOW TO RUN IT
-The easy way: run SimpleIRC-9.1-setup.exe, which installs the program and puts
+## How to run it
+
+The easy way: run SimpleIRC-9.5-setup.exe, which installs the program and puts
 it in the Start menu. Or run SimpleIRC.exe from the release zip, without
 installing. Either needs nothing else.
-USER-GUIDE.txt explains how to use the program.
+USER-GUIDE.md explains how to use the program.
 
 From this source code instead:
 1. Open a Command Prompt in this folder.
-2. Type:  python main.py   and press Enter.
+2. Type:  'uv run simple-irc'   and press Enter.
 
-You need Python 3.13 or newer, plus two things installed once:
-    python -m pip install wxPython
-    python -m pip install prismatoid
 
+You need Python 3.13 or newer, plus uv installed. You can install uv as follows.
+- windows: Type 'winget install uv'
+- Mac: Type 'brew install python3 uv'
+    
 The first time it runs, it asks for your nickname.
 
 Your settings, sounds and scripts are kept in the SimpleIRC folder inside
 AppData. They are not in this folder, so a new version keeps them. Settings
 from older versions, which had one server, are carried over automatically.
 
-SOUND PACKS
+## Sound packs
+    
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
     holding WAV files named after the sounds: message.wav, mention.wav,
     private.wav, join.wav, leave.wav, connect.wav, disconnect.wav, notify.wav, sent.wav,
@@ -38,7 +42,8 @@ SOUND PACKS
     none. A pack can be a zip file put in the sounds folder: only its WAV files
     are taken, straight into the new pack's folder.
 
-IRCV3
+## IRCV3
+    
     Servers with IRCv3 are asked what they can do as you connect. Without you
     doing anything: each line shows the time the server sent it, the people
     list shows everyone's ranks and who is away, and someone's address
@@ -61,7 +66,8 @@ IRCV3
     and let people see when you type and share where you have read up to
     with your other devices (Privacy).
 
-LINKS
+## Links
+    
     In settings, on the Speech tab, you can have links said as just their
     site, such as "link to example.com", instead of the whole address.
     Every web address people post (in channels, private messages, actions,
@@ -76,7 +82,8 @@ LINKS
     Only ordinary http and https web pages are ever opened, and never without
     you choosing to. Your own messages are not collected.
 
-SIGNING IN TO A SERVER
+## Signing in to a server
+
     Some servers and channels need you to be signed in to your account. In
     settings, edit the server and fill in the login name (leave it blank to
     use your nickname) and the password. It signs in as it connects, before it
@@ -93,8 +100,9 @@ SIGNING IN TO A SERVER
     "Lock each server's commands sent after connecting, and channel passwords"
     (Privacy tab, Alt+O), off at first, locks those by Windows as well.
 
-SEVERAL SERVERS
-    Control+comma opens settings. The Servers list there has Add, Edit and Remove.
+## Several servers
+    
+	Control+comma opens settings. The Servers list there has Add, Edit and Remove.
     /servers               lists your servers and whether each is connected
     /server name           switch to a server (the start of the name is enough)
     Control+Page Down      next server
@@ -104,7 +112,8 @@ SEVERAL SERVERS
 Typing and commands like /join go to the server you are on. With more than one
 server, every message starts with its server's name, such as "Libera, bob: hi".
 
-SEPARATE WINDOWS (optional)
+## Separate windows (optional)
+
 Normally every message is in the one Messages list. If you prefer, switch on
 "Separate windows" in settings (Alt+B there). Then each server has a status
 window, and each channel and private conversation has its own, as in other
@@ -118,7 +127,8 @@ The window you are in is where you type. Going to a channel any other way,
 such as /channel or Control+J, takes you to its window. Another setting
 (Alt+Y) speaks only the window you are in, plus mentions and private messages.
 
-THE PEOPLE LIST (optional)
+## The people list (optional)
+
 Control+N always opens a window listing who is in the channel. If you would
 rather have the list there all the time, switch on "Show the people in the
 channel you are in" in settings (Alt+I there). It sits beside the messages.
@@ -132,7 +142,8 @@ channel you are in" in settings (Alt+I there). It sits beside the messages.
 While you are in the list it stays still, so people coming and going do not
 move you. It catches up when you leave it.
 
-WHICH FILE DOES WHAT
+## Which file does what
+
 The program lives in src\simple_irc, in five folders. Paths below start there.
 
 Start here
@@ -292,8 +303,9 @@ scripting: the mIRC-style extensions
     mirc_functions.py    The $functions a script can use ($len, $calc, $gettok ...).
     mirc_common.py       Shared helpers and the safety limits for scripts.
 
-IF YOU WANT TO CHANGE SOMETHING
-    A keyboard shortcut ...... settings\key_bindings.py (DEFAULT_KEYS). Every key runs
+## If you want to change something
+    
+	A keyboard shortcut ...... settings\key_bindings.py (DEFAULT_KEYS). Every key runs
                                a slash command, so write the command first
                                (ui\typed_commands.py), then add (key, "/command").
                                End it with " ..." to put it in the typing box
@@ -313,7 +325,8 @@ IF YOU WANT TO CHANGE SOMETHING
     A command for one server . network\connection_commands.py
     A command for the whole program ... ui\typed_commands.py
 
-RUNNING THE TESTS
+## Running the tests
+
 From this folder (the one with README.txt in it), type:
     python -m unittest discover -s tests
 Nothing extra needs installing, and no window appears. The tests use a throwaway
@@ -329,7 +342,8 @@ Three of them do what audits used to do by hand, on every run:
                       command, script command, script function and setting.
 A new command, event, function, setting or box is covered automatically.
 
-TOOLS FOR CHANGING THE CODE (optional)
+## Tools for changing the code (optional)
+
 The project's details, what it needs and how its tools are set up are in
 pyproject.toml. To set up the tools once, from this folder:
     python -m venv --system-site-packages .venv
@@ -345,15 +359,17 @@ Then:
     .venv\Scripts\pyright              checks the code for type mistakes
 The .venv folder is only for these tools. The program itself does not need it.
 
-BUILDING THE RELEASE
-    .venv\Scripts\python -m pip install pyinstaller    once
+## Building the release
+    
+.venv\Scripts\python -m pip install pyinstaller    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
                                                       and SimpleIRC-9.1-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 
-LICENCE
+## Licence
+
 MIT; see LICENSE.txt. What it is built with is in THIRD-PARTY-NOTICES.txt.
 
 See CHANGELOG.md for the full history of the project.

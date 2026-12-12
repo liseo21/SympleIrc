@@ -16,6 +16,7 @@ it on the braille display. A Windows voice has no braille, so it only speaks."""
 from __future__ import annotations
 
 import contextlib
+import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -34,8 +35,15 @@ CHOICES: tuple[tuple[str, str, str | None], ...] = (
     ("onecore", "A Windows voice (the newer ones)", "OneCore"),
     ("sapi", "A Windows voice (the older SAPI ones)", "SAPI"),
 )
+MAC_CHOICES = (
+    ("auto", "Automatic: VoiceOver or a macOS voice", None),
+    ("voiceover", "VoiceOver", "VoiceOver"),
+    ("avspeech", "A macOS voice", "AVSpeech"),
+)
+CHOICES += MAC_CHOICES[1:]
+
 CHOICE_KEYS = tuple(key for key, _, _ in CHOICES)
-ENGINES = ("onecore", "sapi")  # the ones with voices and speeds of their own
+ENGINES = ("onecore", "sapi", "avspeech")
 DEFAULT_RATE = 50  # 0 to 100; 50 is the voice's own speed
 
 PRISM_CONTEXT: Context | None
@@ -51,6 +59,13 @@ except Exception as error:
     SPEAK_ERROR = str(error)
 else:
     SPEAK_ERROR = ""
+
+
+def platform_choices(current: str) -> tuple[tuple[str, str, str | None], ...]:
+    choices = MAC_CHOICES if sys.platform == "darwin" else CHOICES[:-2]
+    if current in CHOICE_KEYS and current not in {key for key, _, _ in choices}:
+        choices += ((current, f"{label_of(current)} (unavailable on this platform)", None),)
+    return choices
 
 
 def label_of(choice: str) -> str:
@@ -144,7 +159,9 @@ CHANNEL_VOICES: dict[tuple[str, int], Backend] = {}
 def all_voices() -> list[str]:
     """Every Windows voice, the newer ones first, each once."""
     names: list[str] = []
-    for choice in ENGINES:
+    for choice, _, _ in platform_choices("auto"):
+        if choice not in ENGINES:
+            continue
         names += [name for name in voice_names(choice) if name not in names]
     return names
 
@@ -156,7 +173,9 @@ def say_with(voice: str, rate: int, text: str) -> None:
     LAST_SAID = text
     backend = CHANNEL_VOICES.get((voice, rate))
     if backend is None:
-        for choice in ENGINES:
+        for choice, _, _ in platform_choices("auto"):
+            if choice not in ENGINES:
+                continue
             made = create(choice)
             if voice in voices_of(made):
                 set_voice(made, voice, rate)

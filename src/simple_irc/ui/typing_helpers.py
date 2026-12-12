@@ -112,6 +112,7 @@ class TypingHelpers:
         self.frame = frame
         self.shared = TypedHistory()
         self.per_place: dict[tuple[str, str], TypedHistory] = {}  # release 3.49
+        self.never_kept: set[str] = set()  # lines typed to NickServ and the like (release 9.1)
         # Pressing Tab again goes on to the next name: (the choices, which one, the text after).
         self.choices: list[str] = []
         self.choice = 0

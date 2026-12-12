@@ -1317,6 +1317,18 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.1: security fixes from GitHub issues 1 to 11
+
+**Done**, 12 December 2026, as one release (9.1), and confirmed by you with NVDA. You asked me to review and fix the issues on GitHub.
+
+**What you get:** fixes for backups, kept typing, link titles, signing in, file transfers and scripts (issues 1 to 11).
+
+**Left for you:** issue 12 (signing, building on GitHub, immutable releases, and whether to install for the current user by default) and issue 13 (turning on private vulnerability reporting) need your GitHub account or a decision.
+
+**Your checklist:** in the CHANGELOG, version 9.1.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

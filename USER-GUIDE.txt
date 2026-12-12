@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 9.0: USER GUIDE
+SIMPLE IRC CLIENT 9.1: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-9.0-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-9.1-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -477,7 +477,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 9.0
+typing box: "This client is the latest version of Simple IRC, version 9.1
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -822,8 +822,9 @@ in the channel I am in" (Alt+T) keeps a list for each channel instead.
 "Remember what I typed after the program closes, for Up and Down" (Keys
 tab, Alt+0), off at first, keeps the last 100 lines for next time.
 Commands that can carry a password or a private message, such as /msg,
-/nickserv, /identify, /join and /quote, are never kept, nor is any line
-with the word password in it. Untick it and the kept lines are forgotten
+/nickserv, /identify, /join, /mode and /quote, are never kept, nor is any
+line with the word password in it, nor anything typed in a conversation
+with NickServ or another service whose name ends in serv. Untick it and the kept lines are forgotten
 when you close the program.
 
 That is all you need to start. Part two explains each of these in more
@@ -835,7 +836,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-9.0-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-9.1-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1444,7 +1445,9 @@ On the Servers tab of settings, "Back up my settings..." (Alt+B), or
 /backup, makes one zip file of your settings, sounds, scripts, spelling
 words and saved messages. If you have chat logs, it asks whether to put them in too. Saved
 passwords are left out, as they only work on your Windows account, and so are
-commands and channel passwords if you chose to lock them too.
+each server's commands sent after connecting (they can hold a NickServ
+password) and channel passwords, locked or not. Type them again after
+restoring.
 
 "Restore settings from a backup..." (Alt+R there), or /restore, asks which
 backup, then asks before putting it back. Your settings, sounds, scripts,
@@ -1486,8 +1489,18 @@ you reach through a proxy such as Tor.
     F12                     what is going on, and how far each file has got (/dcc)
     /downloads              open the folder received files go in (Downloads\SimpleIRC)
 Nothing is taken without you. Files that can run programs, such as .exe, are
-named as such when offered, and Windows warns before running one. A file is
-never replaced: a second report.pdf is saved as report (2).pdf.
+named as such when offered, and so are archives such as .zip, which may have
+programs inside; Windows warns before running one. If the downloads folder is
+on a drive where Windows cannot mark files as from the internet, such as some
+USB sticks, you are told. A file is never replaced: a second report.pdf is
+saved as report (2).pdf.
+
+An offer that points at a computer on your own home network is turned down,
+unless the IRC server itself is on that network, as it may be a trick to
+reach your router or printer. When you offer a file or a chat to someone
+whose address the server shows, only a connection from that address can take
+it. A flood of lines in a direct chat is shown, but only 2 a second are
+spoken, and then you hear how many more came.
 
 A file that stops part way is kept, as report.pdf.part, and /dcc says how far
 it got. If the same person offers the same file again, you hear "bob offers
@@ -1719,7 +1732,12 @@ tab you are on.
                             channel or a private message, the program asks that
                             site for the page and says its title, such as
                             "Link: Python 3.15 released". The site learns your
-                            computer's address, which is why it is off at first
+                            computer's address, which is why it is off at first.
+                            On a server reached through a proxy or Tor, titles
+                            are never fetched, as that would show your real
+                            address. Only public web sites are visited, never
+                            your own computer or a device on your home network,
+                            at most 2 at a time
     DCC                     file transfers and direct chats: on or off, the folder
                             for received files, ports, and your address
 Switches marked IRCv3 only work on servers that offer them, and are off until
@@ -1734,7 +1752,10 @@ SCRIPTS
 Simple IRC Client can run small mIRC-style scripts (.mrc files) from the
 scripts folder (/scriptsfolder opens it). They are off until you switch them on
 in settings. A script must ask you before sending anything straight to the
-server. See example.txt in the scripts folder. A script can ask people things
+server. See example.txt in the scripts folder. /load only loads scripts from
+the scripts folder, never from another folder or a network path. A script's
+error is cleaned and cut short, and each script's errors are spoken at most
+once every 10 seconds. A script can ask people things
 with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 
 
@@ -1749,16 +1770,16 @@ PRIVACY
 - Server passwords are always locked by Windows before they are saved. With
   "Lock each server's commands sent after connecting, and channel passwords"
   (Privacy tab, Alt+O) ticked, those are locked the same way, as they can hold
-  a password too, such as /msg NickServ identify. A backup then leaves them
-  out, like passwords: type them again after restoring on another computer.
+  a password too, such as /msg NickServ identify. A backup always leaves them
+  out, locked or not: type them again after restoring.
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-9.0-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-9.1-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-9.0-setup.exe
+    Get-FileHash SimpleIRC-9.1-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

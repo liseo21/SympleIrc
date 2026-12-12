@@ -233,13 +233,10 @@ class DependencyTests(unittest.TestCase):
         needed = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["dependencies"]
         self.assertEqual(len(needed), 2)
         for requirement in needed:
-            name, _, pinned = requirement.partition("~=")
+            name, _, pinned = requirement.partition("==")  # exact since release 9.1
             with self.subTest(name):
-                self.assertTrue(pinned, f"{requirement} is not pinned")
-                wanted = [int(part) for part in pinned.split(".")]
-                installed = [int(re.match(r"\d+", part).group()) for part in version(name).split(".")[:3]]  # pyright: ignore[reportOptionalMemberAccess]
-                self.assertEqual(installed[:2], wanted[:2], "a different feature version")
-                self.assertGreaterEqual(installed, wanted)
+                self.assertTrue(pinned, f"{requirement} is not pinned exactly")
+                self.assertEqual(version(name), pinned, "a different version is installed")
 
 
 if __name__ == "__main__":

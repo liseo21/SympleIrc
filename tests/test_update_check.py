@@ -94,15 +94,15 @@ class UpdateCommandTests(WindowTestCase):
         self.assertIn(f"You have the newest version, {app_info.VERSION}.", self.said())
 
     def test_a_new_version(self):
-        self.answer = "9.1\n"
+        self.answer = "99.1\n"
         with mock.patch.object(app_info, "UPDATE_PAGE", "https://example.org/simpleirc"):
             self.frame.commands.handle("/update")
         self.assertIn(
-            f"Version 9.1 of Simple IRC Client is out; you have {app_info.VERSION}. "
+            f"Version 99.1 of Simple IRC Client is out; you have {app_info.VERSION}. "
             "It is at https://example.org/simpleirc.",
             self.said(),
         )
-        self.assertEqual(load_state(), (NOON, "9.1"))
+        self.assertEqual(load_state(), (NOON, "99.1"))
 
     def test_cannot_ask(self):
         self.answer = OSError("no internet")
@@ -127,7 +127,7 @@ class DailyCheckTests(WindowTestCase):
         patcher = mock.patch.object(app_info, "UPDATE_ADDRESS", ADDRESS)
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.answer = "9.1"
+        self.answer = "99.1"
         self.asked = 0
         self.time = NOON
         updates = self.frame.updates
@@ -164,7 +164,7 @@ class DailyCheckTests(WindowTestCase):
         self.frame.updates.look()
         self.assertEqual(self.lines(), [])
         self.assertFalse(any("Could not" in line for line in self.speaker.spoken))
-        self.answer = "9.1"
+        self.answer = "99.1"
         self.time = NOON + timedelta(hours=1)
         self.frame.updates.look()
         self.assertEqual(self.lines(), [], "an answer it could not read still counts as asking that day")

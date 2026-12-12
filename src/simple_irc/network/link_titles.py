@@ -9,23 +9,43 @@ until you tick it.
 Only the first address in a message is looked up, only http and https, and
 only a web page (HTML). It reads at most MAX_BYTES of the page, waits at most
 TIMEOUT seconds, and says nothing if anything goes wrong. It is done away from
-the window, so nothing waits for it."""
+the window, so nothing waits for it.
+
+Release 9.1 made it safer. A server reached through a proxy or Tor gets no titles, as
+fetching one would show your real address. Only public internet addresses are visited,
+never your own computer or a device on your home network, checked on the address actually
+connected to, so a redirect or a name that changes cannot get round it. At most
+MAX_REDIRECTS redirects, only to http and https; the whole fetch stops after DEADLINE
+seconds; and at most MAX_AT_ONCE are fetched at a time, the rest left out."""
 
 from __future__ import annotations
 
 import html
+import http.client
+import ipaddress
 import re
+import socket
 import ssl
 import threading
+import time
 import urllib.request
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from simple_irc import app_info
+from simple_irc.network import proxy
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
 
-TIMEOUT = 6  # seconds
+TIMEOUT = 6  # seconds for each step
+DEADLINE = 8  # seconds for the whole fetch (release 9.1)
+MAX_REDIRECTS = 3
+MAX_AT_ONCE = 2  # fetches at a time; more links are left out
+PROXY_NOTE = (
+    "Link titles are not fetched on this server, because it goes through a proxy "
+    "and fetching would show your real address."
+)
+BUSY = threading.BoundedSemaphore(MAX_AT_ONCE)
 MAX_BYTES = 256 * 1024
 MAX_TITLE = 150  # characters said
 TITLE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
@@ -40,6 +60,66 @@ def title_in(page: str) -> str:
     return title if len(title) <= MAX_TITLE else title[: MAX_TITLE - 3].rstrip() + "..."
 
 
+def public(address: str) -> bool:
+    """Whether an address is on the public internet: not your own computer, your home or
+    office network, a shared provider network (100.64.0.0/10) or anything special."""
+    try:
+        ip = ipaddress.ip_address(address.split("%")[0])
+    except ValueError:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return ip.is_global and not ip.is_multicast
+
+
+def checked_connection(address: tuple[str, int], *args: Any, **kwargs: Any) -> socket.socket:
+    """Connect as http.client does, then refuse unless the far end is a public address.
+    Nothing is sent before this check."""
+    sock = socket.create_connection(address, *args, **kwargs)
+    try:
+        far = sock.getpeername()[0]
+    except OSError:
+        far = ""
+    if not public(far):
+        sock.close()
+        raise OSError("not a public address")
+    return sock
+
+
+class CheckedHTTP(http.client.HTTPConnection):
+    _create_connection = staticmethod(checked_connection)
+
+
+class CheckedHTTPS(http.client.HTTPSConnection):
+    _create_connection = staticmethod(checked_connection)
+
+
+class CheckedHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req: urllib.request.Request) -> Any:
+        return self.do_open(CheckedHTTP, req)
+
+
+class CheckedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req: urllib.request.Request) -> Any:
+        return self.do_open(CheckedHTTPS, req, context=ssl.create_default_context())
+
+
+class FewRedirects(urllib.request.HTTPRedirectHandler):
+    max_redirections = MAX_REDIRECTS
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+        if not newurl.lower().startswith(("http://", "https://")):
+            raise ValueError("a redirect to something other than a web page")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def opener() -> urllib.request.OpenerDirector:
+    """Fetching that checks every address, with no proxy from the system's settings."""
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), CheckedHTTPHandler(), CheckedHTTPSHandler(), FewRedirects()
+    )
+
+
 def fetch_title(url: str) -> str:
     """Ask the site for the page at url, and return its title. Raises OSError or
     ValueError if it cannot be had."""
@@ -48,11 +128,19 @@ def fetch_title(url: str) -> str:
     request = urllib.request.Request(
         url, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}", "Accept": "text/html"}
     )
-    with urllib.request.urlopen(request, timeout=TIMEOUT, context=ssl.create_default_context()) as answer:
+    stop = time.monotonic() + DEADLINE
+    with opener().open(request, timeout=TIMEOUT) as answer:
         kind = answer.headers.get_content_type()
         if kind not in ("text/html", "application/xhtml+xml"):
             raise ValueError("not a web page")
-        data = answer.read(MAX_BYTES)
+        data = b""
+        while len(data) < MAX_BYTES:
+            if time.monotonic() > stop:
+                raise OSError("too slow")
+            part = answer.read(min(16384, MAX_BYTES - len(data)))
+            if not part:
+                break
+            data += part
         charset = answer.headers.get_content_charset() or "utf-8"
     try:
         page = data.decode(charset, errors="replace")
@@ -61,15 +149,34 @@ def fetch_title(url: str) -> str:
     return title_in(page)
 
 
+def through_proxy(conn: ServerConnection) -> bool:
+    try:
+        return proxy.parse_proxy(conn.profile.proxy) is not None
+    except proxy.ProxyError:
+        return True
+
+
 def say_title(conn: ServerConnection, url: str, place: str | None) -> None:
     """Look up url's title away from the window, then say it there."""
+    if through_proxy(conn):  # release 9.1
+        if not conn.titles_proxy_said:
+            conn.titles_proxy_said = True
+            conn.add_message(PROXY_NOTE, speak=False)
+        return
+    if not BUSY.acquire(blocking=False):
+        return  # two are being fetched already: this one is left out
 
     def work() -> None:
         try:
             title = fetch_title(url)
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             return
+        finally:
+            BUSY.release()
         if title:
             conn.add_message(f"Link: {title}", speak=True, skippable=True, place=place)
 
-    threading.Thread(target=work, name="link title", daemon=True).start()
+    try:
+        threading.Thread(target=work, name="link title", daemon=True).start()
+    except RuntimeError:
+        BUSY.release()

@@ -236,6 +236,14 @@ class SignIn:
         """The server saying whether signing in worked (numbers 903 to 907)."""
         if self.stage != SignInStage.AUTHENTICATING:
             return
+        if command == "903" and self.mechanism in MECHANISMS and self.scram_step != 3:
+            # SCRAM: "signed in" only counts once the server has proved it knows your
+            # password; a server that skips that step may not be the real one (release 9.1).
+            self.give_up(
+                "The server said you were signed in without proving it knows your password, "
+                "so it was not believed. Carrying on without signing in."
+            )
+            return
         if command in ("903", "907"):
             self.signed_in = True
         if command == "903":

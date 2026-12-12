@@ -13,7 +13,13 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 NEVER_KEPT = {
+    "amsg",
     "auth",
+    "bind",
+    "ghost",
+    "mode",
+    "recover",
+    "regain",
     "chanserv",
     "connect",
     "cs",
@@ -39,13 +45,27 @@ NEVER_KEPT = {
 
 
 def keepable(line: str) -> bool:
-    """Whether a typed line may be saved: not a command that can carry a secret."""
+    """Whether a typed line may be saved: not a command that can carry a secret. A line
+    starting with a services word, such as IDENTIFY typed in a NickServ window, is not kept
+    either, with or without a slash (release 9.1)."""
     if "password" in line.lower():
         return False
-    if not line.startswith("/"):
-        return True
-    command = line[1:].split(maxsplit=1)[0].lower() if line[1:].split() else ""
+    words = line.removeprefix("/").split(maxsplit=1)
+    command = words[0].lower() if words else ""
     return command not in NEVER_KEPT
+
+
+def is_services(place: str) -> bool:
+    """Whether a place is a conversation with a services nick, such as NickServ: nothing
+    typed there is kept (release 9.1), as chat logs leave them out too."""
+    return bool(place) and place[:1] not in ("#", "&") and place.lower().endswith("serv")
+
+
+def note_typed(frame: MainFrame, line: str) -> None:
+    """A line was typed: remember not to keep it if it was typed to a services nick."""
+    conn = frame.servers.active
+    if conn is not None and is_services(conn.channel or ""):
+        frame.typing.never_kept.add(line)
 
 
 def load(frame: MainFrame) -> None:
@@ -56,8 +76,9 @@ def load(frame: MainFrame) -> None:
 
 def save(frame: MainFrame) -> None:
     """Closing: keep the lines, if you chose that. Untick it and they are forgotten."""
+    never = frame.typing.never_kept
     lines = (
-        tuple(line for line in frame.typing.shared.lines if keepable(line))
+        tuple(line for line in frame.typing.shared.lines if keepable(line) and line not in never)
         if frame.settings.keep_typed
         else ()
     )

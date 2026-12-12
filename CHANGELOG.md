@@ -4320,15 +4320,34 @@ You found that the channel list on one server showed only 5 channels, all "Fake 
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 9.1: security fixes from GitHub issues 1 to 11
+
+You asked me to review and fix the issues on GitHub. Each was checked against the code, and each was real.
+
+- **Backups** (#1): commands sent after connecting and channel passwords are always left out.
+- **Remember what I typed** (#2): nothing typed to NickServ or another service is kept, nor /mode, /amsg or /bind.
+- **Link titles** (#3, #4): not fetched on a server reached through a proxy or Tor (said once, not spoken). Only public web sites, checked on the address actually connected to, so redirects cannot get round it; at most 3 redirects, only to web pages; 8 seconds for the whole fetch; at most 2 at a time.
+- **Signing in without sending your password** (#5): "signed in" is only believed after the server has proved it knows your password.
+- **File transfers** (#6 to #9): offers pointing at your home network are turned down unless the server is on it too; an offer you make can only be taken from the person's own address, when the server shows it; a direct chat flood speaks at most 2 lines a second, then says how many more; more risky kinds of file, and archives, are named; "CON .txt" names are made safe; you are told when a file cannot be marked as from the internet.
+- **Scripts** (#10, #11): script errors are cleaned, cut to 200 characters, and spoken at most once every 10 seconds per script; /load only loads from the scripts folder.
+
+**Your checklist**
+
+- [x] Make a backup with /backup, open settings.json inside the zip in Notepad, and check that no NickServ command or channel password is in it.
+- [x] With link titles on, someone posts a normal web link: its title is still said.
+- [x] Type /load followed by \\1.2.3.4\test: you hear that scripts can only be loaded from your scripts folder.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.0, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.0 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.1 you have, braille included.
 
-## Quick reference for version 9.0
+## Quick reference for version 9.1
 
 ### Keys
 

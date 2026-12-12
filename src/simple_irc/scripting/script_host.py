@@ -24,6 +24,8 @@ def scripts_folder() -> Path:
     return data_folder() / "scripts"
 
 
+MAX_REPORT = 200  # characters of a script error shown (release 9.1)
+REPORT_GAP = 10  # seconds between spoken errors from one script
 EXAMPLE_SCRIPT = """; Example extension script for Simple IRC Client.
 ;
 ; This file is called example.txt, so it is NOT running. To use it, rename it
@@ -98,6 +100,7 @@ class ScriptHost:
         self.warned = False
         self.refused: set[str] = set()  # scripts you said no to, until the program restarts
         self.asking: set[str] = set()  # scripts being asked about right now
+        self.reported: dict[str, float] = {}  # what a report starts with -> when last spoken (9.1)
 
     def conn(self) -> ServerConnection | None:
         """The server a script is working with right now."""
@@ -125,7 +128,18 @@ class ScriptHost:
         self.f.add_message(strip_codes(text), speak=True, source=self.current)
 
     def report(self, text: str) -> None:
-        self.f.add_message(text, speak=True)
+        """A script error or note. Errors can repeat what someone typed, so it is cleaned
+        and cut short, and each script's errors are spoken at most once in REPORT_GAP
+        seconds; the rest are only shown (release 9.1)."""
+        text = strip_codes(text)
+        if len(text) > MAX_REPORT:
+            text = text[: MAX_REPORT - 3].rstrip() + "..."
+        key = text.partition(":")[0]
+        now = time.monotonic()
+        speak = now - self.reported.get(key, -REPORT_GAP) >= REPORT_GAP
+        if speak:
+            self.reported[key] = now
+        self.f.add_message(text, speak=speak)
 
     def send_message(self, target: str, text: str) -> None:
         conn = self.ready()

@@ -27,6 +27,20 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.1
+
+Security fixes, from reports on GitHub (issues 1 to 11):
+- Backups leave out commands sent after connecting and channel passwords.
+- "Remember what I typed" never keeps what you type to NickServ, or /mode.
+- Link titles: never through a proxy or Tor, never your home network, at
+  most 2 at a time, with a time limit.
+- Signing in without sending your password checks the server's proof first.
+- File transfers: offers pointing at your home network are turned down,
+  only the person you offered to can connect, a chat flood is mostly quiet,
+  and more kinds of risky file are named.
+- Script errors are cleaned and not spoken over and over, and /load only
+  loads from the scripts folder.
+
 NEW IN 9.0
 
 - The channel list (F11) leaves out the fake channels some servers show

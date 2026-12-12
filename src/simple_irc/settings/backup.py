@@ -19,6 +19,7 @@ import json
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
 from simple_irc.settings.chat_logs import LOGS
 from simple_irc.settings.paths import data_folder, write_safely
 
@@ -29,12 +30,12 @@ ABOUT = "about.txt"
 ABOUT_TEXT = (
     "A backup of Simple IRC Client's settings.\n\n"
     "Restore it from the Servers tab of settings, or with /restore.\n"
-    "Saved passwords are not in it: they are locked to the Windows account that\n"
-    "saved them, so type them again in each server's window after restoring\n"
-    "on another computer. If commands sent after connecting and channel\n"
-    "passwords were locked too, type those again as well.\n"
+    "Saved passwords are not in it, nor the commands sent after connecting\n"
+    "(they can hold a NickServ password), nor channel passwords: type them\n"
+    "again in each server's window after restoring.\n"
 )
-LOCKED = ("password", "password_locked", "connect_commands_locked", "channels_locked")
+# Taken out of each server (release 9.1: the commands and channel keys even when not locked).
+LOCKED = ("password", "password_locked", "connect_commands", "connect_commands_locked", "channels_locked")
 MAX_FILES = 20000
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
 
@@ -46,6 +47,10 @@ def without_passwords(text: str) -> str:
         if isinstance(server, dict):
             for key in LOCKED:
                 server.pop(key, None)
+            if isinstance(server.get("channels"), str):  # the channels kept, their passwords not
+                server["channels"] = channels_text(
+                    [(name, "") for name, _key in parse_channel_keys(server["channels"])]
+                )
     return json.dumps(data, indent=2)
 
 

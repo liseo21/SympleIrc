@@ -25,6 +25,15 @@ LOOPBACK = str(int.from_bytes(socket.inet_aton("127.0.0.1"), "big"))
 LAN = "3232235777"  # 192.168.1.1
 
 
+def setUpModule():
+    # These tests offer files from 192.168.1.1, as if the server were on the same home
+    # network: since release 9.1 that is refused from a server on the internet
+    # (test_security_fixes.py checks that).
+    patcher = mock.patch.object(dcc, "server_is_private", return_value=True)
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 def connected(**settings):
     conn = registered(make_connection(FakeFrame(**{"dcc": True, **settings})))
     return conn
@@ -94,9 +103,9 @@ class NameTests(unittest.TestCase):
 
     def test_addresses_that_are_refused(self):
         good = dcc.parse_address(LAN)
-        self.assertEqual(dcc.address_problem(good, 5000), "")
-        self.assertIn("port", dcc.address_problem(good, 80))
-        self.assertIn("port", dcc.address_problem(good, 70000))
+        self.assertEqual(dcc.address_problem(good, 5000, server_private=True), "")
+        self.assertIn("port", dcc.address_problem(good, 80, server_private=True))
+        self.assertIn("port", dcc.address_problem(good, 70000, server_private=True))
         for bad in (LOOPBACK, "0", "3758096385", "::1", "fe80::1"):  # this computer, nowhere, multicast
             with self.subTest(bad):
                 self.assertNotEqual(dcc.address_problem(dcc.parse_address(bad), 5000), "")

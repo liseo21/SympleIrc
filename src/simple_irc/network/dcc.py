@@ -63,6 +63,9 @@ MAX_KEPT = 30  # finished ones kept, for /dcc
 MAX_NAME = 120  # the longest file name kept
 CHAT_LINE_LIMIT = 16 * 1024
 CHAT_LINES_PER_SECOND = 20  # more than this in one second of a direct chat are left out
+CHAT_SPOKEN_PER_SECOND = 2  # spoken, with a sound; the rest only shown (release 9.1)
+CHAT_MENTION_EVERY = 5  # seconds: only the first line in this long counts as a mention
+CHAT_QUIET_SUMMARY = 2  # seconds after a flood stops, how many came quietly is said
 SPOKEN_OFFERS = 3  # at most this many offers are spoken...
 SPOKEN_WINDOW = 10  # ...in this many seconds, so nobody can flood you with them
 SPARE_SPACE = 10 * 1024 * 1024  # room left on the disk after a file
@@ -112,8 +115,27 @@ RISKY = frozenset(
         ".docm",
         ".xlsm",
         ".pptm",
+        # release 9.1
+        ".msc",
+        ".chm",
+        ".hlp",
+        ".one",
+        ".xll",
+        ".xlam",
+        ".wsc",
+        ".ps1xml",
+        ".psd1",
+        ".settingcontent-ms",
+        ".library-ms",
+        ".appref-ms",
+        ".cab",
+        ".diagcab",
+        ".mht",
+        ".mhtml",
     }
 )
+# Archives can have programs inside (release 9.1).
+ARCHIVES = frozenset({".zip", ".7z", ".rar"})
 RESERVED = frozenset(
     ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
     + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
@@ -167,7 +189,7 @@ def safe_name(name: str) -> str:
     stem, dot, extension = name.rpartition(".")
     if not dot:
         stem, extension = name, ""
-    if stem.split(".")[0].upper() in RESERVED:
+    if stem.split(".")[0].rstrip(" ").upper() in RESERVED:  # "CON .txt" too (release 9.1)
         name = "_" + name
     if len(name) > MAX_NAME:
         extension = ("." + extension)[: MAX_NAME // 2] if dot else ""
@@ -182,6 +204,8 @@ def risky_note(name: str) -> str:
         return (
             f" Careful: {extension} files can run programs on your computer. Only open it if you trust them."
         )
+    if extension in ARCHIVES:
+        return f" Careful: {extension} files may have programs inside. Only open it if you trust them."
     return ""
 
 
@@ -196,11 +220,16 @@ def free_path(folder: Path, name: str) -> Path:
     return path
 
 
-def mark_from_internet(path: Path) -> None:
+def mark_from_internet(path: Path) -> bool:
     """Mark a received file as coming from the internet, as browsers do, so Windows
-    warns before running it. Nothing happens where that cannot be done."""
-    with contextlib.suppress(OSError), open(str(path) + ":Zone.Identifier", "w", encoding="ascii") as mark:
-        mark.write("[ZoneTransfer]\r\nZoneId=3\r\n")
+    warns before running it. False where that cannot be done, such as on a USB stick
+    formatted FAT32 or exFAT (release 9.1: then you are told)."""
+    try:
+        with open(str(path) + ":Zone.Identifier", "w", encoding="ascii") as mark:
+            mark.write("[ZoneTransfer]\r\nZoneId=3\r\n")
+    except OSError:
+        return False
+    return True
 
 
 def part_of(path: Path) -> Path:
@@ -317,7 +346,9 @@ def parse_address(text: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | 
         return None
 
 
-def address_problem(address: ipaddress.IPv4Address | ipaddress.IPv6Address | None, port: int) -> str:
+def address_problem(
+    address: ipaddress.IPv4Address | ipaddress.IPv6Address | None, port: int, server_private: bool = False
+) -> str:
     """Why an offer's address will not be connected to, or "" if it is fine.
     Your own computer and special addresses are refused, so nobody can use an
     offer to make the program talk to something it should not."""
@@ -331,7 +362,56 @@ def address_problem(address: ipaddress.IPv4Address | ipaddress.IPv6Address | Non
         return "its address is not one the program connects to"
     if address.is_link_local:
         return "its address is not one the program connects to"
+    if home_network(address) and not server_private:  # release 9.1
+        return "it points at a computer on your own network, not at the person who sent it"
     return ""
+
+
+SHARED = ipaddress.ip_network("100.64.0.0/10")  # a provider's shared network
+
+
+def plain_address(
+    address: ipaddress.IPv4Address | ipaddress.IPv6Address,
+) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+    """An IPv4 address written as IPv6 (::ffff:1.2.3.4) as plain IPv4."""
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        return address.ipv4_mapped
+    return address
+
+
+def from_expected(
+    writer: asyncio.StreamWriter, expected: ipaddress.IPv4Address | ipaddress.IPv6Address | None
+) -> bool:
+    """Whether a connection to a port you opened comes from the person it was for. Unknown,
+    or a different kind of address (IPv4 against IPv6), is let through, as before."""
+    if expected is None:
+        return True
+    peer = writer.get_extra_info("peername")
+    try:
+        far = plain_address(ipaddress.ip_address(str(peer[0]).split("%")[0])) if peer else None
+    except ValueError:
+        return False
+    if far is None:
+        return False
+    return far.version != expected.version or far == expected
+
+
+def home_network(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Whether an address is on a home, office or provider network, not the internet."""
+    return address.is_private or (address.version == 4 and address in SHARED)
+
+
+def server_is_private(conn: ServerConnection) -> bool:
+    """Whether the IRC server itself is on your own network: then people on it may well
+    offer files from addresses on that network too."""
+    writer = conn.writer
+    peer = writer.get_extra_info("peername") if writer is not None else None
+    if not peer:
+        return False
+    try:
+        return home_network(ipaddress.ip_address(str(peer[0]).split("%")[0]))
+    except ValueError:
+        return False
 
 
 def offer_address(address: str) -> str:
@@ -582,7 +662,7 @@ class Dcc:
         if port == 0 and token:
             problem = "" if address is not None else "its address makes no sense"  # passive: you listen
         else:
-            problem = address_problem(address, port)
+            problem = address_problem(address, port, server_is_private(self.conn))
         if not problem and kind == "SEND" and size <= 0:
             problem = "it gives no size"
         if problem:
@@ -877,11 +957,21 @@ class Dcc:
             asyncio.get_running_loop().create_future()
         )
 
+        expected = self.expected_address(transfer.nick)
+        refused_said = [False]
+
         def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
             if arrived.done():
                 writer.close()  # only the first one
-            else:
-                arrived.set_result((reader, writer))
+                return
+            if not from_expected(writer, expected):  # release 9.1
+                writer.close()
+                if not refused_said[0]:
+                    refused_said[0] = True
+                    what = "the file" if transfer.kind == SEND else "the direct chat"
+                    self.say(f"Someone other than {transfer.nick} tried to take {what} and was refused.")
+                return
+            arrived.set_result((reader, writer))
 
         server = await self.open_port(on_connect, here)
         try:
@@ -899,6 +989,15 @@ class Dcc:
                 ) from None
         finally:
             server.close()
+
+    def expected_address(self, nick: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+        """The address nick's messages come from, if the server shows a real one; None when
+        it is hidden (a cloak) or not known, and then anyone may connect, as before."""
+        host = self.conn.hosts.get(irc_lower(nick), "")
+        try:
+            return plain_address(ipaddress.ip_address(host))
+        except ValueError:
+            return None
 
     async def open_port(
         self, on_connect: Callable[[asyncio.StreamReader, asyncio.StreamWriter], None], here: str
@@ -987,11 +1086,16 @@ class Dcc:
             raise
         with contextlib.suppress(OSError):
             note_of(transfer.path).unlink()
-        mark_from_internet(transfer.path)
+        marked = mark_from_internet(transfer.path)
         transfer.state = DONE
+        unmarked = (
+            ""
+            if marked
+            else " Windows could not be told this file came from the internet, so be careful opening it."
+        )
         self.say(
             f"Received {transfer.path.name} from {transfer.nick}, {size_words(transfer.size)}. "
-            "/downloads opens the folder."
+            f"/downloads opens the folder.{unmarked}"
         )
 
     async def send_file(self, transfer: Transfer) -> None:
@@ -1060,6 +1164,16 @@ class Dcc:
         place = conn.open_query(transfer.place())
         self.say(f"Direct chat with {transfer.nick} started. It is called {place}; type there to talk.")
         second, count, said_too_fast = 0, 0, False
+        spoken_second, spoken, last_mention, quiet = 0, 0, 0.0, [0]
+        loop = asyncio.get_running_loop()
+        summary: list[asyncio.TimerHandle] = []
+
+        def say_quiet() -> None:
+            if quiet[0]:
+                many = "1 more line" if quiet[0] == 1 else f"{quiet[0]} more lines"
+                self.say(f"{many} from {transfer.nick} in the direct chat.")
+                quiet[0] = 0
+
         while True:
             try:
                 raw = await reader.readline()
@@ -1086,12 +1200,33 @@ class Dcc:
             if action:
                 text = text[len("\x01ACTION ") :].rstrip("\x01")
             short = f"* {transfer.nick} {text}" if action else f"{transfer.nick}: {text}"
+            # Release 9.1: a flood of lines is shown, but only a few are spoken.
+            if now != spoken_second:
+                spoken_second, spoken = now, 0
+            spoken += 1
+            loud = spoken <= CHAT_SPOKEN_PER_SECOND
+            mention = loud and time.monotonic() - last_mention >= CHAT_MENTION_EVERY
+            if mention:
+                last_mention = time.monotonic()
+            if not loud:
+                quiet[0] += 1
+                for handle in summary:
+                    handle.cancel()
+                summary[:] = [loop.call_later(CHAT_QUIET_SUMMARY, say_quiet)]
             conn.add_message(
-                "Direct chat from " + short, speak=True, chat=True, mention=True, sound="private", place=place
+                "Direct chat from " + short,
+                speak=loud,
+                chat=True,
+                mention=mention,
+                sound="private" if loud else None,
+                place=place,
             )
-            conn.note_unread(place, True, short)
+            conn.note_unread(place, mention, short)
             conn.log_chat(place, short)
             conn.note_links(text, transfer.nick, "direct chat")
+        for handle in summary:
+            handle.cancel()
+        say_quiet()
         if transfer.state == GOING:
             transfer.state = DONE
             self.say(f"{transfer.nick} ended the direct chat.")

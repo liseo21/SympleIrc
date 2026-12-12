@@ -7,10 +7,10 @@ requires-python = ">=3.13"  # tested on 3.13, 3.14 and 3.15
 license = "MIT"
 license-files = ["LICENSE.txt", "THIRD-PARTY-NOTICES.txt"]
 dependencies = [
-    # The versions tested with NVDA. ~= allows bug-fix releases only (4.3.x and
-    # 0.18.x), so a new version cannot change things underneath you.
-    "wxPython~=4.3.2",       # the window, so NVDA can read its controls
-    "prismatoid~=0.18.4",    # speaking through NVDA
+    # The exact versions tested with NVDA (release 9.1: exact, so a new version is
+    # always a choice you make, never a change underneath you).
+    "wxPython==4.3.2",       # the window, so NVDA can read its controls
+    "prismatoid==0.18.4",    # speaking through NVDA
 ]
 
 [project.gui-scripts]

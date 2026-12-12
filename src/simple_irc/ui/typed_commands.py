@@ -70,6 +70,7 @@ from simple_irc.ui import (
     time_tools,
     todo_list,
     topic_count_stopwatch,
+    typed_kept,
     typing_speed_catchup,
     unit_convert,
     until_clock,
@@ -722,6 +723,7 @@ class TypedCommands:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
         frame.input_box.Clear()
         frame.typing.history.add(text)
+        typed_kept.note_typed(frame, text)  # not kept if typed to NickServ (release 9.1)
         if text.startswith("/"):
             self.handle(text)
             return

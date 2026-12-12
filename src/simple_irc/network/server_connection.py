@@ -90,6 +90,7 @@ GOODBYE_WAIT = 2.0
 LINE_LIMIT = 64 * 1024  # longest line accepted from a server. Longer lines are skipped.
 SEND_LIMIT = 510  # bytes in one line to the server, before the ending CR LF
 MAX_QUERIES = 200  # private conversations open at once; a flood of new names closes the oldest
+MAX_HOSTS = 2000  # people whose host is remembered, for DCC (release 9.1)
 MAX_LAST_SENT = 200  # places your last message is remembered for, in case it is refused (release 4.59)
 ADDRESS_ROOM = 80  # room for the !user@host the server puts in front of your nickname
 SPOKEN_KEPT = 500  # recent messages kept for each channel, for /active (release 3.52)
@@ -311,6 +312,7 @@ class ServerConnection:
         self.channel: str | None = None  # the channel your typing goes to, on this server
         self.joined: list[str] = []  # every channel you are in, on this server
         self.pending_switch: str | None = None  # a channel to type to once it is joined
+        self.titles_proxy_said = False  # said once that link titles are off here (release 9.1)
         self.start_place: str | None = None  # where you left off, joined first time (release 8.5)
         # Connection state, used by the reconnect logic.
         self.connected = False  # True once the server has welcomed you
@@ -342,6 +344,7 @@ class ServerConnection:
         self.channel_settings = ChannelSettings(self)  # Control+R's window (release 2.8)
         self.bouncer = Bouncer(self)  # ZNC and soju (release 2.9)
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
+        self.hosts: dict[str, str] = {}  # nick (irc_lower) -> the host their messages come from (9.1)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running
         # Used only on the network thread:
@@ -867,6 +870,7 @@ class ServerConnection:
     def handle_line(self, line: str) -> None:
         """One line from the server."""
         message = Message.parse(line)
+        self.note_host(message.prefix)
         self.line_stamp = message.tags.get("time", "")
         self.line_time = server_time(self.line_stamp)
         try:
@@ -874,6 +878,18 @@ class ServerConnection:
         finally:
             self.line_time, self.line_stamp = None, ""
             self.replaying = None
+
+    def note_host(self, prefix: str) -> None:
+        """Remember the address someone's messages come from, so a file you offer them can
+        be refused to anyone else (release 9.1). Only the newest MAX_HOSTS are kept."""
+        nick, bang, rest = prefix.partition("!")
+        if not bang or "@" not in rest:
+            return
+        key = irc_lower(nick)
+        self.hosts.pop(key, None)
+        self.hosts[key] = rest.rpartition("@")[2]
+        while len(self.hosts) > MAX_HOSTS:
+            del self.hosts[next(iter(self.hosts))]
 
     def handle_combined(self, message: Message) -> None:
         """A message put back together from a multiline batch (release 3.4), handled

@@ -7,6 +7,7 @@ import contextlib
 import logging
 import os
 from collections.abc import Iterator
+from pathlib import Path, PureWindowsPath
 from typing import TYPE_CHECKING
 
 import wx
@@ -20,6 +21,19 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 logger = logging.getLogger(__name__)
+
+
+def script_path(name: str) -> Path | None:
+    """Where /load name is, in the scripts folder, or None if name points anywhere else
+    (release 9.1). The name is checked as typed first, so Windows never even looks at a
+    network path such as \\\\computer\\share, which would offer it your Windows sign-in."""
+    if name.startswith(("\\", "//")) or ":" in name or PureWindowsPath(name).is_absolute():
+        return None
+    if any(part == ".." for part in PureWindowsPath(name).parts):
+        return None
+    folder = scripts_folder().resolve()
+    path = (folder / name).resolve()
+    return path if path.parent == folder or folder in path.parents else None
 
 
 def plural(count: int) -> str:
@@ -178,7 +192,10 @@ class Scripting:
                 self.say("Usage: /load name")
                 return
             name = argument if argument.lower().endswith(".mrc") else argument + ".mrc"
-            path = scripts_folder() / name  # a full path in name replaces the folder
+            path = script_path(name)  # only in the scripts folder (release 9.1)
+            if path is None:
+                self.say("Scripts can only be loaded from your scripts folder. Copy the file there first.")
+                return
             loaded, messages = engine.load_file(path)
             self.report(messages)
             if loaded:

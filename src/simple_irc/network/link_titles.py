@@ -134,10 +134,13 @@ def fetch_title(url: str) -> str:
         if kind not in ("text/html", "application/xhtml+xml"):
             raise ValueError("not a web page")
         data = b""
+        # read1 returns what has arrived, so a site sending a byte at a time cannot
+        # hold one read open past the deadline, as read would.
+        read = getattr(answer, "read1", answer.read)
         while len(data) < MAX_BYTES:
             if time.monotonic() > stop:
                 raise OSError("too slow")
-            part = answer.read(min(16384, MAX_BYTES - len(data)))
+            part = read(min(16384, MAX_BYTES - len(data)))
             if not part:
                 break
             data += part

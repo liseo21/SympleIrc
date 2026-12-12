@@ -52,7 +52,13 @@ def keepable(line: str) -> bool:
         return False
     words = line.removeprefix("/").split(maxsplit=1)
     command = words[0].lower() if words else ""
-    return command not in NEVER_KEPT
+    if line.startswith("/"):
+        return command not in NEVER_KEPT
+    return command not in SERVICES_WORDS  # "join us at 5" is still kept
+
+
+# Words that start a line typed straight to a services nick (release 9.1).
+SERVICES_WORDS = frozenset({"identify", "ghost", "recover", "regain", "register", "release", "auth", "login"})
 
 
 def is_services(place: str) -> bool:

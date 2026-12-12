@@ -393,6 +393,8 @@ def from_expected(
         return False
     if far is None:
         return False
+    if not far.is_global:
+        return True  # someone on your own network, such as a second computer at home
     return far.version != expected.version or far == expected
 
 
@@ -404,14 +406,18 @@ def home_network(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
 def server_is_private(conn: ServerConnection) -> bool:
     """Whether the IRC server itself is on your own network: then people on it may well
     offer files from addresses on that network too."""
+    if conn.profile.proxy.strip():
+        return False  # the address connected to is the proxy's, not the server's
     writer = conn.writer
     peer = writer.get_extra_info("peername") if writer is not None else None
     if not peer:
         return False
     try:
-        return home_network(ipaddress.ip_address(str(peer[0]).split("%")[0]))
+        address = plain_address(ipaddress.ip_address(str(peer[0]).split("%")[0]))
     except ValueError:
         return False
+    # A server on this computer, such as a bouncer, says nothing about the network.
+    return home_network(address) and not address.is_loopback
 
 
 def offer_address(address: str) -> str:
@@ -1221,7 +1227,7 @@ class Dcc:
                 sound="private" if loud else None,
                 place=place,
             )
-            conn.note_unread(place, mention, short)
+            conn.note_unread(place, True, short)  # every line counts as unread
             conn.log_chat(place, short)
             conn.note_links(text, transfer.nick, "direct chat")
         for handle in summary:

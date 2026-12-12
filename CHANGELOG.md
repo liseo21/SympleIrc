@@ -4337,6 +4337,8 @@ You asked me to review and fix the issues on GitHub. Each was checked against th
 - [x] With link titles on, someone posts a normal web link: its title is still said.
 - [x] Type /load followed by \\1.2.3.4\test: you hear that scripts can only be loaded from your scripts folder.
 
+**Fixed after an audit** (12 December 2026): a slow site could hold a link title fetch past its time limit; a second computer on your home network could not take a file you offered; a bouncer on this computer, or a proxy, let home-network offers through; direct chat lines stopped all counting as unread; and chat lines starting with words such as "join" were no longer remembered.
+
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
 ## Where things stand

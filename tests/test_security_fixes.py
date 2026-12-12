@@ -5,6 +5,7 @@ import asyncio
 import json
 import unittest
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 from unittest import mock
@@ -54,6 +55,7 @@ class KeptTypingTests(WindowTestCase):
         self.assertFalse(typed_kept.keepable("/mode #c +k secret"))
         self.assertFalse(typed_kept.keepable("/amsg hi"))
         self.assertTrue(typed_kept.keepable("hello all"))
+        self.assertTrue(typed_kept.keepable("join us at 5"))  # only services words without a slash
         conn = self.sign_in()
         conn.switch_to(conn.open_query("NickServ"))
         self.frame.input_box.SetValue("info hunter2")
@@ -190,8 +192,9 @@ class DccTests(unittest.TestCase):
         expected = dcc.parse_address("203.0.113.5")
         self.assertTrue(dcc.from_expected(writer("203.0.113.5"), expected))
         self.assertTrue(dcc.from_expected(writer("::ffff:203.0.113.5"), expected))
-        self.assertFalse(dcc.from_expected(writer("198.51.100.9"), expected))
-        self.assertTrue(dcc.from_expected(writer("198.51.100.9"), None))  # hidden: as before
+        self.assertFalse(dcc.from_expected(writer("8.8.4.4"), expected))
+        self.assertTrue(dcc.from_expected(writer("8.8.4.4"), None))  # hidden: as before
+        self.assertTrue(dcc.from_expected(writer("192.168.1.20"), expected))  # a second computer at home
         self.assertTrue(dcc.from_expected(writer("2001:db8::1"), expected))  # IPv6 against IPv4
         conn = make_connection(FakeFrame(dcc=True))
         registered(conn)
@@ -219,6 +222,16 @@ class DccTests(unittest.TestCase):
         self.assertLessEqual(sum(m.speak for m in chat), 2)
         self.assertEqual(sum(m.mention for m in chat), 1)
         self.assertTrue(any("13 more lines from bob" in m.text for m in conn.frame.messages))
+
+    def test_private_server_check(self):
+        conn = make_connection(FakeFrame(dcc=True))
+        conn.writer = writer("192.168.1.5")
+        self.assertTrue(dcc.server_is_private(conn))
+        conn.writer = writer("127.0.0.1")  # a bouncer on this computer
+        self.assertFalse(dcc.server_is_private(conn))
+        conn.writer = writer("192.168.1.5")
+        conn.profile = replace(conn.profile, proxy="tor")
+        self.assertFalse(dcc.server_is_private(conn))
 
     def test_file_names_and_kinds(self):
         self.assertEqual(dcc.safe_name("CON .txt"), "_CON .txt")

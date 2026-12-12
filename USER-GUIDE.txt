@@ -1498,8 +1498,8 @@ saved as report (2).pdf.
 An offer that points at a computer on your own home network is turned down,
 unless the IRC server itself is on that network, as it may be a trick to
 reach your router or printer. When you offer a file or a chat to someone
-whose address the server shows, only a connection from that address can take
-it. A flood of lines in a direct chat is shown, but only 2 a second are
+whose address the server shows, only a connection from that address, or from
+a computer on your own home network, can take it. A flood of lines in a direct chat is shown, but only 2 a second are
 spoken, and then you hear how many more came.
 
 A file that stops part way is kept, as report.pdf.part, and /dcc says how far

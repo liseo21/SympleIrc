@@ -38,6 +38,7 @@ from simple_irc.settings.settings_store import (
     DEFAULT_PROFILE,
     MAX_AWAY_MINUTES,
     MAX_NOTIFY,
+    TYPING_NAMES,
     ServerProfile,
     Settings,
     clean_away_message,
@@ -67,6 +68,9 @@ def describe(profile: ServerProfile) -> str:
     signs_in = ", signs in" if profile.password or profile.certificate else ""
     return f"{profile.name}: {profile.server} port {profile.port}, nickname {profile.nick}, {start}{signs_in}"
 
+
+# What the choices for the typing click's name read as, in the order of TYPING_NAMES.
+TYPING_NAME_LABELS = ("Every time", "At most once a minute for each person", "Never, only the click")
 
 TABS = (
     "Servers",
@@ -177,6 +181,12 @@ class SettingsDialog(wx.Dialog):
             "When someone starts typing to me or in the channel I am in, just a click and their name (&1)",
             settings.typing_click,
         )
+        # Release 9.5: how often the typing click says the name.
+        typing_name_label = wx.StaticText(page, label="Say the name with the typing click (&9)")
+        self.typing_name_choice = wx.Choice(
+            page, choices=list(TYPING_NAME_LABELS), name="Say the name with the typing click"
+        )
+        self.typing_name_choice.SetSelection(TYPING_NAMES.index(settings.typing_name))
         self.typing_everywhere_box = self.check(  # release 5.2
             page,
             "The typing click for every channel I am in, not only the one in front, with its name (&3)",
@@ -294,6 +304,8 @@ class SettingsDialog(wx.Dialog):
                 self.quiet_own_box,
                 self.hear_typing_box,
                 self.typing_click_box,
+                typing_name_label,
+                self.typing_name_choice,
                 self.typing_everywhere_box,
                 self.channel_wakes_box,
                 self.move_counts_box,
@@ -1397,6 +1409,7 @@ class SettingsDialog(wx.Dialog):
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
             typing_click=self.typing_click_box.GetValue(),
+            typing_name=TYPING_NAMES[max(0, self.typing_name_choice.GetSelection())],
             typing_everywhere=self.typing_everywhere_box.GetValue(),
             channel_wakes=self.channel_wakes_box.GetValue(),
             move_counts=self.move_counts_box.GetValue(),

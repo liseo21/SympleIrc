@@ -122,6 +122,7 @@ class Settings:
     start_where_left: bool = False  # open on the place you were in when you closed (release 8.5)
     last_place: tuple[str, ...] = ()  # (server id, channel) you were in when you closed (release 8.5)
     send_wait: int = 3  # seconds a message waits before it is sent, 1 to 10, /sendwait (release 8.6)
+    typing_name: str = "always"  # with the typing click: "always", "minute" or "never" (release 9.5)
     keep_typed: bool = False  # what you typed is there for Up and Down after a restart (release 8.7)
     typed_lines: tuple[str, ...] = ()  # those lines, oldest first (release 8.7)
     capital_start: bool = False  # what you send starts with a capital letter (release 8.2)
@@ -667,6 +668,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "last_place",
             "send_wait",
             "typed_lines",
+            "typing_name",
         ):
             continue
         if type(data.get(item.name)) is type(default):
@@ -708,6 +710,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
     switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
     switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
+    switches["typing_name"] = clean_typing_name(data.get("typing_name"))  # release 9.5
     switches["typed_lines"] = clean_typed_lines(data.get("typed_lines"))  # release 8.7
 
     if isinstance(data.get("servers"), list):
@@ -770,6 +773,15 @@ def clean_send_wait(raw: object) -> int:
     if isinstance(raw, int) and not isinstance(raw, bool) and MIN_SEND_WAIT <= raw <= MAX_SEND_WAIT:
         return raw
     return 3
+
+
+# When the typing click says the person's name (release 9.5): every time, at most once a
+# minute for each person, or never.
+TYPING_NAMES = ("always", "minute", "never")
+
+
+def clean_typing_name(raw: object) -> str:
+    return raw if isinstance(raw, str) and raw in TYPING_NAMES else "always"
 
 
 MAX_TYPED_KEPT = 100  # lines kept for Up and Down (release 8.7)

@@ -398,3 +398,33 @@ class RealFetchTests(unittest.TestCase):
                 self.assertIs(kind("example.com")._create_connection, link_titles.checked_connection)
         finally:
             server.close()
+
+
+class TypingNameTests(WindowTestCase):
+    """Release 9.5: how often the typing click says the name."""
+
+    def clicks(self, choice):
+        self.frame.settings = replace(self.frame.settings, typing_click=True, typing_name=choice)
+        conn = self.sign_in()
+        before = len(self.speaker.spoken)
+        with mock.patch.object(self.frame, "play_sound") as sound:
+            for _ in range(3):
+                self.frame.typing_click(conn, "#test", "arfy")
+            self.frame.typing_click(conn, "#test", "bob")
+        return sound.call_count, [s for s in self.speaker.spoken[before:] if s in ("arfy", "bob")]
+
+    def test_every_time(self):
+        self.assertEqual(self.clicks("always"), (4, ["arfy", "arfy", "arfy", "bob"]))
+
+    def test_once_a_minute(self):
+        self.assertEqual(self.clicks("minute"), (4, ["arfy", "bob"]))
+
+    def test_never(self):
+        self.assertEqual(self.clicks("never"), (4, []))
+
+    def test_settings_file(self):
+        from simple_irc.settings.settings_store import clean_typing_name
+
+        self.assertEqual(clean_typing_name("minute"), "minute")
+        self.assertEqual(clean_typing_name("loud"), "always")
+        self.assertEqual(clean_typing_name(3), "always")

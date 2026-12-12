@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 9.4: USER GUIDE
+SIMPLE IRC CLIENT 9.5: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-9.4-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-9.5-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -421,6 +421,10 @@ and "bob", instead of "bob is typing to you". It also tells you about the
 channel you are in, which is otherwise only said by /typing. It is not put in
 the message list, and quiet mode and quiet hours keep it quiet. A sound pack
 can have its own typing.wav, or /sound typing off keeps only the name.
+"Say the name with the typing click" (Speech tab, Alt+9) chooses how often the
+name is said: every time (as it was), at most once a minute for each person,
+or never, only the click. Someone who pauses while typing starts again, so
+"every time" can say a busy person's name again and again.
 "The typing click for every channel I am in, not only the one in front, with
 its name" (Speech tab, Alt+3), off at first, also clicks for your other
 channels, saying "bob, #python". It needs the click choice (Alt+1) ticked.
@@ -478,7 +482,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 9.4
+typing box: "This client is the latest version of Simple IRC, version 9.5
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -838,7 +842,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-9.4-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-9.5-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -1780,11 +1784,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-9.4-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-9.5-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-9.4-setup.exe
+    Get-FileHash SimpleIRC-9.5-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

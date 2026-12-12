@@ -1361,6 +1361,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.5: a choice of how often the typing click says the name
+
+**Done**, 12 December 2026, as one release (9.5), and confirmed by you with NVDA. You asked why a name was said again and again, and for a choice.
+
+**What you get:** "Say the name with the typing click" (Speech tab, Alt+9): every time, at most once a minute for each person, or never.
+
+**Your checklist:** in the CHANGELOG, version 9.5.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

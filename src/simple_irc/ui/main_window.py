@@ -113,6 +113,7 @@ MAX_MESSAGES = MAX_LINES  # lines kept in the Messages list, and in each window
 TRIM_BY = BUFFER_TRIM  # how many of the oldest go once it is full
 MAX_WAITING = 2000  # lines waiting for the window before the network waits for it
 MOST_WAIT = 1.0  # seconds the network waits for the window, at most, for each line
+TYPING_NAME_GAP = 60  # seconds: "at most once a minute" for the typing click's name (release 9.5)
 
 
 # "* bob waves", at the start or after where it was: said without the star if you chose (release 3.76).
@@ -141,6 +142,7 @@ class MainFrame(wx.Frame):
         super().__init__(None, title=TITLE, size=(700, 500))
 
         self.settings, settings_problem = read_settings()
+        self.typing_names_said: dict[str, float] = {}  # person -> when the typing click said them
         self.sound_files = sounds.make_sound_files() if sounds.winsound else {}
         self.servers = ServerList(self)
         self.review = ReviewBuffer(self)
@@ -439,11 +441,30 @@ class MainFrame(wx.Frame):
         if self.settings.quiet_mode or self.quiet_now():
             return
         self.play_sound("typing", source, place)
+        if not self.typing_name_due(nick):  # release 9.5
+            return
         if self.settings.speak_new and speech.SPEAKER is not None:
             try:
                 speech.say(nick, interrupt=False, braille=self.settings.braille)
             except Exception as error:
                 self.append_line("Speech error: " + str(error))
+
+    def typing_name_due(self, nick: str) -> bool:
+        """Whether the typing click says the name this time: every time, never, or at most
+        once a minute for each person, as chosen on the Speech tab (release 9.5)."""
+        choice = self.settings.typing_name
+        if choice == "never":
+            return False
+        if choice != "minute":
+            return True
+        key = nick.split(",")[0].strip().lower()  # "bob, #python" in another channel is bob too
+        now = time.monotonic()
+        if now - self.typing_names_said.get(key, -TYPING_NAME_GAP) < TYPING_NAME_GAP:
+            return False
+        self.typing_names_said[key] = now
+        if len(self.typing_names_said) > 500:  # forget the oldest
+            del self.typing_names_said[next(iter(self.typing_names_said))]
+        return True
 
     def show_message(
         self,

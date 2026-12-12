@@ -27,6 +27,11 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.5
+
+- "Say the name with the typing click" (Speech tab, Alt+9): every time, as
+  before, at most once a minute for each person, or never, only the click.
+
 NEW IN 9.4
 
 - Fixed: closing the channel list (F11) with Escape could crash the whole

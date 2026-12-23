@@ -28,7 +28,8 @@ jobs:
   tested:
     name: Check that the tests passed
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    # Long enough for mac-again.yml to start the Mac tests three times more.
+    timeout-minutes: 200
     permissions:
       actions: read # needed to look at the test runs
     steps:
@@ -42,16 +43,27 @@ jobs:
         run: |
           stop() { echo "::error::Not built: $1"; exit 1; }
           case "$BRANCH" in main | dev) ;; *) stop "choose the branch main or dev. This was $BRANCH." ;; esac
-          for try in {1..70}; do
+          again=4 # mac-again.yml stops after this many tries
+          for try in {1..190}; do
             # The newest test run of this code: how far it is, and how it ended.
             state=$(gh api -X GET "repos/$REPO/actions/workflows/tests.yml/runs" \
               -f branch="$BRANCH" -f head_sha="$COMMIT" -f per_page=1 \
-              --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')
+              --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.id) \(.run_attempt)"')
             case "$state" in
-              "completed success")
+              "completed success "*)
                 echo "The tests passed on $COMMIT." | tee -a "$GITHUB_STEP_SUMMARY"
                 exit 0 ;;
-              completed*) stop "the tests did not pass on this code. When they have, start this again." ;;
+              completed*)
+                # When GitHub had no free Mac, mac-again.yml starts the Mac tests again, so
+                # wait for that. A job that no computer took has no computer number and no steps.
+                read -r _ _ run attempt <<< "$state"
+                really_failed=$(gh api "repos/$REPO/actions/runs/$run/attempts/$attempt/jobs?per_page=100" \
+                  --jq '[.jobs[] | select(.conclusion != "success" and (.conclusion != "cancelled"
+                    or (.runner_id // 0) != 0 or (.steps | length) != 0))] | length')
+                if [ "$really_failed" -ne 0 ] || [ "$attempt" -ge "$again" ]; then
+                  stop "the tests did not pass on this code. When they have, start this again."
+                fi
+                echo "No Mac was free on try $attempt of the tests. Waiting for the next try." ;;
               null*) [ "$try" -lt 5 ] || stop "the tests have not been started on this code." ;;
             esac
             sleep 1m

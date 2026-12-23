@@ -133,6 +133,22 @@ class DebianLicenceTests(unittest.TestCase):
         self.assertIn("libgnutls30", str(stopped.exception))
 
 
+class ThreadsDllTests(unittest.TestCase):
+    """python3t.dll, which the first Windows build on GitHub left out."""
+
+    def test_found_wherever_python_keeps_it(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(build_exe.sys, "base_prefix", folder):
+            with self.assertRaises(SystemExit):
+                build_exe.threads_dll()
+            beside = Path(folder) / "python3t.dll"
+            beside.touch()
+            self.assertEqual(build_exe.threads_dll(), beside)
+            inner = Path(folder) / "abi3t-compat" / "python3t.dll"
+            inner.parent.mkdir()
+            inner.touch()
+            self.assertEqual(build_exe.threads_dll(), inner)
+
+
 class CheckTests(unittest.TestCase):
     """build_exe.py's test of the new program, with a pretend one."""
 

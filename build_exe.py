@@ -91,6 +91,18 @@ def speech_module() -> Path:
     return Path(spec.origin).parent / "_native" / "_prism_cffi.pyd"
 
 
+def threads_dll() -> Path:
+    """python3t.dll, which the cryptography package needs since Python 3.15. PyInstaller looks for
+    it only in Python's main folder. Python's own installer, which GitHub uses, puts it in the
+    folder abi3t-compat there, so it is named in build(). That one is looked for first, as Python
+    does: one in the main folder can belong to another kind of Python."""
+    main_folder = Path(sys.base_prefix)
+    for place in (main_folder / "abi3t-compat", main_folder):
+        if (place / "python3t.dll").is_file():
+            return place / "python3t.dll"
+    raise SystemExit(f"Not built: python3t.dll was not found in {main_folder}.")
+
+
 def build() -> Path:
     """Runs PyInstaller. Returns the path of the exe it made."""
     subprocess.run(
@@ -116,6 +128,8 @@ def build() -> Path:
             "prism",  # the speech library loads its DLL itself, so name it
             "--add-binary",
             f"{speech_module()};prism/_native",
+            "--add-binary",
+            f"{threads_dll()};.",
             "--hidden-import",
             "_cffi_backend",  # what the speech library's compiled part needs
             "--distpath",

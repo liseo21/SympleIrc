@@ -53,6 +53,27 @@ class NamesTests(unittest.TestCase):
         self.assertEqual(found.name, build_linux.archive_name("aarch64"))
         self.assertEqual(build_linux.image("x86_64"), "simpleirc-linux-build", "the usual build is unchanged")
 
+    @unittest.skipIf(sys.platform == "win32", "Docker on Windows uses the image's own user")
+    def test_the_user_in_the_container_has_a_name(self):
+        """GitHub's Linux computers run as a user the image does not know, and D-Bus, which
+        --check needs, refuses to start for a user with no name."""
+        seen = {}
+
+        def run(command, **_options):
+            volume = next(part for part in command if part.endswith(":/etc/passwd:ro"))
+            seen["names"] = Path(volume.removesuffix(":/etc/passwd:ro")).read_text(encoding="utf-8")
+            seen["user"] = command[command.index("--user") + 1]
+
+        with tempfile.TemporaryDirectory() as folder:
+            dist = Path(folder)
+            (dist / build_linux.archive_name("x86_64")).write_bytes(b"built")
+            with (
+                mock.patch.object(build_linux, "docker", return_value="docker"),
+                mock.patch.object(build_linux.subprocess, "run", side_effect=run),
+            ):
+                build_linux.build_in_container(dist)
+        self.assertEqual(seen["names"].split(":")[2:4], seen["user"].split(":"))
+
     def test_the_files_it_needs_are_there(self):
         tools = support.ROOT / "tools" / "linux-build"
         for path in (INSTALL, tools / "Dockerfile", support.ROOT / "SimpleIRC-linux.spec"):

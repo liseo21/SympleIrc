@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT
 
 # Runs the tests on GitHub's own computers, on Windows, macOS and Linux: for every
-# pull request, after every push to main, and when you choose Run workflow.
+# pull request, after every push to main or dev, and when you choose Run workflow.
 # It only tests. It may read the code and nothing else: it cannot change, build or
 # publish anything, and it is given no passwords or keys.
 name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 

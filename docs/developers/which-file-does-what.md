@@ -27,7 +27,10 @@ Start here
     release_check.py          Runs the real program against a pretend server and
                               checks everything works together (before a release).
     .github/workflows/tests.yml Runs the tests on GitHub, on Windows, macOS and
-                              Linux, for pull requests and pushes to main.
+                              Linux, for pull requests and pushes to main and dev.
+    .github/workflows/build.yml Builds the release files on GitHub, for Windows and
+                              Linux, after a push to dev or when you choose Run
+                              workflow. It publishes nothing.
     .github/workflows/mac-again.yml Starts the Mac tests on GitHub again, up to three
                               times, when GitHub had no free Mac for them.
     update_prs.py (project folder) Brings open pull requests up to date with main, and

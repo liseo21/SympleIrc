@@ -1,0 +1,174 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
+# Builds the release files on GitHub's own computers: the Windows zip and both installers,
+# the Linux downloads for ordinary PCs and for ARM, the checksums and latest-version.txt.
+# It starts after every push to dev, the branch for trying things, or when somebody chooses
+# Run workflow, which GitHub offers only once this file is on main. It waits for the tests
+# on that same code, and stops unless they pass.
+# It only builds. It may read the code and nothing else: it cannot change the code, or make
+# or publish a release, and it is given no passwords or keys. The files wait on the run's
+# page, as one download, until somebody tries them and publishes them.
+# docs/developers/building-the-release.md says what to do before and after.
+name: Build the release files
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build at a time. A second one waits for the first.
+concurrency:
+  group: build
+
+jobs:
+  tested:
+    name: Check that the tests passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      actions: read # needed to look at the test runs
+    steps:
+      - name: Wait for the tests of this code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        shell: bash
+        run: |
+          stop() { echo "::error::Not built: $1"; exit 1; }
+          case "$BRANCH" in main | dev) ;; *) stop "choose the branch main or dev. This was $BRANCH." ;; esac
+          for try in {1..70}; do
+            # The newest test run of this code: how far it is, and how it ended.
+            state=$(gh api -X GET "repos/$REPO/actions/workflows/tests.yml/runs" \
+              -f branch="$BRANCH" -f head_sha="$COMMIT" -f per_page=1 \
+              --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')
+            case "$state" in
+              "completed success")
+                echo "The tests passed on $COMMIT." | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0 ;;
+              completed*) stop "the tests did not pass on this code. When they have, start this again." ;;
+              null*) [ "$try" -lt 5 ] || stop "the tests have not been started on this code." ;;
+            esac
+            sleep 1m
+          done
+          stop "the tests took too long. When they have passed, start this again."
+
+  windows:
+    name: Windows, the zip and both installers
+    needs: tested
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      # Each action is named by its full commit, so it cannot change underneath us.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          # This Python goes inside SimpleIRC.exe, so it is an exact version: the one whose
+          # licences are in third-party-licences. Change both together.
+          python-version: "3.15.2"
+      - name: Install the locked packages
+        run: python -m pip install --require-hashes -r requirements-build.txt
+      # Inno Setup 6 is on GitHub's Windows computers already. If it ever is not,
+      # build_exe.py makes no installers, and the last job here stops.
+      - name: Build
+        run: python build_exe.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-windows
+          path: |
+            dist/SimpleIRC-*.zip
+            dist/SimpleIRC-*.exe
+            dist/SimpleIRC-*-checksums.txt
+            dist/latest-version.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  linux:
+    name: Linux, ${{ matrix.machine }}
+    needs: tested
+    strategy:
+      matrix:
+        include:
+          - machine: x86_64
+            runs-on: ubuntu-24.04
+          - machine: aarch64 # a real ARM computer, so nothing has to imitate one
+            runs-on: ubuntu-24.04-arm
+            option: --arm
+    runs-on: ${{ matrix.runs-on }}
+    # It builds wxPython from source every time, which is most of the wait.
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Python that goes in the download is the one in tools/linux-build/Dockerfile.
+      # This computer's own only starts Docker.
+      - name: Build
+        run: python3 build_linux.py ${{ matrix.option }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-linux-${{ matrix.machine }}
+          path: |
+            dist/SimpleIRC-*.tar.gz
+            dist/SimpleIRC-*-checksums.txt
+            dist/latest-version.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  files:
+    name: Put the files together
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: parts
+      - name: Check every file and make one checksums file
+        id: together
+        shell: bash
+        run: |
+          version=$(tr -d '\r\n' < parts/part-windows/latest-version.txt)
+          name="SimpleIRC-$version"
+          sums="$name-checksums.txt"
+          mkdir release
+          for part in part-windows part-linux-x86_64 part-linux-aarch64; do
+            tr -d '\r' < "parts/$part/$sums" >> "release/$sums"
+          done
+          mv parts/*/*.zip parts/*/*.exe parts/*/*.tar.gz release/
+          printf '%s\n' "$version" > release/latest-version.txt
+
+          # Every file a release must have, and no other.
+          printf '%s\n' "$name.zip" "$name-setup.exe" "$name-portable-setup.exe" \
+            "$name-linux-x86_64.tar.gz" "$name-linux-aarch64.tar.gz" | sort > wanted.txt
+          cut -c67- "release/$sums" | sort > listed.txt
+          (cd release && ls -- *.zip *.exe *.tar.gz) | sort > there.txt
+          diff wanted.txt listed.txt
+          diff wanted.txt there.txt
+          (cd release && sha256sum --check --strict "$sums")
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "Built version $version from $GITHUB_SHA. Nothing is published."
+            echo
+            echo "The files are in $name-release, at the end of this page. Their checksums:"
+            echo
+            sed 's/^/    /' "release/$sums"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SimpleIRC-${{ steps.together.outputs.version }}-release
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90

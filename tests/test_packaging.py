@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: MIT
 
 """The packaging audit of 23 December 2026: the licences in the downloads (number 62, release
-9.75), and what a source package may hold and its version (63 and 64, release 9.76)."""
+9.75), and what a source package may hold and its version (63 and 64, release 9.76). Also
+what the workflow that builds the release on GitHub may do."""
 
 import importlib
+import re
 import subprocess
 import tempfile
 import tomllib
@@ -127,6 +129,31 @@ class DebianLicenceTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as stopped:
             self.copy()
         self.assertIn("libgnutls30", str(stopped.exception))
+
+
+class GitHubBuildTests(unittest.TestCase):
+    """.github/workflows/build.yml, which builds the release files on GitHub."""
+
+    def setUp(self):
+        self.text = (support.ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+
+    def test_it_can_only_read_and_never_starts_from_other_peoples_code(self):
+        self.assertNotRegex(self.text, r":\s*write\b|write-all|secrets\.")
+        self.assertIn("\npermissions:\n  contents: read\n", self.text)
+        self.assertIn("\non:\n  push:\n    branches: [dev]\n  workflow_dispatch:\n\n", self.text)
+
+    def test_every_action_is_named_by_its_commit(self):
+        actions = re.findall(r"uses: (\S+)", self.text)
+        self.assertTrue(actions)
+        for action in actions:
+            with self.subTest(action):
+                self.assertRegex(action, r"^actions/[\w-]+@[0-9a-f]{40}$")
+
+    def test_python_is_the_one_whose_licences_are_kept(self):
+        readme = (build_exe.MORE_LICENCES / "README.md").read_text(encoding="utf-8")
+        version = re.search(r'python-version: "([\d.]+)"', self.text)
+        assert version is not None
+        self.assertIn(f"- Python {version[1]},", readme)
 
 
 class PackageTests(unittest.TestCase):

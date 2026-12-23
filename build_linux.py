@@ -101,32 +101,38 @@ def build_in_container(dist: Path, machine: str = "x86_64") -> Path:
     dist.mkdir(parents=True, exist_ok=True)
     # On Linux and macOS the files it makes are yours; Docker on Windows does that itself.
     user = ["--user", "builder"]
-    if sys.platform != "win32":
-        user = ["--user", f"{os.getuid()}:{os.getgid()}"]  # pyright: ignore[reportAttributeAccessIssue]
-    subprocess.run(
-        [
-            docker(),
-            "run",
-            "--rm",
-            "--platform",
-            PLATFORMS[machine],
-            *user,
-            "--env",
-            "HOME=/tmp",
-            "--env",
-            "PYTHONDONTWRITEBYTECODE=1",
-            "--volume",
-            f"{HERE}:/src:ro",
-            "--volume",
-            f"{dist}:/out",
-            image(machine),
-            str(VENV / "bin" / "python"),
-            "/src/build_linux.py",
-            "--inside",
-            "/out",
-        ],
-        check=True,
-    )
+    with tempfile.TemporaryDirectory(prefix="simpleirc-user-") as folder:
+        if sys.platform != "win32":
+            uid, gid = os.getuid(), os.getgid()  # pyright: ignore[reportAttributeAccessIssue]
+            # D-Bus, which check_program() starts, refuses a user the container has no name for.
+            names = Path(folder) / "passwd"
+            names.write_text(f"builder:x:{uid}:{gid}::/tmp:/bin/sh\n", encoding="utf-8")
+            names.chmod(0o644)
+            user = ["--user", f"{uid}:{gid}", "--volume", f"{names}:/etc/passwd:ro"]
+        subprocess.run(
+            [
+                docker(),
+                "run",
+                "--rm",
+                "--platform",
+                PLATFORMS[machine],
+                *user,
+                "--env",
+                "HOME=/tmp",
+                "--env",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "--volume",
+                f"{HERE}:/src:ro",
+                "--volume",
+                f"{dist}:/out",
+                image(machine),
+                str(VENV / "bin" / "python"),
+                "/src/build_linux.py",
+                "--inside",
+                "/out",
+            ],
+            check=True,
+        )
     archive = dist / archive_name(machine)
     if not archive.is_file():
         raise SystemExit(f"The build in Docker made no {archive.name}.")

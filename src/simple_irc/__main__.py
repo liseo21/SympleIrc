@@ -24,20 +24,49 @@ from simple_irc.ui import first_run, speech
 from simple_irc.ui.main_window import MainFrame
 
 
+def speech_loads() -> bool:
+    """Whether the speech library loads, for --check. On Windows it need not find anything to
+    speak with: GitHub's computers, where releases are built, have no screen reader and may have
+    no voice. Then the library must still load, and know every screen reader and kind of voice in
+    settings, NVDA included."""
+    speech.initialise()
+    if speech.PRISM_CONTEXT is not None:
+        return True
+    problem = speech.SPEAK_ERROR
+    if sys.platform == "win32":
+        try:
+            import prism
+
+            context = prism.Context()
+            for _key, _label, name in speech.WINDOWS_CHOICES:
+                if name is not None:
+                    context.id_of(name)
+        except Exception as error:
+            problem += f"; {error!r}"
+        else:
+            say("The speech library loaded, but found nothing here to speak with: " + problem)
+            return True
+    say("The speech library did not load: " + problem)
+    return False
+
+
+def say(text: str) -> None:
+    if sys.stderr:  # None in the windowed exe, unless main.py gave it the build's report
+        print(text, file=sys.stderr, flush=True)
+
+
 def self_check() -> int:
     """0 if wxPython, the speech library, secure connections and the cryptography
     package (certificates since release 9.68, Linux passwords since 9.69) all load; else 1.
     The proxy package, python-socks, loads with the settings above (release 9.70)."""
     _app = wx.App()
-    speech.initialise()
-    if speech.PRISM_CONTEXT is None:
-        if sys.stderr:  # None in the windowed exe
-            print("The speech library did not load: " + speech.SPEAK_ERROR, file=sys.stderr)
+    if not speech_loads():
         return 1
     client_context()
     certificate_maker.make_certificate("check", certificate_maker.new_key(1024))
     key = bytes(linux_keyring.KEY_SIZE)
     if linux_keyring.open_sealed(linux_keyring.seal(b"check", key), key) != b"check":
+        say("The cryptography package did not open what it had locked.")
         return 1
     return 0
 

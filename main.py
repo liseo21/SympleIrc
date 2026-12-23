@@ -20,6 +20,7 @@ if CHECK_REPORT:
     _report = open(CHECK_REPORT, "w", encoding="utf-8")  # noqa: SIM115 (open until the end)
     print("Python started.", file=_report, flush=True)
     faulthandler.dump_traceback_later(60, file=_report)
+    sys.stderr = sys.stderr or _report  # the windowed exe has none, so its reason would be lost
 
 from simple_irc.__main__ import main  # noqa: E402
 

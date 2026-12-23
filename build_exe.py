@@ -239,7 +239,7 @@ def check(exe: Path) -> None:
         print("What it wrote:\n" + (said or "nothing: Python in it never started."))
         why = "did not finish in 2 minutes" if code is None else f"failed (exit code {code})"
         raise SystemExit(f"{exe.name} --check {why}.")
-    print(f"{exe.name} --check passed.")
+    print(f"{exe.name} --check passed. What it wrote:\n{said}")
 
 
 def stop(program: subprocess.Popen[bytes]) -> None:

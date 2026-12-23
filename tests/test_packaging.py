@@ -5,7 +5,9 @@
 9.75), and what a source package may hold and its version (63 and 64, release 9.76). Also
 what the workflow that builds the release on GitHub may do."""
 
+import contextlib
 import importlib
+import io
 import re
 import subprocess
 import tempfile
@@ -129,6 +131,46 @@ class DebianLicenceTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as stopped:
             self.copy()
         self.assertIn("libgnutls30", str(stopped.exception))
+
+
+class CheckTests(unittest.TestCase):
+    """build_exe.py's test of the new program, with a pretend one."""
+
+    def run_check(self, code):
+        def start(command, **options):
+            report = Path(options["env"]["SIMPLE_IRC_CHECK_REPORT"])
+            report.write_text("Python started.", encoding="utf-8")
+            program = mock.Mock(pid=0)
+            program.wait.side_effect = [code, 0]
+            return program
+
+        said = io.StringIO()
+        with (
+            mock.patch.object(build_exe.subprocess, "Popen", side_effect=start),
+            mock.patch.object(build_exe.subprocess, "run") as run,
+            mock.patch.object(build_exe, "windows_of", return_value=["An error box"]),
+            contextlib.redirect_stdout(said),
+        ):
+            try:
+                build_exe.check(Path("SimpleIRC.exe"))
+            except SystemExit as stopped:
+                return str(stopped), said.getvalue(), run
+        return "", said.getvalue(), run
+
+    def test_a_good_program_passes(self):
+        self.assertEqual(self.run_check(0)[0], "")
+
+    def test_a_failure_shows_what_the_program_wrote(self):
+        why, said, _run = self.run_check(1)
+        self.assertIn("exit code 1", why)
+        self.assertIn("Python started.", said)
+
+    def test_a_stuck_program_says_where_and_is_stopped(self):
+        why, said, run = self.run_check(subprocess.TimeoutExpired("SimpleIRC.exe", 120))
+        self.assertIn("did not finish", why)
+        self.assertIn("An error box", said)
+        self.assertIn("Python started.", said)
+        self.assertEqual(run.called, build_exe.sys.platform == "win32")
 
 
 class GitHubBuildTests(unittest.TestCase):

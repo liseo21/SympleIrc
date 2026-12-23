@@ -33,6 +33,7 @@ and secure connections."""
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import importlib.metadata
 import importlib.util
@@ -41,6 +42,7 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -161,11 +163,77 @@ def copy_licences(folder: Path) -> None:
                 shutil.copyfile(Path(str(file.locate())), target)
 
 
+def windows_of(exe: Path) -> list[str]:
+    """The title and text of every window the program at exe has open, such as an error box."""
+    if sys.platform != "win32":
+        return []
+    user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    kernel.QueryFullProcessImageNameW.argtypes = [ctypes.c_void_p, ctypes.c_uint32] + [ctypes.c_void_p] * 2
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    user.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user.SendMessageTimeoutW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
+    user.SendMessageTimeoutW.argtypes += [ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p]
+    each = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
+    user.EnumWindows.argtypes = [each, ctypes.c_ssize_t]
+    user.EnumChildWindows.argtypes = [ctypes.c_void_p, each, ctypes.c_ssize_t]
+    found: list[str] = []
+
+    def add_text(window: int, _extra: int) -> int:
+        text = ctypes.create_unicode_buffer(8192)
+        # WM_GETTEXT, given up after a second if the window does not answer
+        user.SendMessageTimeoutW(window, 0x000D, len(text), text, 2, 1000, None)
+        if text.value.strip():
+            found.append(text.value.strip())
+        return 1
+
+    def look(window: int, _extra: int) -> int:
+        number = ctypes.c_uint32()
+        user.GetWindowThreadProcessId(window, ctypes.byref(number))
+        process = kernel.OpenProcess(0x1000, 0, number.value)  # may only ask its name
+        if process and user.IsWindowVisible(ctypes.c_void_p(window)):
+            path, size = ctypes.create_unicode_buffer(32768), ctypes.c_uint32(32768)
+            kernel.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size))
+            if path.value.lower() == str(exe.resolve()).lower():
+                add_text(window, 0)
+                user.EnumChildWindows(window, each(add_text), 0)
+        if process:
+            kernel.CloseHandle(process)
+        return 1
+
+    user.EnumWindows(each(look), 0)
+    return found
+
+
 def check(exe: Path) -> None:
-    result = subprocess.run([str(exe), "--check"], timeout=120)
-    if result.returncode != 0:
-        raise SystemExit(f"{exe.name} --check failed (exit code {result.returncode}).")
+    """Starts the new program with --check. If it gets stuck, this says where: the windows it
+    has open, and what Python in it was doing (main.py writes that)."""
+    with tempfile.TemporaryDirectory(prefix="simpleirc-check-", ignore_cleanup_errors=True) as folder:
+        report = Path(folder) / "report.txt"
+        program = subprocess.Popen(
+            [str(exe), "--check"], env={**os.environ, "SIMPLE_IRC_CHECK_REPORT": str(report)}
+        )
+        try:
+            code = program.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            print(f"{exe.name} --check did not finish. Its windows:")
+            print("\n".join(windows_of(exe)) or "none")
+            stop(program)
+            code = None
+        said = report.read_text(encoding="utf-8", errors="replace") if report.is_file() else ""
+    if code != 0:
+        print("What it wrote:\n" + (said or "nothing: Python in it never started."))
+        why = "did not finish in 2 minutes" if code is None else f"failed (exit code {code})"
+        raise SystemExit(f"{exe.name} --check {why}.")
     print(f"{exe.name} --check passed.")
+
+
+def stop(program: subprocess.Popen[bytes]) -> None:
+    """Stops the program. SimpleIRC.exe starts itself a second time, so that one too."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(program.pid)], check=False)
+    program.kill()
+    program.wait()
 
 
 def inno_setup() -> Path | None:

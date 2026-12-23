@@ -43,6 +43,14 @@ creates `dist/SimpleIRC-<version>-macOS-release/` with the two ZIPs,
 release folder is preserved. Run `python build_macos.py` without options to
 build only for the architecture of the selected Python.
 
+For the Intel environment, PyPI's `cryptography==51.0.1` has no macOS x86_64
+wheel. Build it from source with Rust's `x86_64-apple-darwin` target and an
+x86_64 OpenSSL build. To link OpenSSL into the wheel, configure OpenSSL with
+`darwin64-x86_64-cc no-shared no-module` and set `OPENSSL_DIR` and
+`OPENSSL_STATIC=1` when installing into the Intel Python environment. Set
+`MACOSX_DEPLOYMENT_TARGET=11.0` for both builds. On Apple Silicon, invoke the
+Xcode tools as arm64 when the build runs them under Rosetta.
+
 On Windows, macOS or Linux with Docker running, build the Linux release:
 
     .venv\Scripts\python build_linux.py              makes dist\SimpleIRC-9.51-linux-x86_64.tar.gz

@@ -24,7 +24,8 @@ analysis = Analysis(
     pathex=[str(root / "src")],
     binaries=binaries,
     datas=datas,
-    hiddenimports=[*hidden, "_cffi_backend"],
+    # Use PyInstaller's cryptography hook for metadata and native dependencies.
+    hiddenimports=[*hidden, "_cffi_backend", "cryptography"],
 )
 exe = EXE(
     PYZ(analysis.pure),
